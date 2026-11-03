@@ -1,0 +1,270 @@
+import { Request, Response, NextFunction } from 'express';
+import * as AuthService from './auth.service';
+
+export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await AuthService.register(req.body);
+    res.status(201).json({
+      success: true,
+      message: 'Account created successfully',
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function verifyRegistration(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { email, otp, role } = req.body;
+    const result = await AuthService.verifyRegistration(email, otp, role);
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await AuthService.login(req.body);
+    res.status(200).json({
+      success: true,
+      message: 'Logged in successfully',
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function selectRole(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const identifier = req.user?.sub || req.body.email || req.body.userId;
+    const { role } = req.body;
+    const result = await AuthService.selectRole(identifier, role);
+    res.status(200).json({
+      success: true,
+      message: `Role assigned successfully as ${role}`,
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function forgotPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { email } = req.body as { email: string };
+    const result = await AuthService.forgotPassword(email);
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function verifyResetOtp(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { email, otp } = req.body as { email: string; otp: string };
+    const result = await AuthService.verifyResetOtp(email, otp);
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resetPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { email, resetToken, newPassword } = req.body as {
+      email: string;
+      resetToken: string;
+      newPassword: string;
+    };
+    const result = await AuthService.resetPassword(email, resetToken, newPassword);
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function changePassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.sub;
+    const { currentPassword, newPassword } = req.body;
+    const result = await AuthService.changePassword(userId, currentPassword, newPassword);
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function requestOtp(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { phone } = req.body as { phone: string };
+    await AuthService.sendOtp(phone);
+    res.status(200).json({ success: true, message: 'OTP sent successfully' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function verifyOtp(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { phone, otp } = req.body as { phone: string; otp: string };
+    const tokens = await AuthService.verifyOtp(phone, otp);
+    res.status(200).json({ success: true, data: tokens });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function refresh(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { refreshToken } = req.body as { refreshToken: string };
+    const tokens = await AuthService.refreshTokens(refreshToken);
+    res.status(200).json({ success: true, data: tokens });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function logout(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { refreshToken } = req.body as { refreshToken: string };
+    await AuthService.logout(refreshToken);
+    res.status(200).json({ success: true, message: 'Logged out successfully' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.sub;
+    const profile = await AuthService.getProfile(userId);
+    res.status(200).json({ success: true, data: profile });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.sub;
+    const profile = await AuthService.updateProfile(userId, req.body);
+    res.status(200).json({ success: true, data: profile });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// ── Admin & Dispatcher Account Management ─────────────────────────────────────
+
+export async function listUsers(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { role, search, page, limit } = req.query;
+    const result = await AuthService.listAllUsers({
+      role: role as any,
+      search: search as string,
+      page: page ? parseInt(page as string, 10) : 1,
+      limit: limit ? parseInt(limit as string, 10) : 50,
+    });
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateUserRole(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { id } = req.params;
+    const { role } = req.body;
+    const updated = await AuthService.updateUserRole(id, role);
+    res.status(200).json({ success: true, message: 'User role updated', data: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function toggleUserStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+    const updated = await AuthService.toggleUserStatus(id, isActive);
+    res.status(200).json({ success: true, message: 'User status updated', data: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// ── Google OAuth Controllers ─────────────────────────────────────────────────────
+
+export async function googleAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { type, redirect_uri } = req.query;
+
+    if (!type || (type !== 'login' && type !== 'register')) {
+      res.status(400).json({ success: false, message: 'Invalid auth type. Must be "login" or "register".' });
+      return;
+    }
+
+    if (!redirect_uri || typeof redirect_uri !== 'string') {
+      res.status(400).json({ success: false, message: 'redirect_uri is required' });
+      return;
+    }
+
+    // Construct Google OAuth URL
+    const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+      `client_id=${encodeURIComponent(process.env.GOOGLE_CLIENT_ID || '')}&` +
+      `redirect_uri=${encodeURIComponent(redirect_uri)}&` +
+      `response_type=code&` +
+      `scope=${encodeURIComponent('email profile')}&` +
+      `state=${encodeURIComponent(type)}`;
+
+    res.status(200).json({ success: true, authUrl: googleAuthUrl });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function googleCallback(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { code, state } = req.body;
+
+    if (!code) {
+      res.status(400).json({ success: false, message: 'Authorization code is required' });
+      return;
+    }
+
+    const type = state === 'register' ? 'register' : 'login';
+    const redirectUri = req.body.redirect_uri || `${process.env.FRONTEND_URL}/api/auth/google-callback`;
+
+    const result = await AuthService.handleGoogleAuth({
+      code,
+      redirectUri,
+      type,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: type === 'register' ? 'Google registration successful' : 'Google login successful',
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}

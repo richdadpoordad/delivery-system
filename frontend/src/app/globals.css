@@ -1,0 +1,214 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Google Fonts ─────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap');
+
+/* ── Design tokens — light ────────────────────────────── */
+:root {
+  --bg:          #ffffff;
+  --bg-subtle:   #f9fafb;
+  --bg-muted:    #f3f4f6;
+  --border:      #e5e7eb;
+  --border-strong:#d1d5db;
+  --text:        #111827;
+  --text-muted:  #6b7280;
+  --text-subtle: #9ca3af;
+  --accent:      #000000;
+  --accent-fg:   #ffffff;
+  --shadow:      rgba(0,0,0,0.08);
+
+  --font-inter:   'Inter';
+  --font-poppins: 'Poppins';
+}
+
+/* ── Design tokens — dark ─────────────────────────────── */
+html.dark {
+  --bg:          #0a0a0a;
+  --bg-subtle:   #111111;
+  --bg-muted:    #1a1a1a;
+  --border:      #2a2a2a;
+  --border-strong:#3a3a3a;
+  --text:        #f9fafb;
+  --text-muted:  #9ca3af;
+  --text-subtle: #6b7280;
+  --accent:      #ffffff;
+  --accent-fg:   #000000;
+  --shadow:      rgba(0,0,0,0.5);
+
+  color-scheme: dark;
+}
+
+/* ── Base ─────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 80px;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-inter, ui-sans-serif), system-ui, sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    transition: background-color 0.2s, color 0.2s;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-poppins, ui-sans-serif), system-ui, sans-serif;
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  a    { color: inherit; text-decoration: none; }
+  img, video { max-width: 100%; height: auto; display: block; }
+  button, input, textarea, select { font: inherit; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ── Components ───────────────────────────────────────── */
+@layer components {
+
+  /* Section heading */
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.875rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+  }
+
+  /* Card */
+  .bw-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    box-shadow: 0 2px 12px var(--shadow);
+    transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+  }
+  .bw-card:hover {
+    box-shadow: 0 8px 32px var(--shadow);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  /* Input */
+  .bw-input {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 0.875rem;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.875rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .bw-input::placeholder { color: var(--text-subtle); }
+  .bw-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.08);
+  }
+  html.dark .bw-input:focus {
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.08);
+  }
+
+  /* Primary button */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.875rem;
+    padding: 0 1.75rem;
+    border-radius: 0.875rem;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.15s;
+    user-select: none;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn-primary:hover  { opacity: 0.85; }
+  .btn-primary:active { transform: scale(0.97); }
+
+  /* Outline button */
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.875rem;
+    padding: 0 1.75rem;
+    border-radius: 0.875rem;
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.875rem;
+    border: 1.5px solid var(--border-strong);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    user-select: none;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn-outline:hover  { background: var(--bg-subtle); border-color: var(--accent); }
+  .btn-outline:active { transform: scale(0.97); }
+}
+
+/* ── Utilities ────────────────────────────────────────── */
+@layer utilities {
+  .font-display { font-family: var(--font-poppins, ui-sans-serif), system-ui, sans-serif; }
+  .text-balance  { text-wrap: balance; }
+  .text-bw       { color: var(--text); }
+  .text-bw-muted { color: var(--text-muted); }
+  .bg-bw         { background-color: var(--bg); }
+  .bg-bw-subtle  { background-color: var(--bg-subtle); }
+  .border-bw     { border-color: var(--border); }
+
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+  /* Modern scrollbar styling */
+  .scrollbar-modern::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-modern::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-modern::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 4px;
+  }
+  .scrollbar-modern::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+}

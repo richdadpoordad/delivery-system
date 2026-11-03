@@ -1,0 +1,975 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  Berry Delivery – Prisma Schema
+//  PostgreSQL · Prisma ORM
+//  Covers: Auth, Users, Vendors, Drivers, Catalog, Cart, Orders, Payments,
+//          Tracking, Reviews, Wallets, Rewards, Promotions, Payouts,
+//          Notifications, Support, Audit Logs, Broadcasts
+// ════════════════════════════════════════════════════════════════════════════
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "fullTextIndex"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  FARMER
+  BUYER
+  DELIVERY_WORKER
+  ADMINISTRATOR
+  // Backward compatibility
+  CUSTOMER
+  COURIER
+  DISPATCHER
+  ADMIN
+  DRIVER
+  VENDOR
+  PENDING
+}
+
+enum Language {
+  ENGLISH
+  AMHARIC
+  AFAN_OROMO
+}
+
+enum UserStatus {
+  UNVERIFIED
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY_FOR_PICKUP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  TELEBIRR
+  CBE_BIRR
+  CHAPA
+  STRIPE
+  CASH_ON_DELIVERY
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum VehicleType {
+  BICYCLE
+  MOTORCYCLE
+  CAR
+  VAN
+  TRUCK
+}
+
+enum PromoType {
+  PERCENTAGE
+  FLAT_AMOUNT
+  FREE_DELIVERY
+}
+
+enum PromoTarget {
+  ALL
+  CUSTOMERS
+  VENDORS
+  DRIVERS
+}
+
+enum WalletTxType {
+  CREDIT
+  DEBIT
+}
+
+enum RewardTxType {
+  EARNED
+  REDEEMED
+  EXPIRED
+  ADJUSTED
+}
+
+enum PayoutStatus {
+  REQUESTED
+  APPROVED
+  PROCESSING
+  COMPLETED
+  REJECTED
+}
+
+enum NotificationType {
+  ORDER_UPDATE
+  PAYMENT
+  PROMOTION
+  SYSTEM
+  SUPPORT
+  BROADCAST
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_USER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketCategory {
+  ORDER_ISSUE
+  PAYMENT_ISSUE
+  ACCOUNT
+  DELIVERY
+  VENDOR
+  OTHER
+}
+
+enum AuditSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUTH & USERS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Platform user – all roles share this table.
+/// Phone is the primary identifier; email is optional.
+/// Platform user – all roles share this table.
+/// Phone is the primary identifier; email is optional.
+model User {
+  id               String       @id @default(uuid())
+  phone            String       @unique
+  fullName         String?      @map("full_name")
+  name             String?      // legacy alias
+  email            String?      @unique
+  passwordHash     String?      @map("password_hash")
+  role             Role         @default(BUYER)
+  language         Language     @default(ENGLISH)
+  status           UserStatus   @default(UNVERIFIED)
+  profilePhotoUrl  String?      @map("profile_photo_url")
+  avatarUrl        String?      // legacy alias
+  failedLoginCount Int          @default(0) @map("failed_login_count")
+  lockedUntil      DateTime?    @map("locked_until")
+  isActive         Boolean      @default(true) @map("is_active")
+  isPhoneVerified  Boolean      @default(false) @map("is_phone_verified")
+  isEmailVerified  Boolean      @default(false) @map("is_email_verified")
+  fcmToken         String?
+  timezone         String       @default("Africa/Addis_Ababa")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+  deletedAt        DateTime?    @map("deleted_at")
+
+  // Auth Relations
+  refreshTokens   RefreshToken[]
+  devices         Device[]
+  otpCodes        OtpCode[]
+  auditLogsAuth   AuthAuditLog[]      @relation("UserAuthLogs")
+
+  // Role Extensions
+  farmer          Farmer?
+  buyer           Buyer?
+  deliveryWorker  DeliveryWorker?
+  administrator   Administrator?
+
+  // Profile extensions
+  vendor        Vendor?
+  driver        Driver?
+
+  // Activity
+  orders        Order[]             @relation("CustomerOrders")
+  addresses     Address[]
+  cartItems     CartItem[]
+  reviews       Review[]
+  wallet        Wallet?
+  rewardPoints  RewardPoint?
+  promoUsages   PromoUsage[]
+  notifications Notification[]
+  supportTickets SupportTicket[]
+  auditLogs     AuditLog[]          @relation("AuditActor")
+  broadcasts    Broadcast[]         @relation("BroadcastSender")
+  payouts       Payout[]            @relation("RecipientPayouts")
+  favorites     Favorite[]
+
+  @@index([role])
+  @@index([status])
+  @@index([isActive])
+  @@index([phone])
+  @@map("users")
+}
+
+/// Farmer role profile extension
+model Farmer {
+  id          String   @id @default(uuid())
+  userId      String   @unique @map("user_id")
+  farmName    String?  @map("farm_name")
+  location    String?
+  region      String?
+  woreda      String?
+  kebele      String?
+  isVerified  Boolean  @default(false) @map("is_verified")
+  rating      Float    @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("farmers")
+}
+
+/// Buyer role profile extension
+model Buyer {
+  id             String   @id @default(uuid())
+  userId         String   @unique @map("user_id")
+  organization   String?
+  businessType   String?  @map("business_type") // Wholesaler, Retailer, Individual
+  deliveryAddress String? @map("delivery_address")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("buyers")
+}
+
+/// Delivery Worker role profile extension
+model DeliveryWorker {
+  id             String   @id @default(uuid())
+  userId         String   @unique @map("user_id")
+  vehicleType    String?  @map("vehicle_type") // MOTORCYCLE, TRUCK, PICKUP, BICYCLE
+  licenseNumber  String?  @unique @map("license_number")
+  isAvailable    Boolean  @default(true) @map("is_available")
+  rating         Float    @default(0)
+  totalDeliveries Int     @default(0) @map("total_deliveries")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("delivery_workers")
+}
+
+/// Administrator role profile extension
+model Administrator {
+  id          String   @id @default(uuid())
+  userId      String   @unique @map("user_id")
+  department  String?
+  permissions Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("administrators")
+}
+
+/// Track user devices for session auditing and push tokens
+model Device {
+  id               String         @id @default(uuid())
+  userId           String         @map("user_id")
+  deviceIdentifier String         @map("device_identifier")
+  pushToken        String?        @map("push_token")
+  ip               String?
+  userAgent        String?        @map("user_agent")
+  firstSeenAt      DateTime       @default(now()) @map("first_seen_at")
+  lastSeenAt       DateTime       @default(now()) @map("last_seen_at")
+
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens    RefreshToken[]
+
+  @@unique([userId, deviceIdentifier])
+  @@index([deviceIdentifier])
+  @@map("devices")
+}
+
+/// JWT rotating refresh tokens with family tracking and reuse detection
+model RefreshToken {
+  id          String    @id @default(uuid())
+  token       String    @unique
+  tokenHash   String?   @unique @map("token_hash")
+  userId      String    @map("user_id")
+  deviceId    String?   @map("device_id")
+  familyId    String    @default(uuid()) @map("family_id")
+  expiresAt   DateTime  @map("expires_at")
+  revokedAt   DateTime? @map("revoked_at")
+  replacedBy  String?   @map("replaced_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device      Device?   @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+/// Append-only security and auth audit log
+model AuthAuditLog {
+  id               String   @id @default(uuid())
+  userId           String?  @map("user_id")
+  eventType        String   @map("event_type") // REGISTER, LOGIN_SUCCESS, LOGIN_FAILED, LOCKOUT, OTP_SENT, OTP_VERIFIED, REFRESH, LOGOUT, PASSWORD_RESET
+  deviceIdentifier String?  @map("device_identifier")
+  ip               String?
+  result           String   // SUCCESS, FAILURE
+  metadata         Json?
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user             User?    @relation("UserAuthLogs", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([eventType])
+  @@index([createdAt])
+  @@map("auth_audit_log")
+}
+
+/// One-time password record; verified then deleted or expired.
+model OtpCode {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  codeHash   String   @map("code_hash")  // bcrypt hash of 6-digit code
+  purpose    String   @default("VERIFY") // VERIFY | PASSWORD_RESET | LOGIN_2FA
+  attempts   Int      @default(0)
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("otp_codes")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// VENDOR PROFILE
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Extended profile for users with role = VENDOR.
+model Vendor {
+  id              String    @id @default(uuid())
+  userId          String    @unique
+  storeName       String
+  description     String?
+  logoUrl         String?
+  coverUrl        String?
+  phone           String?
+  email           String?
+  category        String?   // e.g. "Restaurant", "Grocery", "Pharmacy"
+  address         String?
+  city            String    @default("Addis Ababa")
+  latitude        Float?
+  longitude       Float?
+  deliveryRadius  Float?    @default(5)   // km
+  minOrderAmount  Float     @default(0)
+  deliveryFee     Float     @default(0)
+  avgPrepTime     Int       @default(30)  // minutes
+  rating          Float     @default(0)
+  reviewCount     Int       @default(0)
+  isOpen          Boolean   @default(true)
+  isVerified      Boolean   @default(false)
+  isFeatured      Boolean   @default(false)
+  openingHours    Json?     // { mon: { open: "08:00", close: "22:00" }, ... }
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products        Product[]
+  orders          Order[]   @relation("VendorOrders")
+  reviews         Review[]
+  payouts         Payout[]  @relation("VendorPayouts")
+
+  @@index([city])
+  @@index([isOpen, isVerified])
+  @@index([category])
+  @@map("vendors")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DRIVER PROFILE
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Extended profile for users with role = DRIVER.
+model Driver {
+  id             String      @id @default(uuid())
+  userId         String      @unique
+  vehicleType    VehicleType?
+  licensePlate   String?     @unique
+  vehicleMake    String?
+  vehicleModel   String?
+  vehicleYear    Int?
+  licenseNumber  String?     @unique
+  nationalIdUrl  String?
+  isVerified     Boolean     @default(false)
+  isOnline       Boolean     @default(false)
+  rating         Float       @default(0)
+  reviewCount    Int         @default(0)
+  totalDeliveries Int        @default(0)
+  latitude       Float?
+  longitude      Float?
+  lastSeenAt     DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries     Order[]     @relation("DriverDeliveries")
+  tracking       DeliveryTracking[]
+  payouts        Payout[]    @relation("DriverPayouts")
+
+  @@index([isOnline, isVerified])
+  @@map("drivers")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ADDRESSES
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Saved delivery addresses for customers.
+model Address {
+  id        String   @id @default(uuid())
+  userId    String
+  label     String   @default("Home") // Home, Work, Other
+  line1     String
+  line2     String?
+  city      String   @default("Addis Ababa")
+  subCity   String?
+  woreda    String?
+  latitude  Float?
+  longitude Float?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders    Order[]
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATALOG
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Top-level product category (e.g. Burgers, Pizza, Groceries).
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  slug      String    @unique
+  icon      String?   // emoji or icon key
+  imageUrl  String?
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  products  Product[]
+
+  @@index([isActive, sortOrder])
+  @@map("categories")
+}
+
+/// Individual menu / catalog item belonging to a Vendor.
+model Product {
+  id           String    @id @default(uuid())
+  vendorId     String
+  categoryId   String?
+  name         String
+  description  String?
+  price        Float
+  discountPrice Float?   // optional sale price
+  imageUrl     String?
+  imageUrls    String[]  // multiple photos
+  tags         String[]  // e.g. ["spicy", "vegetarian"]
+  isAvailable  Boolean   @default(true)
+  isFeatured   Boolean   @default(false)
+  orderCount   Int       @default(0)
+  sortOrder    Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  vendor       Vendor      @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  category     Category?   @relation(fields: [categoryId], references: [id])
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+  favorites    Favorite[]
+
+  @@index([vendorId, isAvailable])
+  @@index([categoryId])
+  @@map("products")
+}
+
+/// Products the customer has saved to their cart (pre-checkout).
+model CartItem {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  qty       Int      @default(1)
+  note      String?  // special instruction
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@map("cart_items")
+}
+
+/// Products bookmarked by customers.
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@map("favorites")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ORDERS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Central order record linking customer → vendor → driver.
+model Order {
+  id              String        @id @default(uuid())
+  idempotencyKey  String        @unique   // prevent duplicate submissions
+  customerId      String
+  vendorId        String
+  driverId        String?
+  addressId       String?
+  status          OrderStatus   @default(PENDING)
+
+  // Financials (in ETB)
+  subtotal        Float
+  deliveryFee     Float         @default(0)
+  discount        Float         @default(0)
+  tip             Float         @default(0)
+  total           Float
+
+  // Delivery snapshot (denormalised for history)
+  deliveryAddress String?
+  deliveryLat     Float?
+  deliveryLng     Float?
+
+  paymentMethod   PaymentMethod
+  paymentStatus   PaymentStatus @default(PENDING)
+
+  note            String?
+  cancellationReason String?
+  estimatedDelivery  DateTime?
+
+  placedAt        DateTime      @default(now())
+  confirmedAt     DateTime?
+  preparedAt      DateTime?
+  pickedUpAt      DateTime?
+  deliveredAt     DateTime?
+  cancelledAt     DateTime?
+  updatedAt       DateTime      @updatedAt
+
+  customer        User          @relation("CustomerOrders",   fields: [customerId], references: [id])
+  vendor          Vendor        @relation("VendorOrders",     fields: [vendorId],   references: [id])
+  driver          Driver?       @relation("DriverDeliveries", fields: [driverId],   references: [id])
+  address         Address?      @relation(fields: [addressId], references: [id])
+  items           OrderItem[]
+  payment         Payment?
+  tracking        DeliveryTracking[]
+  review          Review?
+  promoUsage      PromoUsage?
+  supportTickets  SupportTicket[]
+
+  @@index([customerId, status])
+  @@index([vendorId, status])
+  @@index([driverId, status])
+  @@index([status, placedAt])
+  @@map("orders")
+}
+
+/// Immutable snapshot of a product at time of order (price/name can change).
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  productId   String
+  productName String   // snapshot
+  unitPrice   Float    // snapshot
+  qty         Int
+  note        String?
+
+  order       Order    @relation(fields: [orderId],   references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PAYMENT
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Payment record for a single order.
+model Payment {
+  id              String        @id @default(uuid())
+  orderId         String        @unique
+  method          PaymentMethod
+  status          PaymentStatus @default(PENDING)
+  amount          Float
+  currency        String        @default("ETB")
+  transactionRef  String?       @unique  // gateway TX id
+  checkoutUrl     String?                // redirect URL (Chapa / Stripe)
+  gatewayResponse Json?                  // raw webhook payload
+  paidAt          DateTime?
+  failureReason   String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("payments")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DELIVERY TRACKING
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// GPS breadcrumb trail emitted by the driver app during delivery.
+model DeliveryTracking {
+  id          String   @id @default(uuid())
+  orderId     String
+  driverId    String?
+  latitude    Float
+  longitude   Float
+  heading     Float?   // degrees 0-360
+  speed       Float?   // km/h
+  accuracy    Float?   // metres
+  recordedAt  DateTime @default(now())
+
+  order       Order    @relation(fields: [orderId],  references: [id], onDelete: Cascade)
+  driver      Driver?  @relation(fields: [driverId], references: [id])
+
+  @@index([orderId, recordedAt])
+  @@index([driverId])
+  @@map("delivery_tracking")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REVIEWS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Post-delivery review left by the customer; one per order.
+model Review {
+  id           String   @id @default(uuid())
+  orderId      String   @unique
+  customerId   String
+  vendorId     String
+  rating       Int      // 1-5
+  comment      String?
+  imageUrls    String[]
+  vendorReply  String?
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  order        Order    @relation(fields: [orderId],    references: [id], onDelete: Cascade)
+  customer     User     @relation(fields: [customerId], references: [id])
+  vendor       Vendor   @relation(fields: [vendorId],   references: [id])
+
+  @@index([vendorId, rating])
+  @@index([customerId])
+  @@map("reviews")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// WALLET & REWARDS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// In-app ETB wallet; one per user.
+model Wallet {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  balance   Float    @default(0)
+  currency  String   @default("ETB")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions WalletTransaction[]
+
+  @@map("wallets")
+}
+
+/// Individual credit / debit record for a wallet.
+model WalletTransaction {
+  id          String       @id @default(uuid())
+  walletId    String
+  amount      Float
+  type        WalletTxType
+  description String?
+  reference   String?      // orderId, payoutId, etc.
+  balanceAfter Float
+  createdAt   DateTime     @default(now())
+
+  wallet      Wallet       @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, createdAt])
+  @@map("wallet_transactions")
+}
+
+/// Loyalty points balance; one per user.
+model RewardPoint {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  balance       Int      @default(0)
+  totalEarned   Int      @default(0)
+  totalRedeemed Int      @default(0)
+  updatedAt     DateTime @updatedAt
+
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  RewardTransaction[]
+
+  @@map("reward_points")
+}
+
+/// Individual reward point credit / debit event.
+model RewardTransaction {
+  id          String       @id @default(uuid())
+  userId      String
+  points      Int
+  type        RewardTxType
+  description String?
+  reference   String?      // orderId that earned the points
+  createdAt   DateTime     @default(now())
+
+  rewardPoint RewardPoint  @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("reward_transactions")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PROMOTIONS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Promo / coupon code created by admin or vendor.
+model PromoCode {
+  id            String     @id @default(uuid())
+  code          String     @unique
+  type          PromoType
+  value         Float      // percentage or flat ETB amount
+  minOrderAmount Float     @default(0)
+  maxUses       Int?       // null = unlimited
+  usedCount     Int        @default(0)
+  perUserLimit  Int        @default(1)
+  vendorId      String?    // null = platform-wide
+  startsAt      DateTime
+  expiresAt     DateTime
+  isActive      Boolean    @default(true)
+  description   String?
+  createdById   String     // admin user id
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  usages        PromoUsage[]
+
+  @@index([isActive, expiresAt])
+  @@index([vendorId])
+  @@map("promo_codes")
+}
+
+/// Record of a promo code being applied to an order.
+model PromoUsage {
+  id        String    @id @default(uuid())
+  promoId   String
+  userId    String
+  orderId   String    @unique
+  discount  Float
+  usedAt    DateTime  @default(now())
+
+  promo     PromoCode @relation(fields: [promoId], references: [id])
+  user      User      @relation(fields: [userId],  references: [id])
+  order     Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([promoId])
+  @@index([userId])
+  @@map("promo_usages")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PAYOUTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Payout request from a vendor or driver to their bank/wallet.
+model Payout {
+  id           String       @id @default(uuid())
+  recipientId  String       // userId of vendor or driver
+  vendorId     String?      // set if payout belongs to a vendor
+  driverId     String?      // set if payout belongs to a driver
+  amount       Float
+  currency     String       @default("ETB")
+  method       PaymentMethod
+  bankAccount  String?      // bank account or mobile money number
+  reference    String?      // gateway reference
+  status       PayoutStatus @default(REQUESTED)
+  adminNote    String?
+  requestedAt  DateTime     @default(now())
+  processedAt  DateTime?
+
+  recipient    User         @relation("RecipientPayouts", fields: [recipientId], references: [id])
+  vendor       Vendor?      @relation("VendorPayouts",  fields: [vendorId], references: [id])
+  driver       Driver?      @relation("DriverPayouts",  fields: [driverId], references: [id])
+
+  @@index([recipientId, status])
+  @@index([status, requestedAt])
+  @@map("payouts")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// In-app push notification record per user.
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?            // arbitrary metadata (orderId, etc.)
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SUPPORT
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Customer / vendor / driver support ticket.
+model SupportTicket {
+  id         String         @id @default(uuid())
+  userId     String
+  orderId    String?
+  category   TicketCategory
+  subject    String
+  message    String
+  status     TicketStatus   @default(OPEN)
+  priority   Int            @default(1)   // 1 = normal, 2 = high, 3 = urgent
+  assignedTo String?        // admin userId
+  resolution String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  user       User           @relation(fields: [userId],  references: [id])
+  order      Order?         @relation(fields: [orderId], references: [id])
+  messages   TicketMessage[]
+
+  @@index([userId, status])
+  @@index([status, priority])
+  @@map("support_tickets")
+}
+
+/// Individual messages/replies within a support ticket thread.
+model TicketMessage {
+  id        String        @id @default(uuid())
+  ticketId  String
+  senderId  String
+  body      String
+  isStaff   Boolean       @default(false)
+  createdAt DateTime      @default(now())
+
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@map("ticket_messages")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AUDIT LOGS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Immutable audit trail for admin/system actions (GDPR / compliance).
+model AuditLog {
+  id         String        @id @default(uuid())
+  actorId    String?       // null = system action
+  action     String        // e.g. "USER_SUSPENDED", "ORDER_CANCELLED"
+  resource   String        // e.g. "User:uuid", "Order:uuid"
+  payload    Json?         // before/after diff
+  ipAddress  String?
+  userAgent  String?
+  severity   AuditSeverity @default(INFO)
+  createdAt  DateTime      @default(now())
+
+  actor      User?         @relation("AuditActor", fields: [actorId], references: [id])
+
+  @@index([actorId])
+  @@index([resource])
+  @@index([severity, createdAt])
+  @@map("audit_logs")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BROADCASTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Mass notification sent by an admin to a subset of users.
+model Broadcast {
+  id         String      @id @default(uuid())
+  senderId   String
+  target     PromoTarget @default(ALL)
+  title      String
+  body       String
+  imageUrl   String?
+  data       Json?
+  sentAt     DateTime    @default(now())
+  openCount  Int         @default(0)
+
+  sender     User        @relation("BroadcastSender", fields: [senderId], references: [id])
+
+  @@index([target, sentAt])
+  @@map("broadcasts")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SYSTEM CONFIG
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Key-value store for runtime configuration (feature flags, fee rates, etc.).
+model AppConfig {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("app_config")
+}

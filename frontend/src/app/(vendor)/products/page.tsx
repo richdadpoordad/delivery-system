@@ -1,0 +1,176 @@
+'use client';
+import React, { useState } from 'react';
+import TopBar from '@/components/dashboard/TopBar';
+import StatCard from '@/components/dashboard/StatCard';
+
+type Product = {
+  id: string; name: string; category: string; price: number;
+  available: boolean; orders: number; icon: string;
+};
+
+const initialProducts: Product[] = [
+  { id: '1', name: 'Firehouse Special Pizza',  category: 'Pizza',    price: 280, available: true,  orders: 124, icon: '🍕' },
+  { id: '2', name: 'BBQ Chicken Pizza',        category: 'Pizza',    price: 260, available: true,  orders: 98,  icon: '🍕' },
+  { id: '3', name: 'Margherita',               category: 'Pizza',    price: 220, available: false, orders: 67,  icon: '🍕' },
+  { id: '4', name: 'Garlic Bread',             category: 'Sides',    price: 80,  available: true,  orders: 210, icon: '🥖' },
+  { id: '5', name: 'Caesar Salad',             category: 'Salads',   price: 150, available: true,  orders: 45,  icon: '🥗' },
+  { id: '6', name: 'Coca-Cola 500ml',          category: 'Drinks',   price: 40,  available: true,  orders: 310, icon: '🥤' },
+  { id: '7', name: 'Cheesecake Slice',         category: 'Desserts', price: 120, available: false, orders: 33,  icon: '🍰' },
+];
+
+export default function VendorProductsPage() {
+  const [products, setProducts]     = useState(initialProducts);
+  const [search,   setSearch]       = useState('');
+  const [showModal, setShowModal]   = useState(false);
+  const [editItem, setEditItem]     = useState<Partial<Product>>({});
+
+  const filtered = products.filter(p =>
+    p.name.toLowerCase().includes(search.toLowerCase()) ||
+    p.category.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  function toggleAvailability(id: string) {
+    setProducts(ps => ps.map(p => p.id === id ? { ...p, available: !p.available } : p));
+  }
+
+  function openNew() {
+    setEditItem({ name: '', category: '', price: 0, available: true, icon: '🍽️' });
+    setShowModal(true);
+  }
+
+  function saveProduct() {
+    if (!editItem.name) return;
+    if (editItem.id) {
+      setProducts(ps => ps.map(p => p.id === editItem.id ? { ...p, ...editItem } as Product : p));
+    } else {
+      setProducts(ps => [...ps, { ...editItem, id: Date.now().toString(), orders: 0 } as Product]);
+    }
+    setShowModal(false);
+  }
+
+  return (
+    <div className="min-h-full">
+      <TopBar
+        title="Products"
+        subtitle="Manage your menu"
+        actions={
+          <button onClick={openNew}
+            className="inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 text-white font-semibold text-sm hover:from-violet-600 hover:to-purple-700 transition-all shadow-sm">
+            + Add Product
+          </button>
+        }
+      />
+
+      <div className="p-6 space-y-6">
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard label="Total Products"   value={products.length}                                 icon="🍽️" color="violet" />
+          <StatCard label="Available"        value={products.filter(p => p.available).length}        icon="✅" color="emerald" trend={{ value: '2 new', up: true }} />
+          <StatCard label="Unavailable"      value={products.filter(p => !p.available).length}       icon="⏸️" color="amber" />
+          <StatCard label="Total Orders"     value={products.reduce((s, p) => s + p.orders, 0)}      icon="📦" color="pink" trend={{ value: '18%', up: true }} />
+        </div>
+
+        {/* Search + table */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-4">
+            <div className="relative flex-1 max-w-sm">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+              <input
+                value={search} onChange={e => setSearch(e.target.value)}
+                placeholder="Search products…"
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-all"
+              />
+            </div>
+            <select className="h-10 px-3 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-violet-300">
+              <option>All categories</option>
+              {[...new Set(products.map(p => p.category))].map(c => <option key={c}>{c}</option>)}
+            </select>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-gray-50 border-b border-gray-100">
+                  {['Product', 'Category', 'Price', 'Orders', 'Status', 'Actions'].map(h => (
+                    <th key={h} className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {filtered.map(p => (
+                  <tr key={p.id} className="hover:bg-gray-50/60 transition-colors">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-lg flex-shrink-0">{p.icon}</div>
+                        <span className="text-sm font-semibold text-gray-900 truncate max-w-[160px]">{p.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-1 rounded-lg">{p.category}</span>
+                    </td>
+                    <td className="px-6 py-4 text-sm font-bold text-gray-900">ETB {p.price}</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">{p.orders}</td>
+                    <td className="px-6 py-4">
+                      <button onClick={() => toggleAvailability(p.id)}
+                        className={`relative inline-flex h-6 w-11 rounded-full border-2 transition-all duration-200 ${p.available ? 'bg-emerald-500 border-emerald-500' : 'bg-gray-200 border-gray-200'}`}>
+                        <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all duration-200 ${p.available ? 'left-5' : 'left-0.5'}`} />
+                      </button>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => { setEditItem(p); setShowModal(true); }}
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-violet-600 hover:bg-violet-50 transition-colors text-sm">✏️</button>
+                        <button onClick={() => setProducts(ps => ps.filter(x => x.id !== p.id))}
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors text-sm">🗑️</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Add/Edit modal ── */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display font-bold text-xl text-gray-900">{editItem.id ? 'Edit Product' : 'New Product'}</h3>
+              <button onClick={() => setShowModal(false)} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500 transition-colors">✕</button>
+            </div>
+
+            {[
+              { label: 'Product Name', key: 'name',     type: 'text',   placeholder: 'e.g. Margherita Pizza' },
+              { label: 'Category',     key: 'category', type: 'text',   placeholder: 'e.g. Pizza, Drinks…' },
+              { label: 'Price (ETB)',  key: 'price',    type: 'number', placeholder: '0' },
+              { label: 'Icon/Emoji',   key: 'icon',     type: 'text',   placeholder: '🍕' },
+            ].map(f => (
+              <div key={f.key}>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">{f.label}</label>
+                <input
+                  type={f.type}
+                  placeholder={f.placeholder}
+                  value={(editItem as any)[f.key] ?? ''}
+                  onChange={e => setEditItem(prev => ({ ...prev, [f.key]: f.type === 'number' ? +e.target.value : e.target.value }))}
+                  className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 text-sm text-gray-900 focus:outline-none focus:border-violet-400 transition-colors"
+                />
+              </div>
+            ))}
+
+            <div className="flex gap-3 pt-2">
+              <button onClick={() => setShowModal(false)} className="flex-1 h-11 rounded-xl border-2 border-gray-200 text-gray-700 font-semibold text-sm hover:border-gray-300 transition-colors">
+                Cancel
+              </button>
+              <button onClick={saveProduct} className="flex-1 h-11 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 text-white font-semibold text-sm hover:from-violet-600 hover:to-purple-700 transition-all shadow-sm">
+                {editItem.id ? 'Save Changes' : 'Add Product'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
