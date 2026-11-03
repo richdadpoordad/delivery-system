@@ -64,7 +64,6 @@ enum PaymentMethod {
   TELEBIRR
   CBE_BIRR
   CHAPA
-  STRIPE
   CASH_ON_DELIVERY
 }
 

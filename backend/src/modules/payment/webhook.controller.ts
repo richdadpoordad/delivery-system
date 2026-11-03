@@ -43,33 +43,3 @@ export async function chapaWebhook(req: Request, res: Response, next: NextFuncti
     next(err);
   }
 }
-
-/**
- * Stripe webhook – verify signature then handle intent events.
- */
-export async function stripeWebhook(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    // In production: verify stripe-signature header with stripe.webhooks.constructEvent
-    const event = req.body as { type: string; data: { object: { id: string; metadata: { orderId: string } } } };
-
-    if (event.type === 'payment_intent.succeeded') {
-      const intentId = event.data.object.id;
-      const orderId = event.data.object.metadata.orderId;
-
-      await prisma.$transaction([
-        prisma.payment.updateMany({
-          where: { transactionRef: intentId },
-          data: { status: PaymentStatus.COMPLETED, paidAt: new Date() },
-        }),
-        prisma.order.update({
-          where: { id: orderId },
-          data: { status: OrderStatus.CONFIRMED },
-        }),
-      ]);
-    }
-
-    res.json({ received: true });
-  } catch (err) {
-    next(err);
-  }
-}

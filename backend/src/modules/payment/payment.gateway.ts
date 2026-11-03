@@ -26,8 +26,6 @@ export async function initiatePayment(input: InitiatePaymentInput): Promise<Init
   switch (input.method) {
     case PaymentMethod.CHAPA:
       return initiateChapa(input, payment.amount);
-    case PaymentMethod.STRIPE:
-      return initiateStripe(input, payment.amount);
     case PaymentMethod.TELEBIRR:
       return initiateTelebirr(input, payment.amount);
     case PaymentMethod.CBE:
@@ -71,34 +69,6 @@ async function initiateChapa(
   });
 
   return { checkoutUrl: json.data.checkout_url, txRef, message: 'Redirecting to Chapa checkout' };
-}
-
-// ── Stripe ───────────────────────────────────────────────────────────────────
-async function initiateStripe(
-  { orderId, returnUrl }: InitiatePaymentInput,
-  amount: number,
-): Promise<InitiatePaymentResult> {
-  const response = await fetch('https://api.stripe.com/v1/payment_intents', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: new URLSearchParams({
-      amount: Math.round(amount * 100).toString(), // cents
-      currency: 'etb',
-      metadata: JSON.stringify({ orderId }),
-      return_url: returnUrl,
-    }),
-  });
-
-  const intent = (await response.json()) as { id: string; client_secret: string };
-  await prisma.payment.update({
-    where: { orderId },
-    data: { method: PaymentMethod.STRIPE, transactionRef: intent.id, status: PaymentStatus.PROCESSING },
-  });
-
-  return { txRef: intent.client_secret, message: 'Stripe PaymentIntent created' };
 }
 
 // ── Telebirr ─────────────────────────────────────────────────────────────────

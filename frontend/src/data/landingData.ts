@@ -9,7 +9,7 @@ export const features = [
     items: [
       'Browse hundreds of local vendors & restaurants',
       'Real-time GPS order tracking',
-      'Multiple payment options – Telebirr, CBE, Chapa, Stripe & COD',
+      'Multiple payment options – Telebirr, CBE Birr, Chapa & Cash on Delivery',
       'Order history & easy re-order',
       'Ratings & reviews',
     ],
@@ -48,7 +48,6 @@ export const paymentLogos = [
   { name: 'Telebirr',   file: '/logos/telebirr.svg',  alt: 'Telebirr mobile payment' },
   { name: 'CBE Birr',   file: '/logos/cbe.svg',        alt: 'CBE Birr payment' },
   { name: 'Chapa',      file: '/logos/chapa.svg',       alt: 'Chapa payment gateway' },
-  { name: 'Stripe',     file: '/logos/stripe.svg',      alt: 'Stripe international payments' },
   { name: 'Cash',       file: '/icons/cash.svg',        alt: 'Cash on delivery' },
 ];
 
@@ -83,7 +82,7 @@ export const faqs = [
   },
   {
     question: 'What payment methods are accepted?',
-    answer: 'We accept Telebirr, CBE Birr, Chapa, Stripe (international cards), and Cash on Delivery.',
+    answer: 'We accept Telebirr, CBE Birr, Chapa, and Cash on Delivery.',
   },
   {
     question: 'How do I become a vendor on Berry?',

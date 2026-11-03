@@ -44,8 +44,6 @@ app.use(
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 // ── Body parsing ─────────────────────────────────────────────────────────────
-// Raw body required for Stripe webhook signature verification
-app.use('/api/payments/webhook/stripe', express.raw({ type: 'application/json' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -71,7 +69,7 @@ import('./modules/order/order.controller').then(async () => {
 
 import('./modules/payment/webhook.controller').then(async () => {
   const paymentRouter = (await import('express')).Router();
-  const { chapaWebhook, stripeWebhook } = await import('./modules/payment/webhook.controller');
+  const { chapaWebhook } = await import('./modules/payment/webhook.controller');
   const { initiatePayment } = await import('./modules/payment/payment.gateway');
   const { authenticate } = await import('./middlewares/authenticate');
 
@@ -84,7 +82,6 @@ import('./modules/payment/webhook.controller').then(async () => {
     }
   });
   paymentRouter.post('/webhook/chapa', chapaWebhook);
-  paymentRouter.post('/webhook/stripe', stripeWebhook);
   app.use('/api/payments', paymentRouter);
 });
 

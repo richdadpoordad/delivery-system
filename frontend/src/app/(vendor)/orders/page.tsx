@@ -16,7 +16,7 @@ const initialOrders: VendorOrder[] = [
   { id: '#2850', customer: 'Hiwot M.',  items: ['Margherita ×2'],                                       total: 440, status: 'READY_FOR_PICKUP', time: '28 min ago', address: 'Mexico, AA',           paymentMethod: 'Chapa'    },
   { id: '#2849', customer: 'Abel D.',   items: ['Garlic Bread ×3', 'Cheesecake Slice'],                  total: 360, status: 'OUT_FOR_DELIVERY', time: '35 min ago', address: 'Gerji, AA',            paymentMethod: 'Telebirr' },
   { id: '#2848', customer: 'Sara F.',   items: ['Firehouse Special Pizza'],                              total: 280, status: 'DELIVERED',        time: '1 hr ago',   address: 'Sarbet, AA',           paymentMethod: 'Cash'     },
-  { id: '#2847', customer: 'Dawit K.',  items: ['BBQ Chicken Pizza', 'Coke ×2'],                        total: 340, status: 'DELIVERED',        time: '2 hrs ago',  address: 'Bole Medhanialem, AA', paymentMethod: 'Stripe'   },
+  { id: '#2847', customer: 'Dawit K.',  items: ['BBQ Chicken Pizza', 'Coke ×2'],                        total: 340, status: 'DELIVERED',        time: '2 hrs ago',  address: 'Bole Medhanialem, AA', paymentMethod: 'Chapa'    },
   { id: '#2846', customer: 'Meron W.',  items: ['Caesar Salad ×2'],                                     total: 300, status: 'CANCELLED',        time: '3 hrs ago',  address: 'Megenagna, AA',        paymentMethod: 'Telebirr' },
 ];
 

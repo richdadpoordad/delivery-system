@@ -50,8 +50,8 @@ export default function TermsPage() {
 
               <h2>4. Payments and Refunds</h2>
               <p>
-                Payments are processed through third-party providers (Telebirr, CBE Birr, Chapa,
-                Stripe). Refunds are issued within 3–5 business days for eligible cancellations.
+                Payments are processed through third-party providers (Telebirr, CBE Birr, Chapa).
+                Refunds are issued within 3–5 business days for eligible cancellations.
               </p>
 
               <h2>5. Vendor and Driver Obligations</h2>

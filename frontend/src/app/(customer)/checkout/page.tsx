@@ -13,7 +13,6 @@ const paymentMethods = [
   { id: 'telebirr', label: 'Telebirr',        icon: '📱', sub: 'Ethio Telecom mobile wallet', color: 'cyan' },
   { id: 'cbe',      label: 'CBE Birr',         icon: '🏦', sub: 'Commercial Bank of Ethiopia', color: 'purple' },
   { id: 'chapa',    label: 'Chapa',            icon: '💳', sub: 'Visa · Mastercard · Local',   color: 'orange' },
-  { id: 'stripe',   label: 'Stripe',           icon: '🌐', sub: 'International cards',          color: 'sky' },
   { id: 'cod',      label: 'Cash on Delivery', icon: '💵', sub: 'Pay when you receive',         color: 'emerald' },
 ];
 

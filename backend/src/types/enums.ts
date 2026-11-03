@@ -37,6 +37,5 @@ export enum PaymentMethod {
   TELEBIRR         = 'TELEBIRR',
   CBE              = 'CBE',
   CHAPA            = 'CHAPA',
-  STRIPE           = 'STRIPE',
   CASH_ON_DELIVERY = 'CASH_ON_DELIVERY',
 }

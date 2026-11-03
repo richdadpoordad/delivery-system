@@ -56,7 +56,6 @@ npm run dev                  # starts on http://localhost:4000
 | PATCH| `/api/orders/:id/status` | VENDOR/DRIVER/ADMIN | Update status |
 | POST | `/api/payments/initiate` | JWT | Initiate payment |
 | POST | `/api/payments/webhook/chapa` | — | Chapa webhook |
-| POST | `/api/payments/webhook/stripe` | — | Stripe webhook |
 | GET  | `/health` | — | Health check |
 
 ---
@@ -97,7 +96,6 @@ npm run dev                  # starts on http://localhost:3000
 | Telebirr | ETB | Mobile money |
 | CBE Birr | ETB | Mobile banking |
 | Chapa | ETB | Payment gateway |
-| Stripe | USD / multi | International cards |
 | Cash on Delivery | ETB | In-person |
 
 ---
