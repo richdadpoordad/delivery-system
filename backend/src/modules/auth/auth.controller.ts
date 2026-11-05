@@ -1,13 +1,20 @@
 import { Request, Response, NextFunction } from 'express';
 import * as AuthService from './auth.service';
+import { setAuthCookies, clearAuthCookies } from '../../utils/cookie';
+import { AppError } from '../../middlewares/errorHandler';
 
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const result = await AuthService.register(req.body);
+    setAuthCookies(res, result.accessToken, result.refreshToken);
     res.status(201).json({
       success: true,
       message: 'Account created successfully',
-      data: result,
+      data: {
+        user: result.user,
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+      },
     });
   } catch (err) {
     next(err);
@@ -18,10 +25,24 @@ export async function verifyRegistration(req: Request, res: Response, next: Next
   try {
     const { email, otp, role } = req.body;
     const result = await AuthService.verifyRegistration(email, otp, role);
+    setAuthCookies(res, result.accessToken, result.refreshToken);
     res.status(200).json({
       success: true,
-      ...result,
+      user: result.user,
+      redirectTo: result.redirectTo,
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resendRegistrationOtp(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { email } = req.body;
+    const result = await AuthService.resendRegistrationOtp(email);
+    res.status(200).json(result);
   } catch (err) {
     next(err);
   }
@@ -30,10 +51,15 @@ export async function verifyRegistration(req: Request, res: Response, next: Next
 export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const result = await AuthService.login(req.body);
+    setAuthCookies(res, result.accessToken, result.refreshToken);
     res.status(200).json({
       success: true,
       message: 'Logged in successfully',
-      data: result,
+      data: {
+        user: result.user,
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+      },
     });
   } catch (err) {
     next(err);
@@ -43,12 +69,17 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
 export async function selectRole(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const identifier = req.user?.sub || req.body.email || req.body.userId;
+    if (!identifier) {
+      throw new AppError(400, 'User identification missing. Please provide your email or log in again.');
+    }
     const { role } = req.body;
     const result = await AuthService.selectRole(identifier, role);
+    setAuthCookies(res, result.accessToken, result.refreshToken);
     res.status(200).json({
       success: true,
       message: `Role assigned successfully as ${role}`,
       data: result,
+      redirectTo: result.redirectTo,
     });
   } catch (err) {
     next(err);
@@ -134,9 +165,14 @@ export async function verifyOtp(req: Request, res: Response, next: NextFunction)
 
 export async function refresh(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { refreshToken } = req.body as { refreshToken: string };
+    const refreshToken = req.cookies.refresh_token as string;
+    if (!refreshToken) {
+      res.status(401).json({ success: false, message: 'No refresh token provided' });
+      return;
+    }
     const tokens = await AuthService.refreshTokens(refreshToken);
-    res.status(200).json({ success: true, data: tokens });
+    setAuthCookies(res, tokens.accessToken, tokens.refreshToken);
+    res.status(200).json({ success: true, data: { user: (tokens as any).user } });
   } catch (err) {
     next(err);
   }
@@ -144,8 +180,11 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
 
 export async function logout(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { refreshToken } = req.body as { refreshToken: string };
-    await AuthService.logout(refreshToken);
+    const refreshToken = req.cookies.refresh_token as string;
+    if (refreshToken) {
+      await AuthService.logout(refreshToken);
+    }
+    clearAuthCookies(res);
     res.status(200).json({ success: true, message: 'Logged out successfully' });
   } catch (err) {
     next(err);
@@ -263,6 +302,26 @@ export async function googleCallback(req: Request, res: Response, next: NextFunc
       success: true,
       message: type === 'register' ? 'Google registration successful' : 'Google login successful',
       data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function completeProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const identifier = req.user?.sub || req.body.email || req.body.userId;
+    if (!identifier) {
+      throw new AppError(400, 'User identification missing. Please provide your email or log in again.');
+    }
+    const { role, profileData } = req.body;
+    const result = await AuthService.completeProfile(identifier, role, profileData);
+    setAuthCookies(res, result.accessToken, result.refreshToken);
+    res.status(200).json({
+      success: true,
+      message: 'Profile completed successfully',
+      data: result,
+      redirectTo: result.redirectTo,
     });
   } catch (err) {
     next(err);

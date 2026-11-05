@@ -1,269 +1,328 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import DashboardSidebar from '@/components/dashboard/DashboardSidebar';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
 
-type CustomerTab = 'home' | 'browse' | 'cart' | 'orders' | 'tracking' | 'addresses' | 'history' | 'notifications' | 'profile';
-
-interface Address {
+interface Shop {
   id: string;
-  label: string;
-  street: string;
-  subcity: string;
-  notes?: string;
-  isDefault: boolean;
+  name: string;
+  category: string;
+  rating: number;
+  deliveryTime: number;
+  deliveryFee: number;
+  image: string;
+  isOpen: boolean;
+  offer?: string;
 }
 
-interface ActiveDeliveryOrder {
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  shopName: string;
+  rating: number;
+}
+
+interface Order {
   id: string;
   orderNumber: string;
-  vendorName: string;
+  status: 'preparing' | 'ready' | 'on_the_way' | 'delivered';
   items: string;
-  totalEtb: number;
-  paymentMethod: 'Telebirr' | 'CBE Birr' | 'Chapa' | 'Card' | 'Cash on Delivery';
-  status: 'PENDING' | 'PREPARING' | 'PICKED_UP' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'CANCELLED';
-  driverName?: string;
-  driverPhone?: string;
-  etaMinutes: number;
-  currentStep: number;
-  placedAt: string;
-  deliveryAddress: string;
+  total: number;
+  estimatedTime: number;
+  vendor: string;
 }
 
-export default function CustomerDashboardPage() {
-  const [currentUser, setCurrentUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<CustomerTab>('home');
-  const [toast, setToast] = useState<string | null>(null);
+const categories = [
+  { name: 'Food', icon: '🍕', color: 'from-orange-400 to-red-500' },
+  { name: 'Groceries', icon: '🛒', color: 'from-green-400 to-emerald-500' },
+  { name: 'Pharmacy', icon: '💊', color: 'from-blue-400 to-cyan-500' },
+  { name: 'Bakery', icon: '🍰', color: 'from-pink-400 to-rose-500' },
+  { name: 'Coffee', icon: '☕', color: 'from-amber-400 to-orange-500' },
+  { name: 'Desserts', icon: '🍦', color: 'from-purple-400 to-pink-500' },
+];
 
-  const sidebarItems = [
-    { label: 'Home', icon: '🏠', href: '/dashboard/customer' },
-    { label: 'Browse', icon: '🍽️', href: '/dashboard/customer' },
-    { label: 'Cart', icon: '🛒', href: '/dashboard/customer', badge: 2 },
-    { label: 'Orders', icon: '📦', href: '/dashboard/customer' },
-    { label: 'Tracking', icon: '📍', href: '/dashboard/customer' },
-    { label: 'Addresses', icon: '📍', href: '/dashboard/customer' },
-    { label: 'History', icon: '📋', href: '/dashboard/customer' },
-    { label: 'Notifications', icon: '🔔', href: '/dashboard/customer', badge: 3 },
-    { label: 'Profile', icon: '👤', href: '/dashboard/customer' },
-  ];
+const nearbyShops: Shop[] = [
+  {
+    id: '1',
+    name: 'Yod Abyssinia',
+    category: 'Ethiopian',
+    rating: 4.8,
+    deliveryTime: 20,
+    deliveryFee: 100,
+    image: '🏪',
+    isOpen: true,
+    offer: '20% off',
+  },
+  {
+    id: '2',
+    name: 'Kategna',
+    category: 'Traditional',
+    rating: 4.6,
+    deliveryTime: 25,
+    deliveryFee: 80,
+    image: '🏪',
+    isOpen: true,
+  },
+  {
+    id: '3',
+    name: 'Pizza Hut',
+    category: 'Italian',
+    rating: 4.5,
+    deliveryTime: 30,
+    deliveryFee: 120,
+    image: '🏪',
+    isOpen: true,
+    offer: 'Free delivery',
+  },
+];
 
-  const [activeOrder] = useState<ActiveDeliveryOrder>({
-    id: 'ord-active-1',
-    orderNumber: 'BRY-9402',
-    vendorName: 'Habesha Kitchen & Grill (Bole)',
-    items: '2x Special Doro Wat with Ayib, 1x Injera Basket',
-    totalEtb: 1450,
-    paymentMethod: 'Telebirr',
-    status: 'OUT_FOR_DELIVERY',
-    driverName: 'Biruk Alemu',
-    driverPhone: '+251 911 000 002',
-    etaMinutes: 14,
-    currentStep: 4,
-    placedAt: '24 mins ago',
-    deliveryAddress: 'Bole Medhanealem, Atlas, House 412',
-  });
+const activeOrder: Order = {
+  id: 'ord-001',
+  orderNumber: 'BRY-2024-001',
+  status: 'on_the_way',
+  items: '3 items from Yod Abyssinia',
+  total: 890,
+  estimatedTime: 12,
+  vendor: 'Yod Abyssinia',
+};
 
-  const [addresses] = useState<Address[]>([
-    {
-      id: 'addr-1',
-      label: 'Home',
-      street: 'Bole Medhanealem, Atlas, House 412',
-      subcity: 'Bole Subcity',
-      notes: 'Ring doorbell twice, second floor',
-      isDefault: true,
-    },
-    {
-      id: 'addr-2',
-      label: 'Office',
-      street: 'Kazanchis, Near UNECA Main Gate, Apt 3B',
-      subcity: 'Kirkos Subcity',
-      notes: 'Call on arrival for security pass',
-      isDefault: false,
-    },
-  ]);
+const recentSearches = ['Pizza', 'Injera', 'Groceries', 'Pharmacy'];
 
-  function notify(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3500);
-  }
+export default function CustomerDashboardHome() {
+  const [deliveryAddress, setDeliveryAddress] = useState('Home - Bole, Addis Ababa');
+  const [favorites, setFavorites] = useState<string[]>([]);
 
-  useEffect(() => {
-    async function loadMe() {
-      try {
-        const res = await fetch('/api/auth/me');
-        if (res.ok) {
-          const data = await res.json();
-          setCurrentUser(data.user);
-        }
-      } catch (err) {
-        console.error('Failed to load customer profile:', err);
-      } finally {
-        setLoading(false);
-      }
+  const toggleFavorite = (shopId: string) => {
+    setFavorites((prev) =>
+      prev.includes(shopId) ? prev.filter((id) => id !== shopId) : [...prev, shopId]
+    );
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'preparing':
+        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
+      case 'ready':
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
+      case 'on_the_way':
+        return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200';
+      case 'delivered':
+        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+      default:
+        return 'bg-slate-100 text-slate-800';
     }
-    loadMe();
-  }, []);
+  };
 
-  const handleLogout = () => {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user');
-    window.location.href = '/login';
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'preparing':
+        return 'Preparing Order';
+      case 'ready':
+        return 'Ready for Pickup';
+      case 'on_the_way':
+        return 'On The Way';
+      case 'delivered':
+        return 'Delivered';
+      default:
+        return 'Unknown';
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-emerald-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300">
-      <DashboardSidebar
-        role="customer"
-        items={sidebarItems}
-        userName={currentUser?.name}
-        userEmail={currentUser?.email}
-        onLogout={handleLogout}
-      />
-
-      {/* Toast Notification */}
-      {toast && (
-        <div className="fixed top-4 right-4 z-50 ml-64 px-4 py-3 rounded-2xl bg-slate-900 text-white dark:bg-emerald-600 shadow-2xl text-xs font-bold border border-white/20 animate-bounce">
-          {toast}
-        </div>
-      )}
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
+      <CustomerSidebar />
 
       {/* Main Content */}
-      <main className="ml-64 p-8">
-        {loading ? (
-          <div className="py-24 text-center space-y-3">
-            <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-slate-600 dark:text-slate-400 font-semibold text-sm">
-              Loading dashboard...
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Welcome Banner */}
-            <div className="bg-gradient-to-r from-[#0c4e35] via-[#116345] to-[#1c7e59] rounded-[28px] p-6 sm:p-8 text-white shadow-xl shadow-[#0c4e35]/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-emerald-400/20 mb-6">
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-md mb-2">
-                  👋 Verified Customer
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                  Welcome, {currentUser?.name || 'Customer'}!
-                </h1>
-                <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-xl">
-                  Account: <span className="text-white font-semibold">{currentUser?.email || 'customer@berry.com'}</span> · Default delivery to <span className="font-semibold text-emerald-200">{addresses.find((a) => a.isDefault)?.label || 'Home'}</span>.
-                </p>
-              </div>
-
-              <button
-                onClick={() => notify('Opening order form...')}
-                className="px-4 py-2.5 rounded-xl bg-white text-[#0c4e35] font-bold text-xs shadow-md hover:bg-slate-100 transition-all"
-              >
-                🍔 Place New Delivery Order
+      <main className="lg:ml-64">
+        {/* Header */}
+        <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 backdrop-blur-md bg-opacity-90">
+          <div className="px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Home</h1>
+              <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                📍 {deliveryAddress}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <svg className="w-6 h-6 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+              </button>
+              <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <svg className="w-6 h-6 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 1.5H3.75A2.25 2.25 0 001.5 3.75v16.5A2.25 2.25 0 003.75 22.5h16.5a2.25 2.25 0 002.25-2.25V13.5m-20-12h6m-6 6h6m-6 6h6m6-12v6m0 0v6m0-6h6" />
+                </svg>
               </button>
             </div>
+          </div>
+        </header>
 
-            {/* Active Order Tracking */}
-            {activeOrder.status !== 'DELIVERED' && activeOrder.status !== 'CANCELLED' && (
-              <div className="space-y-6 mb-6">
-                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Live Order Tracking</h2>
-                
-                <div className="p-6 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-black text-lg text-slate-900 dark:text-white">
-                          Order #{activeOrder.orderNumber}
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
-                          {activeOrder.status.replace(/_/g, ' ')}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        {activeOrder.vendorName} · Placed {activeOrder.placedAt}
-                      </p>
-                    </div>
-
-                    <div className="text-right">
-                      <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                        ~{activeOrder.etaMinutes} mins
-                      </div>
-                      <div className="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Estimated Arrival</div>
-                    </div>
-                  </div>
-
-                  {/* Progress Stepper */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
-                      <span className={activeOrder.currentStep >= 1 ? 'text-emerald-600 font-extrabold' : ''}>1. Placed</span>
-                      <span className={activeOrder.currentStep >= 2 ? 'text-emerald-600 font-extrabold' : ''}>2. Kitchen</span>
-                      <span className={activeOrder.currentStep >= 3 ? 'text-emerald-600 font-extrabold' : ''}>3. Picked Up</span>
-                      <span className={activeOrder.currentStep >= 4 ? 'text-emerald-600 font-extrabold' : ''}>4. On the Way</span>
-                      <span className={activeOrder.currentStep >= 5 ? 'text-emerald-600 font-extrabold' : ''}>5. Delivered</span>
-                    </div>
-
-                    <div className="w-full bg-slate-100 dark:bg-slate-800 h-3 rounded-full overflow-hidden flex">
-                      <div
-                        className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-700 ease-out"
-                        style={{ width: `${(activeOrder.currentStep / 5) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2">
-                    <div className="text-xs text-slate-500">
-                      <span className="font-semibold">Driver:</span> {activeOrder.driverName} ({activeOrder.driverPhone})
-                    </div>
-                    <button
-                      onClick={() => notify(`Calling ${activeOrder.driverPhone}...`)}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all"
-                    >
-                      📞 Call Driver
-                    </button>
-                  </div>
-                </div>
+        {/* Content */}
+        <div className="px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+          {/* Search Bar */}
+          <div className="space-y-4">
+            <div className="relative">
+              <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search shops, products, categories..."
+                className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:border-transparent"
+              />
+            </div>
+            {/* Recent Searches */}
+            {recentSearches.length > 0 && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs text-slate-500">Recent:</span>
+                {recentSearches.map((search) => (
+                  <button
+                    key={search}
+                    className="text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-emerald-100 dark:hover:bg-emerald-900 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                  >
+                    {search}
+                  </button>
+                ))}
               </div>
             )}
+          </div>
 
-            {/* Quick Actions */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <button
-                onClick={() => notify('Opening browse page...')}
-                className="p-6 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all text-left group"
-              >
-                <div className="text-3xl mb-3 group-hover:scale-110 transition-transform">🍽️</div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Browse Restaurants</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Find your favorite food</p>
-              </button>
+          {/* Active Order Card */}
+          {activeOrder && (
+            <Link href="/dashboard/customer/tracking">
+              <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-shadow cursor-pointer group">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-2 flex-1">
+                    <p className="text-sm font-semibold opacity-90">Active Order</p>
+                    <h3 className="text-lg font-bold">{activeOrder.vendor}</h3>
+                    <p className="text-sm opacity-90">{activeOrder.items}</p>
+                    <div className="flex items-center gap-2 pt-2">
+                      <span className={`inline-block px-2 py-1 rounded-full text-xs font-bold bg-white/20`}>
+                        {getStatusText(activeOrder.status)}
+                      </span>
+                      <span className="text-sm font-semibold">⏱️ {activeOrder.estimatedTime} min</span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-3xl font-bold">🚗</p>
+                    <p className="text-sm mt-2 opacity-90">Tap to track</p>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          )}
 
-              <button
-                onClick={() => notify('Opening cart...')}
-                className="p-6 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all text-left group"
-              >
-                <div className="text-3xl mb-3 group-hover:scale-110 transition-transform">🛒</div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">My Cart</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">2 items · ETB 1,250</p>
-              </button>
-
-              <button
-                onClick={() => notify('Opening addresses...')}
-                className="p-6 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all text-left group"
-              >
-                <div className="text-3xl mb-3 group-hover:scale-110 transition-transform">📍</div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Saved Addresses</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Manage delivery locations</p>
-              </button>
-
-              <button
-                onClick={() => notify('Opening history...')}
-                className="p-6 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all text-left group"
-              >
-                <div className="text-3xl mb-3 group-hover:scale-110 transition-transform">📋</div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Order History</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">View past orders</p>
-              </button>
+          {/* Banners/Promotions */}
+          <div className="space-y-3">
+            <div className="bg-gradient-to-r from-rose-500 to-pink-500 rounded-2xl p-6 text-white overflow-hidden relative h-40 flex items-end">
+              <div className="absolute inset-0 opacity-10">
+                <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-white blur-3xl" />
+              </div>
+              <div className="relative z-10">
+                <p className="text-sm font-semibold">🎉 Limited Time</p>
+                <h2 className="text-2xl font-bold mb-2">50% Off Your First Order</h2>
+                <button className="px-4 py-2 bg-white text-rose-600 font-bold rounded-lg hover:bg-opacity-90 transition-all">
+                  Claim Now
+                </button>
+              </div>
             </div>
-          </>
-        )}
+          </div>
+
+          {/* Categories */}
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Categories</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {categories.map((cat) => (
+                <button
+                  key={cat.name}
+                  className={`p-4 rounded-2xl bg-gradient-to-br ${cat.color} text-white font-bold text-center hover:scale-105 transition-transform shadow-md hover:shadow-lg`}
+                >
+                  <p className="text-3xl mb-1">{cat.icon}</p>
+                  <p className="text-sm">{cat.name}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Nearby Shops */}
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Nearby Shops</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {nearbyShops.map((shop) => (
+                <Link key={shop.id} href={`/dashboard/customer/browse/${shop.id}`}>
+                  <div className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all group cursor-pointer border border-slate-200 dark:border-slate-700">
+                    <div className="relative h-40 bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform overflow-hidden">
+                      {shop.image}
+                      {shop.offer && (
+                        <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-lg text-xs font-bold">
+                          {shop.offer}
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-4 space-y-3">
+                      <div>
+                        <h3 className="font-bold text-slate-900 dark:text-white text-lg">{shop.name}</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">{shop.category}</p>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-yellow-400">⭐</span>
+                          <span className="font-bold text-slate-900 dark:text-white">{shop.rating}</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">({Math.floor(Math.random() * 100 + 20)} reviews)</span>
+                        </div>
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            toggleFavorite(shop.id);
+                          }}
+                          className={`text-xl transition-transform hover:scale-125 ${favorites.includes(shop.id) ? '❤️' : '🤍'}`}
+                        >
+                          {favorites.includes(shop.id) ? '❤️' : '🤍'}
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-700">
+                        <span>📦 {shop.deliveryTime} min</span>
+                        <span>💵 ETB {shop.deliveryFee}</span>
+                        <span>{shop.isOpen ? '✅ Open' : '❌ Closed'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Popular Products */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Popular Right Now</h2>
+              <Link href="/dashboard/customer/browse" className="text-emerald-600 dark:text-emerald-400 font-semibold text-sm hover:underline">
+                View All →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <div key={i} className="bg-white dark:bg-slate-800 rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all border border-slate-200 dark:border-slate-700 cursor-pointer group">
+                  <div className="h-32 bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">
+                    🍽️
+                  </div>
+                  <div className="p-3 space-y-2">
+                    <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate">Popular Dish {i}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">From Restaurant Name</p>
+                    <div className="flex items-center justify-between">
+                      <p className="font-bold text-emerald-600 dark:text-emerald-400">ETB {150 + i * 50}</p>
+                      <button className="text-lg">➕</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   );

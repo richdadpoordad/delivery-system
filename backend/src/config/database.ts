@@ -3,15 +3,60 @@ import { env } from './env';
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
+/**
+ * Optimizes the PostgreSQL database URL for Neon serverless & PgBouncer pooling:
+ * - Removes `channel_binding=require` (which causes PgBouncer to drop connections with Closed error)
+ * - Adds `pgbouncer=true` for pooled endpoints (disables prepared statements)
+ * - Sets connection & pool timeouts to handle cold-starts
+ * - Sets connection_limit to prevent stale idle sockets
+ */
+function getOptimizedDatabaseUrl(rawUrl: string): string {
+  try {
+    const url = new URL(rawUrl);
+
+    // Remove incompatible channel_binding for Neon connection poolers
+    url.searchParams.delete('channel_binding');
+
+    // Ensure sslmode=require
+    if (!url.searchParams.has('sslmode')) {
+      url.searchParams.set('sslmode', 'require');
+    }
+
+    // If using Neon pooler, add pgbouncer=true to disable prepared statements that cause connection drops
+    if (url.hostname.includes('-pooler')) {
+      url.searchParams.set('pgbouncer', 'true');
+    }
+
+    // Connection pool timeouts for serverless Neon compute
+    if (!url.searchParams.has('connect_timeout')) {
+      url.searchParams.set('connect_timeout', '30');
+    }
+    if (!url.searchParams.has('pool_timeout')) {
+      url.searchParams.set('pool_timeout', '30');
+    }
+    // Limit idle socket count to prevent PgBouncer from dropping stale sockets
+    if (!url.searchParams.has('connection_limit')) {
+      url.searchParams.set('connection_limit', '10');
+    }
+
+    return url.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
+const dbUrl = getOptimizedDatabaseUrl(env.DATABASE_URL);
+
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
     log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
     datasources: {
       db: {
-        url: env.DATABASE_URL,
+        url: dbUrl,
       },
     },
+    errorFormat: 'minimal',
   });
 
 if (env.NODE_ENV !== 'production') {

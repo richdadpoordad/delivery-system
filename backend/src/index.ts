@@ -9,36 +9,61 @@ import { connectDB } from './config/database';
 import { connectRedis } from './config/redis';
 import { errorHandler } from './middlewares/errorHandler';
 import { apiLimiter } from './middlewares/rateLimiter';
+import { logger, createRequestLogger } from './utils/logger';
+import { setupQueues } from './queues';
 
 // Route modules
 import authRoutes from './modules/auth/auth.routes';
 import productRoutes from './modules/catalog/product.routes';
+import cartRoutes from './modules/cart/cart.routes';
+import dispatchRoutes from './modules/dispatch/dispatch.routes';
 
 const app = express();
 
 // ── Security & logging ───────────────────────────────────────────────────────
 app.use(helmet());
+app.use(createRequestLogger());
 
-const configuredOrigins = env.FRONTEND_URL
-  ? env.FRONTEND_URL.split(',').map((u) => u.trim().replace(/\/$/, ''))
-  : ['http://localhost:3000'];
+// ── CORS Configuration (Security Fix: Only allow configured origins) ─────
+const allowedOrigins = [
+  'http://localhost:3001', // Development frontend only
+  'http://localhost:3000',
+  process.env.FRONTEND_URL,
+].filter(Boolean) as string[];
+
+// In production, explicitly configure allowed URLs
+if (process.env.NODE_ENV === 'production') {
+  if (process.env.FRONTEND_URL) {
+    allowedOrigins.length = 0; // Clear defaults in production
+    allowedOrigins.push(
+      process.env.FRONTEND_URL,
+      // Add verified production domains only
+      'https://berry-delivery.vercel.app',
+      'https://api.berrydelivery.com',
+      'https://www.berrydelivery.com'
+    );
+  }
+}
 
 app.use(
   cors({
     origin: (origin, callback) => {
+      // Allow requests without origin (like mobile apps, Postman)
       if (!origin) return callback(null, true);
-      const cleanOrigin = origin.replace(/\/$/, '');
-      if (
-        configuredOrigins.includes(cleanOrigin) ||
-        cleanOrigin.endsWith('.vercel.app') ||
-        cleanOrigin.includes('localhost') ||
-        env.NODE_ENV !== 'production'
-      ) {
+
+      // Security fix: Exact match only, no wildcards
+      if (allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(null, false);
+
+      // Log rejected CORS attempts
+      console.warn(`[CORS] Rejected origin: ${origin}`);
+      return callback(new Error('CORS policy violation'), false);
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 3600, // Preflight cache 1 hour
   })
 );
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
@@ -53,6 +78,8 @@ app.use('/api', apiLimiter);
 // ── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/cart', cartRoutes);
+app.use('/api/dispatch', dispatchRoutes);
 
 // Order & Payment routes – import dynamically to keep file small
 import('./modules/order/order.controller').then(async () => {
@@ -85,7 +112,25 @@ import('./modules/payment/webhook.controller').then(async () => {
   app.use('/api/payments', paymentRouter);
 });
 
-// ── Health check ─────────────────────────────────────────────────────────────
+// ── Root info & Health check ─────────────────────────────────────────────────
+app.get('/', (_req, res) => {
+  res.json({
+    name: 'Berry Delivery Backend API',
+    status: 'online',
+    message: 'Delivery System Melese backend service is operational.',
+    endpoints: {
+      health: '/health',
+      auth: '/api/auth',
+      products: '/api/products',
+      orders: '/api/orders',
+      cart: '/api/cart',
+      dispatch: '/api/dispatch',
+      payments: '/api/payments',
+    },
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 
 // ── Error handler (must be last) ─────────────────────────────────────────────
@@ -94,13 +139,22 @@ app.use(errorHandler);
 // ── Start ─────────────────────────────────────────────────────────────────────
 async function bootstrap(): Promise<void> {
   await connectDB();
-  await connectRedis();
+  try {
+    await connectRedis();
+  } catch (err: any) {
+    logger.warn(`Redis connection skipped: ${err.message}`);
+  }
+  try {
+    await setupQueues();
+  } catch (err: any) {
+    logger.warn(`Queue setup skipped: ${err.message}`);
+  }
   app.listen(env.PORT, () => {
-    console.log(`🚀 Berry Delivery API running on http://localhost:${env.PORT}`);
+    logger.info(`🚀 Berry Delivery API running on http://localhost:${env.PORT}`);
   });
 }
 
 bootstrap().catch((err) => {
-  console.error('Failed to start server:', err);
+  logger.error('Failed to start server:', err);
   process.exit(1);
 });

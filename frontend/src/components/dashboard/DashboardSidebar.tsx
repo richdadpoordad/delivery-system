@@ -7,7 +7,10 @@ import { usePathname } from 'next/navigation';
 interface SidebarItem {
   label: string;
   icon: string;
-  href: string;
+  href?: string;
+  id?: string;
+  active?: boolean;
+  onClick?: () => void;
   badge?: number | string;
   badgeColor?: string;
 }
@@ -17,10 +20,9 @@ interface DashboardSidebarProps {
   items: SidebarItem[];
   userName?: string;
   userEmail?: string;
-  onLogout?: () => void;
 }
 
-export default function DashboardSidebar({ role, items, userName, userEmail, onLogout }: DashboardSidebarProps) {
+export default function DashboardSidebar({ role, items, userName, userEmail }: DashboardSidebarProps) {
   const pathname = usePathname();
 
   const roleColors = {
@@ -71,20 +73,12 @@ export default function DashboardSidebar({ role, items, userName, userEmail, onL
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-        {items.map((item) => {
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                isActive
-                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg ring-2 ring-emerald-500/30'
-                  : 'text-white/70 hover:bg-white/5 hover:text-white hover:shadow-md'
-              }`}
-            >
+        {items.map((item, idx) => {
+          const isActive = item.active !== undefined ? item.active : (item.href ? pathname === item.href : false);
+          const content = (
+            <>
               <span className="text-lg">{item.icon}</span>
-              <span className="flex-1 text-sm font-medium">{item.label}</span>
+              <span className="flex-1 text-sm font-medium text-left">{item.label}</span>
               {item.badge && (
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
@@ -94,21 +88,39 @@ export default function DashboardSidebar({ role, items, userName, userEmail, onL
                   {item.badge}
                 </span>
               )}
+            </>
+          );
+
+          const className = `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+            isActive
+              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg ring-2 ring-emerald-500/30'
+              : 'text-white/70 hover:bg-white/5 hover:text-white hover:shadow-md'
+          }`;
+
+          if (item.onClick) {
+            return (
+              <button
+                key={item.id || item.label || idx}
+                type="button"
+                onClick={item.onClick}
+                className={className}
+              >
+                {content}
+              </button>
+            );
+          }
+
+          return (
+            <Link
+              key={item.href || item.label || idx}
+              href={item.href || '#'}
+              className={className}
+            >
+              {content}
             </Link>
           );
         })}
       </nav>
-
-      {/* Logout */}
-      <div className="p-4 border-t border-white/10">
-        <button
-          onClick={onLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-rose-500/20 hover:text-rose-400 transition-all border border-transparent hover:border-rose-500/30"
-        >
-          <span className="text-lg">🚪</span>
-          <span className="text-sm font-medium">Sign Out</span>
-        </button>
-      </div>
     </aside>
   );
 }

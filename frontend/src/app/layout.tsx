@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider }  from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { LoadingProvider } from '@/context/LoadingContext';
+import GlobalLoader from '@/components/ui/GlobalLoader';
+import CookieCleaner from '@/components/CookieCleaner';
 
 export const metadata: Metadata = {
   title: {
@@ -32,7 +35,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ThemeProvider>
           <AuthProvider>
-            {children}
+            <LoadingProvider>
+              <CookieCleaner />
+              <GlobalLoader />
+              {children}
+            </LoadingProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

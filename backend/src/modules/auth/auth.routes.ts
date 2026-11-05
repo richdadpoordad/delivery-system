@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { authLimiter } from '../../middlewares/rateLimiter';
-import { authenticate, authorize } from '../../middlewares/authenticate';
+import { authenticate, authorize, optionalAuthenticate } from '../../middlewares/authenticate';
 import { Role } from '../../types/enums';
 import * as AuthController from './auth.controller';
 
@@ -26,12 +26,16 @@ const registerSchema = z.object({
   fullName: z.string().min(2).max(100).optional(),
   name: z.string().min(2).max(100).optional(),
   email: z.string().email(),
-  phone: z.string().min(7).max(20),
+  phone: z.string().optional(),
   password: z.string().min(8).max(100),
-  role: z.enum(['CUSTOMER', 'COURIER', 'DISPATCHER', 'ADMIN', 'customer', 'courier', 'pending', 'PENDING']).optional(),
+  role: z.enum(['CUSTOMER', 'COURIER', 'DISPATCHER', 'ADMIN', 'DRIVER', 'VENDOR', 'customer', 'courier', 'driver', 'vendor', 'pending', 'PENDING']).optional(),
 }).refine((data) => data.fullName || data.name, {
   message: 'Name is required (provide fullName or name)',
   path: ['fullName'],
+});
+
+const resendRegistrationOtpSchema = z.object({
+  email: z.string().email(),
 });
 
 const loginSchema = z.object({
@@ -84,11 +88,17 @@ router.post('/register', authLimiter, validate(registerSchema), AuthController.r
 // POST /api/auth/verify-registration (Verify OTP code, assign role, and issue session tokens)
 router.post('/verify-registration', authLimiter, AuthController.verifyRegistration);
 
+// POST /api/auth/resend-registration-otp (Resend registration email OTP)
+router.post('/resend-registration-otp', authLimiter, validate(resendRegistrationOtpSchema), AuthController.resendRegistrationOtp);
+
 // POST /api/auth/login (Email/phone + password verification with JWT)
 router.post('/login', authLimiter, validate(loginSchema), AuthController.login);
 
-// POST /api/auth/select-role (Activate role after registration: Customer or Courier)
-router.post('/select-role', validate(selectRoleSchema), AuthController.selectRole);
+// POST /api/auth/select-role (Activate role after registration: Customer, Driver, Courier, or Vendor)
+router.post('/select-role', optionalAuthenticate, validate(selectRoleSchema), AuthController.selectRole);
+
+// POST /api/auth/complete-profile (Fill in role-specific profile information after role selection)
+router.post('/complete-profile', optionalAuthenticate, AuthController.completeProfile);
 
 // POST /api/auth/forgot-password (Generate & email 6-digit OTP code)
 router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), AuthController.forgotPassword);

@@ -28,19 +28,21 @@ export async function GET(request: NextRequest) {
 
     /* Store tokens */
     const response = NextResponse.redirect(new URL('/select-role', request.url));
-    response.cookies.set('accessToken', data.data.accessToken, {
+    response.cookies.set('access_token', data.data.accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7,
     });
 
     if (data.data.refreshToken) {
-      response.cookies.set('refreshToken', data.data.refreshToken, {
+      response.cookies.set('refresh_token', data.data.refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 30, // 30 days
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30,
       });
     }
 

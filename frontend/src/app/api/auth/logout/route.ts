@@ -16,9 +16,19 @@ export async function POST(req: NextRequest) {
       response.headers.append('Set-Cookie', cookie);
     }
 
-    // Also clear the frontend cookie as a fallback
+    // Also clear the frontend cookies as a fallback
     response.cookies.set({
-      name: 'auth_token',
+      name: 'access_token',
+      value: '',
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 0,
+      expires: new Date(0),
+    });
+    response.cookies.set({
+      name: 'refresh_token',
       value: '',
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

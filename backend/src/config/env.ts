@@ -1,12 +1,16 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-// ── Multi-path .env resolution ────────────────────────────────────────────────
-// Loads from backend/.env or root ../.env regardless of current working directory
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
-dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+// ── Unified Root .env Resolution ──────────────────────────────────────────────
+// The single source of truth for the entire project is the root .env file.
+const projectRootEnv = path.resolve(__dirname, '../../../.env');
+const cwdRootEnv = path.resolve(process.cwd(), '../.env');
+const cwdEnv = path.resolve(process.cwd(), '.env');
+
+// Load project root .env
+dotenv.config({ path: projectRootEnv });
+dotenv.config({ path: cwdRootEnv, override: true });
+dotenv.config({ path: cwdEnv, override: true });
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -43,13 +47,27 @@ export const env = {
   ),
   REFRESH_TOKEN_EXPIRES_IN: process.env.REFRESH_TOKEN_EXPIRES_IN ?? '30d',
 
+  // Twilio SMS (optional - for international SMS)
   TWILIO_ACCOUNT_SID: process.env.TWILIO_ACCOUNT_SID ?? '',
   TWILIO_AUTH_TOKEN: process.env.TWILIO_AUTH_TOKEN ?? '',
   TWILIO_PHONE_NUMBER: process.env.TWILIO_PHONE_NUMBER ?? '',
+
+  // Geez SMS (Ethio Telecom - for Ethiopian local SMS)
+  GEEZ_SMS_TOKEN: process.env.GEEZ_SMS_TOKEN ?? '',
+  GEEZ_SMS_SENDER_ID: process.env.GEEZ_SMS_SENDER_ID ?? 'AgriMarket',
+  ETHIO_TELECOM_SMS_API_KEY: process.env.ETHIO_TELECOM_SMS_API_KEY ?? '',
+
   OTP_EXPIRES_IN_SECONDS: parseInt(process.env.OTP_EXPIRES_IN_SECONDS ?? '300', 10),
 
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? '',
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ?? '',
+
+  // Email Configuration (support both EMAIL_* and BREVO_* variables)
+  EMAIL_HOST: process.env.EMAIL_HOST ?? process.env.BREVO_SMTP_SERVER ?? '',
+  EMAIL_PORT: process.env.EMAIL_PORT ?? process.env.BREVO_SMTP_PORT ?? '587',
+  EMAIL_USER: process.env.EMAIL_USER ?? process.env.BREVO_USER ?? '',
+  EMAIL_PASSWORD: process.env.EMAIL_PASSWORD ?? process.env.BREVO_SMTP_KEY ?? '',
+  EMAIL_FROM: process.env.EMAIL_FROM ?? process.env.BREVO_SENDER_NAME ?? 'Berry Delivery <noreply@berrydelivery.com>',
 
   CHAPA_SECRET_KEY: process.env.CHAPA_SECRET_KEY ?? '',
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY ?? '',

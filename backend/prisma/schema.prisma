@@ -17,6 +17,16 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+// Seed script for database initialization
+model Seed {
+  id      String  @id @default(cuid())
+  name    String
+  appliedAt DateTime @default(now())
+
+  @@unique([name])
+  @@map("_seed")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // ENUMS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -163,7 +173,7 @@ model User {
   name             String?      // legacy alias
   email            String?      @unique
   passwordHash     String?      @map("password_hash")
-  role             Role         @default(BUYER)
+  role             Role         @default(PENDING)
   language         Language     @default(ENGLISH)
   status           UserStatus   @default(UNVERIFIED)
   profilePhotoUrl  String?      @map("profile_photo_url")
@@ -503,6 +513,8 @@ model Product {
   isFeatured   Boolean   @default(false)
   orderCount   Int       @default(0)
   sortOrder    Int       @default(0)
+  stock        Int       @default(0)  // Inventory count (0 = unlimited)
+  reservedStock Int      @default(0)  // Stock reserved in pending orders
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -601,12 +613,29 @@ model Order {
   review          Review?
   promoUsage      PromoUsage?
   supportTickets  SupportTicket[]
+  statusHistory   OrderStatusHistory[]
 
   @@index([customerId, status])
   @@index([vendorId, status])
   @@index([driverId, status])
   @@index([status, placedAt])
   @@map("orders")
+}
+
+/// Order status change history for audit trail
+model OrderStatusHistory {
+  id         String   @id @default(uuid())
+  orderId    String
+  fromStatus OrderStatus
+  toStatus   OrderStatus
+  reason     String?
+  changedBy  String?  // userId
+  changedAt  DateTime @default(now())
+
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, changedAt])
+  @@map("order_status_history")
 }
 
 /// Immutable snapshot of a product at time of order (price/name can change).
@@ -911,6 +940,23 @@ model TicketMessage {
 
   @@index([ticketId, createdAt])
   @@map("ticket_messages")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// OUTBOX PATTERN (Reliable Event Publishing)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Outbox pattern for reliable event publishing
+model OutboxEvent {
+  id        String   @id @default(uuid())
+  eventType String   // ORDER_CREATED, PAYMENT_COMPLETED, etc.
+  payload   Json
+  status    String   @default("PENDING") // PENDING, PROCESSED, FAILED
+  processedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@map("outbox_events")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

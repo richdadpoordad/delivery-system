@@ -101,6 +101,7 @@ export default function ForgotPasswordPage() {
   const [step,        setStep]        = useState<Step>('email');
   const [email,       setEmail]       = useState('');
   const [otp,         setOtp]         = useState(['', '', '', '', '', '']);
+  const [resetToken,  setResetToken]  = useState('');
   const [newPwd,      setNewPwd]      = useState('');
   const [confirmPwd,  setConfirmPwd]  = useState('');
   const [showNew,     setShowNew]     = useState(false);
@@ -140,20 +141,41 @@ export default function ForgotPasswordPage() {
       return setError('Please enter a valid email address.');
     setLoading(true);
     try {
-      /* In production: POST /api/auth/forgot-password */
-      await new Promise(r => setTimeout(r, 1200));
+      const res = await fetch(`${API}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Could not send reset code. Please try again.');
+      }
       setStep('otp');
-    } catch {
-      setError('Could not send reset code. Please try again.');
+    } catch (err: any) {
+      setError(err.message || 'Could not send reset code. Please try again.');
     } finally { setLoading(false); }
   }
 
   /* ── Resend code ── */
   async function resendCode() {
     setError(''); setResent(false); setLoading(true);
-    await new Promise(r => setTimeout(r, 900));
-    setLoading(false); setResent(true);
-    setTimeout(() => setResent(false), 4000);
+    try {
+      const res = await fetch(`${API}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Failed to resend code.');
+      }
+      setResent(true);
+      setTimeout(() => setResent(false), 4000);
+    } catch (err: any) {
+      setError(err.message || 'Failed to resend code.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   /* ── Step 2: verify OTP ── */
@@ -163,11 +185,22 @@ export default function ForgotPasswordPage() {
     if (code.length < 6) return setError('Please enter all 6 digits.');
     setLoading(true);
     try {
-      /* In production: POST /api/auth/verify-reset-otp */
-      await new Promise(r => setTimeout(r, 1000));
+      const res = await fetch(`${API}/api/auth/verify-reset-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), otp: code }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Invalid or expired code. Please try again.');
+      }
+      if (!data.resetToken) {
+        throw new Error('Verification succeeded but reset token was not received.');
+      }
+      setResetToken(data.resetToken);
       setStep('reset');
-    } catch {
-      setError('Invalid or expired code. Please try again.');
+    } catch (err: any) {
+      setError(err.message || 'Invalid or expired code. Please try again.');
       setOtp(['', '', '', '', '', '']);
       otpRefs[0].current?.focus();
     } finally { setLoading(false); }
@@ -178,13 +211,25 @@ export default function ForgotPasswordPage() {
     e.preventDefault(); setError('');
     if (strength.score < 3) return setError('Please choose a stronger password.');
     if (newPwd !== confirmPwd) return setError('Passwords do not match.');
+    if (!resetToken) return setError('Password reset session expired. Please request a new code.');
     setLoading(true);
     try {
-      /* In production: POST /api/auth/reset-password */
-      await new Promise(r => setTimeout(r, 1200));
+      const res = await fetch(`${API}/api/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          resetToken,
+          newPassword: newPwd,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Could not reset password. Please try again.');
+      }
       setStep('done');
-    } catch {
-      setError('Could not reset password. Please try again.');
+    } catch (err: any) {
+      setError(err.message || 'Could not reset password. Please try again.');
     } finally { setLoading(false); }
   }
 
@@ -310,7 +355,8 @@ export default function ForgotPasswordPage() {
                     </h1>
                     <p className="text-gray-500 dark:text-gray-400 text-sm max-w-xs mx-auto">
                       We sent a 6-digit code to{' '}
-                      <span className="font-semibold text-gray-900 dark:text-white">{email}</span>
+                      <span className="font-semibold text-gray-900 dark:text-white">{email}</span> from{' '}
+                      <strong className="text-emerald-600 dark:text-emerald-400">Delivery System Melese</strong>.
                     </p>
                   </div>
 
@@ -428,24 +474,6 @@ export default function ForgotPasswordPage() {
                         <div className="flex justify-between">
                           <span className={`text-xs font-semibold ${strength.text}`}>{strength.label}</span>
                           <span className="text-xs text-gray-400">{strength.score}/5</span>
-                        </div>
-                        <div className="grid grid-cols-1 gap-1.5">
-                          {strength.checks.map(c => (
-                            <div key={c.label} className="flex items-center gap-2">
-                              {c.passed ? (
-                                <svg className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7"/>
-                                </svg>
-                              ) : (
-                                <svg className="w-3.5 h-3.5 text-gray-300 dark:text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <circle cx="12" cy="12" r="8" strokeWidth={1.5}/>
-                                </svg>
-                              )}
-                              <span className={`text-xs transition-colors ${c.passed ? 'text-gray-700 dark:text-gray-300' : 'text-gray-400 dark:text-gray-600'}`}>
-                                {c.label}
-                              </span>
-                            </div>
-                          ))}
                         </div>
                       </div>
                     )}

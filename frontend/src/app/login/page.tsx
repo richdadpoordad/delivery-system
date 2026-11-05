@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { dashboardPath } from '@/lib/dashboard-path';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
@@ -68,21 +69,26 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      const res  = await fetch(`${API}/api/auth/login`, {
+      const res  = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password }),
+        credentials: 'include',
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Invalid email or password.');
 
-      if (data.data?.accessToken) {
-        localStorage.setItem('accessToken',  data.data.accessToken);
-        localStorage.setItem('refreshToken', data.data.refreshToken ?? '');
+      const user = data.user || data.data?.user;
+      
+      // SECURITY: Don't store tokens in localStorage
+      // Tokens are in httpOnly cookies which are more secure
+      // Just store user info in sessionStorage if needed for quick access
+      if (user) {
+        sessionStorage.setItem('user', JSON.stringify(user));
       }
-      if (data.data?.user) localStorage.setItem('user', JSON.stringify(data.data.user));
 
-      window.location.href = '/';
+      const userRole = user?.role || 'customer';
+      window.location.href = dashboardPath(userRole);
     } catch (err: any) {
       setError(err.message || 'Login failed. Please check your credentials.');
     } finally {

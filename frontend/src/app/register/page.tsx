@@ -70,7 +70,6 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [gLoading, setGLoading] = useState(false);
   const [error,   setError]   = useState('');
-  const [done,    setDone]    = useState(false);
 
   const strength = getStrength(form.password);
 
@@ -116,10 +115,10 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      /* Wire to backend — register with email OTP flow */
-      const res  = await fetch(`${API}/api/auth/register`, {
+      const res  = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           fullName: form.fullName,
           email: form.email,
@@ -130,49 +129,33 @@ export default function RegisterPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Registration failed. Please try again.');
 
-      // Store preview OTP for development
+      // SECURITY FIX: Don't store tokens in localStorage
+      // Backend sets httpOnly cookies which are more secure
+      // Tokens will be automatically sent with requests via cookies
+      
+      // For development: Show OTP in a secure way (but not in localStorage)
+      // In production, OTP is sent to user's email
       if (data.previewOtp) {
-        localStorage.setItem('dev_preview_otp', data.previewOtp);
+        console.log('[DEV] OTP:', data.previewOtp);
+        // Store ONLY in sessionStorage (cleared when tab closes) and for dev purposes only
+        if (process.env.NODE_ENV === 'development') {
+          sessionStorage.setItem('dev_preview_otp', data.previewOtp);
+        }
       }
 
-      // Store tokens if returned
-      if (data.accessToken) {
-        localStorage.setItem('access_token', data.accessToken);
-      }
-      if (data.refreshToken) {
-        localStorage.setItem('refresh_token', data.refreshToken);
-      }
-
-      // Store registration data for verification step
-      localStorage.setItem('reg_pending', JSON.stringify({
+      // Store registration data for verification step (non-sensitive)
+      sessionStorage.setItem('reg_pending', JSON.stringify({
         email: form.email,
         fullName: form.fullName,
       }));
 
       // Redirect to email verification page
-      window.location.href = `/verify-email?email=${encodeURIComponent(form.email)}${data.previewOtp ? `&previewOtp=${data.previewOtp}` : ''}`;
+      window.location.href = `/verify-email?email=${encodeURIComponent(form.email)}`;
     } catch (err: any) {
       setError(err.message || 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
-  }
-
-  /* ── Success / Redirecting ── */
-  if (done) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black px-4">
-        <div className="text-center space-y-6 max-w-sm">
-          <div className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-4xl mx-auto animate-spin">📧</div>
-          <h1 className="font-sans font-bold text-2xl text-gray-900 dark:text-white">
-            Creating your account...
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">
-            Please wait while we redirect you to email verification.
-          </p>
-        </div>
-      </div>
-    );
   }
 
   /* ── Layout ── */
@@ -257,11 +240,17 @@ export default function RegisterPage() {
           <div className="w-full max-w-[440px] bg-white dark:bg-slate-800 rounded-[2.5rem] shadow-2xl shadow-slate-900/20 p-10 border border-slate-100 dark:border-slate-700">
 
             <div className="mb-8 text-center">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-200 dark:border-emerald-800 mb-4">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                  Step 1 of 4 · Registration
+                </span>
+              </div>
               <h1 className="font-sans font-bold text-3xl text-slate-900 dark:text-white tracking-tight mb-2">
                 Create Account 🎉
               </h1>
               <p className="text-base text-slate-600 dark:text-slate-400">
-                Join Berry Delivery and start ordering your favorite food
+                Join Berry Delivery. Complete your basic info first.
               </p>
             </div>
 
@@ -388,11 +377,14 @@ export default function RegisterPage() {
 
               {/* Error */}
               {error && (
-                <div className="flex items-center gap-3 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl text-sm font-medium">
-                  <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <div className="flex items-start gap-3 bg-red-50 dark:bg-red-950/40 border-2 border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-4 rounded-xl text-sm font-medium shadow-lg shadow-red-200/50 dark:shadow-red-950/50">
+                  <svg className="w-6 h-6 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                   </svg>
-                  {error}
+                  <div className="flex-1">
+                    <p className="font-bold mb-1">Error</p>
+                    <p>{error}</p>
+                  </div>
                 </div>
               )}
 
@@ -407,7 +399,7 @@ export default function RegisterPage() {
                     </svg>
                     Creating account…
                   </span>
-                ) : 'Create Account →'}
+                ) : 'Create Account & Continue →'}
               </button>
             </form>
 
@@ -434,8 +426,27 @@ export default function RegisterPage() {
               <span>Google</span>
             </button>
 
+            {/* Progress Indicator */}
+            <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-bold text-slate-700 dark:text-slate-300">Your Journey</span>
+                  <span className="text-slate-500 dark:text-slate-500">Step 1/4</span>
+                </div>
+                <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                  <div className="bg-emerald-500 h-full w-1/4 rounded-full transition-all duration-300"></div>
+                </div>
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                  <span>Registration</span>
+                  <span>Email Verify</span>
+                  <span>Select Role</span>
+                  <span>Dashboard</span>
+                </div>
+              </div>
+            </div>
+
             {/* Footer link */}
-            <p className="mt-8 text-center text-base text-slate-600 dark:text-slate-400">
+            <p className="mt-6 text-center text-base text-slate-600 dark:text-slate-400">
               Already have an account?{' '}
               <Link href="/login" className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline underline-offset-2 transition-colors">
                 Log in →

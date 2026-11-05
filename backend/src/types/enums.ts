@@ -5,24 +5,29 @@
  */
 
 export enum Role {
-  PENDING    = 'PENDING',
-  CUSTOMER   = 'CUSTOMER',
-  COURIER    = 'COURIER',
-  DISPATCHER = 'DISPATCHER',
-  ADMIN      = 'ADMIN',
-  DRIVER     = 'DRIVER',
-  VENDOR     = 'VENDOR',
+  FARMER        = 'FARMER',
+  BUYER         = 'BUYER',
+  DELIVERY_WORKER = 'DELIVERY_WORKER',
+  ADMINISTRATOR = 'ADMINISTRATOR',
+  // Backward compatibility aliases
+  CUSTOMER      = 'BUYER',      // Maps to BUYER
+  COURIER       = 'DELIVERY_WORKER', // Maps to DELIVERY_WORKER
+  DISPATCHER    = 'ADMINISTRATOR',   // Maps to ADMINISTRATOR
+  ADMIN         = 'ADMINISTRATOR',   // Maps to ADMINISTRATOR
+  DRIVER        = 'DELIVERY_WORKER', // Maps to DELIVERY_WORKER
+  VENDOR        = 'BUYER',       // Maps to BUYER (for now, vendors are buyers)
+  PENDING       = 'PENDING',
 }
 
 export enum OrderStatus {
-  PENDING          = 'PENDING',
-  CONFIRMED        = 'CONFIRMED',
-  PREPARING        = 'PREPARING',
-  READY_FOR_PICKUP = 'READY_FOR_PICKUP',
-  OUT_FOR_DELIVERY = 'OUT_FOR_DELIVERY',
-  DELIVERED        = 'DELIVERED',
-  CANCELLED        = 'CANCELLED',
-  REFUNDED         = 'REFUNDED',
+  PENDING           = 'PENDING',
+  CONFIRMED         = 'CONFIRMED',
+  PREPARING         = 'PREPARING',
+  READY_FOR_PICKUP  = 'READY_FOR_PICKUP',
+  OUT_FOR_DELIVERY  = 'OUT_FOR_DELIVERY',
+  DELIVERED         = 'DELIVERED',
+  CANCELLED         = 'CANCELLED',
+  REFUNDED          = 'REFUNDED',
 }
 
 export enum PaymentStatus {
@@ -35,7 +40,9 @@ export enum PaymentStatus {
 
 export enum PaymentMethod {
   TELEBIRR         = 'TELEBIRR',
-  CBE              = 'CBE',
+  CBE_BIRR         = 'CBE_BIRR',
   CHAPA            = 'CHAPA',
   CASH_ON_DELIVERY = 'CASH_ON_DELIVERY',
+  // Backward compatibility
+  CBE              = 'CBE_BIRR',
 }

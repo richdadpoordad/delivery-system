@@ -7,6 +7,7 @@ export async function GET(req: NextRequest) {
       path: '/api/auth/me',
       method: 'GET',
       cookie: req.headers.get('cookie'),
+      authorization: req.headers.get('authorization'),
     });
 
     const user = data.user || data.data;
@@ -27,6 +28,43 @@ export async function GET(req: NextRequest) {
     console.error('[Me API Proxy Error]:', error);
     return NextResponse.json(
       { success: false, message: 'Failed to retrieve current user.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { status, data, setCookies } = await proxyToBackend({
+      path: '/api/auth/profile',
+      method: 'PATCH',
+      body,
+      cookie: req.headers.get('cookie'),
+      authorization: req.headers.get('authorization'),
+    });
+
+    const user = data.data?.user || data.user;
+
+    const responsePayload = {
+      success: data.success || true,
+      message: data.message || 'Profile updated successfully',
+      data: {
+        user: user || data.user,
+      },
+    };
+
+    const response = NextResponse.json(responsePayload, { status });
+
+    for (const cookie of setCookies) {
+      response.headers.append('Set-Cookie', cookie);
+    }
+
+    return response;
+  } catch (error: any) {
+    console.error('[Profile Update Proxy Error]:', error);
+    return NextResponse.json(
+      { success: false, message: 'Failed to update profile. Please try again.' },
       { status: 500 }
     );
   }

@@ -21,19 +21,57 @@ declare global {
 }
 
 export function authenticate(req: Request, _res: Response, next: NextFunction): void {
+  // First try Authorization header (for backward compatibility)
   const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith('Bearer ')) {
-    return next(new AppError(401, 'Missing or invalid Authorization header'));
+  if (authHeader?.startsWith('Bearer ')) {
+    const token = authHeader.slice(7);
+    try {
+      const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+      req.user = payload;
+      return next();
+    } catch {
+      // Fall through to cookie check
+    }
   }
 
-  const token = authHeader.slice(7);
+  // Try access_token or auth_token cookie
+  const accessToken = (req.cookies?.access_token || req.cookies?.auth_token) as string;
+  if (!accessToken) {
+    return next(new AppError(401, 'Missing authentication token'));
+  }
+
   try {
-    const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+    const payload = jwt.verify(accessToken, env.JWT_SECRET) as JwtPayload;
     req.user = payload;
     next();
   } catch {
     next(new AppError(401, 'Invalid or expired token'));
   }
+}
+
+export function optionalAuthenticate(req: Request, _res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization;
+  if (authHeader?.startsWith('Bearer ')) {
+    const token = authHeader.slice(7);
+    try {
+      const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+      req.user = payload;
+      return next();
+    } catch {
+      // Fall through
+    }
+  }
+
+  const accessToken = (req.cookies?.access_token || req.cookies?.auth_token) as string;
+  if (accessToken) {
+    try {
+      const payload = jwt.verify(accessToken, env.JWT_SECRET) as JwtPayload;
+      req.user = payload;
+    } catch {
+      // Ignore invalid token in optional auth
+    }
+  }
+  next();
 }
 
 /** Factory – restrict to specific roles */

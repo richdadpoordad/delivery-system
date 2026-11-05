@@ -4,6 +4,8 @@
  * relaying cookies, Bearer Authorization headers, and set-cookie responses.
  */
 
+import { NextResponse } from 'next/server';
+
 const BACKEND_URL = (
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
@@ -33,8 +35,7 @@ export async function proxyToBackend(opts: ProxyOptions) {
 
   if (opts.cookie) {
     headers['Cookie'] = opts.cookie;
-    // Extract auth_token from cookie and pass as Authorization header
-    const match = opts.cookie.match(/auth_token=([^;]+)/);
+    const match = opts.cookie.match(/(?:access_token|auth_token)=([^;]+)/);
     if (match && match[1]) {
       headers['Authorization'] = `Bearer ${decodeURIComponent(match[1])}`;
     }
@@ -76,6 +77,47 @@ export async function proxyToBackend(opts: ProxyOptions) {
       },
       setCookies: [],
     };
+  }
+}
+
+/** Next.js cookie maxAge is seconds. Keep aligned with JWT default (7d). */
+export const SESSION_MAX_AGE_SEC = 7 * 24 * 60 * 60;
+
+export function attachSessionCookies(
+  response: NextResponse,
+  accessToken?: string | null,
+  refreshToken?: string | null,
+) {
+  if (accessToken) {
+    response.cookies.set({
+      name: 'access_token',
+      value: accessToken,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: SESSION_MAX_AGE_SEC,
+    });
+    response.cookies.set({
+      name: 'auth_token',
+      value: accessToken,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: SESSION_MAX_AGE_SEC,
+    });
+  }
+  if (refreshToken) {
+    response.cookies.set({
+      name: 'refresh_token',
+      value: refreshToken,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: SESSION_MAX_AGE_SEC,
+    });
   }
 }
 

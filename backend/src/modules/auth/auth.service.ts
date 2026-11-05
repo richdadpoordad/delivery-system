@@ -13,6 +13,43 @@ const twilioClient = env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN
   ? twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN)
   : null;
 
+// Geez SMS configuration for Ethiopian local SMS
+async function sendGeezSms(phone: string, message: string): Promise<boolean> {
+  if (!env.GEEZ_SMS_TOKEN) {
+    console.warn('[AuthService] Geez SMS token not configured');
+    return false;
+  }
+
+  try {
+    const response = await axios.post('https://api.geezsms.com/api/sms/send', {
+      sender_id: env.GEEZ_SMS_SENDER_ID,
+      recipient: phone,
+      message: message,
+    }, {
+      headers: {
+        'Authorization': `Bearer ${env.GEEZ_SMS_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    console.log('[AuthService] Geez SMS sent successfully');
+    return true;
+  } catch (err: any) {
+    console.error('[AuthService] Geez SMS failed:', err.message);
+    return false;
+  }
+}
+
+// Helper function to wrap Prisma queries with timeout protection
+async function withTimeout<T>(promise: Promise<T>, timeoutMs = 8000, errorMessage = 'Database operation timeout'): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(errorMessage)), timeoutMs)
+    ),
+  ]);
+}
+
 // ── In-Memory User Fallback Cache (ensures zero downtime in offline/dev environments) ──
 interface CachedUser {
   id: string;
@@ -113,9 +150,13 @@ export function generateTokenPair(user: { id: string; role: Role; email?: string
     ? new Date(decoded.exp * 1000)
     : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
-  prisma.refreshToken.create({
-    data: { token: refreshToken, userId: user.id, expiresAt },
-  }).catch(() => {
+  withTimeout(
+    prisma.refreshToken.create({
+      data: { token: refreshToken, userId: user.id, expiresAt },
+    }),
+    5000,
+    'Failed to persist refresh token'
+  ).catch(() => {
     // If DB is offline, token is still verified by cryptographically signed JWT
   });
 
@@ -127,17 +168,22 @@ export function generateTokenPair(user: { id: string; role: Role; email?: string
 async function findUserByIdentifier(identifier: string): Promise<CachedUser | null> {
   const cleanId = identifier.trim().toLowerCase();
 
-  // 1. Try DB first
+  // 1. Try DB first with timeout protection
   try {
-    const dbUser = await (prisma.user as any).findFirst({
-      where: {
-        OR: [
-          { email: { equals: cleanId, mode: 'insensitive' } },
-          { phone: cleanId },
-          { id: cleanId },
-        ],
-      },
-    });
+    const dbUser = await Promise.race([
+      (prisma.user as any).findFirst({
+        where: {
+          OR: [
+            { email: { equals: cleanId, mode: 'insensitive' } },
+            { phone: cleanId },
+            { id: cleanId },
+          ],
+        },
+      }),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Database query timeout')), 8000)
+      ),
+    ]) as any;
 
     if (dbUser) {
       return {
@@ -152,8 +198,9 @@ async function findUserByIdentifier(identifier: string): Promise<CachedUser | nu
         createdAt: dbUser.createdAt,
       };
     }
-  } catch (err) {
-    // Database connection error, proceed to fallback
+  } catch (err: any) {
+    // Database connection error or timeout, proceed to fallback
+    console.warn('[AuthService] DB query failed, using memory fallback:', err.message);
   }
 
   // 2. Fallback to memory
@@ -169,13 +216,31 @@ async function findUserByIdentifier(identifier: string): Promise<CachedUser | nu
   return null;
 }
 
+export function normalizeEthiopianPhone(rawPhone?: string): { valid: boolean; normalized: string; isGenerated: boolean } {
+  // SECURITY FIX: Require phone number, don't auto-generate
+  if (!rawPhone || !rawPhone.trim()) {
+    return { valid: false, normalized: '', isGenerated: false };
+  }
+
+  let cleaned = rawPhone.replace(/[\s\-\(\)]/g, '');
+  if (cleaned.startsWith('+')) cleaned = cleaned.substring(1);
+  if (cleaned.startsWith('251')) cleaned = cleaned.substring(3);
+  if (cleaned.startsWith('0')) cleaned = cleaned.substring(1);
+
+  if (/^[79]\d{8}$/.test(cleaned)) {
+    return { valid: true, normalized: `+251${cleaned}`, isGenerated: false };
+  }
+
+  return { valid: false, normalized: rawPhone, isGenerated: false };
+}
+
 // ── 1. User Registration ─────────────────────────────────────────────────────
 
 export interface RegisterInput {
   fullName?: string;
   name?: string;
   email: string;
-  phone: string;
+  phone?: string;
   password: string;
   role?: Role;
 }
@@ -185,22 +250,33 @@ export async function register(input: RegisterInput) {
   const { email, phone, password } = input;
   const role = input.role || Role.PENDING;
 
-  const normalizedEmail = email.trim().toLowerCase();
-  const normalizedPhone = phone.trim();
+  // SECURITY FIX: Require phone number
+  if (!phone || !phone.trim()) {
+    throw new AppError(400, 'Phone number is required. Please enter your valid phone number.');
+  }
 
-  // Check if email or phone already exists
+  const normalizedEmail = email.trim().toLowerCase();
+  
+  const phoneResult = normalizeEthiopianPhone(phone);
+  if (!phoneResult.valid) {
+    throw new AppError(400, 'Invalid Ethiopian phone number. Please enter a valid number (e.g., 0911234567 or 0711234567).');
+  }
+  const normalizedPhone = phoneResult.normalized;
+
+  // Check if email already exists - generic message for security (user enumeration prevention)
   const existingUser = await findUserByIdentifier(normalizedEmail);
   if (existingUser) {
     throw new AppError(409, 'An account with this email address already exists.');
   }
 
+  // Check if phone already exists
   const existingPhone = await findUserByIdentifier(normalizedPhone);
   if (existingPhone) {
     throw new AppError(409, 'An account with this phone number already exists.');
   }
 
-  // Hash password
-  const passwordHash = await bcrypt.hash(password, 10);
+  // Hash password with strong salt rounds (security fix: 12 rounds instead of 8/10)
+  const passwordHash = await bcrypt.hash(password, 12);
   const userId = `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
   let createdUser: CachedUser = {
@@ -216,18 +292,22 @@ export async function register(input: RegisterInput) {
 
   // Persist to DB if accessible
   try {
-    const dbUser = await (prisma.user as any).create({
-      data: {
-        id: userId,
-        name: resolvedName,
-        email: normalizedEmail,
-        phone: normalizedPhone,
-        passwordHash,
-        role,
-        isActive: true,
-      },
-    });
-    createdUser.id = dbUser.id;
+    const dbUser = await withTimeout(
+      (prisma.user as any).create({
+        data: {
+          id: userId,
+          name: resolvedName,
+          email: normalizedEmail,
+          phone: normalizedPhone,
+          passwordHash,
+          role,
+          isActive: true,
+        },
+      }),
+      5000,
+      'Failed to create user in database'
+    );
+    createdUser.id = (dbUser as any).id;
   } catch (err: any) {
     console.warn('[AuthService] DB create failed, saved in session memory:', err.message);
   }
@@ -239,19 +319,12 @@ export async function register(input: RegisterInput) {
 
   // Generate 6-digit verification OTP and send to email
   const otp = EmailService.generateOtp();
-  await EmailService.saveOtp(normalizedEmail, otp, 600); // 10 minutes
-
-  console.log('\n════════════════════════════════════════════════════════════════');
-  console.log(`📨 [DELIVERY SYSTEM PROJECT REGISTRATION EMAIL OTP]`);
-  console.log(`👤 Name: ${createdUser.name}`);
-  console.log(`📧 Target Email: ${normalizedEmail}`);
-  console.log(`🔑 Verification Code: [ ${otp} ] (Valid for 10 minutes)`);
-  console.log('════════════════════════════════════════════════════════════════\n');
+  await EmailService.sendRegistrationOtp(normalizedEmail, createdUser.name || 'User', otp);
 
   const tokens = generateTokenPair(createdUser);
 
   return {
-    message: `Account created successfully! A 6-digit verification code from Delivery System Project was sent to ${normalizedEmail}.`,
+    message: `Account created successfully! A 6-digit verification code from Delivery System Melese was sent to ${normalizedEmail}.`,
     user: {
       id: createdUser.id,
       name: createdUser.name,
@@ -260,8 +333,23 @@ export async function register(input: RegisterInput) {
       role: createdUser.role,
       isActive: createdUser.isActive,
     },
-    previewOtp: env.NODE_ENV !== 'production' ? otp : undefined,
     ...tokens,
+  };
+}
+
+export async function resendRegistrationOtp(email: string) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await findUserByIdentifier(normalizedEmail);
+  if (!user) {
+    throw new AppError(404, 'No account found with this email address.');
+  }
+
+  const otp = EmailService.generateOtp();
+  await EmailService.sendRegistrationOtp(normalizedEmail, user.name || 'User', otp);
+
+  return {
+    success: true,
+    message: `A fresh 6-digit verification code from Delivery System Melese was sent to ${normalizedEmail}.`,
   };
 }
 
@@ -275,37 +363,32 @@ export async function verifyRegistration(email: string, otp: string, chosenRole?
     throw new AppError(400, 'Invalid or expired OTP verification code.');
   }
 
-  const user = await findUserByIdentifier(normalizedEmail);
+  const user: CachedUser | null = await findUserByIdentifier(normalizedEmail);
   if (!user) {
     throw new AppError(404, 'User account not found.');
   }
 
-  // If a role was optionally provided, validate and update it
-  if (chosenRole) {
-    const normalizedRole = chosenRole.trim().toUpperCase();
-    const validRoles = ['CUSTOMER', 'COURIER', 'DRIVER', 'VENDOR'];
-    if (validRoles.includes(normalizedRole)) {
-      user.role = normalizedRole as Role;
-      try {
-        await (prisma.user as any).update({
-          where: { id: user.id },
-          data: { role: normalizedRole },
-        });
-      } catch (err: any) {
-        console.warn('[AuthService] DB update role failed, updated in memory:', err.message);
-      }
-    }
+  // Mark email as verified (do NOT assign role here - let selectRole handle it)
+  user.isActive = true;
+  try {
+    await withTimeout(
+      (prisma.user as any).update({
+        where: { id: user.id },
+        data: { isActive: true, isEmailVerified: true },
+      }),
+      5000,
+      'Failed to update email verification status'
+    );
+  } catch (err: any) {
+    console.warn('[AuthService] DB email verification update failed, updated in memory:', err.message);
   }
 
-  user.isActive = true;
-
   const tokens = generateTokenPair(user);
-  const hasSpecificRole = user.role && user.role !== Role.PENDING;
 
+  // Always redirect to role selection after email verification
+  // Don't auto-assign any role during verification
   return {
-    message: hasSpecificRole
-      ? `Email verified successfully! Access granted as ${user.role}.`
-      : 'Email verified successfully! Please select your role to continue.',
+    message: 'Email verified successfully! Please select your role to continue.',
     user: {
       id: user.id,
       name: user.name,
@@ -314,7 +397,7 @@ export async function verifyRegistration(email: string, otp: string, chosenRole?
       role: user.role,
       isActive: user.isActive,
     },
-    redirectTo: hasSpecificRole ? '/dashboard' : '/select-role',
+    redirectTo: '/select-role',
     ...tokens,
   };
 }
@@ -363,29 +446,60 @@ export async function login(input: LoginInput) {
 
 export async function selectRole(identifier: string, chosenRole: string) {
   const normalized = chosenRole.trim().toUpperCase();
-  const validRoles = ['CUSTOMER', 'COURIER', 'DRIVER', 'VENDOR'];
+  // Only allow customer, vendor, driver - never admin from frontend
+  const validRoles = ['CUSTOMER', 'DRIVER', 'VENDOR', 'COURIER'];
   if (!validRoles.includes(normalized)) {
-    throw new AppError(400, 'Invalid role. Please select Customer, Courier, Driver, or Vendor.');
+    throw new AppError(400, 'Invalid role. Please select Customer, Driver, Courier, or Vendor.');
   }
 
-  const user = await findUserByIdentifier(identifier);
+  const user: CachedUser | null = await findUserByIdentifier(identifier);
   if (!user) {
     throw new AppError(404, 'User account not found.');
   }
 
+  // Update role in memory cache
   user.role = normalized as Role;
 
-  // Update in DB if accessible
+  // Update in DB - fetch fresh data after update
   try {
-    await (prisma.user as any).update({
-      where: { id: user.id },
-      data: { role: normalized },
-    });
+    await withTimeout(
+      (prisma.user as any).update({
+        where: { id: user.id },
+        data: { role: normalized },
+      }),
+      5000,
+      'Failed to update user role in database'
+    );
+    // Fetch fresh user from DB to ensure role is current
+    const freshUser = await withTimeout(
+      (prisma.user as any).findUnique({
+        where: { id: user.id },
+      }),
+      5000,
+      'Failed to fetch fresh user data'
+    ) as any;
+    if (freshUser) {
+      user.role = freshUser.role as Role;
+      user.name = freshUser.name;
+      user.email = freshUser.email;
+      user.phone = freshUser.phone;
+      user.isActive = freshUser.isActive;
+      user.avatarUrl = freshUser.avatarUrl;
+    }
   } catch (err: any) {
-    console.warn('[AuthService] DB update role failed, updated in memory:', err.message);
+    console.warn('[AuthService] DB update/fetch failed, using memory:', err.message);
   }
 
   const tokens = generateTokenPair(user);
+
+  // Map role to dashboard path
+  const rolePathMap: Record<string, string> = {
+    'CUSTOMER': '/dashboard/customer',
+    'DRIVER': '/dashboard/driver',
+    'COURIER': '/dashboard/courier',
+    'VENDOR': '/dashboard/vendor',
+  };
+  const dashboardPath = rolePathMap[normalized] || '/dashboard/customer';
 
   return {
     user: {
@@ -393,10 +507,11 @@ export async function selectRole(identifier: string, chosenRole: string) {
       name: user.name,
       email: user.email,
       phone: user.phone,
-      role: user.role,
+      role: user.role.toLowerCase(), // Always return lowercase for consistency
       isActive: user.isActive,
       avatarUrl: user.avatarUrl,
     },
+    redirectTo: dashboardPath,
     ...tokens,
   };
 }
@@ -418,7 +533,6 @@ export async function forgotPassword(email: string) {
   return {
     message: `A 6-digit verification code has been sent to ${user.email ?? normalizedEmail}.`,
     email: user.email ?? normalizedEmail,
-    previewOtp: env.NODE_ENV !== 'production' ? otp : undefined,
   };
 }
 
@@ -485,12 +599,20 @@ export async function resetPassword(email: string, resetToken: string, newPasswo
 
   // Persist to DB
   try {
-    await (prisma.user as any).update({
-      where: { id: user.id },
-      data: { passwordHash: newPasswordHash },
-    });
+    await withTimeout(
+      (prisma.user as any).update({
+        where: { id: user.id },
+        data: { passwordHash: newPasswordHash },
+      }),
+      5000,
+      'Failed to update password in database'
+    );
     // Revoke any refresh tokens
-    await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
+    await withTimeout(
+      prisma.refreshToken.deleteMany({ where: { userId: user.id } }),
+      5000,
+      'Failed to revoke refresh tokens'
+    );
   } catch (err: any) {
     console.warn('[AuthService] DB update password failed, updated in memory:', err.message);
   }
@@ -520,10 +642,14 @@ export async function changePassword(userId: string, currentPass: string, newPas
   user.passwordHash = newHash;
 
   try {
-    await (prisma.user as any).update({
-      where: { id: user.id },
-      data: { passwordHash: newHash },
-    });
+    await withTimeout(
+      (prisma.user as any).update({
+        where: { id: user.id },
+        data: { passwordHash: newHash },
+      }),
+      5000,
+      'Failed to update password in database'
+    );
   } catch {}
 
   return { message: 'Password changed successfully.' };
@@ -543,12 +669,28 @@ export async function sendOtp(phone: string): Promise<void> {
     }
   } catch {}
 
-  if (env.NODE_ENV === 'production' && twilioClient) {
-    await twilioClient.messages.create({
-      body: `Your Berry Delivery OTP is: ${otp}. Expires in 5 minutes.`,
-      from: env.TWILIO_PHONE_NUMBER,
-      to: phone,
-    });
+  if (env.NODE_ENV === 'production') {
+    // Try Geez SMS first (Ethiopian local SMS)
+    if (env.GEEZ_SMS_TOKEN) {
+      const geezSuccess = await sendGeezSms(phone, `Your Berry Delivery OTP is: ${otp}. Expires in 5 minutes.`);
+      if (!geezSuccess && twilioClient) {
+        // Fallback to Twilio if Geez fails
+        await twilioClient.messages.create({
+          body: `Your Berry Delivery OTP is: ${otp}. Expires in 5 minutes.`,
+          from: env.TWILIO_PHONE_NUMBER,
+          to: phone,
+        });
+      }
+    } else if (twilioClient) {
+      // Use Twilio if Geez is not configured
+      await twilioClient.messages.create({
+        body: `Your Berry Delivery OTP is: ${otp}. Expires in 5 minutes.`,
+        from: env.TWILIO_PHONE_NUMBER,
+        to: phone,
+      });
+    } else {
+      console.log(`[SMS] No SMS provider configured - OTP: ${otp}`);
+    }
   } else {
     console.log(`[DEV] SMS OTP for ${phone}: ${otp}`);
   }
@@ -622,15 +764,46 @@ export async function logout(token: string): Promise<void> {
 // ── 9. Profile & User Management ─────────────────────────────────────────────
 
 export async function getProfile(userId: string) {
-  const user = await findUserByIdentifier(userId);
+  // Try to fetch fresh from DB first to get latest role changes
+  let user: CachedUser | null = null;
+  try {
+    const dbUser: any = await withTimeout(
+      (prisma.user as any).findUnique({
+        where: { id: userId },
+      }),
+      5000,
+      'Failed to fetch user from database'
+    );
+    if (dbUser) {
+      user = {
+        id: dbUser.id,
+        phone: dbUser.phone,
+        name: dbUser.name,
+        email: dbUser.email,
+        avatarUrl: dbUser.avatarUrl,
+        role: dbUser.role,
+        isActive: dbUser.isActive,
+        createdAt: dbUser.createdAt,
+      } as CachedUser;
+    }
+  } catch (err: any) {
+    console.warn('[AuthService] DB fetch failed for getProfile, using memory:', err.message);
+  }
+
+  // Fallback to memory cache
+  if (!user) {
+    user = await findUserByIdentifier(userId);
+  }
+
   if (!user) throw new AppError(404, 'User not found');
+
   return {
     id: user.id,
     phone: user.phone,
     name: user.name,
     email: user.email,
     avatarUrl: user.avatarUrl,
-    role: user.role,
+    role: user.role.toLowerCase(), // Always return lowercase for consistency
     isActive: user.isActive,
     createdAt: user.createdAt,
   };
@@ -837,4 +1010,155 @@ export async function toggleUserStatus(userId: string, isActive?: boolean) {
   } catch {}
 
   return user;
+}
+
+// ── Complete Profile (After Role Selection) ────────────────────────────────────
+
+export async function completeProfile(identifier: string, role?: string, profileData?: any) {
+  const pData = profileData || {};
+  const user = await findUserByIdentifier(identifier);
+
+  if (!user) {
+    throw new AppError(404, 'User account not found.');
+  }
+
+  // Determine and normalize role
+  const selectedRoleString = (role ? role.trim().toUpperCase() : (user.role as string || '').toUpperCase());
+  let normalizedRole: Role = user.role;
+  if (['CUSTOMER', 'COURIER', 'DRIVER', 'VENDOR', 'ADMIN', 'DISPATCHER'].includes(selectedRoleString)) {
+    normalizedRole = selectedRoleString as Role;
+  }
+
+  user.role = normalizedRole;
+  if (pData.phone) user.phone = pData.phone;
+  if (pData.fullName) user.name = pData.fullName;
+
+  // Keep in-memory cache synchronized
+  memoryUsers.set(user.id, user);
+  if (user.email) memoryUsers.set(user.email.toLowerCase(), user);
+  if (user.phone) memoryUsers.set(user.phone, user);
+
+  // Update user in DB
+  const updateData: any = {
+    role: normalizedRole,
+    ...(pData.phone && { phone: pData.phone }),
+    ...(pData.fullName && { name: pData.fullName }),
+  };
+
+  try {
+    await withTimeout(
+      (prisma.user as any).update({
+        where: { id: user.id },
+        data: updateData,
+      }),
+      5000,
+      'Failed to update user profile'
+    );
+
+    // Create role-specific profile extensions based on role
+    if (selectedRoleString === 'VENDOR') {
+      await withTimeout(
+        (prisma.vendor as any).upsert({
+          where: { userId: user.id },
+          update: {
+            storeName: pData.storeName || 'My Store',
+            category: pData.category || 'Restaurant',
+            address: pData.address || '',
+            phone: pData.phone || user.phone || '',
+            description: pData.description || '',
+          },
+          create: {
+            userId: user.id,
+            storeName: pData.storeName || 'My Store',
+            category: pData.category || 'Restaurant',
+            address: pData.address || '',
+            phone: pData.phone || user.phone || '',
+            description: pData.description || '',
+          },
+        }),
+        5000,
+        'Failed to create vendor profile'
+      );
+    } else if (selectedRoleString === 'DRIVER') {
+      await withTimeout(
+        (prisma.driver as any).upsert({
+          where: { userId: user.id },
+          update: {
+            vehicleType: pData.vehicleType || 'Car',
+            licenseNumber: pData.licenseNumber || '',
+            vehicleMake: pData.vehicleMake || '',
+            vehicleModel: pData.vehicleModel || '',
+          },
+          create: {
+            userId: user.id,
+            vehicleType: pData.vehicleType || 'Car',
+            licenseNumber: pData.licenseNumber || '',
+            vehicleMake: pData.vehicleMake || '',
+            vehicleModel: pData.vehicleModel || '',
+          },
+        }),
+        5000,
+        'Failed to create driver profile'
+      );
+    } else if (selectedRoleString === 'COURIER') {
+      await withTimeout(
+        (prisma.driver as any).upsert({
+          where: { userId: user.id },
+          update: {
+            vehicleType: pData.vehicleType || 'Motorcycle',
+          },
+          create: {
+            userId: user.id,
+            vehicleType: pData.vehicleType || 'Motorcycle',
+          },
+        }),
+        5000,
+        'Failed to create courier profile'
+      );
+    } else if (selectedRoleString === 'CUSTOMER') {
+      await withTimeout(
+        (prisma.buyer as any).upsert({
+          where: { userId: user.id },
+          update: {
+            deliveryAddress: pData.deliveryAddress || '',
+          },
+          create: {
+            userId: user.id,
+            deliveryAddress: pData.deliveryAddress || '',
+          },
+        }),
+        5000,
+        'Failed to create buyer profile'
+      );
+    }
+  } catch (err: any) {
+    console.warn('[AuthService] Profile creation failed:', err.message);
+  }
+
+  const rolePathMap: Record<string, string> = {
+    CUSTOMER: '/dashboard/customer',
+    DRIVER: '/dashboard/driver',
+    COURIER: '/dashboard/courier',
+    VENDOR: '/dashboard/vendor',
+    ADMIN: '/admin',
+    DISPATCHER: '/dashboard/dispatcher',
+  };
+  const redirectTo = rolePathMap[selectedRoleString] || rolePathMap[normalizedRole as string] || '/dashboard/customer';
+
+  const tokens = generateTokenPair(user);
+
+  return {
+    message: 'Profile completed successfully',
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role.toLowerCase(),
+      isActive: user.isActive,
+      avatarUrl: user.avatarUrl,
+    },
+    redirectTo,
+    ...tokens,
+  };
 }

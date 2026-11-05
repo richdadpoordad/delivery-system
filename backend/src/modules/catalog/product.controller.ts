@@ -59,7 +59,7 @@ export async function updateProduct(req: Request, res: Response, next: NextFunct
     const vendor = await prisma.vendor.findUnique({ where: { userId: req.user!.sub } });
     const product = await prisma.product.findUnique({ where: { id: req.params.id } });
     if (!product) throw new AppError(404, 'Product not found');
-    if (req.user!.role !== 'ADMIN' && product.vendorId !== vendor?.id) {
+    if ((req.user!.role as any) !== 'ADMIN' && product.vendorId !== vendor?.id) {
       throw new AppError(403, 'Not authorised to update this product');
     }
     const updated = await prisma.product.update({ where: { id: req.params.id }, data: req.body });

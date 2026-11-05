@@ -3,7 +3,7 @@ import Sidebar from '@/components/dashboard/Sidebar';
 import type { NavItem } from '@/types/dashboard';
 
 const navItems: NavItem[] = [
-  { label: 'Dashboard',       href: '/dashboard',           icon: '🏠' },
+  { label: 'Dashboard',       href: '/dashboard/customer',  icon: '🏠' },
   { label: 'My Orders',       href: '/dashboard/orders',    icon: '📦', badge: 2 },
   { label: 'Checkout',        href: '/checkout',            icon: '🛒' },
   { label: 'Saved Addresses', href: '/dashboard/addresses', icon: '📍' },

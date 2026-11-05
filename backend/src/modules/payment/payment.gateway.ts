@@ -45,6 +45,11 @@ async function initiateChapa(
 ): Promise<InitiatePaymentResult> {
   // In production use the official Chapa SDK / REST API
   const txRef = `BERRY-${orderId}-${Date.now()}`;
+
+  if (!env.CHAPA_SECRET_KEY) {
+    throw new AppError(500, 'Chapa secret key not configured');
+  }
+
   const response = await fetch('https://api.chapa.co/v1/transaction/initialize', {
     method: 'POST',
     headers: {

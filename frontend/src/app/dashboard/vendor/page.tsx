@@ -1,253 +1,144 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import DashboardSidebar from '@/components/dashboard/DashboardSidebar';
+import { BarChart3, TrendingUp, Package, Users, Calendar, AlertCircle } from 'lucide-react';
+import VendorSidebar from '@/components/dashboard/VendorSidebar';
 
-type VendorTab = 'overview' | 'orders' | 'products' | 'inventory' | 'categories' | 'settings' | 'earnings' | 'reviews';
-
-interface ProductItem {
-  id: string;
-  name: string;
-  category: string;
-  price: number;
-  stock: 'In Stock' | 'Low Stock' | 'Out of Stock';
-  available: boolean;
-  orders: number;
-  icon: string;
-  description: string;
-}
-
-interface VendorIncomingOrder {
-  id: string;
-  orderNumber: string;
-  customerName: string;
-  customerPhone: string;
-  items: string;
-  totalEtb: number;
-  status: 'PENDING_APPROVAL' | 'PREPARING' | 'READY_FOR_PICKUP' | 'DISPATCHED' | 'CANCELLED';
-  orderedAt: string;
-  deliveryMethod: 'Berry Express Courier' | 'Customer Pickup';
-  assignedDriver?: string;
-  notes?: string;
-}
-
-export default function VendorDashboardPage() {
-  const [currentUser, setCurrentUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<VendorTab>('overview');
-  const [toast, setToast] = useState<string | null>(null);
-
-  const sidebarItems = [
-    { label: 'Overview', icon: '📊', href: '/dashboard/vendor' },
-    { label: 'Orders', icon: '📦', href: '/dashboard/vendor', badge: 3 },
-    { label: 'Products', icon: '🍽️', href: '/dashboard/vendor', badge: 6 },
-    { label: 'Inventory', icon: '📦', href: '/dashboard/vendor' },
-    { label: 'Categories', icon: '📑', href: '/dashboard/vendor' },
-    { label: 'Store Settings', icon: '⚙️', href: '/dashboard/vendor' },
-    { label: 'Earnings', icon: '💰', href: '/dashboard/vendor' },
-    { label: 'Reviews', icon: '⭐', href: '/dashboard/vendor' },
-  ];
-
-  const [products] = useState<ProductItem[]>([
-    {
-      id: 'prod-1',
-      name: 'Special Doro Wat with Ayib',
-      category: 'Traditional Stews',
-      price: 580,
-      stock: 'In Stock',
-      available: true,
-      orders: 142,
-      icon: '🍲',
-      description: 'Slow-simmered chicken drumstick in rich berbere sauce with cottage cheese and boiled egg.',
-    },
-    {
-      id: 'prod-2',
-      name: 'Special Beef Kitfo',
-      category: 'Beef & Meat',
-      price: 620,
-      stock: 'In Stock',
-      available: true,
-      orders: 198,
-      icon: '🥩',
-      description: 'Finely minced prime lean beef seasoned with clarified spiced butter (niter kibbeh) and mitmita.',
-    },
-  ]);
-
-  const [incomingOrders] = useState<VendorIncomingOrder[]>([
-    {
-      id: 'ord-inc-1',
-      orderNumber: 'BRY-9402',
-      customerName: 'Selam Tesfaye',
-      customerPhone: '+251 911 000 001',
-      items: '2x Special Doro Wat with Ayib, 1x Injera Basket',
-      totalEtb: 1450,
-      status: 'PREPARING',
-      orderedAt: '12m ago',
-      deliveryMethod: 'Berry Express Courier',
-      assignedDriver: 'Biruk Alemu',
-      notes: 'Please pack the Ayib in a separate container.',
-    },
-  ]);
-
-  function notify(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3500);
-  }
-
-  useEffect(() => {
-    async function loadMe() {
-      try {
-        const res = await fetch('/api/auth/me');
-        if (res.ok) {
-          const data = await res.json();
-          setCurrentUser(data.user);
-        }
-      } catch (err) {
-        console.error('Failed to load vendor user:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadMe();
-  }, []);
-
-  const handleLogout = () => {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user');
-    window.location.href = '/login';
-  };
-
+export default function VendorDashboardHome() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 dark:from-slate-900 dark:via-slate-950 dark:to-violet-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300">
-      <DashboardSidebar
-        role="vendor"
-        items={sidebarItems}
-        userName={currentUser?.name}
-        userEmail={currentUser?.email}
-        onLogout={handleLogout}
-      />
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-850 flex">
+      <VendorSidebar />
 
-      {/* Toast Alert */}
-      {toast && (
-        <div className="fixed top-4 right-4 z-50 ml-64 px-4 py-3 rounded-2xl bg-slate-900 text-white dark:bg-emerald-600 shadow-2xl text-xs font-bold border border-white/20 animate-bounce">
-          {toast}
+      <main className="flex-1 p-4 md:p-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-white mb-2">Welcome back, Vendor! 👋</h1>
+          <p className="text-gray-400">Here's what's happening with your restaurant today</p>
         </div>
-      )}
 
-      {/* Main Content */}
-      <main className="ml-64 p-8">
-        {loading ? (
-          <div className="py-24 text-center space-y-3">
-            <div className="w-12 h-12 border-4 border-violet-500 border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-slate-600 dark:text-slate-400 font-semibold text-sm">
-              Loading dashboard...
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Welcome Header */}
-            <div className="bg-gradient-to-r from-violet-900 via-indigo-900 to-slate-900 rounded-[28px] p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-violet-700/50 mb-6">
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
+            <div className="flex items-center justify-between">
               <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-md mb-2">
-                  🏪 Partner Merchant Portal
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                  Habesha Kitchen & Grill (Bole Branch)
-                </h1>
-                <p className="text-violet-200 text-xs sm:text-sm mt-1">
-                  Logged in as <span className="text-white font-semibold">{currentUser?.email || 'vendor@berry.com'}</span> · Est. Prep: <strong>20 mins</strong>.
-                </p>
+                <p className="text-sm text-gray-400 mb-2">Today's Orders</p>
+                <p className="text-3xl font-bold text-white">12</p>
               </div>
-
-              <button
-                onClick={() => notify('Store accepting orders!')}
-                className="px-4 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2"
-              >
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Kitchen Open</span>
-              </button>
+              <BarChart3 size={32} className="text-blue-400" />
             </div>
+            <p className="text-xs text-emerald-400 mt-3">↑ 20% from yesterday</p>
+          </div>
 
-            {/* Overview Stats */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-              <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Today's Orders</div>
-                <div className="text-2xl font-black text-slate-900 dark:text-white">47</div>
-                <div className="text-xs text-emerald-600 mt-1">+12% from yesterday</div>
+          <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-400 mb-2">Revenue Today</p>
+                <p className="text-3xl font-bold text-white">$850</p>
               </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Revenue Today</div>
-                <div className="text-2xl font-black text-slate-900 dark:text-white">ETB 12,450</div>
-                <div className="text-xs text-emerald-600 mt-1">+8% from yesterday</div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Pending Orders</div>
-                <div className="text-2xl font-black text-amber-600 dark:text-amber-400">3</div>
-                <div className="text-xs text-slate-500 mt-1">Needs attention</div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Low Stock Alerts</div>
-                <div className="text-2xl font-black text-rose-600 dark:text-rose-400">2</div>
-                <div className="text-xs text-slate-500 mt-1">Items need restock</div>
-              </div>
+              <DollarSign size={32} className="text-emerald-400" />
             </div>
+            <p className="text-xs text-gray-500 mt-3">Pending: $250</p>
+          </div>
 
-            {/* Incoming Orders */}
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Incoming Orders</h2>
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  ● Live kitchen synchronization active
-                </span>
+          <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-400 mb-2">Active Products</p>
+                <p className="text-3xl font-bold text-white">48</p>
               </div>
+              <Package size={32} className="text-orange-400" />
+            </div>
+            <p className="text-xs text-gray-500 mt-3">12 low stock items</p>
+          </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {incomingOrders.map((ord) => (
-                  <div
-                    key={ord.id}
-                    className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-black text-base text-slate-900 dark:text-white">{ord.orderNumber}</span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300">
-                              {ord.status.replace(/_/g, ' ')}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-400 mt-1">{ord.customerName} · {ord.orderedAt}</p>
-                        </div>
-                        <span className="font-black text-base text-slate-900 dark:text-white">
-                          ETB {ord.totalEtb}
-                        </span>
-                      </div>
+          <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-400 mb-2">Rating</p>
+                <p className="text-3xl font-bold text-white">4.8 ⭐</p>
+              </div>
+              <TrendingUp size={32} className="text-yellow-400" />
+            </div>
+            <p className="text-xs text-gray-500 mt-3">Based on 156 reviews</p>
+          </div>
+        </div>
 
-                      <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-xs space-y-1.5">
-                        <div className="font-semibold text-slate-700 dark:text-slate-300">Items:</div>
-                        <p className="text-slate-800 dark:text-slate-200">{ord.items}</p>
-                      </div>
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Recent Orders */}
+          <div className="lg:col-span-2">
+            <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
+              <h2 className="text-xl font-semibold text-white mb-4">Recent Orders</h2>
+              <div className="space-y-3">
+                {[
+                  { id: '#1024', customer: 'John Doe', items: 3, total: '$45.99', status: 'pending', time: '10 mins ago' },
+                  { id: '#1023', customer: 'Sarah Johnson', items: 2, total: '$32.50', status: 'confirmed', time: '25 mins ago' },
+                  { id: '#1022', customer: 'Mike Wilson', items: 5, total: '$78.00', status: 'preparing', time: '45 mins ago' },
+                  { id: '#1021', customer: 'Emma Brown', items: 2, total: '$28.75', status: 'ready', time: '1 hour ago' },
+                ].map((order) => (
+                  <div key={order.id} className="flex items-center justify-between p-4 bg-slate-700/30 rounded-lg hover:bg-slate-700/50 transition">
+                    <div className="flex-1">
+                      <p className="font-semibold text-white">{order.customer}</p>
+                      <p className="text-sm text-gray-400">{order.items} items • {order.id}</p>
                     </div>
-
-                    <div className="space-y-2">
-                      <button
-                        onClick={() => notify(`Order ${ord.orderNumber} marked as ready for pickup!`)}
-                        className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all"
-                      >
-                        📦 Mark Ready for Pickup
-                      </button>
+                    <div className="text-right">
+                      <p className="font-semibold text-white">{order.total}</p>
+                      <span className={`text-xs px-2 py-1 rounded-full ${
+                        order.status === 'pending' ? 'bg-yellow-600/20 text-yellow-300' :
+                        order.status === 'confirmed' ? 'bg-blue-600/20 text-blue-300' :
+                        order.status === 'preparing' ? 'bg-purple-600/20 text-purple-300' :
+                        'bg-emerald-600/20 text-emerald-300'
+                      }`}>
+                        {order.status}
+                      </span>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
-          </>
-        )}
+          </div>
+
+          {/* Quick Actions */}
+          <div className="space-y-4">
+            <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
+              <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
+              <div className="space-y-3">
+                <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition font-medium flex items-center justify-center gap-2">
+                  <Package size={18} />
+                  Add Product
+                </button>
+                <button className="w-full bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg transition font-medium">
+                  View All Orders
+                </button>
+                <button className="w-full bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg transition font-medium">
+                  Analytics
+                </button>
+              </div>
+            </div>
+
+            {/* Alerts */}
+            <div className="bg-yellow-600/10 border border-yellow-500/30 rounded-lg p-6">
+              <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                <AlertCircle size={20} className="text-yellow-400" />
+                Alerts
+              </h3>
+              <div className="space-y-2 text-sm text-gray-300">
+                <p>⚠️ 5 products low on stock</p>
+                <p>📅 Promotion ending tomorrow</p>
+                <p>✅ All documents verified</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
+  );
+}
+
+// Import missing icon
+function DollarSign(props: any) {
+  return (
+    <svg {...props} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
   );
 }

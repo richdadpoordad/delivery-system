@@ -28,11 +28,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate from localStorage on mount
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
+    const token = localStorage.getItem('access_token');
     if (token) {
       fetchProfile(token).catch(() => {
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
         setState({ user: null, accessToken: null, isLoading: false });
       });
     } else {
@@ -73,13 +73,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     const json = await res.json();
     const { accessToken, refreshToken } = json.data as { accessToken: string; refreshToken: string };
-    localStorage.setItem('accessToken', accessToken);
-    localStorage.setItem('refreshToken', refreshToken);
+    localStorage.setItem('access_token', accessToken);
+    localStorage.setItem('refresh_token', refreshToken);
     await fetchProfile(accessToken);
   }, [fetchProfile]);
 
   const logout = useCallback(async () => {
-    const refreshToken = localStorage.getItem('refreshToken');
+    const refreshToken = localStorage.getItem('refresh_token');
     if (refreshToken) {
       await fetch(`${API}/api/auth/logout`, {
         method: 'POST',
@@ -87,8 +87,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ refreshToken }),
       }).catch(() => {});
     }
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('user_role');
     setState({ user: null, accessToken: null, isLoading: false });
   }, []);
 

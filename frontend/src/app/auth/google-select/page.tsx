@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 
@@ -16,7 +16,7 @@ function GoogleIcon() {
   );
 }
 
-export default function GoogleSelectPage() {
+function GoogleSelectContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const type = searchParams.get('type') || 'login'; // 'login' or 'register'
@@ -149,7 +149,7 @@ export default function GoogleSelectPage() {
           {type === 'register' && (
             <p className="mt-4 text-center text-xs text-gray-500 dark:text-gray-400">
               Prefer email?{' '}
-              <Link href="/register-email" className="text-gray-900 dark:text-white font-semibold underline underline-offset-2 hover:opacity-70 transition-opacity">
+              <Link href="/register" className="text-gray-900 dark:text-white font-semibold underline underline-offset-2 hover:opacity-70 transition-opacity">
                 Register with email instead
               </Link>
             </p>
@@ -157,5 +157,25 @@ export default function GoogleSelectPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function GoogleSelectPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-3xl mx-auto">
+            <svg className="animate-spin h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 font-medium">Loading...</p>
+        </div>
+      </div>
+    }>
+      <GoogleSelectContent />
+    </Suspense>
   );
 }
