@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { orders, courierFleet } from '@/lib/admin-store';
 import { proxyToBackend } from '@/lib/backend-proxy';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   try {
     // 1. Fetch user stats from backend

@@ -24,6 +24,8 @@ try {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Disable static exports - all routes are dynamic
+  skipTrailingSlashRedirect: false,
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [

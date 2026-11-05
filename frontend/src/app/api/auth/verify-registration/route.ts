@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { attachSessionCookies, proxyToBackend } from '@/lib/backend-proxy';
 import { dashboardPath, isPendingRole } from '@/lib/dashboard-path';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

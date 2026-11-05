@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { courierFleet, addAuditLog } from '@/lib/admin-store';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const fleet = Array.from(courierFleet.values());

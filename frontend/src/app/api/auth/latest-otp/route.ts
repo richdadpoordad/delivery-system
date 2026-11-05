@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * Auto-fill OTP endpoint disabled per user security requirement.
  * All verification codes must be retrieved from the email sent by "Delivery System Melese".
