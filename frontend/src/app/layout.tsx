@@ -6,6 +6,8 @@ import { LoadingProvider } from '@/context/LoadingContext';
 import GlobalLoader from '@/components/ui/GlobalLoader';
 import CookieCleaner from '@/components/CookieCleaner';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: {
     default:  'Berry Delivery – Fast Delivery in Ethiopia',
