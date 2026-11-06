@@ -13,6 +13,8 @@ import Testimonials  from '@/components/landing/Testimonials';
 import FAQ           from '@/components/landing/FAQ';
 import Contact       from '@/components/landing/Contact';
 
+export const dynamic = 'force-dynamic';
+
 export default function LandingPage() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
