@@ -213,7 +213,7 @@ export default function CourierDashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50 dark:from-slate-900 dark:via-slate-950 dark:to-blue-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-300">
+    <div className="min-h-screen bg-black text-slate-100 font-sans transition-colors duration-300">
       <DashboardSidebar
         role="courier"
         items={sidebarItems}
@@ -242,12 +242,12 @@ export default function CourierDashboardPage() {
       {/* Main Content Area */}
       <main className="ml-64 p-6 sm:p-8 space-y-6">
         {/* Top bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-gray-800/80 dark:border-slate-800">
           <div>
             <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
               Addis Ababa Dispatch · Fleet Dashboard
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white capitalize">
+            <h1 className="text-xl sm:text-2xl font-black text-white dark:text-white capitalize">
               {currentView === 'active' && 'Active Trip Management'}
               {currentView === 'requests' && 'Incoming Dispatch Jobs'}
               {currentView === 'cod' && 'Cash on Delivery (COD) Remittance'}
@@ -270,7 +270,7 @@ export default function CourierDashboardPage() {
                   : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
               }`}
             >
-              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-white animate-pulse' : 'bg-slate-500'}`} />
+              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-gray-900 animate-pulse' : 'bg-gray-8000'}`} />
               {isOnline ? 'Online — Receiving Jobs' : 'Offline — Paused'}
             </button>
             <ThemeToggle variant="icon" />
@@ -297,7 +297,7 @@ export default function CourierDashboardPage() {
               <div className="space-y-6">
                 {/* Active Trip Card */}
                 {activeTrip && activeTrip.status !== 'DELIVERED' ? (
-                  <div className="p-6 rounded-[28px] bg-white dark:bg-[#0d1424] border border-blue-500/30 shadow-lg space-y-6">
+                  <div className="p-6 rounded-[28px] bg-gray-900 dark:bg-[#0d1424] border border-blue-500/30 shadow-lg space-y-6">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
@@ -362,15 +362,15 @@ export default function CourierDashboardPage() {
 
                     {/* Details Box */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1">
+                      <div className="p-4 rounded-2xl bg-gray-800 dark:bg-slate-900/60 border border-gray-800 dark:border-slate-800 space-y-1">
                         <div className="font-bold text-slate-400 uppercase tracking-wider">Pickup Point</div>
-                        <div className="font-bold text-sm text-slate-900 dark:text-white">{activeTrip.vendorName}</div>
+                        <div className="font-bold text-sm text-white dark:text-white">{activeTrip.vendorName}</div>
                         <div className="text-slate-500">{activeTrip.vendorAddress}</div>
                       </div>
 
-                      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1">
+                      <div className="p-4 rounded-2xl bg-gray-800 dark:bg-slate-900/60 border border-gray-800 dark:border-slate-800 space-y-1">
                         <div className="font-bold text-slate-400 uppercase tracking-wider">Customer Drop-off</div>
-                        <div className="font-bold text-sm text-slate-900 dark:text-white">{activeTrip.customerName}</div>
+                        <div className="font-bold text-sm text-white dark:text-white">{activeTrip.customerName}</div>
                         <div className="text-slate-500">{activeTrip.customerAddress}</div>
                         <div className="pt-1">
                           <button
@@ -426,7 +426,7 @@ export default function CourierDashboardPage() {
                     </button>
                   </div>
                 ) : (
-                  <div className="p-12 text-center rounded-[28px] bg-white dark:bg-[#0d1424] border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div className="p-12 text-center rounded-[28px] bg-gray-900 dark:bg-[#0d1424] border border-gray-800 dark:border-slate-800 space-y-3">
                     <div className="text-5xl">🛵</div>
                     <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">No Active Trip Right Now</h3>
                     <p className="text-xs text-slate-400 max-w-sm mx-auto">
@@ -443,21 +443,21 @@ export default function CourierDashboardPage() {
 
                 {/* Quick stats grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Today's Earnings</div>
-                    <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">ETB 1,450</div>
+                    <div className="text-2xl font-black text-white dark:text-white mt-1">ETB 1,450</div>
                     <div className="text-xs text-emerald-600 font-bold mt-0.5">8 completed trips</div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">COD Held in Cash</div>
                     <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">ETB {codBalance}</div>
                     <div className="text-xs text-slate-400 mt-0.5">Ready for Telebirr remittance</div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Driver Rating</div>
-                    <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">★ 4.92</div>
+                    <div className="text-2xl font-black text-white dark:text-white mt-1">★ 4.92</div>
                     <div className="text-xs text-slate-400 mt-0.5">142 reviews · Bole Fleet</div>
                   </div>
                 </div>
@@ -467,14 +467,14 @@ export default function CourierDashboardPage() {
             {/* ── VIEW 2: DISPATCH REQUESTS ── */}
             {currentView === 'requests' && (
               <div className="space-y-6">
-                <h3 className="font-black text-lg text-slate-900 dark:text-white">Available Dispatch Offers</h3>
+                <h3 className="font-black text-lg text-white dark:text-white">Available Dispatch Offers</h3>
 
                 {incomingRequest ? (
                   <div className="p-6 rounded-[28px] bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border-2 border-amber-300 dark:border-amber-700 shadow-xl space-y-5">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-black text-lg text-slate-900 dark:text-white">
+                          <span className="font-black text-lg text-white dark:text-white">
                             {incomingRequest.orderNumber}
                           </span>
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500 text-white animate-pulse">
@@ -497,19 +497,19 @@ export default function CourierDashboardPage() {
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                      <div className="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                      <div className="p-3 rounded-xl bg-gray-900 dark:bg-slate-900/60 border border-gray-800 dark:border-slate-800">
                         <div className="text-slate-400 font-bold">Trip Distance</div>
                         <div className="text-base font-extrabold mt-0.5">{incomingRequest.distanceKm} km</div>
                       </div>
-                      <div className="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                      <div className="p-3 rounded-xl bg-gray-900 dark:bg-slate-900/60 border border-gray-800 dark:border-slate-800">
                         <div className="text-slate-400 font-bold">Est. Duration</div>
                         <div className="text-base font-extrabold mt-0.5">{incomingRequest.estimatedMinutes} mins</div>
                       </div>
-                      <div className="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                      <div className="p-3 rounded-xl bg-gray-900 dark:bg-slate-900/60 border border-gray-800 dark:border-slate-800">
                         <div className="text-slate-400 font-bold">Payment Mode</div>
                         <div className="text-base font-extrabold mt-0.5">{incomingRequest.paymentMethod.replace(/_/g, ' ')}</div>
                       </div>
-                      <div className="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                      <div className="p-3 rounded-xl bg-gray-900 dark:bg-slate-900/60 border border-gray-800 dark:border-slate-800">
                         <div className="text-slate-400 font-bold">Items Count</div>
                         <div className="text-base font-extrabold mt-0.5">{incomingRequest.items.length} dishes</div>
                       </div>
@@ -538,7 +538,7 @@ export default function CourierDashboardPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-12 text-center rounded-[28px] bg-white dark:bg-[#0d1424] border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div className="p-12 text-center rounded-[28px] bg-gray-900 dark:bg-[#0d1424] border border-gray-800 dark:border-slate-800 space-y-3">
                     <div className="text-4xl">📡</div>
                     <h4 className="font-bold text-slate-700 dark:text-slate-300">Scanning for new delivery jobs…</h4>
                     <p className="text-xs text-slate-400 max-w-sm mx-auto">
@@ -552,10 +552,10 @@ export default function CourierDashboardPage() {
             {/* ── VIEW 3: COD SETTLEMENT ── */}
             {currentView === 'cod' && (
               <div className="space-y-6">
-                <div className="p-6 rounded-[28px] bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 space-y-6 shadow-sm">
+                <div className="p-6 rounded-[28px] bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 space-y-6 shadow-sm">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                     <div>
-                      <h3 className="font-black text-lg text-slate-900 dark:text-white">
+                      <h3 className="font-black text-lg text-white dark:text-white">
                         Cash on Delivery (COD) Balance
                       </h3>
                       <p className="text-xs text-slate-400 mt-0.5">
@@ -598,26 +598,26 @@ export default function CourierDashboardPage() {
             {currentView === 'earnings' && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Available for Payout</div>
                     <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">ETB 1,850</div>
                     <div className="text-xs text-slate-400 mt-1">Updated after each delivery</div>
                   </div>
-                  <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Weekly Earnings</div>
-                    <div className="text-3xl font-black text-slate-900 dark:text-white mt-1">ETB 6,420</div>
+                    <div className="text-3xl font-black text-white dark:text-white mt-1">ETB 6,420</div>
                     <div className="text-xs text-slate-400 mt-1">36 trips completed</div>
                   </div>
-                  <div className="p-5 rounded-2xl bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tips Received</div>
                     <div className="text-3xl font-black text-blue-600 dark:text-blue-400 mt-1">ETB 450</div>
                     <div className="text-xs text-slate-400 mt-1">100% kept by driver</div>
                   </div>
                 </div>
 
-                <div className="p-6 rounded-[28px] bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 space-y-4 shadow-sm">
+                <div className="p-6 rounded-[28px] bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 space-y-4 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-black text-base text-slate-900 dark:text-white">Instant Payout Request</h3>
+                    <h3 className="font-black text-base text-white dark:text-white">Instant Payout Request</h3>
                     <button
                       onClick={() => triggerToast('✓ Payout request for ETB 1,850 sent to Telebirr wallet!', 'success')}
                       className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition-all"
@@ -634,8 +634,8 @@ export default function CourierDashboardPage() {
 
             {/* ── VIEW 5: TRIP HISTORY ── */}
             {currentView === 'history' && (
-              <div className="p-6 rounded-[28px] bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 space-y-4 shadow-sm">
-                <h3 className="font-black text-lg text-slate-900 dark:text-white">Recent Trips</h3>
+              <div className="p-6 rounded-[28px] bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 space-y-4 shadow-sm">
+                <h3 className="font-black text-lg text-white dark:text-white">Recent Trips</h3>
 
                 <div className="space-y-3">
                   {[
@@ -650,7 +650,7 @@ export default function CourierDashboardPage() {
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-slate-900 dark:text-white">{trip.num}</span>
+                          <span className="font-bold text-sm text-white dark:text-white">{trip.num}</span>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                             COMPLETED
                           </span>
@@ -671,8 +671,8 @@ export default function CourierDashboardPage() {
 
             {/* ── VIEW 6: DRIVER PROFILE ── */}
             {currentView === 'profile' && (
-              <div className="p-6 rounded-[28px] bg-white dark:bg-[#0d1424] border border-slate-200/80 dark:border-slate-800 space-y-5 shadow-sm max-w-2xl">
-                <h3 className="font-black text-lg text-slate-900 dark:text-white">Driver & Vehicle Details</h3>
+              <div className="p-6 rounded-[28px] bg-gray-900 dark:bg-[#0d1424] border border-gray-800/80 dark:border-slate-800 space-y-5 shadow-sm max-w-2xl">
+                <h3 className="font-black text-lg text-white dark:text-white">Driver & Vehicle Details</h3>
 
                 <div className="space-y-4 text-xs">
                   <div>
@@ -680,7 +680,7 @@ export default function CourierDashboardPage() {
                     <input
                       type="text"
                       defaultValue={user?.name || ''}
-                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm font-semibold"
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-800 dark:border-slate-800 bg-gray-800 dark:bg-slate-900 text-sm font-semibold"
                     />
                   </div>
                   <div>
@@ -689,12 +689,12 @@ export default function CourierDashboardPage() {
                       type="email"
                       readOnly
                       defaultValue={user?.email || ''}
-                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-sm font-semibold opacity-75 cursor-not-allowed"
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-800 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 text-sm font-semibold opacity-75 cursor-not-allowed"
                     />
                   </div>
                   <div>
                     <label className="block font-bold text-slate-500 mb-1">Vehicle Dispatch Type</label>
-                    <select className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm font-semibold">
+                    <select className="w-full px-3 py-2.5 rounded-xl border border-gray-800 dark:border-slate-800 bg-gray-800 dark:bg-slate-900 text-sm font-semibold">
                       <option>Motorbike (TVS King / Bajaj Boxer)</option>
                       <option>Automobile / Sedan Delivery</option>
                       <option>Mini-van / Large Parcel Carrier</option>
@@ -706,7 +706,7 @@ export default function CourierDashboardPage() {
                     <input
                       type="text"
                       defaultValue="ET 3-45892 AA"
-                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm font-semibold"
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-800 dark:border-slate-800 bg-gray-800 dark:bg-slate-900 text-sm font-semibold"
                     />
                   </div>
 

@@ -19,13 +19,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     const initial = stored ?? preferred;
     setTheme(initial);
-    document.documentElement.classList.toggle('dark', initial === 'dark');
+    if (initial === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   }, []);
 
   function toggle() {
     setTheme(prev => {
       const next = prev === 'light' ? 'dark' : 'light';
-      document.documentElement.classList.toggle('dark', next === 'dark');
+      if (next === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
       localStorage.setItem('theme', next);
       return next;
     });

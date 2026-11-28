@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import DashboardSidebar from '@/components/dashboard/DashboardSidebar';
+import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -573,10 +574,10 @@ function AdminDashboardContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300">
+    <div className="min-h-screen bg-black text-gray-800 font-sans transition-colors duration-300">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl bg-white dark:bg-slate-800 border-2 border-emerald-500 text-slate-900 dark:text-white animate-bounce">
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl bg-gray-900 border-2 border-emerald-500 text-white animate-bounce">
           <span className="text-xl">
             {toast.type === 'success' ? '✅' : toast.type === 'error' ? '❌' : 'ℹ️'}
           </span>
@@ -595,22 +596,22 @@ function AdminDashboardContent() {
       {/* Main Body */}
       <main className="ml-64 p-6 sm:p-8 max-w-7xl">
         {/* Top Header Bar */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200 dark:border-slate-800">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-gray-800">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
                 Berry Operations Center
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">Addis Ababa, ET</span>
+              <span className="text-xs text-gray-400">Addis Ababa, ET</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1 capitalize">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 capitalize">
               {activeTab === 'overview' ? 'Platform Operations Overview' : `${activeTab} Management`}
             </h1>
           </div>
 
           <div className="flex items-center gap-3">
             {/* Quick Live Indicator */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-900 border border-gray-800 text-xs font-semibold">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Realtime Dispatch Active</span>
             </div>
@@ -633,7 +634,7 @@ function AdminDashboardContent() {
           <div className="space-y-8">
             {/* KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl">📦</span>
                   <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full">
@@ -645,7 +646,7 @@ function AdminDashboardContent() {
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{kpiData.pendingOrdersCount} pending dispatch</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl">💰</span>
                   <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full">
@@ -659,7 +660,7 @@ function AdminDashboardContent() {
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Platform comm: ETB {(kpiData.totalRev * 0.15).toFixed(0)}</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl">🛵</span>
                   <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded-full">
@@ -673,7 +674,7 @@ function AdminDashboardContent() {
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{drivers.filter(d => d.status === 'ON_DELIVERY').length} on delivery right now</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl">🏪</span>
                   <span className="text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/50 px-2 py-0.5 rounded-full">
@@ -687,7 +688,7 @@ function AdminDashboardContent() {
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Bole, Kazanchis, Piassa</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl">👥</span>
                   <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full">
@@ -701,7 +702,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Live Order Counter Pills */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <span>⚡</span> Live Orders Pipeline
@@ -750,7 +751,7 @@ function AdminDashboardContent() {
             {/* Quick Actions & Urgent Alerts Row */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Urgent Alerts Feed */}
-              <div className="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div className="lg:col-span-2 p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <span>🚨</span> Operational Attention & Alerts
@@ -818,7 +819,7 @@ function AdminDashboardContent() {
               </div>
 
               {/* Quick Actions Panel */}
-              <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                 <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <span>⚡</span> Quick Actions
                 </h2>
@@ -826,7 +827,7 @@ function AdminDashboardContent() {
                 <div className="grid grid-cols-1 gap-2.5">
                   <button
                     onClick={() => setActiveTab('approvals')}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 text-left transition-all group"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-gray-800 dark:bg-slate-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="text-lg">🏪</span>
@@ -837,7 +838,7 @@ function AdminDashboardContent() {
 
                   <button
                     onClick={() => setActiveTab('delivery')}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 text-left transition-all group"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-gray-800 dark:bg-slate-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="text-lg">🛵</span>
@@ -848,7 +849,7 @@ function AdminDashboardContent() {
 
                   <button
                     onClick={() => setActiveTab('notifications')}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 text-left transition-all group"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-gray-800 dark:bg-slate-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="text-lg">📢</span>
@@ -870,7 +871,7 @@ function AdminDashboardContent() {
                       document.body.removeChild(link);
                       notify('Daily summary exported successfully!');
                     }}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 text-left transition-all group"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-gray-800 dark:bg-slate-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="text-lg">📥</span>
@@ -888,19 +889,19 @@ function AdminDashboardContent() {
         {activeTab === 'orders' && (
           <div className="space-y-6">
             {/* Filter and Search Bar */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="p-4 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex-1 flex flex-col sm:flex-row gap-3">
                 <input
                   type="text"
                   placeholder="Search order #, customer, vendor..."
                   value={orderSearch}
                   onChange={(e) => setOrderSearch(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-800 dark:bg-slate-800/50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
                 <select
                   value={orderStatusFilter}
                   onChange={(e) => setOrderStatusFilter(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-800 dark:bg-slate-800/50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="PENDING">Pending</option>
@@ -915,13 +916,13 @@ function AdminDashboardContent() {
                 <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
                   <button
                     onClick={() => setOrderViewMode('table')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${orderViewMode === 'table' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${orderViewMode === 'table' ? 'bg-gray-900 dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}`}
                   >
                     Table View
                   </button>
                   <button
                     onClick={() => setOrderViewMode('kanban')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${orderViewMode === 'kanban' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${orderViewMode === 'kanban' ? 'bg-gray-900 dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}`}
                   >
                     Kanban Board
                   </button>
@@ -931,9 +932,9 @@ function AdminDashboardContent() {
 
             {/* Orders Content View */}
             {orderViewMode === 'table' ? (
-              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+              <div className="rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <thead className="bg-gray-800 dark:bg-slate-800/50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
                     <tr>
                       <th className="px-4 py-3.5">Order</th>
                       <th className="px-4 py-3.5">Customer</th>
@@ -949,7 +950,7 @@ function AdminDashboardContent() {
                       .filter(o => orderStatusFilter === 'ALL' || o.status === orderStatusFilter)
                       .filter(o => !orderSearch || o.orderNumber.toLowerCase().includes(orderSearch.toLowerCase()) || o.customerName.toLowerCase().includes(orderSearch.toLowerCase()) || o.vendorName.toLowerCase().includes(orderSearch.toLowerCase()))
                       .map((o) => (
-                        <tr key={o.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                        <tr key={o.id} className="hover:bg-gray-800/50 dark:hover:bg-slate-800/30">
                           <td className="px-4 py-3.5 font-bold text-slate-900 dark:text-white">
                             <div>{o.orderNumber}</div>
                             <div className="text-xs font-normal text-slate-400">{o.createdAt}</div>
@@ -1008,7 +1009,7 @@ function AdminDashboardContent() {
                 {(['PENDING', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'] as const).map((columnStatus) => {
                   const columnOrders = orders.filter(o => o.status === columnStatus);
                   return (
-                    <div key={columnStatus} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col gap-3 min-h-[400px]">
+                    <div key={columnStatus} className="p-4 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col gap-3 min-h-[400px]">
                       <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                         <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                           {columnStatus.replace(/_/g, ' ')}
@@ -1023,7 +1024,7 @@ function AdminDashboardContent() {
                           <div
                             key={o.id}
                             onClick={() => setSelectedOrder(o)}
-                            className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer hover:shadow-md transition-all space-y-2"
+                            className="p-3.5 rounded-xl bg-gray-800 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer hover:shadow-md transition-all space-y-2"
                           >
                             <div className="flex items-center justify-between text-xs">
                               <span className="font-extrabold text-slate-900 dark:text-white">{o.orderNumber}</span>
@@ -1047,7 +1048,7 @@ function AdminDashboardContent() {
             {/* Order Detail Modal */}
             {selectedOrder && (
               <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-6 max-h-[90vh] overflow-y-auto">
+                <div className="w-full max-w-xl bg-gray-900 dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-6 max-h-[90vh] overflow-y-auto">
                   <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
                     <div>
                       <span className="text-xs font-bold text-slate-400">Order Management</span>
@@ -1062,7 +1063,7 @@ function AdminDashboardContent() {
                   </div>
 
                   <div className="space-y-4 text-sm">
-                    <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
+                    <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-gray-800 dark:bg-slate-800/50">
                       <div>
                         <div className="text-xs text-slate-400 font-bold uppercase">Customer</div>
                         <div className="font-bold text-slate-900 dark:text-white mt-0.5">{selectedOrder.customerName}</div>
@@ -1079,14 +1080,14 @@ function AdminDashboardContent() {
 
                     <div>
                       <div className="text-xs text-slate-400 font-bold uppercase mb-1">Items Ordered</div>
-                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+                      <div className="p-3 rounded-xl bg-gray-800 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
                         {selectedOrder.items}
                       </div>
                     </div>
 
                     <div>
                       <div className="text-xs text-slate-400 font-bold uppercase mb-1">Assigned Driver</div>
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
+                      <div className="flex items-center justify-between p-3 rounded-xl bg-gray-800 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
                         <div>
                           <div className="font-bold">{selectedOrder.driverName || 'No Driver Assigned'}</div>
                           <div className="text-xs text-slate-400">{selectedOrder.driverPhone || 'Waiting in dispatch queue'}</div>
@@ -1100,7 +1101,7 @@ function AdminDashboardContent() {
                               notify(`Order reassigned to driver ${newDriver.name}`);
                             }
                           }}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 text-xs font-bold bg-white dark:bg-slate-800"
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 text-xs font-bold bg-gray-900 dark:bg-slate-800"
                         >
                           <option value="">Reassign Driver</option>
                           {drivers.map(d => (
@@ -1166,19 +1167,19 @@ function AdminDashboardContent() {
         {/* ── TAB 3: USERS ─────────────────────────────────────────────────── */}
         {activeTab === 'users' && (
           <div className="space-y-6">
-            <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="p-4 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <input
                   type="text"
                   placeholder="Search user name, email, phone..."
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-80"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-800 dark:bg-slate-800/50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-80"
                 />
                 <select
                   value={userRoleFilter}
                   onChange={(e) => setUserRoleFilter(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-sm focus:outline-none"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-800 dark:bg-slate-800/50 text-sm focus:outline-none"
                 >
                   <option value="ALL">All Roles</option>
                   <option value="customer">Customers</option>
@@ -1197,9 +1198,9 @@ function AdminDashboardContent() {
               </button>
             </div>
 
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+            <div className="rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                <thead className="bg-gray-800 dark:bg-slate-800/50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="px-4 py-3.5">User</th>
                     <th className="px-4 py-3.5">Role</th>
@@ -1214,7 +1215,7 @@ function AdminDashboardContent() {
                     .filter(u => userRoleFilter === 'ALL' || u.role === userRoleFilter)
                     .filter(u => !userSearch || u.name.toLowerCase().includes(userSearch.toLowerCase()) || u.email.toLowerCase().includes(userSearch.toLowerCase()) || u.phone.includes(userSearch))
                     .map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                      <tr key={u.id} className="hover:bg-gray-800/50 dark:hover:bg-slate-800/30">
                         <td className="px-4 py-3.5">
                           <div className="font-bold text-slate-900 dark:text-white">{u.name}</div>
                           <div className="text-xs text-slate-400">{u.email} · {u.phone}</div>
@@ -1258,7 +1259,7 @@ function AdminDashboardContent() {
             {/* Add Staff Modal */}
             {showAddStaffModal && (
               <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                <div className="w-full max-w-md bg-gray-900 dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                     <h3 className="text-lg font-bold">Add Staff / Dispatcher</h3>
                     <button onClick={() => setShowAddStaffModal(false)} className="text-slate-400 hover:text-slate-600">✕</button>
@@ -1269,26 +1270,26 @@ function AdminDashboardContent() {
                       placeholder="Full Name"
                       value={newStaff.name}
                       onChange={(e) => setNewStaff({ ...newStaff, name: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                     />
                     <input
                       type="email"
                       placeholder="Email Address"
                       value={newStaff.email}
                       onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                     />
                     <input
                       type="tel"
                       placeholder="Phone (09xx xxx xxx)"
                       value={newStaff.phone}
                       onChange={(e) => setNewStaff({ ...newStaff, phone: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                     />
                     <select
                       value={newStaff.role}
                       onChange={(e) => setNewStaff({ ...newStaff, role: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                     >
                       <option value="dispatcher">Dispatcher Operator</option>
                       <option value="admin">Platform Administrator</option>
@@ -1298,7 +1299,7 @@ function AdminDashboardContent() {
                       placeholder="Temporary Password"
                       value={newStaff.password}
                       onChange={(e) => setNewStaff({ ...newStaff, password: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                     />
                   </div>
                   <button
@@ -1347,7 +1348,7 @@ function AdminDashboardContent() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {approvals.map((app) => (
-                <div key={app.id} className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div key={app.id} className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                     <div className="flex items-center gap-2">
                       <span className="text-2xl">{app.applicantType === 'VENDOR' ? '🏪' : app.applicantType === 'DRIVER' ? '🛵' : '🔄'}</span>
@@ -1374,7 +1375,7 @@ function AdminDashboardContent() {
                     <div className="text-xs font-bold text-slate-500 uppercase">Attached Verification Documents</div>
                     <div className="space-y-1.5">
                       {app.documents.map((doc, idx) => (
-                        <div key={idx} className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs">
+                        <div key={idx} className="flex items-center justify-between p-2 rounded-xl bg-gray-800 dark:bg-slate-800/50 text-xs">
                           <span className="font-medium text-slate-700 dark:text-slate-300">📄 {doc.label}</span>
                           <span className="text-[11px] font-bold text-emerald-600">Verified</span>
                         </div>
@@ -1410,7 +1411,7 @@ function AdminDashboardContent() {
             {/* Rejection Modal */}
             {rejectModalApp && (
               <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                <div className="w-full max-w-md bg-gray-900 dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
                   <h3 className="text-lg font-bold">Reject Application</h3>
                   <p className="text-xs text-slate-500">Provide reason for rejection so the applicant can submit corrected documents.</p>
                   <textarea
@@ -1418,7 +1419,7 @@ function AdminDashboardContent() {
                     placeholder="e.g. Expired Trade License, Blurred ID photo..."
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
-                    className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                    className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                   />
                   <div className="flex gap-2">
                     <button
@@ -1455,9 +1456,9 @@ function AdminDashboardContent() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+            <div className="rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                <thead className="bg-gray-800 dark:bg-slate-800/50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="px-4 py-3.5">Shop Name</th>
                     <th className="px-4 py-3.5">Category</th>
@@ -1470,7 +1471,7 @@ function AdminDashboardContent() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {shops.map((s) => (
-                    <tr key={s.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                    <tr key={s.id} className="hover:bg-gray-800/50 dark:hover:bg-slate-800/30">
                       <td className="px-4 py-3.5">
                         <div className="font-bold text-slate-900 dark:text-white">{s.name}</div>
                         <div className="text-xs text-slate-400">{s.phone}</div>
@@ -1530,9 +1531,9 @@ function AdminDashboardContent() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+            <div className="rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 dark:bg-slate-800/50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                <thead className="bg-gray-800 dark:bg-slate-800/50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="px-4 py-3.5">Product</th>
                     <th className="px-4 py-3.5">Vendor</th>
@@ -1544,7 +1545,7 @@ function AdminDashboardContent() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {products.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                    <tr key={p.id} className="hover:bg-gray-800/50 dark:hover:bg-slate-800/30">
                       <td className="px-4 py-3.5 font-bold text-slate-900 dark:text-white">{p.name}</td>
                       <td className="px-4 py-3.5 text-xs text-slate-600 dark:text-slate-300">{p.vendorName}</td>
                       <td className="px-4 py-3.5 text-xs text-slate-500">{p.category}</td>
@@ -1603,7 +1604,7 @@ function AdminDashboardContent() {
             {/* Drivers Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {drivers.map((d) => (
-                <div key={d.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                <div key={d.id} className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <span className="text-2xl">
@@ -1641,7 +1642,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Delivery Fees & Surge Pricing Config */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>⚙️</span> Delivery Fee Engine (Addis Ababa)
               </h3>
@@ -1652,7 +1653,7 @@ function AdminDashboardContent() {
                     type="number"
                     value={pricingRules.baseFeeEtb}
                     onChange={(e) => setPricingRules({ ...pricingRules, baseFeeEtb: Number(e.target.value) })}
-                    className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-slate-50 dark:bg-slate-800/50"
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-gray-800 dark:bg-slate-800/50"
                   />
                 </div>
                 <div>
@@ -1661,7 +1662,7 @@ function AdminDashboardContent() {
                     type="number"
                     value={pricingRules.perKmFeeEtb}
                     onChange={(e) => setPricingRules({ ...pricingRules, perKmFeeEtb: Number(e.target.value) })}
-                    className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-slate-50 dark:bg-slate-800/50"
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-gray-800 dark:bg-slate-800/50"
                   />
                 </div>
                 <div>
@@ -1673,7 +1674,7 @@ function AdminDashboardContent() {
                       setPricingRules({ ...pricingRules, surgeMultiplier: v });
                       notify(`Surge pricing set to ${v}x`);
                     }}
-                    className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-slate-50 dark:bg-slate-800/50"
+                    className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-gray-800 dark:bg-slate-800/50"
                   >
                     <option value={1.0}>1.0x Normal Traffic</option>
                     <option value={1.25}>1.25x Peak / Rainy</option>
@@ -1698,17 +1699,17 @@ function AdminDashboardContent() {
         {activeTab === 'finance' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="text-xs font-bold text-slate-400 uppercase">Platform Gross Volume</div>
                 <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">ETB {kpiData.totalRev.toLocaleString()}</div>
                 <div className="text-xs text-slate-500 mt-1">Telebirr, Chapa, CBE, COD</div>
               </div>
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="text-xs font-bold text-slate-400 uppercase">Net Commission (15%)</div>
                 <div className="text-2xl font-black text-emerald-600 mt-1">ETB {(kpiData.totalRev * 0.15).toLocaleString()}</div>
                 <div className="text-xs text-slate-500 mt-1">Direct platform retained earnings</div>
               </div>
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="text-xs font-bold text-slate-400 uppercase">Pending Vendor Settlements</div>
                 <div className="text-2xl font-black text-purple-600 mt-1">ETB 35,700</div>
                 <div className="text-xs text-slate-500 mt-1">Ready for weekly payout disbursement</div>
@@ -1716,7 +1717,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Vendor & Driver Payouts Table */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Partner Payout Settlements</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -1763,7 +1764,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Transactions History */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Recent Gateway Transactions</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -1805,7 +1806,7 @@ function AdminDashboardContent() {
         {/* ── TAB 9: PROMOTIONS ────────────────────────────────────────────── */}
         {activeTab === 'promotions' && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Create New Coupon Promo Code</h3>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <input
@@ -1813,21 +1814,21 @@ function AdminDashboardContent() {
                   placeholder="Code (e.g. ADDIS10)"
                   value={newPromo.code}
                   onChange={(e) => setNewPromo({ ...newPromo, code: e.target.value.toUpperCase() })}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold uppercase bg-slate-50 dark:bg-slate-800/50"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold uppercase bg-gray-800 dark:bg-slate-800/50"
                 />
                 <input
                   type="number"
                   placeholder="Discount % or ETB"
                   value={newPromo.discountValue}
                   onChange={(e) => setNewPromo({ ...newPromo, discountValue: Number(e.target.value) })}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-slate-50 dark:bg-slate-800/50"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-gray-800 dark:bg-slate-800/50"
                 />
                 <input
                   type="number"
                   placeholder="Min Order (ETB)"
                   value={newPromo.minOrderEtb}
                   onChange={(e) => setNewPromo({ ...newPromo, minOrderEtb: Number(e.target.value) })}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                 />
                 <button
                   onClick={() => {
@@ -1858,7 +1859,7 @@ function AdminDashboardContent() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {promos.map((pr) => (
-                <div key={pr.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                <div key={pr.id} className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-black text-lg text-emerald-600">{pr.code}</span>
                     <button
@@ -1890,7 +1891,7 @@ function AdminDashboardContent() {
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Ticket List */}
-              <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <div className="p-4 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                   <h3 className="font-bold text-sm">Support Inbox ({tickets.length})</h3>
                   <span className="text-xs text-rose-500 font-bold">{tickets.filter(t => t.status === 'OPEN').length} Open</span>
@@ -1903,7 +1904,7 @@ function AdminDashboardContent() {
                       className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                         selectedTicket?.id === t.id
                           ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800'
-                          : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                          : 'bg-gray-800 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs mb-1">
@@ -1922,7 +1923,7 @@ function AdminDashboardContent() {
               </div>
 
               {/* Chat Thread */}
-              <div className="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between min-h-[450px]">
+              <div className="lg:col-span-2 p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between min-h-[450px]">
                 {selectedTicket ? (
                   <>
                     <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -1972,7 +1973,7 @@ function AdminDashboardContent() {
                               notify('Reply sent to customer');
                             }
                           }}
-                          className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                          className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                         />
                         <button
                           onClick={() => {
@@ -2003,7 +2004,7 @@ function AdminDashboardContent() {
         {/* ── TAB 11: NOTIFICATIONS ────────────────────────────────────────── */}
         {activeTab === 'notifications' && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Compose Platform Broadcast</h3>
               <div className="space-y-3">
                 <input
@@ -2011,20 +2012,20 @@ function AdminDashboardContent() {
                   placeholder="Broadcast Title (e.g. Free Delivery Friday in Bole)"
                   value={broadcastData.title}
                   onChange={(e) => setBroadcastData({ ...broadcastData, title: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-slate-50 dark:bg-slate-800/50"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold bg-gray-800 dark:bg-slate-800/50"
                 />
                 <textarea
                   rows={3}
                   placeholder="Notification message body..."
                   value={broadcastData.message}
                   onChange={(e) => setBroadcastData({ ...broadcastData, message: e.target.value })}
-                  className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                  className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <select
                     value={broadcastData.target}
                     onChange={(e) => setBroadcastData({ ...broadcastData, target: e.target.value })}
-                    className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800/50"
+                    className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-gray-800 dark:bg-slate-800/50"
                   >
                     <option value="ALL">Audience: All Users (Customers + Drivers + Vendors)</option>
                     <option value="CUSTOMERS">Customers Only</option>
@@ -2057,7 +2058,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Past Broadcasts Log */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Broadcast Delivery History</h3>
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {broadcastLogs.map((log) => (
@@ -2080,7 +2081,7 @@ function AdminDashboardContent() {
         {activeTab === 'analytics' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Top 5 Restaurants by Gross Revenue</h3>
                 <div className="space-y-3">
                   {[
@@ -2103,7 +2104,7 @@ function AdminDashboardContent() {
                 </div>
               </div>
 
-              <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Addis Ababa Subcity Heatmap</h3>
                 <div className="space-y-3">
                   {[
@@ -2141,7 +2142,7 @@ function AdminDashboardContent() {
 
             <div className="space-y-4">
               {reviews.map((rev) => (
-                <div key={rev.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div key={rev.id} className="p-5 rounded-2xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs">
                       <span className="font-bold text-slate-900 dark:text-white">{rev.customerName}</span>
@@ -2182,7 +2183,7 @@ function AdminDashboardContent() {
         {/* ── TAB 14: CONTENT ──────────────────────────────────────────────── */}
         {activeTab === 'content' && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Active Mobile Banners</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white space-y-2">
@@ -2208,7 +2209,7 @@ function AdminDashboardContent() {
         {/* ── TAB 15: SETTINGS ─────────────────────────────────────────────── */}
         {activeTab === 'settings' && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div className="p-6 rounded-3xl bg-gray-900 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>⚙️</span> Platform System & Infrastructure Configuration
               </h3>
@@ -2220,7 +2221,7 @@ function AdminDashboardContent() {
                     type="text"
                     value={platformSettings.platformName}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, platformName: e.target.value })}
-                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 font-bold"
+                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-800 dark:bg-slate-800/50 font-bold"
                   />
                 </div>
                 <div>
@@ -2237,7 +2238,7 @@ function AdminDashboardContent() {
                   <select
                     value={platformSettings.language}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, language: e.target.value })}
-                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 font-bold"
+                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-800 dark:bg-slate-800/50 font-bold"
                   >
                     <option value="English">English</option>
                     <option value="Amharic">Amharic (አማርኛ)</option>
@@ -2254,7 +2255,7 @@ function AdminDashboardContent() {
                     type="number"
                     value={platformSettings.commissionPct}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, commissionPct: Number(e.target.value) })}
-                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 font-bold"
+                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-800 dark:bg-slate-800/50 font-bold"
                   />
                 </div>
                 <div>
@@ -2263,7 +2264,7 @@ function AdminDashboardContent() {
                     type="number"
                     value={platformSettings.autoCancelMinutes}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, autoCancelMinutes: Number(e.target.value) })}
-                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 font-bold"
+                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-800 dark:bg-slate-800/50 font-bold"
                   />
                 </div>
                 <div>
@@ -2272,7 +2273,7 @@ function AdminDashboardContent() {
                     type="number"
                     value={platformSettings.driverSearchRadiusKm}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, driverSearchRadiusKm: Number(e.target.value) })}
-                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 font-bold"
+                    className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-800 dark:bg-slate-800/50 font-bold"
                   />
                 </div>
               </div>
@@ -2281,19 +2282,19 @@ function AdminDashboardContent() {
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
                 <h4 className="text-xs font-bold text-slate-400 uppercase">Integrations & Health Status</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
+                  <div className="p-3.5 rounded-xl bg-gray-800 dark:bg-slate-800/50 flex items-center justify-between">
                     <span>Telebirr & Chapa Payment Gateways</span>
                     <span className="font-bold text-emerald-600">✓ Connected</span>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
+                  <div className="p-3.5 rounded-xl bg-gray-800 dark:bg-slate-800/50 flex items-center justify-between">
                     <span>Brevo SMTP (Delivery System Melese)</span>
                     <span className="font-bold text-emerald-600">✓ Connected</span>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
+                  <div className="p-3.5 rounded-xl bg-gray-800 dark:bg-slate-800/50 flex items-center justify-between">
                     <span>PostgreSQL Database Cluster</span>
                     <span className="font-bold text-emerald-600">✓ Connected (12ms)</span>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
+                  <div className="p-3.5 rounded-xl bg-gray-800 dark:bg-slate-800/50 flex items-center justify-between">
                     <span>Redis Cache & BullMQ Session Queue</span>
                     <span className="font-bold text-emerald-600">✓ Active</span>
                   </div>
@@ -2317,7 +2318,7 @@ function AdminDashboardContent() {
 export default function AdminDashboardPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
+      <div className="min-h-screen flex items-center justify-center bg-gray-800 dark:bg-slate-900">
         <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
       </div>
     }>

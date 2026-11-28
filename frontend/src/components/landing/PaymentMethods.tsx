@@ -4,13 +4,13 @@ import { paymentLogos } from '@/data/landingData';
 
 export default function PaymentMethods() {
   return (
-    <Section id="payments" className="bg-[var(--bg-subtle)]">
+    <Section id="payments" className="bg-gray-900">
       <div className="text-center mb-14">
         <p className="section-label mb-4">💳 Flexible payments</p>
-        <h2 className="font-display font-bold text-4xl sm:text-5xl text-black dark:text-white tracking-tight mb-4">
+        <h2 className="font-display font-bold text-4xl sm:text-5xl text-white tracking-tight mb-4">
           Pay your way
         </h2>
-        <p className="text-gray-500 dark:text-gray-400 text-lg max-w-lg mx-auto">
+        <p className="text-gray-400 text-lg max-w-lg mx-auto">
           Local mobile money or international cards — we support it all.
         </p>
       </div>
@@ -19,9 +19,9 @@ export default function PaymentMethods() {
       <div className="flex flex-wrap justify-center gap-4 mb-12">
         {paymentLogos.map(logo => (
           <div key={logo.name}
-            className="flex flex-col items-center justify-center gap-2.5 w-36 py-6 px-4 bg-white dark:bg-[#111] rounded-2xl border border-gray-200 dark:border-white/10 hover:border-gray-400 dark:hover:border-white/30 hover:-translate-y-1.5 hover:shadow-lg shadow-black/8 transition-all duration-300 cursor-default">
-            <div className="w-14 h-10 flex items-center justify-center bg-gray-50 dark:bg-white/5 rounded-xl">
-              <span className="text-xs font-bold text-gray-700 dark:text-gray-300 text-center leading-tight px-1">{logo.name}</span>
+            className="flex flex-col items-center justify-center gap-2.5 w-36 py-6 px-4 bg-gray-900 rounded-2xl border border-gray-800 hover:border-gray-600 hover:-translate-y-1.5 hover:shadow-lg shadow-black/8 transition-all duration-300 cursor-default">
+            <div className="w-14 h-10 flex items-center justify-center bg-gray-800 rounded-xl">
+              <span className="text-xs font-bold text-gray-300 text-center leading-tight px-1">{logo.name}</span>
             </div>
             <p className="text-xs text-gray-400 font-medium">{logo.name}</p>
           </div>
@@ -48,7 +48,7 @@ export default function PaymentMethods() {
       </div>
 
       {/* Reassurance strip */}
-      <div className="flex flex-wrap justify-center gap-8 text-sm text-gray-400 dark:text-gray-500">
+      <div className="flex flex-wrap justify-center gap-8 text-sm text-gray-400">
         {['🔒 SSL Encrypted','✅ PCI Compliant','↩️ Easy Refunds','⚡ Instant Processing'].map(b => (
           <span key={b} className="font-medium">{b}</span>
         ))}

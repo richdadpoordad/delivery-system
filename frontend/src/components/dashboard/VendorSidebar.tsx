@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Home, Package, Menu, BarChart3, DollarSign, Users, Settings, LogOut, ChevronDown, MapPin, Bell } from 'lucide-react';
+import { Home, Package, Menu, BarChart3, DollarSign, Users, Settings, LogOut, ChevronDown, MapPin, Bell, Shield, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
@@ -33,28 +33,32 @@ export default function VendorSidebar() {
       {/* Mobile Toggle */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-blue-600 text-white rounded-lg"
+        className="lg:hidden fixed top-4 left-4 z-50 p-3 bg-emerald-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all"
       >
         <Menu size={24} />
       </button>
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:relative left-0 top-0 h-screen w-64 bg-gradient-to-b from-slate-900 to-slate-800 border-r border-slate-700 p-6 overflow-y-auto sidebar-vendor transition-all duration-300 z-40 ${
+        className={`fixed lg:relative left-0 top-0 h-screen w-72 bg-gray-900 p-5 overflow-y-auto scrollbar-modern transition-all duration-300 z-40 flex flex-col border-r border-gray-800 ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         {/* Logo */}
-        <div className="mb-8">
-          <Link href="/dashboard/vendor" className="flex items-center gap-2 text-2xl font-bold text-white hover:text-blue-400 transition">
-            <span className="text-3xl">🍽️</span>
-            <span>VendorHub</span>
+        <div className="flex-shrink-0 mb-8">
+          <Link href="/dashboard/vendor" className="flex items-center gap-3 group">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-xl text-white group-hover:scale-105 transition-transform shadow-lg">
+              🍇
+            </div>
+            <div>
+              <p className="font-bold text-base text-white">Berry Delivery</p>
+              <p className="text-xs text-gray-400">Vendor Portal</p>
+            </div>
           </Link>
-          <p className="text-xs text-gray-500 mt-1">Restaurant Management</p>
         </div>
 
         {/* Navigation */}
-        <nav className="space-y-2 mb-8">
+        <nav className="flex-1 overflow-y-auto space-y-2 mb-8 scrollbar-modern">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -64,18 +68,18 @@ export default function VendorSidebar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsOpen(false)}
-                className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition ${
+                className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                   isActive
-                    ? 'bg-blue-600/30 border border-blue-500 text-blue-300'
-                    : 'text-gray-400 hover:text-white hover:bg-slate-700/50'
+                    ? 'bg-emerald-600 text-white shadow-md'
+                    : 'text-gray-300 hover:bg-gray-800'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <Icon size={20} />
-                  <span className="font-medium">{item.label}</span>
+                  <span className="font-medium text-sm">{item.label}</span>
                 </div>
                 {item.badge && (
-                  <span className="ml-auto px-2 py-1 text-xs font-semibold bg-blue-600 text-white rounded-full">
+                  <span className="ml-auto px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white rounded-full">
                     {item.badge}
                   </span>
                 )}
@@ -85,24 +89,56 @@ export default function VendorSidebar() {
         </nav>
 
         {/* Divider */}
-        <div className="border-t border-slate-700 my-6"></div>
+        <div className="flex-shrink-0 border-t border-gray-800 my-6"></div>
+
+        {/* Help Section */}
+        <div className="flex-shrink-0 mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <HelpCircle size={16} className="text-gray-400" />
+            <p className="text-xs font-semibold text-gray-400">Need Help?</p>
+          </div>
+          <button className="w-full px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-medium text-sm transition-colors border border-gray-700">
+            Contact Support
+          </button>
+        </div>
 
         {/* Store Info */}
-        <div className="bg-slate-700/50 rounded-lg p-4 mb-6">
-          <p className="text-xs text-gray-400 mb-2">Your Store</p>
-          <p className="font-semibold text-white mb-3">Tasty Bites Restaurant</p>
-          <div className="space-y-1 text-xs text-gray-300">
-            <p>⭐ 4.8 Rating</p>
-            <p>📦 156 Orders</p>
-            <p>💰 $2,450 This Week</p>
+        <div className="flex-shrink-0 bg-gray-800 rounded-2xl p-5 mb-6 border border-gray-700">
+          <div className="flex items-center gap-2 mb-3">
+            <Shield size={16} className="text-emerald-400" />
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Verified Store</p>
+          </div>
+          <p className="font-bold text-white mb-4 text-sm">Tasty Bites Restaurant</p>
+          <div className="space-y-2 text-xs text-gray-400">
+            <div className="flex items-center justify-between">
+              <span>⭐ Rating</span>
+              <span className="font-semibold text-white">4.8</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span>📦 Orders</span>
+              <span className="font-semibold text-white">156</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span>💰 Revenue</span>
+              <span className="font-semibold text-emerald-400">ETB 2,450</span>
+            </div>
           </div>
         </div>
+
+        {/* Logout Button */}
+        <button
+          onClick={handleLogout}
+          className="flex-shrink-0 w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-800 transition-all duration-200 border border-transparent hover:border-gray-700"
+        >
+          <LogOut size={20} />
+          <span className="font-medium text-sm">Logout</span>
+        </button>
       </aside>
 
       {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 lg:hidden z-30"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm lg:hidden z-30"
           onClick={() => setIsOpen(false)}
         ></div>
       )}

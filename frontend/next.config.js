@@ -51,11 +51,7 @@ const nextConfig = {
       },
     ];
   },
-  webpack: (config, { dev }) => {
-    if (dev) {
-      // Use memory cache in development to prevent Windows ENOENT / UNKNOWN (-4094) file lock crashes
-      config.cache = { type: 'memory' };
-    }
+  webpack: (config) => {
     return config;
   },
 };

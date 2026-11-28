@@ -12,23 +12,23 @@ export default function TermsPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-[60vh] bg-white dark:bg-black transition-colors duration-200">
+      <main className="min-h-[60vh] bg-black transition-colors duration-200">
         <Container narrow>
           <article className="py-12 sm:py-16">
             {/* Page header */}
-            <header className="mb-10 pb-8 border-b border-gray-100 dark:border-white/10">
+            <header className="mb-10 pb-8 border-b border-gray-800">
               <p className="badge-brand mb-4 w-fit">Legal</p>
-              <h1 className="font-display font-bold text-3xl sm:text-4xl text-gray-900 dark:text-white mb-3">
+              <h1 className="font-display font-bold text-3xl sm:text-4xl text-white mb-3">
                 Terms of Service
               </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-gray-400">
                 Last updated:{' '}
                 {new Date().toLocaleDateString('en-ET', { dateStyle: 'long' })}
               </p>
             </header>
 
             {/* Content */}
-            <div className="prose prose-gray dark:prose-invert prose-headings:font-display prose-a:text-brand hover:prose-a:underline max-w-none">
+            <div className="prose prose-invert prose-headings:font-display prose-a:text-brand hover:prose-a:underline max-w-none">
               <h2>1. Acceptance of Terms</h2>
               <p>
                 By accessing or using the Berry Delivery platform, you agree to be bound by these

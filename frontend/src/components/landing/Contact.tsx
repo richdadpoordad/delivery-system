@@ -40,12 +40,12 @@ const sideCards = [
 
 export default function Contact() {
   return (
-    <section id="contact" className="relative overflow-hidden bg-[var(--bg)] py-24 sm:py-32">
+    <section id="contact" className="relative overflow-hidden bg-black py-24 sm:py-32">
 
       {/* Subtle background glow */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-gray-100 dark:bg-white/[0.03] blur-3xl" />
-        <div className="absolute -bottom-40 -left-20 w-[400px] h-[400px] rounded-full bg-gray-50 dark:bg-white/[0.02] blur-3xl" />
+        <div className="absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-white/[0.03] blur-3xl" />
+        <div className="absolute -bottom-40 -left-20 w-[400px] h-[400px] rounded-full bg-white/[0.02] blur-3xl" />
       </div>
 
       <Container>
@@ -53,10 +53,10 @@ export default function Contact() {
         {/* ── Header ── */}
         <div className="text-center mb-16">
           <p className="section-label mb-4">💬 Get in touch</p>
-          <h2 className="font-display font-bold text-4xl sm:text-5xl text-black dark:text-white tracking-tight mb-4">
+          <h2 className="font-display font-bold text-4xl sm:text-5xl text-white tracking-tight mb-4">
             We&apos;d love to hear from you
           </h2>
-          <p className="text-gray-500 dark:text-gray-400 text-lg max-w-xl mx-auto">
+          <p className="text-gray-400 text-lg max-w-xl mx-auto">
             Reach us directly by email, phone, or come visit us in Addis Ababa.
           </p>
         </div>
@@ -69,25 +69,25 @@ export default function Contact() {
               href={card.link}
               target={card.link.startsWith('http') ? '_blank' : undefined}
               rel={card.link.startsWith('http') ? 'noopener noreferrer' : undefined}
-              className="group flex flex-col items-center text-center gap-4 p-8 rounded-3xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#111] hover:border-black dark:hover:border-white hover:-translate-y-1.5 hover:shadow-[0_12px_40px_rgba(0,0,0,0.1)] dark:hover:shadow-[0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-300"
+              className="group flex flex-col items-center text-center gap-4 p-8 rounded-3xl border border-gray-800 bg-gray-900 hover:border-white hover:-translate-y-1.5 hover:shadow-[0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-300"
             >
               {/* Icon circle */}
-              <div className="w-16 h-16 rounded-2xl bg-black dark:bg-white flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+              <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
                 {card.icon}
               </div>
 
               <div className="space-y-1">
-                <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+                <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">
                   {card.label}
                 </p>
-                <p className="font-display font-bold text-gray-900 dark:text-white text-base leading-tight">
+                <p className="font-display font-bold text-white text-base leading-tight">
                   {card.value}
                 </p>
-                <p className="text-sm text-gray-400 dark:text-gray-500">{card.sub}</p>
+                <p className="text-sm text-gray-500">{card.sub}</p>
               </div>
 
               {/* Arrow hint */}
-              <div className="mt-auto flex items-center gap-1 text-xs font-semibold text-gray-400 dark:text-gray-500 group-hover:text-black dark:group-hover:text-white transition-colors duration-200">
+              <div className="mt-auto flex items-center gap-1 text-xs font-semibold text-gray-500 group-hover:text-white transition-colors duration-200">
                 <span>Contact now</span>
                 <svg className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -102,7 +102,7 @@ export default function Contact() {
 
           {/* Left: image grid */}
           <div className="lg:col-span-3 space-y-3">
-            <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-4">
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">
               Our service in action
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -125,7 +125,7 @@ export default function Contact() {
 
           {/* Right: side image cards */}
           <div className="lg:col-span-2 space-y-4">
-            <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-4">
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">
               Why choose Berry
             </p>
             {sideCards.map(card => (
@@ -146,7 +146,7 @@ export default function Contact() {
         </div>
 
         {/* ── Bottom reassurance ── */}
-        <div className="mt-14 pt-10 border-t border-gray-200 dark:border-white/8 flex flex-wrap justify-center gap-8 text-sm text-gray-400 dark:text-gray-500">
+        <div className="mt-14 pt-10 border-t border-gray-800 flex flex-wrap justify-center gap-8 text-sm text-gray-500">
           {[
             { icon: '⚡', text: 'Average response: 2 hours' },
             { icon: '🌍', text: 'Serving all of Addis Ababa' },

@@ -31,11 +31,11 @@ function EyeIcon({ open }: { open: boolean }) {
 
 function CheckIcon({ ok }: { ok: boolean }) {
   return ok ? (
-    <svg className="w-4 h-4 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-4 h-4 text-black flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/>
     </svg>
   ) : (
-    <svg className="w-4 h-4 text-gray-300 dark:text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-4 h-4 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="8" strokeWidth={2}/>
     </svg>
   );
@@ -52,12 +52,12 @@ function getStrength(pwd: string) {
   ];
   const score = checks.filter(c => c.passed).length;
   const meta = [
-    { label: '',             color: 'bg-slate-200 dark:bg-slate-700', text: 'text-slate-400'    },
-    { label: 'Very weak',    color: 'bg-red-500',                   text: 'text-red-500'     },
-    { label: 'Weak',         color: 'bg-orange-400',                text: 'text-orange-400'  },
-    { label: 'Fair',         color: 'bg-yellow-400',                text: 'text-yellow-500'  },
-    { label: 'Strong',       color: 'bg-emerald-400',               text: 'text-emerald-500' },
-    { label: 'Very strong',  color: 'bg-emerald-500',               text: 'text-emerald-600' },
+    { label: '',             color: 'bg-slate-200', text: 'text-slate-400' },
+    { label: 'Very weak',    color: 'bg-red-500',   text: 'text-red-500'   },
+    { label: 'Weak',         color: 'bg-orange-400',text: 'text-orange-500'},
+    { label: 'Fair',         color: 'bg-amber-400', text: 'text-amber-600' },
+    { label: 'Strong',       color: 'bg-neutral-800', text: 'text-neutral-900 font-bold' },
+    { label: 'Very strong',  color: 'bg-black',     text: 'text-black font-extrabold' },
   ];
   return { score, checks, ...meta[score] };
 }
@@ -129,27 +129,18 @@ export default function RegisterPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? 'Registration failed. Please try again.');
 
-      // SECURITY FIX: Don't store tokens in localStorage
-      // Backend sets httpOnly cookies which are more secure
-      // Tokens will be automatically sent with requests via cookies
-      
-      // For development: Show OTP in a secure way (but not in localStorage)
-      // In production, OTP is sent to user's email
       if (data.previewOtp) {
-        console.log('[DEV] OTP:', data.previewOtp);
-        // Store ONLY in sessionStorage (cleared when tab closes) and for dev purposes only
         if (process.env.NODE_ENV === 'development') {
           sessionStorage.setItem('dev_preview_otp', data.previewOtp);
         }
       }
 
-      // Store registration data for verification step (non-sensitive)
       sessionStorage.setItem('reg_pending', JSON.stringify({
         email: form.email,
         fullName: form.fullName,
       }));
+      localStorage.setItem('selected_email', form.email);
 
-      // Redirect to email verification page
       window.location.href = `/verify-email?email=${encodeURIComponent(form.email)}`;
     } catch (err: any) {
       setError(err.message || 'Something went wrong. Please try again.');
@@ -160,13 +151,13 @@ export default function RegisterPage() {
 
   /* ── Layout ── */
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-emerald-950">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-emerald-950 text-slate-900 dark:text-white">
 
       {/* ── Header ── */}
       <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 dark:bg-emerald-500 flex items-center justify-center text-white text-lg group-hover:scale-105 transition-transform shadow-lg">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white text-lg group-hover:scale-105 transition-transform shadow-lg shadow-emerald-500/25">
               🍇
             </div>
             <span className="font-sans font-bold text-lg text-slate-900 dark:text-white tracking-tight">
@@ -174,12 +165,14 @@ export default function RegisterPage() {
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-slate-600 dark:text-slate-400 select-none hidden sm:inline">
+            <span className="text-sm text-slate-500 dark:text-slate-400 font-medium select-none hidden sm:inline">
               Already a member?
             </span>
-            <div className="w-px h-6 bg-slate-200 dark:bg-slate-700 hidden sm:block"/>
-            <Link href="/login"
-              className="h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all inline-flex items-center">
+            <div className="w-px h-6 bg-slate-300 dark:bg-slate-700 hidden sm:block"/>
+            <Link
+              href="/login"
+              className="h-10 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-semibold shadow-md shadow-emerald-600/20 hover:shadow-lg transition-all inline-flex items-center"
+            >
               Log in
             </Link>
           </div>
@@ -189,77 +182,103 @@ export default function RegisterPage() {
       {/* ── Split layout ── */}
       <main className="flex-1 flex">
 
-        {/* Left — brand copy (desktop only) */}
-        <div className="hidden lg:flex w-1/2 flex-col justify-center px-16 xl:px-24 text-white bg-gradient-to-br from-emerald-600 to-teal-600 relative overflow-hidden">
-          {/* Background pattern */}
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute top-20 left-20 w-40 h-40 rounded-full bg-white blur-3xl" />
-            <div className="absolute bottom-20 right-20 w-60 h-60 rounded-full bg-teal-300 blur-3xl" />
+        {/* Left — brand copy (desktop only) - styled with #effcf6 mint color */}
+        <div className="hidden lg:flex w-1/2 flex-col justify-center px-16 xl:px-24 text-slate-900 bg-[#effcf6] dark:bg-slate-900/60 border-r border-emerald-100 dark:border-slate-800 relative overflow-hidden">
+          {/* Subtle background ambient elements */}
+          <div className="absolute inset-0 opacity-40 pointer-events-none">
+            <div className="absolute top-20 left-20 w-72 h-72 rounded-full bg-emerald-200/50 blur-3xl" />
+            <div className="absolute bottom-20 right-20 w-80 h-80 rounded-full bg-teal-200/40 blur-3xl" />
           </div>
 
-          <div className="relative z-10 space-y-8 max-w-lg">
-            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur border border-white/30 px-4 py-2 rounded-full text-sm font-semibold uppercase tracking-wider text-white">
-              🚀 Join 50K+ Happy Users
+          <div className="relative z-10 space-y-7 max-w-lg">
+            <div className="inline-flex items-center gap-2 bg-white/85 dark:bg-slate-800/80 backdrop-blur-md border border-emerald-200/70 dark:border-slate-700 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Join 50K+ Happy Users</span>
             </div>
-            <h2 className="font-sans font-black text-5xl xl:text-6xl leading-tight">
-              Create Your Free
-            </h2>
-            <h2 className="font-sans font-black text-5xl xl:text-6xl leading-tight text-emerald-100">
-              Account Today
-            </h2>
-            <p className="text-white/90 text-lg leading-relaxed font-medium">
+
+            <div className="space-y-1">
+              <h2 className="font-sans font-black text-4xl xl:text-5xl leading-tight text-slate-900 dark:text-white">
+                Create Your Free
+              </h2>
+              <h2 className="font-sans font-black text-4xl xl:text-5xl leading-tight text-emerald-700 dark:text-emerald-400">
+                Account Today
+              </h2>
+            </div>
+
+            <p className="text-slate-600 dark:text-slate-300 text-base leading-relaxed font-medium">
               Order from 1,200+ restaurants in Addis Ababa. Get real-time tracking, multiple payment options (Telebirr, CBE, Chapa), and fastest delivery.
             </p>
-            <div className="flex items-center gap-10 pt-4">
-              {[{ v: '50K+', l: 'Users' },{ v: '1,200+', l: 'Vendors' },{ v: '4.8★', l: 'Rating' }].map(s => (
+
+            <div className="flex items-center gap-10 pt-1">
+              {[{ v: '50K+', l: 'Users' }, { v: '1,200+', l: 'Vendors' }, { v: '4.8★', l: 'Rating' }].map(s => (
                 <div key={s.l}>
-                  <p className="font-sans font-black text-2xl text-white">{s.v}</p>
-                  <p className="text-white/70 text-sm mt-1">{s.l}</p>
+                  <p className="font-sans font-black text-2xl text-slate-900 dark:text-white">{s.v}</p>
+                  <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase mt-0.5">{s.l}</p>
                 </div>
               ))}
             </div>
 
-            {/* Bottom stats */}
-            <div className="pt-8 border-t border-white/20">
+            {/* Hero Image Showcase */}
+            <div className="pt-2">
+              <div className="relative rounded-2xl overflow-hidden shadow-md border border-emerald-200/70 dark:border-slate-700 bg-white dark:bg-slate-800 group">
+                <img
+                  src="/images/hero.jpg"
+                  alt="Scenic Ethiopian Dining & Food Delivery"
+                  className="w-full h-44 object-cover transition-transform duration-500 group-hover:scale-105"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (!target.src.endsWith('hero.jpg.jfif')) {
+                      target.src = '/images/hero.jpg.jfif';
+                    }
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Bottom stats cards */}
+            <div className="pt-6 border-t border-emerald-200/60 dark:border-slate-800">
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white/10 backdrop-blur rounded-xl p-4">
-                  <p className="text-3xl mb-1">🎉</p>
-                  <p className="text-sm font-semibold">Join for Free</p>
+                <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md rounded-2xl p-4 border border-emerald-100 dark:border-slate-700 shadow-sm">
+                  <p className="text-2xl mb-1">🎉</p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">Join for Free</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Exclusive member deals</p>
                 </div>
-                <div className="bg-white/10 backdrop-blur rounded-xl p-4">
-                  <p className="text-3xl mb-1">💰</p>
-                  <p className="text-sm font-semibold">Multiple Payments</p>
+                <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md rounded-2xl p-4 border border-emerald-100 dark:border-slate-700 shadow-sm">
+                  <p className="text-2xl mb-1">💰</p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">Multiple Payments</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Telebirr, CBE, Chapa</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right — form card */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12">
-          <div className="w-full max-w-[440px] bg-white dark:bg-slate-800 rounded-[2.5rem] shadow-2xl shadow-slate-900/20 p-10 border border-slate-100 dark:border-slate-700">
+        {/* Right — form card in crisp white with emerald accents */}
+        <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12 bg-[#effcf6]/40 dark:bg-slate-950">
+          <div className="w-full max-w-[440px] bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl p-8 sm:p-10 border border-slate-200/80 dark:border-slate-800">
 
             <div className="mb-8 text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-200 dark:border-emerald-800 mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 mb-3">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                   Step 1 of 4 · Registration
                 </span>
               </div>
               <h1 className="font-sans font-bold text-3xl text-slate-900 dark:text-white tracking-tight mb-2">
                 Create Account 🎉
               </h1>
-              <p className="text-base text-slate-600 dark:text-slate-400">
+              <p className="text-base text-slate-500 dark:text-slate-400">
                 Join Berry Delivery. Complete your basic info first.
               </p>
             </div>
 
-            {/* ①  Email form */}
+            {/* ① Email form */}
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
 
               {/* Full name */}
               <div className="space-y-2">
-                <label htmlFor="reg-fullName" className="block text-sm font-bold text-slate-700 dark:text-slate-300">
+                <label htmlFor="reg-fullName" className="block text-sm font-bold text-slate-700 dark:text-slate-200">
                   Full Name <span className="text-red-500 font-normal">*</span>
                 </label>
                 <div className="relative">
@@ -268,15 +287,22 @@ export default function RegisterPage() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
                   </span>
-                  <input id="reg-fullName" name="fullName" type="text" autoComplete="name"
-                    placeholder="Selam Tesfaye" value={form.fullName} onChange={handleChange}
-                    className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:border-transparent transition-all"/>
+                  <input
+                    id="reg-fullName"
+                    name="fullName"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Selam Tesfaye"
+                    value={form.fullName}
+                    onChange={handleChange}
+                    className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                  />
                 </div>
               </div>
 
               {/* Email */}
               <div className="space-y-2">
-                <label htmlFor="reg-email" className="block text-sm font-bold text-slate-700 dark:text-slate-300">
+                <label htmlFor="reg-email" className="block text-sm font-bold text-slate-700 dark:text-slate-200">
                   Email Address <span className="text-red-500 font-normal">*</span>
                 </label>
                 <div className="relative">
@@ -285,31 +311,45 @@ export default function RegisterPage() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                     </svg>
                   </span>
-                  <input id="reg-email" name="email" type="email" autoComplete="email"
-                    placeholder="your@email.com" value={form.email} onChange={handleChange}
-                    className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:border-transparent transition-all"/>
+                  <input
+                    id="reg-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="your@email.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    className="w-full pl-12 pr-4 py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                  />
                 </div>
               </div>
 
               {/* Phone */}
               <div className="space-y-2">
-                <label htmlFor="reg-phone" className="block text-sm font-bold text-slate-700 dark:text-slate-300">
+                <label htmlFor="reg-phone" className="block text-sm font-bold text-slate-700 dark:text-slate-200">
                   Phone Number <span className="text-red-500 font-normal">*</span>
                 </label>
-                <div className="relative flex rounded-xl border-2 border-slate-200 dark:border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 dark:focus-within:ring-emerald-400 bg-slate-50 dark:bg-slate-900/50 transition-all">
+                <div className="relative flex rounded-xl border-2 border-slate-200 dark:border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 bg-slate-50/70 dark:bg-slate-800/50 transition-all">
                   <div className="flex items-center gap-3 px-4 bg-slate-100 dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex-shrink-0 select-none">
                     <span className="text-lg">🇪🇹</span>
-                    <span className="text-sm font-bold text-slate-600 dark:text-slate-400">+251</span>
+                    <span className="text-sm font-bold text-slate-600 dark:text-slate-300">+251</span>
                   </div>
-                  <input id="reg-phone" name="phone" type="tel" inputMode="numeric"
-                    placeholder="911 xxx xxxx" value={form.phone} onChange={handleChange}
-                    className="flex-1 px-4 py-3.5 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 bg-transparent focus:outline-none"/>
+                  <input
+                    id="reg-phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="911 xxx xxxx"
+                    value={form.phone}
+                    onChange={handleChange}
+                    className="flex-1 px-4 py-3.5 text-base text-slate-900 dark:text-white placeholder:text-slate-400 bg-transparent focus:outline-none"
+                  />
                 </div>
               </div>
 
               {/* Password */}
               <div className="space-y-2">
-                <label htmlFor="reg-password" className="block text-sm font-bold text-slate-700 dark:text-slate-300">
+                <label htmlFor="reg-password" className="block text-sm font-bold text-slate-700 dark:text-slate-200">
                   Password <span className="text-red-500 font-normal">*</span>
                 </label>
                 <div className="relative">
@@ -318,13 +358,22 @@ export default function RegisterPage() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                     </svg>
                   </span>
-                  <input id="reg-password" name="password"
-                    type={showPwd ? 'text' : 'password'} autoComplete="new-password"
-                    placeholder="Create a strong password" value={form.password} onChange={handleChange}
-                    className="w-full pl-12 pr-12 py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:border-transparent transition-all"/>
-                  <button type="button" onClick={() => setShowPwd(v => !v)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-                    aria-label={showPwd ? 'Hide password' : 'Show password'}>
+                  <input
+                    id="reg-password"
+                    name="password"
+                    type={showPwd ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Create a strong password"
+                    value={form.password}
+                    onChange={handleChange}
+                    className="w-full pl-12 pr-12 py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPwd(v => !v)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                    aria-label={showPwd ? 'Hide password' : 'Show password'}
+                  >
                     <EyeIcon open={showPwd}/>
                   </button>
                 </div>
@@ -334,7 +383,10 @@ export default function RegisterPage() {
                   <div className="space-y-2">
                     <div className="flex gap-1">
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <div key={i} className={`h-2 flex-1 rounded-full transition-all duration-300 ${i < strength.score ? strength.color : 'bg-slate-200 dark:bg-slate-700'}`}/>
+                        <div
+                          key={i}
+                          className={`h-2 flex-1 rounded-full transition-all duration-300 ${i < strength.score ? strength.color : 'bg-slate-200 dark:bg-slate-700'}`}
+                        />
                       ))}
                     </div>
                     <div className="flex justify-between">
@@ -345,7 +397,7 @@ export default function RegisterPage() {
                       {strength.checks.map(c => (
                         <div key={c.label} className="flex items-center gap-2">
                           <CheckIcon ok={c.passed}/>
-                          <span className={`text-sm ${c.passed ? 'text-slate-600 dark:text-slate-300' : 'text-slate-400 dark:text-slate-600'}`}>
+                          <span className={`text-sm ${c.passed ? 'text-slate-800 dark:text-slate-200 font-medium' : 'text-slate-400'}`}>
                             {c.label}
                           </span>
                         </div>
@@ -358,8 +410,13 @@ export default function RegisterPage() {
               {/* Agree */}
               <label className="flex items-start gap-3 cursor-pointer">
                 <div className="relative flex-shrink-0 mt-0.5">
-                  <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} className="sr-only peer"/>
-                  <div className="w-6 h-6 rounded-md border-2 border-slate-300 dark:border-slate-600 peer-checked:bg-emerald-600 peer-checked:border-transparent transition-all flex items-center justify-center">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={e => setAgreed(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-6 h-6 rounded-md border-2 border-slate-300 dark:border-slate-600 peer-checked:bg-emerald-600 peer-checked:border-emerald-600 transition-all flex items-center justify-center">
                     {agreed && (
                       <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/>
@@ -367,17 +424,21 @@ export default function RegisterPage() {
                     )}
                   </div>
                 </div>
-                <span className="text-base text-slate-600 dark:text-slate-400 leading-snug">
+                <span className="text-base text-slate-600 dark:text-slate-300 leading-snug">
                   I agree to the{' '}
-                  <Link href="/terms" className="text-emerald-600 dark:text-emerald-400 font-bold underline underline-offset-2 hover:opacity-70 transition-opacity">Terms</Link>
+                  <Link href="/terms" className="text-emerald-600 dark:text-emerald-400 font-bold underline underline-offset-2 hover:opacity-75 transition-opacity">
+                    Terms
+                  </Link>
                   {' '}and{' '}
-                  <Link href="/privacy" className="text-emerald-600 dark:text-emerald-400 font-bold underline underline-offset-2 hover:opacity-70 transition-opacity">Privacy Policy</Link>
+                  <Link href="/privacy" className="text-emerald-600 dark:text-emerald-400 font-bold underline underline-offset-2 hover:opacity-75 transition-opacity">
+                    Privacy Policy
+                  </Link>
                 </span>
               </label>
 
               {/* Error */}
               {error && (
-                <div className="flex items-start gap-3 bg-red-50 dark:bg-red-950/40 border-2 border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-4 rounded-xl text-sm font-medium shadow-lg shadow-red-200/50 dark:shadow-red-950/50">
+                <div className="flex items-start gap-3 bg-red-50 border-2 border-red-200 text-red-600 px-4 py-4 rounded-xl text-sm font-semibold">
                   <svg className="w-6 h-6 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                   </svg>
@@ -389,8 +450,11 @@ export default function RegisterPage() {
               )}
 
               {/* Submit */}
-              <button type="submit" disabled={loading}
-                className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow-lg shadow-emerald-600/30 hover:shadow-emerald-600/40 active:scale-[.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full h-12 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-lg shadow-emerald-600/30 hover:shadow-emerald-600/50 active:scale-[.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
                     <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
@@ -403,19 +467,19 @@ export default function RegisterPage() {
               </button>
             </form>
 
-            {/* ②  Divider */}
+            {/* ② Divider */}
             <div className="relative flex items-center gap-3 my-6">
               <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700"/>
-              <span className="text-sm font-medium text-slate-400 dark:text-slate-600 whitespace-nowrap px-1">or continue with</span>
+              <span className="text-sm font-medium text-slate-400 whitespace-nowrap px-1">or continue with</span>
               <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700"/>
             </div>
 
-            {/* ③  Continue with Google */}
+            {/* ③ Continue with Google */}
             <button
               type="button"
               onClick={handleGoogle}
               disabled={gLoading}
-              className="w-full flex items-center justify-center gap-3 h-12 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold text-base hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+              className="w-full flex items-center justify-center gap-3 h-12 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-base hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-slate-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
             >
               {gLoading ? (
                 <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
@@ -427,17 +491,17 @@ export default function RegisterPage() {
             </button>
 
             {/* Progress Indicator */}
-            <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+            <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-bold text-slate-700 dark:text-slate-300">Your Journey</span>
-                  <span className="text-slate-500 dark:text-slate-500">Step 1/4</span>
+                  <span className="font-bold text-slate-700 dark:text-slate-200">Your Journey</span>
+                  <span className="text-slate-400">Step 1/4</span>
                 </div>
-                <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500 h-full w-1/4 rounded-full transition-all duration-300"></div>
+                <div className="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                  <div className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full w-1/4 rounded-full transition-all duration-300"></div>
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                  <span>Registration</span>
+                <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">Registration</span>
                   <span>Email Verify</span>
                   <span>Select Role</span>
                   <span>Dashboard</span>
@@ -446,9 +510,9 @@ export default function RegisterPage() {
             </div>
 
             {/* Footer link */}
-            <p className="mt-6 text-center text-base text-slate-600 dark:text-slate-400">
+            <p className="mt-6 text-center text-base text-slate-500 dark:text-slate-400">
               Already have an account?{' '}
-              <Link href="/login" className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline underline-offset-2 transition-colors">
+              <Link href="/login" className="text-emerald-600 dark:text-emerald-400 font-extrabold hover:text-emerald-700 hover:underline underline-offset-2 transition-colors">
                 Log in →
               </Link>
             </p>

@@ -32,7 +32,7 @@ export const env = {
 
   DATABASE_URL: getOrFallback(
     'DATABASE_URL',
-    'postgresql://neondb_owner:npg_placeholder@ep-cool-flower.us-east-2.aws.neon.tech/neondb?sslmode=require'
+    'postgresql://postgres:4350@localhost:5432/berry_delivery'
   ),
   REDIS_URL: process.env.REDIS_URL ?? 'redis://localhost:6379',
 

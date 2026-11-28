@@ -10,13 +10,13 @@ const featureImages: Record<string, string> = {
 
 export default function Features() {
   return (
-    <Section id="features" className="bg-[var(--bg-subtle)]">
+    <Section id="features" className="bg-gray-900">
       <div className="text-center mb-14">
         <p className="section-label mb-4">✨ Everything you need</p>
-        <h2 className="font-display font-bold text-4xl sm:text-5xl text-black dark:text-white tracking-tight mb-4">
+        <h2 className="font-display font-bold text-4xl sm:text-5xl text-white tracking-tight mb-4">
           Built for everyone
         </h2>
-        <p className="text-gray-500 dark:text-gray-400 text-lg max-w-xl mx-auto">
+        <p className="text-gray-400 text-lg max-w-xl mx-auto">
           One platform, three tailored experiences — customers, vendors, and drivers all covered.
         </p>
       </div>
@@ -26,7 +26,7 @@ export default function Features() {
           const img = featureImages[feature.audience] ?? '/images/takeout-food.jpg';
           return (
             <div key={feature.audience}
-              className="bw-card overflow-hidden group bg-white dark:bg-[#111] border border-gray-200 dark:border-white/10">
+              className="bw-card overflow-hidden group bg-gray-900 border border-gray-800">
               {/* Image header */}
               <div className="relative h-48 overflow-hidden">
                 <img src={img} alt={feature.audience} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 grayscale-[20%]" />
@@ -43,9 +43,9 @@ export default function Features() {
               <div className="p-6">
                 <ul className="space-y-3">
                   {feature.items.map(item => (
-                    <li key={item} className="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-400">
-                      <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-black/8 dark:bg-white/10 flex items-center justify-center">
-                        <svg className="w-3 h-3 text-gray-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <li key={item} className="flex items-start gap-3 text-sm text-gray-400">
+                      <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-white/10 flex items-center justify-center">
+                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7"/>
                         </svg>
                       </span>

@@ -1,6 +1,7 @@
 'use client';
 
 import VendorSidebar from '@/components/dashboard/VendorSidebar';
+import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import { Clock, CheckCircle2, XCircle, Package } from 'lucide-react';
 
 export default function OrdersPage() {
@@ -13,74 +14,81 @@ export default function OrdersPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-850 flex">
+    <div className="min-h-screen bg-black flex">
       <VendorSidebar />
 
-      <main className="flex-1 p-4 md:p-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Orders</h1>
-        <p className="text-gray-400 mb-8">Manage and track all customer orders</p>
+      <main className="flex-1 lg:ml-72">
+        {/* Header */}
+        <DashboardHeader
+          title="Orders"
+          subtitle="Manage and track all customer orders"
+          roleBadge="Vendor"
+          userName="Addis"
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
-            <div className="flex items-center gap-3">
-              <Clock className="text-yellow-400" size={28} />
-              <div>
-                <p className="text-sm text-gray-400">Pending</p>
-                <p className="text-2xl font-bold text-white">3</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
-            <div className="flex items-center gap-3">
-              <Package className="text-blue-400" size={28} />
-              <div>
-                <p className="text-sm text-gray-400">Preparing</p>
-                <p className="text-2xl font-bold text-white">5</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="text-emerald-400" size={28} />
-              <div>
-                <p className="text-sm text-gray-400">Ready</p>
-                <p className="text-2xl font-bold text-white">8</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
-            <div className="flex items-center gap-3">
-              <XCircle className="text-red-400" size={28} />
-              <div>
-                <p className="text-sm text-gray-400">Cancelled</p>
-                <p className="text-2xl font-bold text-white">2</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
-          <div className="space-y-3">
-            {orders.map((order) => (
-              <div key={order.id} className="flex items-center justify-between p-4 bg-slate-700/30 rounded-lg hover:bg-slate-700/50 transition cursor-pointer">
+        <div className="p-4 md:p-8 space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
+              <div className="flex items-center gap-3">
+                <Clock className="text-yellow-500" size={28} />
                 <div>
-                  <p className="font-semibold text-white">{order.customer}</p>
-                  <p className="text-sm text-gray-400">{order.items} items • {order.id} • {order.time}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-semibold text-white">{order.total}</p>
-                  <span className={`text-xs px-3 py-1 rounded-full ${
-                    order.status === 'pending' ? 'bg-yellow-600/20 text-yellow-300' :
-                    order.status === 'confirmed' ? 'bg-blue-600/20 text-blue-300' :
-                    order.status === 'preparing' ? 'bg-purple-600/20 text-purple-300' :
-                    order.status === 'ready' ? 'bg-emerald-600/20 text-emerald-300' :
-                    'bg-gray-600/20 text-gray-300'
-                  }`}>
-                    {order.status}
-                  </span>
+                  <p className="text-sm text-gray-400">Pending</p>
+                  <p className="text-2xl font-bold text-white">3</p>
                 </div>
               </div>
-            ))}
+            </div>
+            <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
+              <div className="flex items-center gap-3">
+                <Package className="text-blue-500" size={28} />
+                <div>
+                  <p className="text-sm text-gray-400">Preparing</p>
+                  <p className="text-2xl font-bold text-white">5</p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="text-emerald-500" size={28} />
+                <div>
+                  <p className="text-sm text-gray-400">Ready</p>
+                  <p className="text-2xl font-bold text-white">8</p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
+              <div className="flex items-center gap-3">
+                <XCircle className="text-red-500" size={28} />
+                <div>
+                  <p className="text-sm text-gray-400">Cancelled</p>
+                  <p className="text-2xl font-bold text-white">2</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
+            <div className="space-y-3">
+              {orders.map((order) => (
+                <div key={order.id} className="flex items-center justify-between p-4 bg-gray-800 rounded-lg hover:bg-gray-700 transition cursor-pointer">
+                  <div>
+                    <p className="font-semibold text-white">{order.customer}</p>
+                    <p className="text-sm text-gray-400">{order.items} items • {order.id} • {order.time}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-semibold text-white">{order.total}</p>
+                    <span className={`text-xs px-3 py-1 rounded-full ${
+                      order.status === 'pending' ? 'bg-yellow-900/50 text-yellow-400' :
+                      order.status === 'confirmed' ? 'bg-blue-900/50 text-blue-400' :
+                      order.status === 'preparing' ? 'bg-purple-900/50 text-purple-400' :
+                      order.status === 'ready' ? 'bg-emerald-900/50 text-emerald-400' :
+                      'bg-gray-800 text-gray-400'
+                    }`}>
+                      {order.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </main>

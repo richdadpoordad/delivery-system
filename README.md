@@ -144,8 +144,8 @@ cd backend && npm run dev
 cd frontend && npm run dev
 ```
 
-- Frontend: http://localhost:3000
-- API: http://localhost:5000/api/v1
+- Frontend: http://localhost:3001
+- API: http://localhost:4000/api
 
 ### Run with Docker
 ```bash

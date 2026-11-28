@@ -148,17 +148,17 @@ function SelectRoleContent() {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col font-sans overflow-x-hidden transition-colors duration-300 bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-emerald-950">
+    <div className="relative min-h-screen w-full flex flex-col font-sans overflow-x-hidden transition-colors duration-300 bg-black">
 
       {/* ── Header ── */}
-      <header className="sticky top-0 z-30 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+      <header className="sticky top-0 z-30 w-full bg-black/90 backdrop-blur-md border-b border-gray-800 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 dark:bg-emerald-500 flex items-center justify-center text-lg text-white dark:text-slate-950 shadow-lg group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-lg text-white shadow-lg group-hover:scale-105 transition-transform">
               🍇
             </div>
-            <span className="font-bold text-lg tracking-tight text-slate-900 dark:text-white">
-              Berry <span className="text-emerald-600 dark:text-emerald-400">Delivery</span>
+            <span className="font-bold text-lg tracking-tight text-white">
+              Berry <span className="text-emerald-400">Delivery</span>
             </span>
           </Link>
           <Link href="/login" className="h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all">
@@ -172,23 +172,23 @@ function SelectRoleContent() {
         <div className="max-w-6xl mx-auto">
           {/* ── Header ── */}
           <div className="mb-12 text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-200 dark:border-emerald-800 mb-4">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-950/40 border-2 border-emerald-800 mb-4">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+              <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider">
                 Step 3 of 4 · Select Your Role
               </span>
             </div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
               What brings you to Berry Delivery?
             </h1>
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
               Choose your role to unlock personalized features, exclusive benefits, and the best experience.
             </p>
           </div>
 
           {/* ── Error Message ── */}
           {error && (
-            <div className="mb-8 flex items-start gap-3 p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border-2 border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 max-w-2xl mx-auto font-medium shadow-lg shadow-red-200/50 dark:shadow-red-950/50">
+            <div className="mb-8 flex items-start gap-3 p-4 rounded-2xl bg-red-950/40 border-2 border-red-800 text-red-300 max-w-2xl mx-auto font-medium shadow-lg shadow-red-950/50">
               <svg className="w-6 h-6 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
               </svg>
@@ -208,8 +208,8 @@ function SelectRoleContent() {
                 disabled={loading}
                 className={`relative group text-left rounded-2xl border-2 p-6 transition-all duration-300 ${
                   selectedRole === role.value
-                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 shadow-lg shadow-emerald-500/20'
-                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-emerald-300 dark:hover:border-emerald-600 hover:shadow-lg'
+                    ? 'border-emerald-500 bg-emerald-950/40 shadow-lg shadow-emerald-500/20'
+                    : 'border-gray-800 bg-gray-900 hover:border-emerald-600 hover:shadow-lg'
                 } ${loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
               >
                 {/* Selected indicator */}
@@ -227,13 +227,13 @@ function SelectRoleContent() {
                 <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">{role.icon}</div>
 
                 {/* Title & Description */}
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{role.title}</h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">{role.description}</p>
+                <h3 className="text-xl font-bold text-white mb-1">{role.title}</h3>
+                <p className="text-sm text-gray-400 mb-4 leading-relaxed">{role.description}</p>
 
                 {/* Benefits */}
-                <div className="space-y-2 pt-4 border-t border-slate-200 dark:border-slate-700">
+                <div className="space-y-2 pt-4 border-t border-gray-800">
                   {role.benefits.map((benefit, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                    <div key={idx} className="flex items-center gap-2 text-sm text-gray-400">
                       <span className="text-emerald-500 font-bold">✓</span>
                       <span>{benefit}</span>
                     </div>
@@ -242,7 +242,7 @@ function SelectRoleContent() {
 
                 {/* Loading indicator */}
                 {selectedRole === role.value && loading && (
-                  <div className="absolute inset-0 rounded-2xl bg-white/50 dark:bg-slate-800/50 flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-2xl bg-gray-800/50 flex items-center justify-center">
                     <svg className="animate-spin h-6 w-6 text-emerald-500" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -254,25 +254,25 @@ function SelectRoleContent() {
           </div>
 
           {/* ── Footer ── */}
-          <div className="text-center text-sm text-slate-600 dark:text-slate-400 space-y-6">
+          <div className="text-center text-sm text-gray-400 space-y-6">
             <p>
               You can change your role later in settings.{' '}
-              <Link href="/verify-email" className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">
+              <Link href="/verify-email" className="text-emerald-400 font-bold hover:underline">
                 ← Back to email verification
               </Link>
             </p>
 
             {/* Progress Indicator */}
-            <div className="max-w-2xl mx-auto pt-6 border-t border-slate-200 dark:border-slate-700">
+            <div className="max-w-2xl mx-auto pt-6 border-t border-gray-800">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-bold text-slate-700 dark:text-slate-300">Your Journey</span>
-                  <span className="text-slate-500 dark:text-slate-500">Step 3/4</span>
+                  <span className="font-bold text-gray-300">Your Journey</span>
+                  <span className="text-gray-500">Step 3/4</span>
                 </div>
-                <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
                   <div className="bg-emerald-500 h-full w-3/4 rounded-full transition-all duration-300"></div>
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between text-xs text-gray-400">
                   <span>✓ Registration</span>
                   <span>✓ Email Verify</span>
                   <span>Select Role</span>
@@ -289,7 +289,7 @@ function SelectRoleContent() {
 
 export default function SelectRolePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-emerald-950" />}>
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
       <SelectRoleContent />
     </Suspense>
   );

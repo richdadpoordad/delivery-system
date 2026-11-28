@@ -7,11 +7,12 @@ services:
       - "4000:4000"
     environment:
       - NODE_ENV=development
-      - DATABASE_URL=${DATABASE_URL}
-      - DIRECT_URL=${DIRECT_URL}
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:4350@postgres:5432/delivery-system?schema=public}
+      - DIRECT_URL=${DIRECT_URL:-postgresql://postgres:4350@postgres:5432/delivery-system?schema=public}
       - REDIS_URL=redis://redis:6379
     depends_on:
       - redis
+      - postgres
     volumes:
       - ./backend:/app
       - /app/node_modules
@@ -31,8 +32,22 @@ services:
       - /app/.next
     command: npm run dev
 
+  postgres:
+    image: postgres:15-alpine
+    container_name: berry-postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=4350
+      - POSTGRES_DB=delivery-system
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
   redis:
     image: redis:7-alpine
+    container_name: berry-redis
     ports:
       - "6379:6379"
     volumes:
@@ -40,3 +55,4 @@ services:
 
 volumes:
   redis_data:
+  postgres_data:

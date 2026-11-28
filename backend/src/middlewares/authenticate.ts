@@ -26,7 +26,10 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
   if (authHeader?.startsWith('Bearer ')) {
     const token = authHeader.slice(7);
     try {
-      const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+      const payload = jwt.verify(token, env.JWT_SECRET, {
+        issuer: 'berry-delivery',
+        audience: 'berry-delivery-api',
+      }) as JwtPayload;
       req.user = payload;
       return next();
     } catch {
@@ -41,7 +44,10 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
   }
 
   try {
-    const payload = jwt.verify(accessToken, env.JWT_SECRET) as JwtPayload;
+    const payload = jwt.verify(accessToken, env.JWT_SECRET, {
+      issuer: 'berry-delivery',
+      audience: 'berry-delivery-api',
+    }) as JwtPayload;
     req.user = payload;
     next();
   } catch {
@@ -54,7 +60,10 @@ export function optionalAuthenticate(req: Request, _res: Response, next: NextFun
   if (authHeader?.startsWith('Bearer ')) {
     const token = authHeader.slice(7);
     try {
-      const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+      const payload = jwt.verify(token, env.JWT_SECRET, {
+        issuer: 'berry-delivery',
+        audience: 'berry-delivery-api',
+      }) as JwtPayload;
       req.user = payload;
       return next();
     } catch {
@@ -65,7 +74,10 @@ export function optionalAuthenticate(req: Request, _res: Response, next: NextFun
   const accessToken = (req.cookies?.access_token || req.cookies?.auth_token) as string;
   if (accessToken) {
     try {
-      const payload = jwt.verify(accessToken, env.JWT_SECRET) as JwtPayload;
+      const payload = jwt.verify(accessToken, env.JWT_SECRET, {
+        issuer: 'berry-delivery',
+        audience: 'berry-delivery-api',
+      }) as JwtPayload;
       req.user = payload;
     } catch {
       // Ignore invalid token in optional auth

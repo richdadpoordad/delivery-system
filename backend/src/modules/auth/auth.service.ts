@@ -8,6 +8,7 @@ import { Role } from '../../types/enums';
 import { EmailService } from '../../services/email.service';
 import twilio from 'twilio';
 import axios from 'axios';
+import crypto from 'crypto';
 
 const twilioClient = env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN
   ? twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN)
@@ -138,21 +139,36 @@ export function generateTokenPair(user: { id: string; role: Role; email?: string
 
   const accessToken = jwt.sign(payload, env.JWT_SECRET, {
     expiresIn: env.JWT_EXPIRES_IN,
+    issuer: 'berry-delivery',
+    audience: 'berry-delivery-api',
+    jwtid: crypto.randomUUID(), // Unique token ID for revocation tracking
   } as jwt.SignOptions);
 
-  const refreshToken = jwt.sign({ sub: user.id, role: user.role }, env.REFRESH_TOKEN_SECRET, {
-    expiresIn: env.REFRESH_TOKEN_EXPIRES_IN,
-  } as jwt.SignOptions);
+  const refreshToken = jwt.sign(
+    { sub: user.id, role: user.role },
+    env.REFRESH_TOKEN_SECRET,
+    {
+      expiresIn: env.REFRESH_TOKEN_EXPIRES_IN,
+      issuer: 'berry-delivery',
+      audience: 'berry-delivery-api',
+      jwtid: crypto.randomUUID(), // Unique token ID for refresh token rotation
+    } as jwt.SignOptions
+  );
 
   // Persist refresh token to DB asynchronously
-  const decoded = jwt.decode(refreshToken) as { exp?: number };
+  const decoded = jwt.decode(refreshToken) as { exp?: number; jti?: string };
   const expiresAt = decoded?.exp
     ? new Date(decoded.exp * 1000)
     : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
   withTimeout(
     prisma.refreshToken.create({
-      data: { token: refreshToken, userId: user.id, expiresAt },
+      data: {
+        token: refreshToken,
+        tokenHash: decoded?.jti,
+        userId: user.id,
+        expiresAt,
+      },
     }),
     5000,
     'Failed to persist refresh token'
@@ -738,7 +754,10 @@ export async function verifyOtp(phone: string, otp: string) {
 export async function refreshTokens(token: string) {
   let payload: { sub: string; role: Role };
   try {
-    payload = jwt.verify(token, env.REFRESH_TOKEN_SECRET) as typeof payload;
+    payload = jwt.verify(token, env.REFRESH_TOKEN_SECRET, {
+      issuer: 'berry-delivery',
+      audience: 'berry-delivery-api',
+    }) as typeof payload;
   } catch {
     throw new AppError(401, 'Invalid or expired refresh token');
   }

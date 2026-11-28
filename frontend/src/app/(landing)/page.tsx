@@ -12,6 +12,10 @@ import PaymentMethods from '@/components/landing/PaymentMethods';
 import Testimonials  from '@/components/landing/Testimonials';
 import FAQ           from '@/components/landing/FAQ';
 import Contact       from '@/components/landing/Contact';
+import CoverageMap   from '@/components/landing/CoverageMap';
+import SpecialOffers from '@/components/landing/SpecialOffers';
+import TrustBadges   from '@/components/landing/TrustBadges';
+import LiveStats     from '@/components/landing/LiveStats';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,11 +52,15 @@ export default function LandingPage() {
       <Navbar />
       <main>
         <Hero />
+        <LiveStats />
         <SocialProof />
+        <SpecialOffers />
         <FoodTypes />
         <Features />
         <HowItWorks />
+        <CoverageMap />
         <PaymentMethods />
+        <TrustBadges />
         <Testimonials />
         <FAQ />
         <Contact />

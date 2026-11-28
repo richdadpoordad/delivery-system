@@ -17,8 +17,19 @@ function getOptimizedDatabaseUrl(rawUrl: string): string {
     // Remove incompatible channel_binding for Neon connection poolers
     url.searchParams.delete('channel_binding');
 
-    // Ensure sslmode=require
-    if (!url.searchParams.has('sslmode')) {
+    // Check if using local database (localhost, 127.0.0.1, or local IP ranges)
+    const isLocal = url.hostname === 'localhost' ||
+                    url.hostname === '127.0.0.1' ||
+                    url.hostname.startsWith('192.168.') ||
+                    url.hostname.startsWith('10.') ||
+                    url.hostname.includes('.local');
+
+    // Set SSL mode based on database type
+    if (isLocal) {
+      // Local databases typically don't support TLS
+      url.searchParams.set('sslmode', 'disable');
+    } else if (!url.searchParams.has('sslmode')) {
+      // Cloud databases (Neon, etc.) require SSL
       url.searchParams.set('sslmode', 'require');
     }
 

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
+import DashboardHeader from '@/components/dashboard/DashboardHeader';
 
 interface Shop {
   id: string;
@@ -132,34 +133,18 @@ export default function CustomerDashboardHome() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
+    <div className="min-h-screen bg-black">
       <CustomerSidebar />
 
       {/* Main Content */}
       <main className="lg:ml-64">
-        {/* Header */}
-        <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 backdrop-blur-md bg-opacity-90">
-          <div className="px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Home</h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                📍 {deliveryAddress}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                <svg className="w-6 h-6 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
-              </button>
-              <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                <svg className="w-6 h-6 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 1.5H3.75A2.25 2.25 0 001.5 3.75v16.5A2.25 2.25 0 003.75 22.5h16.5a2.25 2.25 0 002.25-2.25V13.5m-20-12h6m-6 6h6m-6 6h6m6-12v6m0 0v6m0-6h6" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </header>
+        {/* Unified Header */}
+        <DashboardHeader
+          title="Home"
+          subtitle={`📍 ${deliveryAddress}`}
+          roleBadge="Customer"
+          userName="Selam"
+        />
 
         {/* Content */}
         <div className="px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -172,17 +157,17 @@ export default function CustomerDashboardHome() {
               <input
                 type="text"
                 placeholder="Search shops, products, categories..."
-                className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:border-transparent"
+                className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-700 bg-gray-800 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
               />
             </div>
             {/* Recent Searches */}
             {recentSearches.length > 0 && (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs text-slate-500">Recent:</span>
+                <span className="text-xs text-gray-400">Recent:</span>
                 {recentSearches.map((search) => (
                   <button
                     key={search}
-                    className="text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-emerald-100 dark:hover:bg-emerald-900 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                    className="text-xs px-3 py-1 rounded-full bg-gray-800 text-gray-400 hover:bg-emerald-900 hover:text-emerald-400 transition-colors"
                   >
                     {search}
                   </button>
@@ -234,7 +219,7 @@ export default function CustomerDashboardHome() {
 
           {/* Categories */}
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Categories</h2>
+            <h2 className="text-lg font-bold text-white">Categories</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {categories.map((cat) => (
                 <button
@@ -250,12 +235,12 @@ export default function CustomerDashboardHome() {
 
           {/* Nearby Shops */}
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Nearby Shops</h2>
+            <h2 className="text-lg font-bold text-white">Nearby Shops</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {nearbyShops.map((shop) => (
                 <Link key={shop.id} href={`/dashboard/customer/browse/${shop.id}`}>
-                  <div className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all group cursor-pointer border border-slate-200 dark:border-slate-700">
-                    <div className="relative h-40 bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform overflow-hidden">
+                  <div className="bg-gray-900 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all group cursor-pointer border border-gray-800">
+                    <div className="relative h-40 bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform overflow-hidden">
                       {shop.image}
                       {shop.offer && (
                         <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-lg text-xs font-bold">
@@ -265,14 +250,14 @@ export default function CustomerDashboardHome() {
                     </div>
                     <div className="p-4 space-y-3">
                       <div>
-                        <h3 className="font-bold text-slate-900 dark:text-white text-lg">{shop.name}</h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">{shop.category}</p>
+                        <h3 className="font-bold text-white text-lg">{shop.name}</h3>
+                        <p className="text-sm text-gray-400">{shop.category}</p>
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="text-yellow-400">⭐</span>
-                          <span className="font-bold text-slate-900 dark:text-white">{shop.rating}</span>
-                          <span className="text-xs text-slate-500 dark:text-slate-400">({Math.floor(Math.random() * 100 + 20)} reviews)</span>
+                          <span className="font-bold text-white">{shop.rating}</span>
+                          <span className="text-xs text-gray-400">({Math.floor(Math.random() * 100 + 20)} reviews)</span>
                         </div>
                         <button
                           onClick={(e) => {
@@ -284,7 +269,7 @@ export default function CustomerDashboardHome() {
                           {favorites.includes(shop.id) ? '❤️' : '🤍'}
                         </button>
                       </div>
-                      <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-700">
+                      <div className="flex items-center justify-between text-xs text-gray-400 pt-2 border-t border-gray-800">
                         <span>📦 {shop.deliveryTime} min</span>
                         <span>💵 ETB {shop.deliveryFee}</span>
                         <span>{shop.isOpen ? '✅ Open' : '❌ Closed'}</span>
@@ -299,22 +284,22 @@ export default function CustomerDashboardHome() {
           {/* Popular Products */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Popular Right Now</h2>
-              <Link href="/dashboard/customer/browse" className="text-emerald-600 dark:text-emerald-400 font-semibold text-sm hover:underline">
+              <h2 className="text-lg font-bold text-white">Popular Right Now</h2>
+              <Link href="/dashboard/customer/browse" className="text-emerald-400 font-semibold text-sm hover:underline">
                 View All →
               </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <div key={i} className="bg-white dark:bg-slate-800 rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all border border-slate-200 dark:border-slate-700 cursor-pointer group">
-                  <div className="h-32 bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">
+                <div key={i} className="bg-gray-900 rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all border border-gray-800 cursor-pointer group">
+                  <div className="h-32 bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">
                     🍽️
                   </div>
                   <div className="p-3 space-y-2">
-                    <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate">Popular Dish {i}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">From Restaurant Name</p>
+                    <h3 className="font-bold text-sm text-white truncate">Popular Dish {i}</h3>
+                    <p className="text-xs text-gray-400 truncate">From Restaurant Name</p>
                     <div className="flex items-center justify-between">
-                      <p className="font-bold text-emerald-600 dark:text-emerald-400">ETB {150 + i * 50}</p>
+                      <p className="font-bold text-emerald-400">ETB {150 + i * 50}</p>
                       <button className="text-lg">➕</button>
                     </div>
                   </div>

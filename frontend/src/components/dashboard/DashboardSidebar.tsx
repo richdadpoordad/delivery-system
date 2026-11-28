@@ -25,14 +25,6 @@ interface DashboardSidebarProps {
 export default function DashboardSidebar({ role, items, userName, userEmail }: DashboardSidebarProps) {
   const pathname = usePathname();
 
-  const roleColors = {
-    admin: 'from-slate-900 to-slate-800',
-    vendor: 'from-violet-600 to-indigo-700',
-    customer: 'from-emerald-600 to-teal-600',
-    driver: 'from-blue-600 to-cyan-600',
-    courier: 'from-orange-600 to-amber-600',
-  };
-
   const roleIcons = {
     admin: '👑',
     vendor: '🏪',
@@ -42,30 +34,30 @@ export default function DashboardSidebar({ role, items, userName, userEmail }: D
   };
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-gradient-to-b from-slate-900 to-slate-950 text-white flex flex-col z-40 shadow-2xl">
+    <aside className="fixed left-0 top-0 h-screen w-64 bg-gray-900 text-white flex flex-col z-40 shadow-2xl border-r border-gray-800">
       {/* Logo & Brand */}
-      <div className="p-6 border-b border-white/10">
+      <div className="p-6 border-b border-gray-800">
         <Link href="/" className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-xl shadow-lg hover:scale-105 transition-transform">
             🍇
           </div>
           <div>
             <div className="font-bold text-lg tracking-tight">Berry Delivery</div>
-            <div className="text-xs text-white/60 capitalize">{role} Dashboard</div>
+            <div className="text-xs text-gray-400 capitalize">{role} Dashboard</div>
           </div>
         </Link>
       </div>
 
       {/* User Info */}
       {userName && (
-        <div className="px-4 py-3 mx-4 mt-4 rounded-xl bg-white/5 border-2 border-white/10">
+        <div className="px-4 py-3 mx-4 mt-4 rounded-xl bg-gray-800 border-2 border-gray-700">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-lg shadow-md">
+            <div className="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-lg shadow-md">
               {roleIcons[role]}
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm truncate">{userName}</div>
-              <div className="text-xs text-white/50 truncate">{userEmail}</div>
+              <div className="text-xs text-gray-400 truncate">{userEmail}</div>
             </div>
           </div>
         </div>
@@ -82,7 +74,7 @@ export default function DashboardSidebar({ role, items, userName, userEmail }: D
               {item.badge && (
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                    item.badgeColor || 'bg-emerald-500 text-white'
+                    item.badgeColor || 'bg-emerald-600 text-white'
                   }`}
                 >
                   {item.badge}
@@ -93,8 +85,8 @@ export default function DashboardSidebar({ role, items, userName, userEmail }: D
 
           const className = `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
             isActive
-              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg ring-2 ring-emerald-500/30'
-              : 'text-white/70 hover:bg-white/5 hover:text-white hover:shadow-md'
+              ? 'bg-emerald-600 text-white shadow-md'
+              : 'text-gray-300 hover:bg-gray-800'
           }`;
 
           if (item.onClick) {

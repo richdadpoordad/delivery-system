@@ -2,8 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── CSS Variables ────────────────────────────────────── */
+/* ── Unified Dashboard Color Scheme ───────────────────── */
 :root {
+  /* Primary Brand Colors */
+  --brand-primary: #10b981;
+  --brand-primary-dark: #059669;
+  --brand-primary-light: #34d399;
+
+  /* Role-Specific Accents */
+  --customer-accent: #06b6d4;
+  --customer-accent-dark: #0891b2;
+  --vendor-accent: #8b5cf6;
+  --vendor-accent-dark: #7c3aed;
+  --driver-accent: #3b82f6;
+  --driver-accent-dark: #2563eb;
+  --admin-accent: #f97316;
+  --admin-accent-dark: #ea580c;
+
+  /* Dashboard Backgrounds */
+  --dashboard-bg-light: #f8fafc;
+  --dashboard-bg-dark: #0f172a;
+
+  /* Card Backgrounds */
+  --card-bg-light: #ffffff;
+  --card-bg-dark: #1e293b;
+
+  /* Text Colors */
+  --text-primary-light: #0f172a;
+  --text-primary-dark: #f1f5f9;
+  --text-secondary-light: #64748b;
+  --text-secondary-dark: #94a3b8;
+
+  /* Status Colors */
+  --status-success: #10b981;
+  --status-warning: #f59e0b;
+  --status-error: #ef4444;
+  --status-info: #3b82f6;
+
+  /* CSS Variables (Legacy Support) */
   --primary: #10b981;
   --primary-dark: #059669;
   --secondary: #3b82f6;
@@ -330,5 +366,21 @@ html.dark {
   }
   .scrollbar-modern::-webkit-scrollbar-thumb:hover {
     background: var(--text-muted);
+  }
+
+  /* Modern scrollbar for dashboards - dark theme */
+  .scrollbar-modern.dark::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-modern.dark::-webkit-scrollbar-track {
+    background: #0f172a;
+  }
+  .scrollbar-modern.dark::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 3px;
+  }
+  .scrollbar-modern.dark::-webkit-scrollbar-thumb:hover {
+    background: #475569;
   }
 }

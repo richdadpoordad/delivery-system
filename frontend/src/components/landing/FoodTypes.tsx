@@ -129,14 +129,14 @@ export default function FoodTypes() {
   };
 
   return (
-    <section id="food-types" className="py-16 sm:py-24 bg-white dark:bg-slate-900">
+    <section id="food-types" className="py-16 sm:py-24 bg-black">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-4">
             Browse by Food Type
           </h2>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto">
             Explore a wide variety of cuisines and food categories. Click on any category to discover restaurants and start ordering.
           </p>
         </div>
@@ -150,7 +150,7 @@ export default function FoodTypes() {
               className="group relative cursor-pointer"
             >
               {/* Card */}
-              <div className="relative aspect-square rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm hover:shadow-lg transition-all duration-300 group-hover:scale-105 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500">
+              <div className="relative aspect-square rounded-lg overflow-hidden bg-gray-900 shadow-sm hover:shadow-lg transition-all duration-300 group-hover:scale-105 border border-gray-800 hover:border-emerald-500">
                 {/* Image */}
                 <img
                   src={food.image}
@@ -164,9 +164,9 @@ export default function FoodTypes() {
                 {/* Heart Icon */}
                 <button
                   onClick={(e) => toggleFavorite(e, food.id)}
-                  className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-white/95 dark:bg-slate-800/95 backdrop-blur flex items-center justify-center shadow hover:scale-110 transition-transform"
+                  className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-gray-800/95 backdrop-blur flex items-center justify-center shadow hover:scale-110 transition-transform"
                 >
-                  <span className={favorites.has(food.id) ? 'text-red-500' : 'text-slate-400 hover:text-red-500'}>
+                  <span className={favorites.has(food.id) ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}>
                     {favorites.has(food.id) ? '❤️' : '🤍'}
                   </span>
                 </button>
@@ -196,60 +196,95 @@ export default function FoodTypes() {
             onClick={() => setSelectedFood(null)}
           >
             <div
-              className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden"
+              className="bg-gray-900 rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Modal Header Image */}
-              <div className="relative h-48">
-                <img
-                  src={selectedFood.image}
-                  alt={selectedFood.name}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <button
-                  onClick={() => setSelectedFood(null)}
-                  className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur flex items-center justify-center text-slate-900 dark:text-white hover:scale-110 transition-transform"
-                >
-                  ✕
-                </button>
-              </div>
+              <div className="grid md:grid-cols-2">
+                {/* Left Side - Auth Options */}
+                <div className="p-6 sm:p-8 bg-gradient-to-br from-emerald-950/30 to-teal-950/30">
+                  <button
+                    onClick={() => setSelectedFood(null)}
+                    className="absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-800/90 backdrop-blur flex items-center justify-center text-white hover:scale-110 transition-transform"
+                  >
+                    ✕
+                  </button>
 
-              {/* Modal Content */}
-              <div className="p-6 sm:p-8">
-                <div className="text-4xl mb-2">{selectedFood.icon}</div>
-                <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
-                  {selectedFood.name}
-                </h3>
-                <p className="text-slate-600 dark:text-slate-400 mb-4">
-                  {selectedFood.description}
-                </p>
-                <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-6">
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                    {selectedFood.vendorCount} restaurants
-                  </span>
-                  <span>•</span>
-                  <span>Available in Addis Ababa</span>
+                  <div className="mt-8">
+                    <div className="text-5xl mb-4">🔐</div>
+                    <h3 className="text-2xl font-extrabold text-white mb-3">
+                      Start Ordering
+                    </h3>
+                    <p className="text-gray-400 mb-6">
+                      Register or login to browse {selectedFood.vendorCount} {selectedFood.name} restaurants and place your first order.
+                    </p>
+
+                    {/* Action Buttons */}
+                    <div className="space-y-3">
+                      <Link
+                        href="/register"
+                        onClick={() => setSelectedFood(null)}
+                        className="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow-lg shadow-emerald-600/30 hover:shadow-emerald-600/40 transition-all flex items-center justify-center gap-2"
+                      >
+                        <span>🎉</span>
+                        <span>Create Account</span>
+                      </Link>
+                      <Link
+                        href="/login"
+                        onClick={() => setSelectedFood(null)}
+                        className="w-full py-3.5 px-6 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-bold text-base border-2 border-gray-700 transition-all flex items-center justify-center gap-2"
+                      >
+                        <span>📱</span>
+                        <span>Sign In</span>
+                      </Link>
+                    </div>
+
+                    {/* Quick Links */}
+                    <div className="mt-6 pt-6 border-t border-gray-800">
+                      <div className="flex items-center gap-4">
+                        <Link
+                          href="/register"
+                          onClick={() => setSelectedFood(null)}
+                          className="text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors"
+                        >
+                          Register →
+                        </Link>
+                        <span className="text-gray-600">|</span>
+                        <Link
+                          href="/login"
+                          onClick={() => setSelectedFood(null)}
+                          className="text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors"
+                        >
+                          Login →
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Action Buttons */}
-                <div className="space-y-3">
-                  <Link
-                    href="/register"
-                    onClick={() => setSelectedFood(null)}
-                    className="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow-lg shadow-emerald-600/30 hover:shadow-emerald-600/40 transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>🎉</span>
-                    <span>Create Account & Order</span>
-                  </Link>
-                  <Link
-                    href="/login"
-                    onClick={() => setSelectedFood(null)}
-                    className="w-full py-3.5 px-6 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-900 dark:text-white font-bold text-base transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>📱</span>
-                    <span>Sign In to Order</span>
-                  </Link>
+                {/* Right Side - Food Info */}
+                <div className="relative h-64 md:h-auto">
+                  <img
+                    src={selectedFood.image}
+                    alt={selectedFood.name}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+                    <div className="text-5xl mb-2">{selectedFood.icon}</div>
+                    <h3 className="text-3xl font-extrabold text-white mb-2">
+                      {selectedFood.name}
+                    </h3>
+                    <p className="text-white/90 mb-3">
+                      {selectedFood.description}
+                    </p>
+                    <div className="flex items-center gap-2 text-sm text-white/80">
+                      <span className="font-semibold text-emerald-300">
+                        {selectedFood.vendorCount} restaurants
+                      </span>
+                      <span>•</span>
+                      <span>Available in Addis Ababa</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
