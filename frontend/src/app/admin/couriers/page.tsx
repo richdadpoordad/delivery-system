@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 
 interface CourierItem {
@@ -31,7 +31,7 @@ export default function AdminCouriersPage() {
     setTimeout(() => setToastMessage(null), 4000);
   }
 
-  async function loadCouriers() {
+  const loadCouriers = useCallback(async () => {
     setRefreshing(true);
     try {
       const res = await fetch("/api/admin/couriers");
@@ -46,11 +46,11 @@ export default function AdminCouriersPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadCouriers();
-  }, []);
+  }, [loadCouriers]);
 
   async function handleToggleCourierStatus(
     courier: CourierItem,

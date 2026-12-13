@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 
 interface VendorItem {
@@ -69,7 +69,7 @@ export default function AdminVendorsPage() {
     setTimeout(() => setToastMessage(null), 4000);
   }
 
-  async function loadVendors() {
+  const loadVendors = useCallback(async () => {
     setRefreshing(true);
     try {
       const res = await fetch("/api/admin/vendors", {
@@ -88,11 +88,11 @@ export default function AdminVendorsPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadVendors();
-  }, []);
+  }, [loadVendors]);
 
   const filteredVendors = useMemo(() => {
     return vendors.filter((v) => {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { dashboardPath } from '@/lib/dashboard-path';
 
@@ -28,9 +28,9 @@ export default function ProtectedRoute({
 
   useEffect(() => {
     checkAuth();
-  }, []);
+  }, [allowedRoles, requireAuth, router]);
 
-  async function checkAuth() {
+  const checkAuth = useCallback(async () => {
     try {
       // Check if user is authenticated via API
       const res = await fetch('/api/auth/me', {

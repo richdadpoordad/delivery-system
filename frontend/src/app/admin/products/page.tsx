@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 
 interface ProductItem {
@@ -63,7 +63,7 @@ export default function AdminProductsPage() {
     setTimeout(() => setToastMessage(null), 4000);
   }
 
-  async function loadProducts() {
+  const loadProducts = useCallback(async () => {
     setRefreshing(true);
     try {
       const res = await fetch("/api/admin/products", {
@@ -82,11 +82,11 @@ export default function AdminProductsPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadProducts();
-  }, []);
+  }, [loadProducts]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {

@@ -21,6 +21,9 @@ frontend/.env.local
 !.env.example
 backend/.env.example
 
+# Actual environment values for deployment (sensitive!)
+ACTUAL_ENV_VALUES.txt
+
 # ── Next.js ───────────────────────────────────────────────────
 .next/
 out/

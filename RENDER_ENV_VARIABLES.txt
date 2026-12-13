@@ -1,0 +1,165 @@
+════════════════════════════════════════════════════════════════
+🖥️ RENDER BACKEND - ENVIRONMENT VARIABLES
+════════════════════════════════════════════════════════════════
+
+Copy and paste these into Render's Environment Variables section.
+Update the URLs after deployment!
+
+════════════════════════════════════════════════════════════════
+🔐 CORE CONFIGURATION (REQUIRED)
+════════════════════════════════════════════════════════════════
+
+NODE_ENV=production
+PORT=10000
+
+════════════════════════════════════════════════════════════════
+🗄️ DATABASE - NEON POSTGRESQL (REQUIRED)
+════════════════════════════════════════════════════════════════
+
+DATABASE_URL=YOUR_NEON_DATABASE_URL_HERE
+
+DIRECT_URL=YOUR_NEON_DIRECT_URL_HERE
+
+Get from: https://neon.tech/dashboard
+
+════════════════════════════════════════════════════════════════
+🔑 JWT AUTHENTICATION (REQUIRED)
+════════════════════════════════════════════════════════════════
+
+JWT_SECRET=GENERATE_A_RANDOM_SECRET_HERE
+
+JWT_EXPIRES_IN=24h
+
+REFRESH_TOKEN_SECRET=GENERATE_ANOTHER_RANDOM_SECRET_HERE
+
+REFRESH_TOKEN_EXPIRES_IN=30d
+
+Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+════════════════════════════════════════════════════════════════
+🌐 URLS (REQUIRED - UPDATE AFTER DEPLOYMENT)
+════════════════════════════════════════════════════════════════
+
+FRONTEND_URL=https://YOUR-APP.vercel.app
+
+WEBHOOK_BASE_URL=https://berry-delivery-backend.onrender.com
+
+════════════════════════════════════════════════════════════════
+🔵 GOOGLE OAUTH (REQUIRED)
+════════════════════════════════════════════════════════════════
+
+GOOGLE_CLIENT_ID=YOUR_GOOGLE_CLIENT_ID_HERE
+
+GOOGLE_CLIENT_SECRET=YOUR_GOOGLE_CLIENT_SECRET_HERE
+
+GOOGLE_CALLBACK_URL=https://YOUR-APP.vercel.app/api/auth/google-callback
+
+⚠️ IMPORTANT: After deployment, update Google OAuth redirect URIs:
+   1. Go to: https://console.cloud.google.com/apis/credentials
+   2. Edit OAuth 2.0 Client ID
+   3. Add: https://YOUR-APP.vercel.app/api/auth/google-callback
+
+════════════════════════════════════════════════════════════════
+☁️ CLOUDINARY - IMAGE UPLOADS (REQUIRED)
+════════════════════════════════════════════════════════════════
+
+CLOUDINARY_CLOUD_NAME=YOUR_CLOUD_NAME
+
+CLOUDINARY_API_KEY=YOUR_API_KEY
+
+CLOUDINARY_API_SECRET=YOUR_API_SECRET
+
+Get from: https://cloudinary.com/console
+
+════════════════════════════════════════════════════════════════
+📧 EMAIL - GMAIL SMTP (REQUIRED)
+════════════════════════════════════════════════════════════════
+
+EMAIL_HOST=smtp.gmail.com
+
+EMAIL_PORT=587
+
+EMAIL_USER=your-email@gmail.com
+
+EMAIL_PASSWORD=your-16-character-app-password
+
+EMAIL_FROM=Berry Delivery <your-email@gmail.com>
+
+⚠️ NOTE: If using Gmail, enable 2FA and generate App Password:
+   https://myaccount.google.com/apppasswords
+
+════════════════════════════════════════════════════════════════
+⚙️ OTHER SETTINGS (REQUIRED)
+════════════════════════════════════════════════════════════════
+
+ADMIN_EMAIL=admin@berrydelivery.com
+
+OTP_EXPIRES_IN_SECONDS=300
+
+════════════════════════════════════════════════════════════════
+📮 REDIS (OPTIONAL - for production caching)
+════════════════════════════════════════════════════════════════
+
+REDIS_URL=
+
+Leave empty to use in-memory fallback.
+For production Redis, get free instance from:
+- Upstash: https://upstash.com
+- Redis Cloud: https://redis.com/try-free
+
+════════════════════════════════════════════════════════════════
+💳 PAYMENT GATEWAYS (OPTIONAL)
+════════════════════════════════════════════════════════════════
+
+Add these ONLY if you want to enable payment processing:
+
+# Chapa (Ethiopian Payment Gateway)
+CHAPA_SECRET_KEY=
+
+# Stripe (International Payments)
+STRIPE_SECRET_KEY=
+
+# Telebirr (Ethiopian Mobile Payment)
+TELEBIRR_APP_ID=
+TELEBIRR_APP_KEY=
+TELEBIRR_SHORT_CODE=
+
+# CBE (Commercial Bank of Ethiopia)
+CBE_MERCHANT_ID=
+CBE_API_KEY=
+
+════════════════════════════════════════════════════════════════
+📱 SMS SERVICES (OPTIONAL)
+════════════════════════════════════════════════════════════════
+
+Add these ONLY if you want SMS notifications:
+
+# Twilio (International SMS)
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_PHONE_NUMBER=
+
+# Geez SMS (Ethiopian SMS)
+GEEZ_SMS_TOKEN=
+GEEZ_SMS_SENDER_ID=delivery-system
+
+# Ethio Telecom SMS
+ETHIO_TELECOM_SMS_API_KEY=
+
+════════════════════════════════════════════════════════════════
+📊 SUMMARY
+════════════════════════════════════════════════════════════════
+
+✅ 15 REQUIRED variables (must be set)
+⚙️ 12+ OPTIONAL variables (set only if needed)
+
+TOTAL REQUIRED: 15 environment variables
+
+After adding these variables in Render:
+1. Click "Create Web Service"
+2. Wait 5-10 minutes for build
+3. Copy your backend URL
+4. Update FRONTEND_URL and GOOGLE_CALLBACK_URL in Vercel
+5. Update Google OAuth redirect URIs in Google Console
+
+════════════════════════════════════════════════════════════════

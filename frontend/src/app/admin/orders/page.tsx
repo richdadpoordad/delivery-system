@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 
 interface OrderItem {
@@ -62,7 +62,7 @@ export default function AdminOrdersPage() {
     setTimeout(() => setToastMessage(null), 4000);
   }
 
-  async function loadOrders() {
+  const loadOrders = useCallback(async () => {
     setRefreshing(true);
     try {
       const res = await fetch("/api/admin/orders");
@@ -77,11 +77,11 @@ export default function AdminOrdersPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadOrders();
-  }, []);
+  }, [loadOrders]);
 
   const delayedOrders = useMemo(() => {
     return orders.filter((o) => {

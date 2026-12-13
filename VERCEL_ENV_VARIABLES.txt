@@ -1,0 +1,97 @@
+════════════════════════════════════════════════════════════════
+🌐 VERCEL FRONTEND - ENVIRONMENT VARIABLES
+════════════════════════════════════════════════════════════════
+
+Copy and paste these into Vercel's Environment Variables section.
+Update the API URL after Render deployment!
+
+════════════════════════════════════════════════════════════════
+🔐 REQUIRED ENVIRONMENT VARIABLES (3 TOTAL)
+════════════════════════════════════════════════════════════════
+
+Variable Name: NODE_ENV
+Value: production
+
+─────────────────────────────────────────────────────────────
+
+Variable Name: NEXT_PUBLIC_API_URL
+Value: https://berry-delivery-backend.onrender.com
+
+⚠️ IMPORTANT: Update this AFTER deploying backend to Render!
+Replace with your actual Render backend URL.
+
+─────────────────────────────────────────────────────────────
+
+Variable Name: NEXT_PUBLIC_FRONTEND_URL
+Value: https://YOUR-APP.vercel.app
+
+⚠️ IMPORTANT: Vercel will auto-generate your URL after first deployment.
+Come back and update this variable with your actual Vercel URL.
+
+════════════════════════════════════════════════════════════════
+📝 HOW TO ADD IN VERCEL
+════════════════════════════════════════════════════════════════
+
+1. Go to: https://vercel.com/dashboard
+2. Click "Add New..." → "Project"
+3. Import your GitHub repository
+4. Configure:
+   - Framework: Next.js
+   - Root Directory: frontend
+   - Build Command: npm run build
+   - Output Directory: .next
+
+5. Click "Environment Variables" section
+6. Add each variable above one by one:
+   - Click "Add"
+   - Enter Variable Name
+   - Enter Value
+   - Select "Production" (or all environments)
+   - Click "Add"
+
+7. Click "Deploy"
+8. Wait 2-3 minutes
+9. Copy your Vercel URL from deployment page
+10. Go back to Settings → Environment Variables
+11. Update NEXT_PUBLIC_FRONTEND_URL with your actual URL
+12. Redeploy: Deployments tab → Click "Redeploy"
+
+════════════════════════════════════════════════════════════════
+🔄 AFTER BACKEND DEPLOYMENT
+════════════════════════════════════════════════════════════════
+
+Once your backend is deployed to Render:
+
+1. Copy your Render backend URL (e.g., https://berry-delivery-backend.onrender.com)
+2. Go to Vercel Dashboard → Your Project → Settings → Environment Variables
+3. Edit NEXT_PUBLIC_API_URL
+4. Paste your Render URL
+5. Save
+6. Redeploy: Deployments tab → Click "Redeploy" on latest deployment
+
+════════════════════════════════════════════════════════════════
+✅ VERIFICATION
+════════════════════════════════════════════════════════════════
+
+After deployment, verify:
+
+✓ Frontend loads: https://YOUR-APP.vercel.app
+✓ Landing page displays correctly
+✓ Registration page works
+✓ API calls reach backend (check Network tab in DevTools)
+✓ No CORS errors in browser console
+
+════════════════════════════════════════════════════════════════
+🐛 TROUBLESHOOTING
+════════════════════════════════════════════════════════════════
+
+Issue: "API call failed" or CORS error
+Fix: Ensure NEXT_PUBLIC_API_URL is correct and backend is running
+
+Issue: Pages load but no data
+Fix: Check Network tab → Look for API calls → Verify backend URL
+
+Issue: Environment variables not working
+Fix: Make sure variable names start with NEXT_PUBLIC_ for client-side access
+
+════════════════════════════════════════════════════════════════

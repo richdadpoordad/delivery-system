@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 
 interface AuditLogItem {
@@ -28,7 +28,7 @@ export default function AdminAuditPage() {
     setTimeout(() => setToastMessage(null), 4000);
   }
 
-  async function loadAuditLogs() {
+  const loadAuditLogs = useCallback(async () => {
     setRefreshing(true);
     try {
       const res = await fetch("/api/admin/audit-logs");
@@ -43,11 +43,11 @@ export default function AdminAuditPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadAuditLogs();
-  }, []);
+  }, [loadAuditLogs]);
 
   const actionColors: Record<string, string> = {
     CREATE: "bg-emerald-100 text-emerald-800",

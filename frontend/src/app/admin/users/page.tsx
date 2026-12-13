@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 
 interface UserItem {
@@ -52,7 +52,7 @@ export default function AdminUsersPage() {
     setTimeout(() => setToastMessage(null), 4000);
   }
 
-  async function loadUsers() {
+  const loadUsers = useCallback(async () => {
     setRefreshing(true);
     try {
       const res = await fetch("/api/admin/users?limit=100");
@@ -67,11 +67,11 @@ export default function AdminUsersPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadUsers();
-  }, []);
+  }, [loadUsers]);
 
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {

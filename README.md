@@ -82,7 +82,6 @@ Event-driven flow: `OrderCreated` → `PaymentSucceeded` → `DriverAssigned` �
 | Storage | AWS S3 (or equivalent) |
 | Payments | Telebirr, CBE Birr, Chapa, SantimPay, Stripe |
 | Auth | JWT + phone OTP |
-| DevOps | Docker, GitHub Actions, Terraform, Kubernetes |
 | Monitoring | Prometheus, Grafana, ELK |
 
 ---
@@ -95,7 +94,6 @@ berry-delivery/
 ├── frontend/       # Customer web app + vendor/admin dashboards
 ├── mobile/         # Customer and driver apps
 ├── docs/           # Architecture, API spec, diagrams
-├── docker-compose.yml
 └── README.md
 ```
 
@@ -106,8 +104,7 @@ berry-delivery/
 ### Prerequisites
 - Node.js 20+
 - PostgreSQL 15+
-- Redis
-- Docker (optional, recommended)
+- Redis (optional for caching)
 
 ### 1. Clone the repository
 ```bash
@@ -147,10 +144,9 @@ cd frontend && npm run dev
 - Frontend: http://localhost:3001
 - API: http://localhost:4000/api
 
-### Run with Docker
-```bash
-docker compose up --build
-```
+## 📦 Deployment
+
+For production deployment, see the deployment guides in the `docs/` folder.
 
 ---
 
