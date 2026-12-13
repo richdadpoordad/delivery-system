@@ -3,9 +3,13 @@ services:
     name: berry-delivery-backend
     runtime: node
     rootDir: backend
+    plan: starter
+    region: oregon
     buildCommand: npm install && npx prisma@5.22.0 generate && npm run build
     startCommand: npm start
     healthCheckPath: /health
+    env: node
+    nodeVersion: 20
     envVars:
       - key: NODE_ENV
         value: production
