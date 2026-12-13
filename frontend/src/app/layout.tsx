@@ -1,5 +1,6 @@
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { SessionProvider } from "@/context/SessionContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LoadingProvider } from "@/context/LoadingContext";
 import GlobalLoader from "@/components/ui/GlobalLoader";
@@ -37,13 +38,15 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider>
-          <AuthProvider>
-            <LoadingProvider>
-              <CookieCleaner />
-              <GlobalLoader />
-              {children}
-            </LoadingProvider>
-          </AuthProvider>
+          <SessionProvider>
+            <AuthProvider>
+              <LoadingProvider>
+                <CookieCleaner />
+                <GlobalLoader />
+                {children}
+              </LoadingProvider>
+            </AuthProvider>
+          </SessionProvider>
         </ThemeProvider>
       </body>
     </html>

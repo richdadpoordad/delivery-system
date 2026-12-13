@@ -1,0 +1,157 @@
+'use client';
+
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+
+interface User {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  avatar?: string;
+}
+
+interface SessionContextType {
+  user: User | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  checkSession: () => Promise<void>;
+  logout: () => Promise<void>;
+  updateUser: (user: User) => void;
+}
+
+const SessionContext = createContext<SessionContextType | undefined>(undefined);
+
+export function SessionProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+
+  // Check session and refresh token if needed
+  const checkSession = useCallback(async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/me`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const userData = data.data || data.user;
+        setUser(userData);
+      } else {
+        // Try to refresh the token
+        await refreshToken();
+      }
+    } catch (error) {
+      console.error('Session check failed:', error);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  // Refresh JWT token
+  const refreshToken = async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const userData = data.data?.user || data.user;
+        if (userData) {
+          setUser(userData);
+          return true;
+        }
+      }
+      
+      setUser(null);
+      return false;
+    } catch (error) {
+      console.error('Token refresh failed:', error);
+      setUser(null);
+      return false;
+    }
+  };
+
+  // Logout function
+  const logout = useCallback(async () => {
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      setUser(null);
+      router.push('/login');
+    }
+  }, [router]);
+
+  // Update user data
+  const updateUser = useCallback((userData: User) => {
+    setUser(userData);
+  }, []);
+
+  // Initial session check
+  useEffect(() => {
+    checkSession();
+  }, [checkSession]);
+
+  // Auto-refresh token every 20 minutes
+  useEffect(() => {
+    if (!user) return;
+
+    const interval = setInterval(() => {
+      refreshToken();
+    }, 20 * 60 * 1000); // 20 minutes
+
+    return () => clearInterval(interval);
+  }, [user]);
+
+  // Check session on page focus
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden && user) {
+        checkSession();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [user, checkSession]);
+
+  const value: SessionContextType = {
+    user,
+    isLoading,
+    isAuthenticated: !!user,
+    checkSession,
+    logout,
+    updateUser,
+  };
+
+  return (
+    <SessionContext.Provider value={value}>
+      {children}
+    </SessionContext.Provider>
+  );
+}
+
+export function useSession() {
+  const context = useContext(SessionContext);
+  if (context === undefined) {
+    throw new Error('useSession must be used within a SessionProvider');
+  }
+  return context;
+}
