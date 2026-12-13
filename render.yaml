@@ -13,10 +13,16 @@ services:
         value: 4000
       - key: DATABASE_URL
         sync: false
+      - key: DIRECT_URL
+        sync: false
       - key: JWT_SECRET
         sync: false
+      - key: JWT_EXPIRES_IN
+        value: "24h"
       - key: REFRESH_TOKEN_SECRET
         sync: false
+      - key: REFRESH_TOKEN_EXPIRES_IN
+        value: "30d"
       - key: FRONTEND_URL
         sync: false
       - key: WEBHOOK_BASE_URL
@@ -27,12 +33,30 @@ services:
         sync: false
       - key: BREVO_API_KEY
         sync: false
-      - key: RESEND_API_KEY
+      - key: BREVO_SMTP_SERVER
+        value: "smtp-relay.brevo.com"
+      - key: BREVO_SMTP_PORT
+        value: "587"
+      - key: BREVO_USER
         sync: false
+      - key: BREVO_SMTP_KEY
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: "Berry Delivery"
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: EMAIL_HOST
+        value: "smtp-relay.brevo.com"
+      - key: EMAIL_PORT
+        value: "587"
       - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASSWORD
         sync: false
       - key: EMAIL_FROM
         sync: false
+      - key: OTP_EXPIRES_IN_SECONDS
+        value: "300"
       - key: CHAPA_SECRET_KEY
         sync: false
       - key: CHAPA_WEBHOOK_SECRET
@@ -42,4 +66,26 @@ services:
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+      - key: GEEZ_SMS_TOKEN
+        sync: false
+      - key: GEEZ_SMS_SENDER_ID
+        value: "delivery-system"
+      - key: ETHIO_TELECOM_SMS_API_KEY
+        sync: false
+      - key: TELEBIRR_APP_ID
+        sync: false
+      - key: TELEBIRR_APP_KEY
+        sync: false
+      - key: TELEBIRR_SHORT_CODE
+        sync: false
+      - key: CBE_MERCHANT_ID
+        sync: false
+      - key: CBE_API_KEY
         sync: false

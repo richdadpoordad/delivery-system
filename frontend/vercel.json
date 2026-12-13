@@ -1,3 +1,17 @@
 {
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "devCommand": "npm run dev",
+  "installCommand": "npm install",
+  "env": {
+    "NEXT_PUBLIC_API_URL": "@backend-url",
+    "NEXT_PUBLIC_FRONTEND_URL": "@frontend-url"
+  },
+  "rewrites": [
+    {
+      "source": "/backend-api/:path*",
+      "destination": "@backend-url/api/:path*"
+    }
+  ]
 }
