@@ -39,7 +39,7 @@ Region: Oregon (or closest to you)
 Branch: main
 Root Directory: backend
 Runtime: Node
-Build Command: npm install && npx prisma generate && npx prisma migrate deploy
+Build Command: bash deploy.sh
 Start Command: npm run start
 Plan: Free
 ```
@@ -83,7 +83,7 @@ Get-ChildItem -Recurse -Filter "*docker*"
 
 ### Backend (Render)
 **Method:** Native Node.js runtime  
-**Build:** `npm install && npx prisma generate && npx prisma migrate deploy`  
+**Build:** `bash deploy.sh` (installs deps, runs migrations, builds TypeScript)  
 **Start:** `npm run start`  
 **No Docker needed!**
 
@@ -100,7 +100,7 @@ Get-ChildItem -Recurse -Filter "*docker*"
 1. **New** Web Service (not existing one)
 2. Set `env: node` in configuration
 3. Set Root Directory: `backend`
-4. Build: `npm install && npx prisma generate && npx prisma migrate deploy`
+4. Build: `bash deploy.sh`
 5. Start: `npm run start`
 
 ### For Vercel Frontend:

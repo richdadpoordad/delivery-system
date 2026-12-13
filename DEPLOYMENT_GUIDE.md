@@ -91,7 +91,7 @@ Click **"Environment Variables"** and add these:
 - **Branch:** `main`
 - **Root Directory:** `backend`
 - **Runtime:** Node
-- **Build Command:** `npm install && npx prisma generate && npx prisma migrate deploy`
+- **Build Command:** `bash deploy.sh`
 - **Start Command:** `npm run start`
 - **Plan:** Free
 
