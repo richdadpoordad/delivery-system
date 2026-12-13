@@ -148,9 +148,13 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState("");
   const [resent, setResent] = useState(false);
 
-  const otpRefs = Array.from({ length: 6 }, () =>
-    useRef<HTMLInputElement>(null),
-  );
+  const otpRef0 = useRef<HTMLInputElement>(null);
+  const otpRef1 = useRef<HTMLInputElement>(null);
+  const otpRef2 = useRef<HTMLInputElement>(null);
+  const otpRef3 = useRef<HTMLInputElement>(null);
+  const otpRef4 = useRef<HTMLInputElement>(null);
+  const otpRef5 = useRef<HTMLInputElement>(null);
+  const otpRefs = [otpRef0, otpRef1, otpRef2, otpRef3, otpRef4, otpRef5];
   const strength = getStrength(newPwd);
 
   const stepIndex: Record<Step, number> = {
