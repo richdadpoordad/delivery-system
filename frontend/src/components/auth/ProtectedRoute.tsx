@@ -26,10 +26,6 @@ export default function ProtectedRoute({
   const [isChecking, setIsChecking] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
 
-  useEffect(() => {
-    checkAuth();
-  }, [allowedRoles, requireAuth, router]);
-
   const checkAuth = useCallback(async () => {
     try {
       // Check if user is authenticated via API
@@ -96,7 +92,11 @@ export default function ProtectedRoute({
         setIsAuthorized(false);
       }
     }
-  }
+  }, [allowedRoles, requireAuth, router]);
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
 
   // Show loading state
   if (isChecking) {
