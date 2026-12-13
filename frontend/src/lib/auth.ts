@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-export const COOKIE_NAME = 'auth_token';
+export const COOKIE_NAME = 'access_token';
 
 export type UserRole = 'pending' | 'customer' | 'driver' | 'vendor' | 'courier' | 'dispatcher' | 'admin';
 
@@ -11,9 +11,13 @@ export interface UserJwtPayload {
   role: UserRole;
 }
 
-const JWT_SECRET =
-  process.env.JWT_SECRET ||
-  'c9842a8b3e944755a9b702ec4489fa6e45d8b7cf7a41285038ec8b44917f6920';
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || !secret.trim()) {
+    throw new Error('Missing required environment variable: JWT_SECRET');
+  }
+  return secret;
+}
 
 // ── Standard HTTP-only Cookie options ─────────────────────────────────────────
 
@@ -53,7 +57,7 @@ export function signJwt(payload: UserJwtPayload, expiresInSecs = 7 * 24 * 3600):
   );
   const data = `${header}.${claims}`;
   const sig = b64url(
-    crypto.createHmac('sha256', JWT_SECRET).update(data).digest()
+    crypto.createHmac('sha256', getJwtSecret()).update(data).digest()
   );
   return `${data}.${sig}`;
 }
@@ -74,7 +78,7 @@ export function verifyJwtSync(token: string): UserJwtPayload | null {
     const [header, claims, sig] = parts;
     const data = `${header}.${claims}`;
     const expectedSig = b64url(
-      crypto.createHmac('sha256', JWT_SECRET).update(data).digest()
+      crypto.createHmac('sha256', getJwtSecret()).update(data).digest()
     );
 
     // Constant-time comparison to prevent timing attacks

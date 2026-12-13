@@ -25,7 +25,15 @@ export function setAuthCookies(res: Response, accessToken: string, refreshToken:
   });
 }
 
+export function setSessionCookie(res: Response, sessionToken: string): void {
+  res.cookie('session_token', sessionToken, {
+    ...COOKIE_OPTIONS,
+    maxAge: REFRESH_TOKEN_MS,
+  });
+}
+
 export function clearAuthCookies(res: Response): void {
   res.clearCookie('access_token', { path: '/', httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict' });
   res.clearCookie('refresh_token', { path: '/', httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict' });
+  res.clearCookie('session_token', { path: '/', httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict' });
 }

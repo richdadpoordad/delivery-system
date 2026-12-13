@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import { useLoading } from '@/context/LoadingContext';
+import React, { useEffect, useState } from "react";
+import { useLoading } from "@/context/LoadingContext";
 
 export default function GlobalLoader() {
   const { isLoading, message } = useLoading();
@@ -21,10 +21,13 @@ export default function GlobalLoader() {
         <div className="relative w-16 h-16">
           {/* Outer rotating ring */}
           <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-emerald-500 border-r-emerald-400 animate-spin" />
-          
+
           {/* Middle rotating ring (slower) */}
-          <div className="absolute inset-1 rounded-full border-4 border-transparent border-b-teal-500 animate-spin" style={{animationDirection: 'reverse', animationDuration: '2s'}} />
-          
+          <div
+            className="absolute inset-1 rounded-full border-4 border-transparent border-b-teal-500 animate-spin"
+            style={{ animationDirection: "reverse", animationDuration: "2s" }}
+          />
+
           {/* Center dot */}
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="w-3 h-3 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full animate-pulse" />
@@ -33,7 +36,9 @@ export default function GlobalLoader() {
 
         {/* Loading Text */}
         <div className="text-center">
-          <p className="text-emerald-300 font-semibold text-sm tracking-wide animate-pulse">{message || 'Loading...'}</p>
+          <p className="text-emerald-300 font-semibold text-sm tracking-wide animate-pulse">
+            {message || "Loading..."}
+          </p>
           <p className="text-slate-400 text-xs mt-1">Please wait a moment</p>
         </div>
 
@@ -42,8 +47,8 @@ export default function GlobalLoader() {
           <div
             className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
             style={{
-              width: '70%',
-              animation: 'pulse 1.5s ease-in-out infinite'
+              width: "70%",
+              animation: "pulse 1.5s ease-in-out infinite",
             }}
           />
         </div>
@@ -51,8 +56,13 @@ export default function GlobalLoader() {
 
       <style jsx>{`
         @keyframes pulse {
-          0%, 100% { opacity: 0.5; }
-          50% { opacity: 1; }
+          0%,
+          100% {
+            opacity: 0.5;
+          }
+          50% {
+            opacity: 1;
+          }
         }
       `}</style>
     </div>

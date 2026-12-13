@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { attachSessionCookies, proxyToBackend } from '@/lib/backend-proxy';
+import { proxyToBackend } from '@/lib/backend-proxy';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,10 +13,9 @@ export async function POST(req: NextRequest) {
       cookie: req.headers.get('cookie'),
     });
 
-    const accessToken = data.data?.accessToken || data.accessToken;
-    const refreshToken = data.data?.refreshToken || data.refreshToken;
     const user = data.data?.user || data.user;
 
+    // Issue JWT session cookies only after email OTP verification in /api/auth/verify-registration
     const response = NextResponse.json(
       {
         ...data,
@@ -26,7 +25,6 @@ export async function POST(req: NextRequest) {
       { status },
     );
 
-    attachSessionCookies(response, accessToken, refreshToken);
     return response;
   } catch (error: any) {
     console.error('[Register API Proxy Error]:', error);

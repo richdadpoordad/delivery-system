@@ -1,314 +1,345 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
-import DashboardHeader from '@/components/dashboard/DashboardHeader';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
+import CustomerHeader from "@/components/dashboard/CustomerHeader";
+import {
+  addToCustomerCart,
+  CustomerOrder,
+  getCustomerOrders,
+} from "@/lib/customer-store";
 
-interface Shop {
-  id: string;
-  name: string;
-  category: string;
-  rating: number;
-  deliveryTime: number;
-  deliveryFee: number;
-  image: string;
-  isOpen: boolean;
-  offer?: string;
-}
-
-interface Product {
-  id: string;
-  name: string;
-  price: number;
-  image: string;
-  shopName: string;
-  rating: number;
-}
-
-interface Order {
-  id: string;
-  orderNumber: string;
-  status: 'preparing' | 'ready' | 'on_the_way' | 'delivered';
-  items: string;
-  total: number;
-  estimatedTime: number;
-  vendor: string;
-}
-
-const categories = [
-  { name: 'Food', icon: '🍕', color: 'from-orange-400 to-red-500' },
-  { name: 'Groceries', icon: '🛒', color: 'from-green-400 to-emerald-500' },
-  { name: 'Pharmacy', icon: '💊', color: 'from-blue-400 to-cyan-500' },
-  { name: 'Bakery', icon: '🍰', color: 'from-pink-400 to-rose-500' },
-  { name: 'Coffee', icon: '☕', color: 'from-amber-400 to-orange-500' },
-  { name: 'Desserts', icon: '🍦', color: 'from-purple-400 to-pink-500' },
+const quickCategories = [
+  { id: "burgers", label: "Burgers", icon: "🍔" },
+  { id: "pizza", label: "Pizza", icon: "🍕" },
+  { id: "ethiopian", label: "Ethiopian & Habesha", icon: "🥘" },
+  { id: "coffee", label: "Coffee & Cafe", icon: "☕" },
+  { id: "bakery", label: "Bakery", icon: "🥐" },
+  { id: "desserts", label: "Desserts", icon: "🍰" },
+  { id: "grocery", label: "Grocery", icon: "🛒" },
+  { id: "pharmacy", label: "Pharmacy", icon: "💊" },
 ];
 
-const nearbyShops: Shop[] = [
+const nearbyShops = [
   {
-    id: '1',
-    name: 'Yod Abyssinia',
-    category: 'Ethiopian',
+    id: "1",
+    name: "Berry Burger & Cafe",
+    category: "Burgers",
     rating: 4.8,
-    deliveryTime: 20,
-    deliveryFee: 100,
-    image: '🏪',
-    isOpen: true,
-    offer: '20% off',
+    distance: "2.1 km",
+    time: "15-25 min",
+    freeDelivery: true,
+    icon: "🍔",
   },
   {
-    id: '2',
-    name: 'Kategna',
-    category: 'Traditional',
+    id: "2",
+    name: "Habesha Traditional Kitchen",
+    category: "Ethiopian & Habesha",
+    rating: 4.7,
+    distance: "1.4 km",
+    time: "20-30 min",
+    freeDelivery: false,
+    icon: "🥘",
+  },
+  {
+    id: "3",
+    name: "Kaldi's Coffee",
+    category: "Coffee & Cafe",
+    rating: 4.9,
+    distance: "0.8 km",
+    time: "10-15 min",
+    freeDelivery: false,
+    icon: "☕",
+  },
+  {
+    id: "4",
+    name: "Bella Pasta & Pizza",
+    category: "Pizza",
     rating: 4.6,
-    deliveryTime: 25,
-    deliveryFee: 80,
-    image: '🏪',
-    isOpen: true,
-  },
-  {
-    id: '3',
-    name: 'Pizza Hut',
-    category: 'Italian',
-    rating: 4.5,
-    deliveryTime: 30,
-    deliveryFee: 120,
-    image: '🏪',
-    isOpen: true,
-    offer: 'Free delivery',
+    distance: "2.5 km",
+    time: "25-35 min",
+    freeDelivery: false,
+    icon: "🍕",
   },
 ];
 
-const activeOrder: Order = {
-  id: 'ord-001',
-  orderNumber: 'BRY-2024-001',
-  status: 'on_the_way',
-  items: '3 items from Yod Abyssinia',
-  total: 890,
-  estimatedTime: 12,
-  vendor: 'Yod Abyssinia',
-};
-
-const recentSearches = ['Pizza', 'Injera', 'Groceries', 'Pharmacy'];
+const quickReorders = [
+  { id: "r1", name: "Double Berry Burger", shop: "Berry Burger & Cafe", price: 380, icon: "🍔" },
+  { id: "r2", name: "Special Tibs Combo", shop: "Habesha Kitchen", price: 490, icon: "🥘" },
+  { id: "r3", name: "Iced Vanilla Latte", shop: "Kaldi's Coffee", price: 140, icon: "🧋" },
+];
 
 export default function CustomerDashboardHome() {
-  const [deliveryAddress, setDeliveryAddress] = useState('Home - Bole, Addis Ababa');
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [reorderedId, setReorderedId] = useState<string | null>(null);
+  const [activeOrder, setActiveOrder] = useState<CustomerOrder | null>(null);
 
-  const toggleFavorite = (shopId: string) => {
-    setFavorites((prev) =>
-      prev.includes(shopId) ? prev.filter((id) => id !== shopId) : [...prev, shopId]
-    );
-  };
+  useEffect(() => {
+    const sync = () => {
+      const all = getCustomerOrders();
+      const active =
+        all.find((o) => ["pending", "confirmed", "preparing", "delivering"].includes(o.status)) ||
+        all[0] ||
+        null;
+      setActiveOrder(active);
+    };
+    sync();
+    window.addEventListener("berry:customer-store", sync);
+    return () => window.removeEventListener("berry:customer-store", sync);
+  }, []);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'preparing':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
-      case 'ready':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
-      case 'on_the_way':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200';
-      case 'delivered':
-        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
-      default:
-        return 'bg-slate-100 text-slate-800';
-    }
-  };
+  const filteredShops = nearbyShops.filter((shop) => {
+    const matchesSearch =
+      !searchQuery ||
+      shop.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      shop.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCat =
+      !selectedCategory || shop.category === selectedCategory;
+    return matchesSearch && matchesCat;
+  });
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'preparing':
-        return 'Preparing Order';
-      case 'ready':
-        return 'Ready for Pickup';
-      case 'on_the_way':
-        return 'On The Way';
-      case 'delivered':
-        return 'Delivered';
-      default:
-        return 'Unknown';
-    }
+  const handleReorder = (item: (typeof quickReorders)[number]) => {
+    addToCustomerCart({
+      id: item.id,
+      name: item.name,
+      vendor: item.shop,
+      price: item.price,
+      image: item.icon,
+    });
+    setReorderedId(item.id);
+    setTimeout(() => setReorderedId(null), 2000);
   };
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
 
-      {/* Main Content */}
-      <main className="lg:ml-64">
-        {/* Unified Header */}
-        <DashboardHeader
-          title="Home"
-          subtitle={`📍 ${deliveryAddress}`}
-          roleBadge="Customer"
-          userName="Selam"
-        />
+      <div className="lg:pl-64 min-h-screen flex flex-col">
+        <CustomerHeader searchValue={searchQuery} onSearchChange={setSearchQuery} />
 
-        {/* Content */}
-        <div className="px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-          {/* Search Bar */}
-          <div className="space-y-4">
-            <div className="relative">
-              <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search shops, products, categories..."
-                className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-700 bg-gray-800 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-              />
+        {/* Main Scrollable Content */}
+        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-5">
+          {/* Page Title */}
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Customer Home
+          </h1>
+
+          {/* Active Order Live Progress Tracker */}
+          <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-slate-900">
+                <span className="text-[#7a1c44] text-base">🚚</span>
+                <span>
+                  Active Order #{activeOrder?.id || "BRY-8924"}:{" "}
+                  <span className="font-semibold text-slate-700">
+                    {activeOrder?.status === "confirmed"
+                      ? `Confirmed • Preparing at ${activeOrder.vendor}`
+                      : activeOrder?.status === "delivered"
+                        ? `Delivered from ${activeOrder.vendor}`
+                        : `On the way • ETA ${activeOrder?.eta || 14} mins (Driver: ${activeOrder?.driver || "Yonas M."} 🛵)`}
+                  </span>
+                </span>
+              </div>
+              <Link
+                href="/dashboard/customer/tracking"
+                className="px-3.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-[#7a1c44] transition"
+              >
+                Track Live Route
+              </Link>
             </div>
-            {/* Recent Searches */}
-            {recentSearches.length > 0 && (
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs text-gray-400">Recent:</span>
-                {recentSearches.map((search) => (
+
+            {/* 4-Step Progress Bar */}
+            <div className="relative pt-2">
+              <div className="h-1 bg-slate-200 rounded-full overflow-hidden">
+                <div className="h-full w-2/3 bg-[#7a1c44] rounded-full" />
+              </div>
+              <div className="grid grid-cols-4 text-[11px] font-medium text-slate-500 mt-2">
+                <div className="text-[#7a1c44] font-semibold">● Order Confirmed</div>
+                <div className="text-center text-[#7a1c44] font-semibold">● Preparing</div>
+                <div className="text-center text-[#7a1c44] font-bold">◉ Out for Delivery</div>
+                <div className="text-right text-slate-400">○ Arrived</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Categories */}
+          <div className="space-y-2.5">
+            <h2 className="text-sm font-bold text-slate-900">Quick Categories</h2>
+            <div className="flex flex-wrap gap-2">
+              {quickCategories.map((cat) => {
+                const active = selectedCategory === cat.label;
+                return (
                   <button
-                    key={search}
-                    className="text-xs px-3 py-1 rounded-full bg-gray-800 text-gray-400 hover:bg-emerald-900 hover:text-emerald-400 transition-colors"
+                    key={cat.id}
+                    type="button"
+                    onClick={() =>
+                      setSelectedCategory(active ? null : cat.label)
+                    }
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition ${
+                      active
+                        ? "bg-[#7a1c44] border-[#7a1c44] text-white"
+                        : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50"
+                    }`}
                   >
-                    {search}
+                    <span>{cat.icon}</span>
+                    <span>{cat.label}</span>
                   </button>
-                ))}
-              </div>
-            )}
+                );
+              })}
+            </div>
           </div>
 
-          {/* Active Order Card */}
-          {activeOrder && (
-            <Link href="/dashboard/customer/tracking">
-              <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-shadow cursor-pointer group">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-2 flex-1">
-                    <p className="text-sm font-semibold opacity-90">Active Order</p>
-                    <h3 className="text-lg font-bold">{activeOrder.vendor}</h3>
-                    <p className="text-sm opacity-90">{activeOrder.items}</p>
-                    <div className="flex items-center gap-2 pt-2">
-                      <span className={`inline-block px-2 py-1 rounded-full text-xs font-bold bg-white/20`}>
-                        {getStatusText(activeOrder.status)}
-                      </span>
-                      <span className="text-sm font-semibold">⏱️ {activeOrder.estimatedTime} min</span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-3xl font-bold">🚗</p>
-                    <p className="text-sm mt-2 opacity-90">Tap to track</p>
-                  </div>
-                </div>
+          {/* Promo Banner */}
+          <div className="rounded-xl bg-gradient-to-r from-[#fdf2f4] via-[#fce7ec] to-[#f9d8e0] border border-rose-200/70 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
+                Berry Deals:{" "}
+                <span className="text-[#7a1c44]">25% OFF</span> on Popular Nearby Shops!
+              </h3>
+              <div className="flex items-center gap-2 mt-2 text-xs text-slate-600 font-medium">
+                <span>Use code:</span>
+                <span className="px-2.5 py-1 rounded-md bg-[#7a1c44] text-white font-bold tracking-wide">
+                  BERRY25
+                </span>
               </div>
+            </div>
+            <Link
+              href="/dashboard/customer/offers"
+              className="px-4 py-2 rounded-lg bg-white border border-rose-200 text-xs font-bold text-[#7a1c44] hover:bg-rose-50 transition"
+            >
+              View All Deals →
             </Link>
-          )}
+          </div>
 
-          {/* Banners/Promotions */}
+          {/* Popular Nearby Shops */}
           <div className="space-y-3">
-            <div className="bg-gradient-to-r from-rose-500 to-pink-500 rounded-2xl p-6 text-white overflow-hidden relative h-40 flex items-end">
-              <div className="absolute inset-0 opacity-10">
-                <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-white blur-3xl" />
-              </div>
-              <div className="relative z-10">
-                <p className="text-sm font-semibold">🎉 Limited Time</p>
-                <h2 className="text-2xl font-bold mb-2">50% Off Your First Order</h2>
-                <button className="px-4 py-2 bg-white text-rose-600 font-bold rounded-lg hover:bg-opacity-90 transition-all">
-                  Claim Now
-                </button>
-              </div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-900">
+                Popular Nearby Shops
+              </h2>
+              <Link
+                href="/dashboard/customer/browse"
+                className="text-xs font-semibold text-[#7a1c44] hover:underline"
+              >
+                View All
+              </Link>
             </div>
-          </div>
 
-          {/* Categories */}
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-white">Categories</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {categories.map((cat) => (
-                <button
-                  key={cat.name}
-                  className={`p-4 rounded-2xl bg-gradient-to-br ${cat.color} text-white font-bold text-center hover:scale-105 transition-transform shadow-md hover:shadow-lg`}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {filteredShops.map((shop) => (
+                <Link
+                  key={shop.id}
+                  href={`/dashboard/customer/browse/${shop.id}`}
+                  className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm hover:shadow-md transition flex items-center gap-3.5"
                 >
-                  <p className="text-3xl mb-1">{cat.icon}</p>
-                  <p className="text-sm">{cat.name}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Nearby Shops */}
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-white">Nearby Shops</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {nearbyShops.map((shop) => (
-                <Link key={shop.id} href={`/dashboard/customer/browse/${shop.id}`}>
-                  <div className="bg-gray-900 rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all group cursor-pointer border border-gray-800">
-                    <div className="relative h-40 bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform overflow-hidden">
-                      {shop.image}
-                      {shop.offer && (
-                        <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-lg text-xs font-bold">
-                          {shop.offer}
-                        </div>
-                      )}
+                  <div className="w-14 h-14 rounded-xl bg-[#fdf2f8] flex items-center justify-center text-3xl shrink-0">
+                    {shop.icon}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-1">
+                      <h3 className="text-xs font-bold text-slate-900 truncate">
+                        {shop.name}
+                      </h3>
+                      <span className="text-[11px] font-bold text-slate-800 shrink-0">
+                        {shop.rating} <span className="text-amber-400">★</span>
+                      </span>
                     </div>
-                    <div className="p-4 space-y-3">
-                      <div>
-                        <h3 className="font-bold text-white text-lg">{shop.name}</h3>
-                        <p className="text-sm text-gray-400">{shop.category}</p>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="text-yellow-400">⭐</span>
-                          <span className="font-bold text-white">{shop.rating}</span>
-                          <span className="text-xs text-gray-400">({Math.floor(Math.random() * 100 + 20)} reviews)</span>
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.preventDefault();
-                            toggleFavorite(shop.id);
-                          }}
-                          className={`text-xl transition-transform hover:scale-125 ${favorites.includes(shop.id) ? '❤️' : '🤍'}`}
-                        >
-                          {favorites.includes(shop.id) ? '❤️' : '🤍'}
-                        </button>
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-gray-400 pt-2 border-t border-gray-800">
-                        <span>📦 {shop.deliveryTime} min</span>
-                        <span>💵 ETB {shop.deliveryFee}</span>
-                        <span>{shop.isOpen ? '✅ Open' : '❌ Closed'}</span>
-                      </div>
+                    <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-2">
+                      <span>📍 {shop.distance}</span>
+                      <span>⏱️ {shop.time}</span>
                     </div>
+                    {shop.freeDelivery && (
+                      <div className="text-[11px] font-semibold text-emerald-600 mt-1">
+                        Free Delivery
+                      </div>
+                    )}
                   </div>
                 </Link>
               ))}
             </div>
           </div>
 
-          {/* Popular Products */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">Popular Right Now</h2>
-              <Link href="/dashboard/customer/browse" className="text-emerald-400 font-semibold text-sm hover:underline">
-                View All →
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <div key={i} className="bg-gray-900 rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all border border-gray-800 cursor-pointer group">
-                  <div className="h-32 bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">
-                    🍽️
-                  </div>
-                  <div className="p-3 space-y-2">
-                    <h3 className="font-bold text-sm text-white truncate">Popular Dish {i}</h3>
-                    <p className="text-xs text-gray-400 truncate">From Restaurant Name</p>
-                    <div className="flex items-center justify-between">
-                      <p className="font-bold text-emerald-400">ETB {150 + i * 50}</p>
-                      <button className="text-lg">➕</button>
+          {/* Bottom Row: Quick Reorder & Favorites (8 cols) + Special Offers & Coupons (4 cols) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-slate-900">
+                  Quick Reorder &amp; Favorites
+                </h2>
+                <Link
+                  href="/dashboard/customer/orders"
+                  className="text-xs font-semibold text-[#7a1c44] hover:underline"
+                >
+                  View All
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {quickReorders.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-slate-200/80 p-3 flex items-center gap-3"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-2xl shrink-0">
+                      {item.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-bold text-slate-900 truncate">
+                        {item.name}
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate">
+                        {item.shop}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 mt-2">
+                        <span className="text-xs font-extrabold text-slate-900">
+                          ETB {item.price}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleReorder(item)}
+                          className="px-2.5 py-1 rounded-md bg-[#7a1c44] hover:bg-[#611435] text-white text-[11px] font-semibold transition"
+                        >
+                          {reorderedId === item.id ? "Added ✓" : "Reorder"}
+                        </button>
+                      </div>
                     </div>
                   </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+              <h2 className="text-sm font-bold text-slate-900">
+                Today&apos;s Special Offers &amp; Coupons
+              </h2>
+
+              <Link
+                href="/dashboard/customer/offers"
+                className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 hover:border-[#7a1c44]/40 hover:bg-[#fdf2f8]/40 transition"
+              >
+                <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-800">
+                  <span className="text-[#7a1c44]">🏷️</span>
+                  <span>Get ETB 100 off your next order</span>
                 </div>
-              ))}
+                <span className="text-slate-400">›</span>
+              </Link>
+
+              <Link
+                href="/dashboard/customer/offers"
+                className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 hover:border-[#7a1c44]/40 hover:bg-[#fdf2f8]/40 transition"
+              >
+                <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-800">
+                  <span className="text-[#7a1c44]">🚚</span>
+                  <span>Free delivery on orders over ETB 600</span>
+                </div>
+                <span className="text-slate-400">›</span>
+              </Link>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

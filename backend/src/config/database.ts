@@ -61,7 +61,7 @@ const dbUrl = getOptimizedDatabaseUrl(env.DATABASE_URL);
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+    log: env.NODE_ENV === 'development' ? ['warn'] : [],
     datasources: {
       db: {
         url: dbUrl,
@@ -74,23 +74,59 @@ if (env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma;
 }
 
+// ── Lightweight Circuit Breaker for Unreachable DB ───────────────────────────
+let dbAvailable = true;
+let lastDbFailureAt = 0;
+const DB_RETRY_COOLDOWN_MS = 30_000;
+
+export function isDbAvailable(): boolean {
+  if (dbAvailable) return true;
+  if (Date.now() - lastDbFailureAt > DB_RETRY_COOLDOWN_MS) {
+    return true; // Allow periodic re-probe after cooldown
+  }
+  return false;
+}
+
+export function markDbAvailable(): void {
+  dbAvailable = true;
+  lastDbFailureAt = 0;
+}
+
+export function markDbUnavailable(err?: any): void {
+  const msg = String(err?.message || '');
+  const code = String(err?.code || '');
+  if (
+    code === 'P1001' ||
+    code === 'P1002' ||
+    msg.includes("Can't reach database server") ||
+    msg.includes('Database query timeout') ||
+    msg.includes('ECONNREFUSED')
+  ) {
+    dbAvailable = false;
+    lastDbFailureAt = Date.now();
+  }
+}
+
 /**
  * Connect to Neon with retry logic to gracefully handle Neon compute cold starts / idle wake-up.
  */
-export async function connectDB(maxRetries = 3, retryDelayMs = 2000): Promise<void> {
+export async function connectDB(maxRetries = 2, retryDelayMs = 1500): Promise<void> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       await prisma.$connect();
       // Execute a quick warm-up query to wake up Neon compute
       await prisma.$queryRaw`SELECT 1`;
-      console.log('✅ Neon PostgreSQL database connected');
+      markDbAvailable();
+      console.log('✅ PostgreSQL database connected');
       return;
     } catch (err: any) {
       if (attempt < maxRetries) {
-        console.log(`⏳ Waking up Neon database (attempt ${attempt}/${maxRetries})...`);
+        console.log(`⏳ Waking up PostgreSQL database (attempt ${attempt}/${maxRetries})...`);
         await new Promise((res) => setTimeout(res, retryDelayMs));
       } else {
-        console.warn('⚠️ Neon database connection deferred (resilient fallback active):', err.message);
+        dbAvailable = false;
+        lastDbFailureAt = Date.now();
+        console.warn('⚠️ PostgreSQL database unreachable (in-memory fallback active for 30s):', err.message);
       }
     }
   }

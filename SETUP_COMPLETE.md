@@ -37,17 +37,17 @@ Result: You can use LOCAL PostgreSQL for development! 🎯
 ### 1. `.env` File Configuration
 **Old (Broken):**
 ```env
-DATABASE_URL="postgresql://postgres:4350@localhost:5432/delivery-system?schema=public"
-DATABASE_URL="postgresql://neondb_owner:npg_Vh7LgE5drQCa@ep-lively-night-b4w90e4g-pooler.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
-DIRECT_URL="postgresql://neondb_owner:npg_Vh7LgE5drQCa@ep-lively-night-b4w90e4g.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+DATABASE_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system?schema=public"
+DATABASE_URL="postgresql://neondb_owner:<YOUR_NEON_PASSWORD>@ep-lively-night-b4w90e4g-pooler.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+DIRECT_URL="postgresql://neondb_owner:<YOUR_NEON_PASSWORD>@ep-lively-night-b4w90e4g.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
 ```
 ❌ TWO DATABASE_URL entries = conflict!
 
 **New (Working):**
 ```env
 # LOCAL DEVELOPMENT (Primary)
-DATABASE_URL="postgresql://postgres:4350@localhost:5432/delivery-system?schema=public"
-DIRECT_URL="postgresql://postgres:4350@localhost:5432/delivery-system?schema=public"
+DATABASE_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system?schema=public"
+DIRECT_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system?schema=public"
 
 # PRODUCTION (Alternative - Commented)
 # DATABASE_URL="postgresql://neondb_owner:...@neon.tech/neondb?sslmode=require&channel_binding=require"
@@ -223,12 +223,12 @@ cd backend && npm run lint
 1. **Edit `.env`:**
 ```env
 # Comment out local
-# DATABASE_URL="postgresql://postgres:4350@localhost:5432/delivery-system"
-# DIRECT_URL="postgresql://postgres:4350@localhost:5432/delivery-system"
+# DATABASE_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system"
+# DIRECT_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system"
 
 # Uncomment Neon
-DATABASE_URL="postgresql://neondb_owner:npg_Vh7LgE5drQCa@ep-lively-night-b4w90e4g-pooler.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
-DIRECT_URL="postgresql://neondb_owner:npg_Vh7LgE5drQCa@ep-lively-night-b4w90e4g.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+DATABASE_URL="postgresql://neondb_owner:<YOUR_NEON_PASSWORD>@ep-lively-night-b4w90e4g-pooler.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+DIRECT_URL="postgresql://neondb_owner:<YOUR_NEON_PASSWORD>@ep-lively-night-b4w90e4g.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
 ```
 
 2. **Apply migrations to Neon:**

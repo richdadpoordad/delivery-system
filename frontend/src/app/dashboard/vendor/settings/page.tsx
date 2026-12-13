@@ -1,148 +1,82 @@
-'use client';
+"use client";
 
-import VendorSidebar from '@/components/dashboard/VendorSidebar';
-import { Settings, Lock, Bell, LogOut, Trash2, Save } from 'lucide-react';
-import { useState } from 'react';
+import React, { useState } from "react";
+import VendorShell from "@/components/dashboard/VendorShell";
 
-export default function SettingsPage() {
-  const [isSaving, setIsSaving] = useState(false);
+export default function VendorSettingsPage() {
+  const [storeName, setStoreName] = useState("Berry Burger & Cafe");
+  const [phone, setPhone] = useState("+251 911 234 567");
+  const [openTime, setOpenTime] = useState("08:00");
+  const [closeTime, setCloseTime] = useState("22:30");
+  const [saved, setSaved] = useState(false);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-850 flex">
-      <VendorSidebar />
+    <VendorShell
+      breadcrumb="Settings"
+      title="Store Settings"
+      subtitle="Update your storefront profile, contact phone, and operating hours"
+    >
+      <form
+        onSubmit={handleSave}
+        className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm max-w-2xl space-y-4"
+      >
+        <div>
+          <label className="block text-xs font-bold text-slate-700 mb-1">Store Name</label>
+          <input
+            type="text"
+            value={storeName}
+            onChange={(e) => setStoreName(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs"
+          />
+        </div>
 
-      <main className="flex-1 p-4 md:p-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Settings</h1>
-        <p className="text-gray-400 mb-8">Manage your store preferences</p>
+        <div>
+          <label className="block text-xs font-bold text-slate-700 mb-1">Store Phone</label>
+          <input
+            type="text"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs"
+          />
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Settings */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Store Information */}
-            <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
-              <h2 className="text-lg font-semibold text-white mb-4">Store Information</h2>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-white mb-2">Store Name</label>
-                  <input
-                    type="text"
-                    defaultValue="Tasty Bites Restaurant"
-                    className="w-full bg-slate-700 border border-slate-600 text-white px-4 py-2 rounded-lg focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-white mb-2">Description</label>
-                  <textarea
-                    defaultValue="Welcome to Tasty Bites - Your favorite food destination"
-                    className="w-full bg-slate-700 border border-slate-600 text-white px-4 py-2 rounded-lg focus:outline-none focus:border-blue-500 h-20 resize-none"
-                  ></textarea>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-white mb-2">Phone</label>
-                    <input
-                      type="tel"
-                      defaultValue="+1 (555) 123-4567"
-                      className="w-full bg-slate-700 border border-slate-600 text-white px-4 py-2 rounded-lg focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-white mb-2">Email</label>
-                    <input
-                      type="email"
-                      defaultValue="store@tastybites.com"
-                      className="w-full bg-slate-700 border border-slate-600 text-white px-4 py-2 rounded-lg focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Business Hours */}
-            <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
-              <h2 className="text-lg font-semibold text-white mb-4">Business Hours</h2>
-              <div className="space-y-3">
-                {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => (
-                  <div key={day} className="flex items-center gap-4">
-                    <span className="w-24 text-white text-sm font-medium">{day}</span>
-                    <input type="time" defaultValue="10:00" className="bg-slate-700 border border-slate-600 text-white px-3 py-1 rounded-lg text-sm" />
-                    <span className="text-gray-400">-</span>
-                    <input type="time" defaultValue="23:00" className="bg-slate-700 border border-slate-600 text-white px-3 py-1 rounded-lg text-sm" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Notifications */}
-            <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
-              <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                <Bell size={20} />
-                Notification Settings
-              </h2>
-              <div className="space-y-3">
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" defaultChecked className="w-4 h-4" />
-                  <span className="text-white">Order notifications</span>
-                </label>
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" defaultChecked className="w-4 h-4" />
-                  <span className="text-white">Low stock alerts</span>
-                </label>
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" defaultChecked className="w-4 h-4" />
-                  <span className="text-white">Customer reviews</span>
-                </label>
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input type="checkbox" defaultChecked className="w-4 h-4" />
-                  <span className="text-white">Payment notifications</span>
-                </label>
-              </div>
-            </div>
-
-            {/* Save Button */}
-            <button
-              onClick={() => {
-                setIsSaving(true);
-                setTimeout(() => setIsSaving(false), 1000);
-              }}
-              className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition font-medium"
-            >
-              <Save size={20} />
-              {isSaving ? 'Saving...' : 'Save Changes'}
-            </button>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Opening Time</label>
+            <input
+              type="time"
+              value={openTime}
+              onChange={(e) => setOpenTime(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs"
+            />
           </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Account Security */}
-            <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-6">
-              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                <Lock size={20} />
-                Security
-              </h3>
-              <button className="w-full text-left p-3 rounded-lg hover:bg-slate-700/30 transition text-white font-medium mb-2">
-                Change Password
-              </button>
-              <button className="w-full text-left p-3 rounded-lg hover:bg-slate-700/30 transition text-white font-medium">
-                Two-Factor Auth
-              </button>
-            </div>
-
-            {/* Danger Zone */}
-            <div className="bg-red-600/10 border border-red-500/30 rounded-lg p-6">
-              <h3 className="text-lg font-semibold text-white mb-4">Danger Zone</h3>
-              <button className="w-full flex items-center justify-center gap-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 py-2 rounded-lg transition border border-red-600/30 font-medium mb-2">
-                <LogOut size={18} />
-                Logout
-              </button>
-              <button className="w-full flex items-center justify-center gap-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 py-2 rounded-lg transition border border-red-600/30 font-medium">
-                <Trash2 size={18} />
-                Delete Store
-              </button>
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Closing Time</label>
+            <input
+              type="time"
+              value={closeTime}
+              onChange={(e) => setCloseTime(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs"
+            />
           </div>
         </div>
-      </main>
-    </div>
+
+        <div className="pt-2 flex items-center gap-3">
+          <button
+            type="submit"
+            className="px-5 py-2.5 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-bold transition"
+          >
+            Save Changes
+          </button>
+          {saved && <span className="text-xs font-semibold text-emerald-600">✓ Settings saved!</span>}
+        </div>
+      </form>
+    </VendorShell>
   );
 }

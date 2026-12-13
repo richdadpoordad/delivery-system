@@ -17,22 +17,136 @@ console.log(`   User: ${process.env.EMAIL_USER}`);
 console.log(`   From: ${process.env.EMAIL_FROM}`);
 console.log(`   Password: ${process.env.EMAIL_PASSWORD ? '***' + process.env.EMAIL_PASSWORD.slice(-4) : 'NOT SET'}\n`);
 
-// Create transporter
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST || 'smtp-relay.brevo.com',
-  port: parseInt(process.env.EMAIL_PORT || '587'),
-  secure: false, // Use TLS
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASSWORD,
-  },
-  tls: {
-    rejectUnauthorized: false
-  }
-});
+// Create transporter (forces IPv4 and sets secure=true when port is 465)
+const host = (process.env.EMAIL_HOST || 'smtp.gmail.com').trim();
+const primaryPort = parseInt(process.env.EMAIL_PORT || '587', 10);
+const cleanPass = (process.env.EMAIL_PASSWORD || '').replace(/\s+/g, '');
 
-// Test connection
-console.log('🔌 Testing SMTP connection...\n');
+function makeTransporter(port) {
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    requireTLS: port === 587,
+    family: 4,
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: cleanPass,
+    },
+    tls: {
+      rejectUnauthorized: false,
+      servername: host,
+    },
+  });
+}
+
+let transporter = makeTransporter(primaryPort);
+
+// Test connection (with automatic 587 <-> 465 fallback)
+console.log(`🔌 Testing SMTP connection to ${host}:${primaryPort} (IPv4)...\n`);
+
+const axios = require('axios');
+
+async function runTest() {
+  const testEmail = process.env.EMAIL_FROM?.match(/<(.+)>/)?.[1] || process.env.EMAIL_USER;
+
+  // 1. Test HTTPS Email APIs (port 443) first if configured
+  if (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY.trim()) {
+    console.log('🌐 Testing Resend HTTPS API (port 443)...\n');
+    try {
+      const res = await axios.post(
+        'https://api.resend.com/emails',
+        {
+          from: 'Berry Delivery <onboarding@resend.dev>',
+          to: [testEmail],
+          subject: '✅ Berry Delivery Email Test - Success!',
+          html: '<p>Resend HTTPS API email delivery is working!</p>',
+        },
+        {
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}` },
+          timeout: 15000,
+        }
+      );
+      console.log('✅ Test email sent via Resend HTTPS API! ID:', res.data?.id);
+      process.exit(0);
+    } catch (err) {
+      console.error('❌ Resend API failed:', err.response?.data?.message || err.message);
+      process.exit(1);
+    }
+  }
+
+  if (process.env.BREVO_API_KEY && process.env.BREVO_API_KEY.trim()) {
+    console.log('🌐 Testing Brevo HTTPS API (port 443)...\n');
+    try {
+      const senderAddr = (process.env.EMAIL_USER || '').trim() || testEmail;
+      const res = await axios.post(
+        'https://api.brevo.com/v3/smtp/email',
+        {
+          sender: { name: 'Berry Delivery', email: senderAddr },
+          to: [{ email: testEmail }],
+          subject: '✅ Berry Delivery Email Test - Success!',
+          htmlContent: '<p>Brevo HTTPS API email delivery is working!</p>',
+        },
+        {
+          headers: { 'api-key': process.env.BREVO_API_KEY.trim() },
+          timeout: 15000,
+        }
+      );
+      console.log('✅ Test email sent via Brevo HTTPS API! MessageID:', res.data?.messageId);
+      process.exit(0);
+    } catch (err) {
+      console.error('❌ Brevo API failed:', err.response?.data?.message || err.message);
+      process.exit(1);
+    }
+  }
+
+  // 2. Fallback to SMTP
+  try {
+    await transporter.verify();
+  } catch (err) {
+    console.error(`❌ Port ${primaryPort} Failed: ${err.message}\n`);
+    if (host.includes('gmail') && /timeout|Greeting never received|ECONN/i.test(err.message)) {
+      const altPort = primaryPort === 587 ? 465 : 587;
+      console.log(`🔄 Retrying via ${host}:${altPort} (IPv4)...\n`);
+      transporter = makeTransporter(altPort);
+      try {
+        await transporter.verify();
+        console.log(`✅ Fallback port ${altPort} connected! Set EMAIL_PORT="${altPort}" in .env.\n`);
+      } catch (altErr) {
+        console.error(`❌ Fallback port ${altPort} also failed: ${altErr.message}\n`);
+        console.log('💡 Troubleshooting:');
+        console.log('   1. Your network/ISP or antivirus Mail Shield is blocking outbound SMTP ports 587 & 465.');
+        console.log('   2. Temporarily disable Antivirus Mail Shield or test on a mobile hotspot.');
+        console.log('   3. Make sure EMAIL_PASSWORD is a 16-letter Gmail App Password (not your regular password).\n');
+        process.exit(1);
+      }
+    } else {
+      process.exit(1);
+    }
+  }
+
+  console.log('✅ SMTP Connection Successful!\n');
+  console.log(`📤 Sending test email to: ${testEmail}\n`);
+
+  transporter.sendMail({
+    from: process.env.EMAIL_FROM || `"Berry Delivery" <${process.env.EMAIL_USER}>`,
+    to: testEmail,
+    subject: '✅ Berry Delivery Email Test - Success!',
+    html: `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;padding:24px;"><h2>✅ Berry Delivery Email Test Successful!</h2><p>SMTP delivery is working.</p></body></html>`,
+  }, (sendErr, info) => {
+    if (sendErr) {
+      console.error('❌ Send failed:', sendErr.message);
+      process.exit(1);
+    }
+    console.log('✅ Test email sent! MessageID:', info.messageId);
+    process.exit(0);
+  });
+}
+
+runTest();
+return;
 
 transporter.verify(function(error, success) {
   if (error) {

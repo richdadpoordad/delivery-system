@@ -17,49 +17,38 @@ const COOKIE_NAME = 'access_token';
  * API requests fail due to invalid/missing token.
  */
 
-function hasValidCookie(req: NextRequest): boolean {
-  const token = req.cookies.get(COOKIE_NAME)?.value;
-  if (!token) return false;
-
-  // Basic expiry check only (full verification done server-side)
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return false;
-
-    const padded = parts[1] + '=='.slice(0, (4 - (parts[1].length % 4)) % 4);
-    const b64 = padded.replace(/-/g, '+').replace(/_/g, '/');
-    const binary = atob(b64);
-    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-    const payload = JSON.parse(new TextDecoder().decode(bytes));
-
-    const now = Math.floor(Date.now() / 1000);
-    return !(payload.exp && payload.exp < now);
-  } catch {
-    return false;
-  }
+function decodeBase64Url(input: string): Uint8Array {
+  const padded = input + '=='.slice(0, (4 - (input.length % 4)) % 4);
+  const b64 = padded.replace(/-/g, '+').replace(/_/g, '/');
+  const binary = atob(b64);
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 }
 
-/**
- * WARNING: Token payload is read without signature verification.
- * This is ONLY for client-side routing hints.
- * Backend API always verifies tokens on protected requests.
- * DO NOT use this for security-critical decisions.
- */
-function getTokenPayloadForRouting(token: string | undefined): {
-  role: string;
-} | null {
+async function verifyJwtEdge(token: string | undefined): Promise<{ role: string } | null> {
   if (!token) return null;
 
   try {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
 
-    const padded = parts[1] + '=='.slice(0, (4 - (parts[1].length % 4)) % 4);
-    const b64 = padded.replace(/-/g, '+').replace(/_/g, '/');
-    const binary = atob(b64);
-    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-    const payload = JSON.parse(new TextDecoder().decode(bytes));
+    const secret = process.env.JWT_SECRET;
+    if (!secret || typeof crypto === 'undefined' || !crypto.subtle) {
+      return null;
+    }
 
+    const key = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify'],
+    );
+    const data = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+    const sig = decodeBase64Url(parts[2]);
+    const valid = await crypto.subtle.verify('HMAC', key, sig as unknown as BufferSource, data);
+    if (!valid) return null;
+
+    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return null;
 
@@ -76,9 +65,9 @@ export { dashboardPath };
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const token = req.cookies.get(COOKIE_NAME)?.value;
-  const payload = getTokenPayloadForRouting(token);
+  const payload = await verifyJwtEdge(token);
   const normalizedRole = (payload?.role || '').toLowerCase();
-  const hasAuth = hasValidCookie(req);
+  const hasAuth = Boolean(payload);
 
   // LANDING PAGE: ALWAYS show landing page, never redirect
   if (pathname === '/') {
@@ -112,14 +101,13 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // DASHBOARD PAGES - IMPORTANT: We don't enforce auth here at edge
-  // Backend API will verify token and return 401 if invalid
-  // Client-side will handle 401 by redirecting to login
+  // DASHBOARD PAGES - Require authentication
   if (pathname.startsWith('/dashboard')) {
     if (!hasAuth) {
-      // No valid cookie - middleware lets it through
-      // Client will see empty state or redirect based on API response
-      return NextResponse.next();
+      // No valid cookie - redirect to login with return URL
+      const loginUrl = new URL('/login', req.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
     }
 
     if (isPendingRole(normalizedRole)) {
@@ -130,18 +118,49 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(new URL(dashboardPath(normalizedRole), req.url));
     }
 
+    // Verify role matches the dashboard path
+    const roleSegment = pathname.split('/')[2]; // e.g., /dashboard/admin -> 'admin'
+    const expectedSegment = dashboardPath(normalizedRole).split('/')[2];
+    if (roleSegment && expectedSegment && roleSegment !== expectedSegment && !isPendingRole(normalizedRole)) {
+      // User trying to access wrong role dashboard - redirect to their own
+      return NextResponse.redirect(new URL(dashboardPath(normalizedRole), req.url));
+    }
+
     return NextResponse.next();
   }
 
-  // ADMIN PAGES
-  if (pathname.startsWith('/admin')) {
+  // ADMIN & LEGACY PROTECTED PAGES
+  if (pathname.startsWith('/admin') || pathname.startsWith('/users')) {
     if (!hasAuth) {
-      return NextResponse.redirect(new URL('/login', req.url));
+      const loginUrl = new URL('/login', req.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
     }
     if (isPendingRole(normalizedRole)) {
       return NextResponse.redirect(new URL('/select-role', req.url));
     }
-    // Role check happens on backend (admin role verification)
+    if (normalizedRole !== 'admin' && normalizedRole !== 'administrator' && normalizedRole !== 'dispatcher') {
+      return NextResponse.redirect(new URL(dashboardPath(normalizedRole), req.url));
+    }
+    return NextResponse.next();
+  }
+
+  // OTHER PROTECTED APP PAGES (legacy vendor/driver/customer routes)
+  if (
+    pathname.startsWith('/vendor-dashboard') ||
+    pathname.startsWith('/driver-dashboard') ||
+    pathname.startsWith('/checkout') ||
+    pathname.startsWith('/orders') ||
+    pathname.startsWith('/products')
+  ) {
+    if (!hasAuth) {
+      const loginUrl = new URL('/login', req.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    if (isPendingRole(normalizedRole)) {
+      return NextResponse.redirect(new URL('/select-role', req.url));
+    }
     return NextResponse.next();
   }
 
@@ -153,6 +172,12 @@ export const config = {
     '/',
     '/dashboard/:path*',
     '/admin/:path*',
+    '/users/:path*',
+    '/vendor-dashboard/:path*',
+    '/driver-dashboard/:path*',
+    '/checkout/:path*',
+    '/orders/:path*',
+    '/products/:path*',
     '/verify-email',
     '/select-role',
     '/setup-profile',

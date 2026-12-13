@@ -49,11 +49,10 @@ export async function PATCH(req: NextRequest) {
     const user = data.data?.user || data.user;
 
     const responsePayload = {
-      success: data.success || true,
-      message: data.message || 'Profile updated successfully',
-      data: {
-        user: user || data.user,
-      },
+      success: Boolean(data.success),
+      message: data.message || (data.success ? 'Profile updated successfully' : 'Failed to update profile'),
+      data: user ? { user } : null,
+      user: user || null,
     };
 
     const response = NextResponse.json(responsePayload, { status });

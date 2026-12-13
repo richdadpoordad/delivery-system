@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { cn } from '@/lib/utils';
-import Sidebar from './Sidebar';
-import DashboardHeader from './DashboardHeader';
+import React from "react";
+import { cn } from "@/lib/utils";
+import Sidebar from "./Sidebar";
+import DashboardHeader from "./DashboardHeader";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
-  role: 'customer' | 'vendor' | 'driver' | 'admin';
+  role: "customer" | "vendor" | "driver" | "admin";
   navItems: Array<{
     label: string;
     href: string;
@@ -26,18 +26,15 @@ export default function DashboardLayout({
   children,
   role,
   navItems,
-  userName = 'User',
-  userRole = '',
+  userName = "User",
+  userRole = "",
   headerTitle,
   headerSubtitle,
   headerRoleBadge,
   headerActions,
 }: DashboardLayoutProps) {
   return (
-    <div className={cn(
-      'min-h-screen',
-      'bg-black'
-    )}>
+    <div className={cn("min-h-screen", "bg-emerald-600")}>
       <Sidebar
         role={role}
         navItems={navItems}
@@ -55,9 +52,7 @@ export default function DashboardLayout({
             userName={userName}
           />
         )}
-        <div className="p-6">
-          {children}
-        </div>
+        <div className="p-6">{children}</div>
       </main>
     </div>
   );

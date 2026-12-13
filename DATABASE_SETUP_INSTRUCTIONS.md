@@ -5,7 +5,7 @@
 ### The Issue
 You had **multiple `DATABASE_URL` variables** in your `.env` file:
 ```env
-DATABASE_URL="postgresql://postgres:4350@localhost:5432/delivery-system?schema=public"    # Local
+DATABASE_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system?schema=public"    # Local
 DATABASE_URL="postgresql://neondb_owner:...@neon.tech/neondb..."                         # Neon (overwrites above)
 DIRECT_URL="postgresql://neondb_owner:...@neon.tech/neondb..."                           # Also Neon
 ```
@@ -19,8 +19,8 @@ DIRECT_URL="postgresql://neondb_owner:...@neon.tech/neondb..."                  
 ### `.env` File Fixed
 ```env
 # LOCAL DEVELOPMENT (PRIMARY - Currently Active)
-DATABASE_URL="postgresql://postgres:4350@localhost:5432/delivery-system?schema=public"
-DIRECT_URL="postgresql://postgres:4350@localhost:5432/delivery-system?schema=public"
+DATABASE_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system?schema=public"
+DIRECT_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system?schema=public"
 
 # PRODUCTION (ALTERNATIVE - Commented Out)
 # DATABASE_URL="postgresql://neondb_owner:...@neon.tech/neondb?sslmode=require&channel_binding=require"
@@ -60,7 +60,7 @@ Port:     5432
 Database: delivery-system
 Username: postgres
 Password: 4350
-URL:      postgresql://postgres:4350@localhost:5432/delivery-system?schema=public
+URL:      postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system?schema=public
 Status:   ✅ ACTIVE
 ```
 
@@ -91,15 +91,15 @@ Your local database now contains:
 ```bash
 cd backend
 npm run dev
-# Connects to: postgresql://postgres:4350@localhost:5432/delivery-system
+# Connects to: postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system
 ```
 
 ### For Production (When Ready)
 1. Edit `.env`:
 ```env
 # Comment out local
-# DATABASE_URL="postgresql://postgres:4350@localhost:5432/delivery-system"
-# DIRECT_URL="postgresql://postgres:4350@localhost:5432/delivery-system"
+# DATABASE_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system"
+# DIRECT_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system"
 
 # Uncomment Neon
 DATABASE_URL="postgresql://neondb_owner:...@neon.tech/neondb?sslmode=require&channel_binding=require"
@@ -203,7 +203,7 @@ createdb -U postgres delivery-system
 copy .env backend\.env
 
 # Or set environment variable before running
-$env:DATABASE_URL="postgresql://postgres:4350@localhost:5432/delivery-system?schema=public"
+$env:DATABASE_URL="postgresql://postgres:<YOUR_DB_PASSWORD>@localhost:5432/delivery-system?schema=public"
 ```
 
 ### Still Connecting to Neon?

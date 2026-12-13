@@ -3,20 +3,32 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
 
 import { env } from './config/env';
-import { connectDB } from './config/database';
-import { connectRedis } from './config/redis';
+import { connectDB, prisma } from './config/database';
+import { connectRedis, redis } from './config/redis';
 import { errorHandler } from './middlewares/errorHandler';
 import { apiLimiter } from './middlewares/rateLimiter';
+import { authenticate, authorize } from './middlewares/authenticate';
+import { sessionMiddleware } from './middlewares/session';
 import { logger, createRequestLogger } from './utils/logger';
 import { setupQueues } from './queues';
+import { scheduleSessionCleanup } from './jobs/session-cleanup';
 
 // Route modules
 import authRoutes from './modules/auth/auth.routes';
 import productRoutes from './modules/catalog/product.routes';
 import cartRoutes from './modules/cart/cart.routes';
 import dispatchRoutes from './modules/dispatch/dispatch.routes';
+import adminRoutes from './modules/admin/admin.routes';
+import sessionRoutes from './modules/session/session.routes';
+import driverRoutes from './modules/driver/driver.routes';
+import trackingRoutes from './modules/tracking/tracking.routes';
+import uploadRoutes from './modules/upload/upload.routes';
+import { createOrder, getOrder, listOrders, updateOrderStatus } from './modules/order/order.controller';
+import { chapaWebhook } from './modules/payment/webhook.controller';
+import { initiatePayment } from './modules/payment/payment.gateway';
 
 const app = express();
 
@@ -69,8 +81,21 @@ app.use(
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 // ── Body parsing ─────────────────────────────────────────────────────────────
-app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
+// Mount upload route before the 1mb global JSON limit so it can accept up to 5 MB base64 images
+app.use('/api/uploads', uploadRoutes);
+app.use(
+  express.json({
+    limit: '1mb',
+    verify: (req, _res, buf) => {
+      (req as express.Request & { rawBody?: Buffer }).rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true }));
+
+// ── Session tracking (optional, works alongside JWT) ─────────────────────────
+app.use(sessionMiddleware);
 
 // ── Global rate limit ────────────────────────────────────────────────────────
 app.use('/api', apiLimiter);
@@ -80,37 +105,30 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/dispatch', dispatchRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/sessions', sessionRoutes);
+app.use('/api/driver', driverRoutes);
+app.use('/api/tracking', trackingRoutes);
 
-// Order & Payment routes – import dynamically to keep file small
-import('./modules/order/order.controller').then(async () => {
-  const orderRouter = (await import('express')).Router();
-  const { createOrder, getOrder, listOrders, updateOrderStatus } = await import('./modules/order/order.controller');
-  const { authenticate, authorize } = await import('./middlewares/authenticate');
+// Order & Payment routes (mounted synchronously before errorHandler)
+const orderRouter = express.Router();
+orderRouter.post('/', authenticate, createOrder);
+orderRouter.get('/', authenticate, listOrders);
+orderRouter.get('/:id', authenticate, getOrder);
+orderRouter.patch('/:id/status', authenticate, authorize('VENDOR', 'DRIVER', 'ADMIN'), updateOrderStatus);
+app.use('/api/orders', orderRouter);
 
-  orderRouter.post('/', authenticate, createOrder);
-  orderRouter.get('/', authenticate, listOrders);
-  orderRouter.get('/:id', authenticate, getOrder);
-  orderRouter.patch('/:id/status', authenticate, authorize('VENDOR', 'DRIVER', 'ADMIN'), updateOrderStatus);
-  app.use('/api/orders', orderRouter);
+const paymentRouter = express.Router();
+paymentRouter.post('/initiate', authenticate, async (req, res, next) => {
+  try {
+    const result = await initiatePayment(req.body, req.user!.sub, req.user!.role);
+    res.json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
 });
-
-import('./modules/payment/webhook.controller').then(async () => {
-  const paymentRouter = (await import('express')).Router();
-  const { chapaWebhook } = await import('./modules/payment/webhook.controller');
-  const { initiatePayment } = await import('./modules/payment/payment.gateway');
-  const { authenticate } = await import('./middlewares/authenticate');
-
-  paymentRouter.post('/initiate', authenticate, async (req, res, next) => {
-    try {
-      const result = await initiatePayment(req.body);
-      res.json({ success: true, data: result });
-    } catch (err) {
-      next(err);
-    }
-  });
-  paymentRouter.post('/webhook/chapa', chapaWebhook);
-  app.use('/api/payments', paymentRouter);
-});
+paymentRouter.post('/webhook/chapa', chapaWebhook);
+app.use('/api/payments', paymentRouter);
 
 // ── Root info & Health check ─────────────────────────────────────────────────
 app.get('/', (_req, res) => {
@@ -126,12 +144,33 @@ app.get('/', (_req, res) => {
       cart: '/api/cart',
       dispatch: '/api/dispatch',
       payments: '/api/payments',
+      admin: '/api/admin',
     },
     timestamp: new Date().toISOString(),
   });
 });
 
-app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
+app.get('/health', async (_req, res) => {
+  let database: 'connected' | 'disconnected' = 'disconnected';
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    database = 'connected';
+  } catch {
+    database = 'disconnected';
+  }
+  const status = database === 'connected' ? 'ok' : 'degraded';
+  res.status(status === 'ok' ? 200 : 503).json({
+    status,
+    database,
+    redis: redis.status,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Clean JSON 404 handler for unknown API routes
+app.use('/api/*', (_req, res) => {
+  res.status(404).json({ success: false, message: 'API endpoint not found' });
+});
 
 // ── Error handler (must be last) ─────────────────────────────────────────────
 app.use(errorHandler);
@@ -149,6 +188,7 @@ async function bootstrap(): Promise<void> {
   } catch (err: any) {
     logger.warn(`Queue setup skipped: ${err.message}`);
   }
+  scheduleSessionCleanup();
   app.listen(env.PORT, () => {
     logger.info(`🚀 Berry Delivery API running on http://localhost:${env.PORT}`);
   });

@@ -87,19 +87,15 @@ export function attachSessionCookies(
   response: NextResponse,
   accessToken?: string | null,
   refreshToken?: string | null,
+  setCookies: string[] = [],
 ) {
+  for (const cookie of setCookies) {
+    response.headers.append('Set-Cookie', cookie);
+  }
+
   if (accessToken) {
     response.cookies.set({
       name: 'access_token',
-      value: accessToken,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: SESSION_MAX_AGE_SEC,
-    });
-    response.cookies.set({
-      name: 'auth_token',
       value: accessToken,
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

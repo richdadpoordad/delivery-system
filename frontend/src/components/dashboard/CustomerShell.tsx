@@ -1,0 +1,38 @@
+"use client";
+
+import React from "react";
+import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
+import CustomerHeader from "@/components/dashboard/CustomerHeader";
+
+interface CustomerShellProps {
+  children: React.ReactNode;
+  cartItemCount?: number;
+  notificationCount?: number;
+  searchValue?: string;
+  onSearchChange?: (val: string) => void;
+}
+
+export default function CustomerShell({
+  children,
+  cartItemCount = 2,
+  notificationCount = 0,
+  searchValue,
+  onSearchChange,
+}: CustomerShellProps) {
+  return (
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+      <CustomerSidebar />
+      <div className="lg:pl-64 min-h-screen flex flex-col">
+        <CustomerHeader
+          cartItemCount={cartItemCount}
+          notificationCount={notificationCount}
+          searchValue={searchValue}
+          onSearchChange={onSearchChange}
+        />
+        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-5">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

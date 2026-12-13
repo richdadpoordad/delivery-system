@@ -110,7 +110,7 @@ node test-email.js
 4. Click **"Create a new SMTP key"** or **"Generate a new SMTP key"**
 5. Name it: `Berry Delivery Production`
 6. **IMPORTANT:** Copy the key immediately!
-   - Format: `xsmtpsib-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-xxxxxxxxxxxxxxxx`
+   - Format: `<YOUR_BREVO_SMTP_KEY>`
    - You can't see it again after closing!
 
 ### Step 4: Update .env File
@@ -120,7 +120,7 @@ node test-email.js
 EMAIL_HOST="smtp-relay.brevo.com"
 EMAIL_PORT="587"
 EMAIL_USER="9be07b001@smtp-brevo.com"
-EMAIL_PASSWORD="xsmtpsib-YOUR_NEW_KEY_HERE"
+EMAIL_PASSWORD="<YOUR_BREVO_SMTP_KEY>_NEW_KEY_HERE"
 EMAIL_FROM="Berry Delivery <melesemuche70@gmail.com>"
 ```
 

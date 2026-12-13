@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 
 interface PageHeaderProps {
   title: string;
@@ -9,7 +9,12 @@ interface PageHeaderProps {
   actions?: React.ReactNode;
 }
 
-export default function PageHeader({ title, description, icon, actions }: PageHeaderProps) {
+export default function PageHeader({
+  title,
+  description,
+  icon,
+  actions,
+}: PageHeaderProps) {
   return (
     <div className="mb-8 flex items-center justify-between">
       <div className="flex items-center gap-4">
@@ -19,10 +24,8 @@ export default function PageHeader({ title, description, icon, actions }: PageHe
           </div>
         )}
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{title}</h1>
-          {description && (
-            <p className="text-slate-600 dark:text-slate-400 mt-1">{description}</p>
-          )}
+          <h1 className="text-3xl font-bold text-slate-900">{title}</h1>
+          {description && <p className="text-slate-600 mt-1">{description}</p>}
         </div>
       </div>
       {actions && <div className="flex items-center gap-3">{actions}</div>}

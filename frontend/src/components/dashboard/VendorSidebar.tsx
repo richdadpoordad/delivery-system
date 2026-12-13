@@ -1,31 +1,57 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Home, Package, Menu, BarChart3, DollarSign, Users, Settings, LogOut, ChevronDown, MapPin, Bell, Shield, HelpCircle } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import { useState } from "react";
+import {
+  Home,
+  Package,
+  Menu,
+  BarChart3,
+  DollarSign,
+  Users,
+  Settings,
+  LogOut,
+  MapPin,
+  Bell,
+  Shield,
+  HelpCircle,
+  ShoppingBag,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import SidebarProfileFooter from "@/components/dashboard/SidebarProfileFooter";
 
 export default function VendorSidebar() {
-  const router = useRouter();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
 
   const menuItems = [
-    { icon: Home, label: 'Dashboard', href: '/dashboard/vendor', badge: null },
-    { icon: Package, label: 'Products', href: '/dashboard/vendor/products', badge: '12' },
-    { icon: Menu, label: 'Menu', href: '/dashboard/vendor/menu', badge: '5' },
-    { icon: BarChart3, label: 'Orders', href: '/dashboard/vendor/orders', badge: '3' },
-    { icon: DollarSign, label: 'Earnings', href: '/dashboard/vendor/earnings', badge: null },
-    { icon: Users, label: 'Customers', href: '/dashboard/vendor/customers', badge: null },
-    { icon: MapPin, label: 'Locations', href: '/dashboard/vendor/locations', badge: '2' },
-    { icon: Bell, label: 'Notifications', href: '/dashboard/vendor/notifications', badge: '5' },
-    { icon: Settings, label: 'Settings', href: '/dashboard/vendor/settings', badge: null },
+    { icon: Home, label: "Home", href: "/dashboard/vendor", badge: null, badgeStyle: "pink" as const },
+    { icon: ShoppingBag, label: "Orders", href: "/dashboard/vendor/orders", badge: 4, badgeStyle: "pink" as const },
+    { icon: Package, label: "Products", href: "/dashboard/vendor/products", badge: null, badgeStyle: "pink" as const },
+    { icon: Menu, label: "Menu", href: "/dashboard/vendor/menu", badge: null, badgeStyle: "pink" as const },
+    { icon: DollarSign, label: "Finance & Earnings", href: "/dashboard/vendor/earnings", badge: null, badgeStyle: "pink" as const },
+    { icon: Users, label: "Customers", href: "/dashboard/vendor/customers", badge: null, badgeStyle: "pink" as const },
+    { icon: MapPin, label: "Locations", href: "/dashboard/vendor/locations", badge: null, badgeStyle: "pink" as const },
+    { icon: HelpCircle, label: "Messages & Support", href: "/dashboard/vendor/messages", badge: 2, badgeStyle: "pink" as const },
+    { icon: Bell, label: "Notifications", href: "/dashboard/vendor/notifications", badge: 5, badgeStyle: "pink" as const },
+    { icon: Settings, label: "Settings", href: "/dashboard/vendor/settings", badge: null, badgeStyle: "pink" as const },
   ];
 
   const handleLogout = () => {
-    localStorage.removeItem('user');
-    localStorage.removeItem('user_role');
-    router.push('/login');
+    try {
+      fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      }).catch((err) => console.error("Logout API error:", err));
+    } finally {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("user_role");
+      localStorage.removeItem("auth_user");
+      sessionStorage.clear();
+      window.location.href = "/login";
+    }
   };
 
   return (
@@ -33,53 +59,52 @@ export default function VendorSidebar() {
       {/* Mobile Toggle */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-3 bg-emerald-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all"
+        className="lg:hidden fixed bottom-6 right-6 z-50 p-3.5 bg-[#7a1c44] hover:bg-[#611435] text-white rounded-full shadow-lg transition-all"
+        aria-label="Toggle menu"
       >
-        <Menu size={24} />
+        <Menu size={20} />
       </button>
 
-      {/* Sidebar */}
+      {/* Fixed Clean White Sidebar (Berry Template) */}
       <aside
-        className={`fixed lg:relative left-0 top-0 h-screen w-72 bg-gray-900 p-5 overflow-y-auto scrollbar-modern transition-all duration-300 z-40 flex flex-col border-r border-gray-800 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`fixed left-0 top-0 bottom-0 w-64 bg-white text-slate-800 border-r border-slate-200/80 transition-transform duration-300 z-40 flex flex-col ${
+          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        {/* Logo */}
-        <div className="flex-shrink-0 mb-8">
-          <Link href="/dashboard/vendor" className="flex items-center gap-3 group">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-xl text-white group-hover:scale-105 transition-transform shadow-lg">
+        {/* Brand Header */}
+        <div className="px-5 h-16 flex items-center border-b border-slate-100 shrink-0">
+          <Link href="/dashboard/vendor" className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#fdf2f8] text-[#881337] flex items-center justify-center text-xl">
               🍇
             </div>
             <div>
-              <p className="font-bold text-base text-white">Berry Delivery</p>
-              <p className="text-xs text-gray-400">Vendor Portal</p>
+              <p className="font-bold text-base text-slate-900 leading-tight">Berry Delivery</p>
+              <p className="text-[11px] text-slate-500 font-medium">Vendor Dashboard</p>
             </div>
           </Link>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto space-y-2 mb-8 scrollbar-modern">
+        <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
           {menuItems.map((item) => {
-            const Icon = item.icon;
             const isActive = pathname === item.href;
+            const Icon = item.icon;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsOpen(false)}
-                className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all relative ${
                   isActive
-                    ? 'bg-emerald-600 text-white shadow-md'
-                    : 'text-gray-300 hover:bg-gray-800'
+                    ? "bg-[#f8eff3] text-[#7a1c44] font-semibold before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[#7a1c44]"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <Icon size={20} />
-                  <span className="font-medium text-sm">{item.label}</span>
-                </div>
-                {item.badge && (
-                  <span className="ml-auto px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white rounded-full">
+                <Icon size={17} className="shrink-0" />
+                <span className="text-sm flex-1 truncate">{item.label}</span>
+                {item.badge !== null && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#fce7f3] text-[#9d174d] text-[11px] font-bold">
                     {item.badge}
                   </span>
                 )}
@@ -88,59 +113,16 @@ export default function VendorSidebar() {
           })}
         </nav>
 
-        {/* Divider */}
-        <div className="flex-shrink-0 border-t border-gray-800 my-6"></div>
-
-        {/* Help Section */}
-        <div className="flex-shrink-0 mb-6">
-          <div className="flex items-center gap-2 mb-3">
-            <HelpCircle size={16} className="text-gray-400" />
-            <p className="text-xs font-semibold text-gray-400">Need Help?</p>
-          </div>
-          <button className="w-full px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-medium text-sm transition-colors border border-gray-700">
-            Contact Support
-          </button>
-        </div>
-
-        {/* Store Info */}
-        <div className="flex-shrink-0 bg-gray-800 rounded-2xl p-5 mb-6 border border-gray-700">
-          <div className="flex items-center gap-2 mb-3">
-            <Shield size={16} className="text-emerald-400" />
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Verified Store</p>
-          </div>
-          <p className="font-bold text-white mb-4 text-sm">Tasty Bites Restaurant</p>
-          <div className="space-y-2 text-xs text-gray-400">
-            <div className="flex items-center justify-between">
-              <span>⭐ Rating</span>
-              <span className="font-semibold text-white">4.8</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>📦 Orders</span>
-              <span className="font-semibold text-white">156</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>💰 Revenue</span>
-              <span className="font-semibold text-emerald-400">ETB 2,450</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Logout Button */}
-        <button
-          onClick={handleLogout}
-          className="flex-shrink-0 w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-800 transition-all duration-200 border border-transparent hover:border-gray-700"
-        >
-          <LogOut size={20} />
-          <span className="font-medium text-sm">Logout</span>
-        </button>
+        {/* Pinned Footer User Profile */}
+        <SidebarProfileFooter fallbackRole="Vendor" />
       </aside>
 
       {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm lg:hidden z-30"
+          className="fixed inset-0 bg-slate-900/40 lg:hidden z-30"
           onClick={() => setIsOpen(false)}
-        ></div>
+        />
       )}
     </>
   );

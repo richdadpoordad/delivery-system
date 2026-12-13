@@ -5,11 +5,16 @@ services:
     build: ./backend
     ports:
       - "4000:4000"
+    env_file:
+      - .env
     environment:
       - NODE_ENV=development
+      - PORT=4000
       - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:4350@postgres:5432/delivery-system?schema=public}
       - DIRECT_URL=${DIRECT_URL:-postgresql://postgres:4350@postgres:5432/delivery-system?schema=public}
       - REDIS_URL=redis://redis:6379
+      - FRONTEND_URL=http://localhost:3001
+      - WEBHOOK_BASE_URL=${WEBHOOK_BASE_URL:-http://localhost:4000}
     depends_on:
       - redis
       - postgres
@@ -22,8 +27,14 @@ services:
     build: ./frontend
     ports:
       - "3001:3000"
+    env_file:
+      - .env
     environment:
+      - NODE_ENV=development
+      - BACKEND_URL=http://backend:4000
       - NEXT_PUBLIC_API_URL=http://localhost:4000
+      - NEXT_PUBLIC_FRONTEND_URL=http://localhost:3001
+      - FRONTEND_URL=http://localhost:3001
     depends_on:
       - backend
     volumes:

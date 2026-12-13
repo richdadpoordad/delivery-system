@@ -119,10 +119,10 @@ router.get('/me', authenticate, AuthController.getProfile);
 router.patch('/profile', authenticate, AuthController.updateProfile);
 
 // POST /api/auth/refresh (Issue new access token from refresh token)
-router.post('/refresh', validate(tokenSchema), AuthController.refresh);
+router.post('/refresh', AuthController.refresh);
 
 // POST /api/auth/logout (Revoke session / refresh token)
-router.post('/logout', validate(tokenSchema), AuthController.logout);
+router.post('/logout', AuthController.logout);
 
 // ── Phone OTP Auth (SMS flow) ────────────────────────────────────────────────
 router.post('/request-otp', authLimiter, validate(phoneSchema), AuthController.requestOtp);

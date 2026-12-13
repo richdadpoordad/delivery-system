@@ -18,7 +18,17 @@ export interface InitiatePaymentResult {
 /**
  * Entry-point: route to the correct gateway based on `method`.
  */
-export async function initiatePayment(input: InitiatePaymentInput): Promise<InitiatePaymentResult> {
+export async function initiatePayment(
+  input: InitiatePaymentInput,
+  requesterId: string,
+  requesterRole: string,
+): Promise<InitiatePaymentResult> {
+  const order = await prisma.order.findUnique({ where: { id: input.orderId } });
+  if (!order) throw new AppError(404, 'Order not found');
+  if (order.customerId !== requesterId && requesterRole !== 'ADMIN') {
+    throw new AppError(403, 'You are not authorized to initiate payment for this order');
+  }
+
   const payment = await prisma.payment.findUnique({ where: { orderId: input.orderId } });
   if (!payment) throw new AppError(404, 'Payment record not found for this order');
   if (payment.status === PaymentStatus.COMPLETED) throw new AppError(409, 'Order already paid');
@@ -76,29 +86,18 @@ async function initiateChapa(
   return { checkoutUrl: json.data.checkout_url, txRef, message: 'Redirecting to Chapa checkout' };
 }
 
-// ── Telebirr ─────────────────────────────────────────────────────────────────
+// ── Telebirr (NOT IMPLEMENTED) ───────────────────────────────────────────────
 async function initiateTelebirr(
-  { orderId }: InitiatePaymentInput,
+  _input: InitiatePaymentInput,
   _amount: number,
 ): Promise<InitiatePaymentResult> {
-  // Telebirr USSD push / in-app SDK – stub for integration
-  const txRef = `TELEBIRR-${orderId}-${Date.now()}`;
-  await prisma.payment.update({
-    where: { orderId },
-    data: { method: PaymentMethod.TELEBIRR, transactionRef: txRef, status: PaymentStatus.PROCESSING },
-  });
-  return { txRef, message: 'Telebirr payment initiated – check your phone' };
+  throw new AppError(501, 'Telebirr payment integration is not implemented yet.');
 }
 
-// ── CBE ──────────────────────────────────────────────────────────────────────
+// ── CBE (NOT IMPLEMENTED) ────────────────────────────────────────────────────
 async function initiateCBE(
-  { orderId }: InitiatePaymentInput,
+  _input: InitiatePaymentInput,
   _amount: number,
 ): Promise<InitiatePaymentResult> {
-  const txRef = `CBE-${orderId}-${Date.now()}`;
-  await prisma.payment.update({
-    where: { orderId },
-    data: { method: 'CBE_BIRR' as any, transactionRef: txRef, status: PaymentStatus.PROCESSING },
-  });
-  return { txRef, message: 'CBE Birr payment initiated' };
+  throw new AppError(501, 'CBE Birr payment integration is not implemented yet.');
 }

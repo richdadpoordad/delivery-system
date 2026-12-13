@@ -191,6 +191,7 @@ model User {
 
   // Auth Relations
   refreshTokens   RefreshToken[]
+  sessions        Session[]
   devices         Device[]
   otpCodes        OtpCode[]
   auditLogsAuth   AuthAuditLog[]      @relation("UserAuthLogs")
@@ -331,6 +332,37 @@ model RefreshToken {
   @@index([familyId])
   @@index([expiresAt])
   @@map("refresh_tokens")
+}
+
+/// User session tracking for activity monitoring and security
+model Session {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  sessionToken     String    @unique @map("session_token")
+  deviceId         String?   @map("device_id")
+  deviceName       String?   @map("device_name")
+  deviceType       String?   @map("device_type") // mobile, desktop, tablet
+  browser          String?
+  os               String?
+  ip               String?
+  userAgent        String?   @map("user_agent")
+  location         String?   // city, country derived from IP
+  latitude         Float?
+  longitude        Float?
+  isActive         Boolean   @default(true) @map("is_active")
+  lastActivityAt   DateTime  @default(now()) @map("last_activity_at")
+  expiresAt        DateTime  @map("expires_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  terminatedAt     DateTime? @map("terminated_at")
+  terminationReason String?  @map("termination_reason") // LOGOUT, TIMEOUT, FORCE_LOGOUT, SECURITY
+
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isActive])
+  @@index([sessionToken])
+  @@index([expiresAt])
+  @@index([lastActivityAt])
+  @@map("sessions")
 }
 
 /// Append-only security and auth audit log

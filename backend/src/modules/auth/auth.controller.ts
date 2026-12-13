@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import * as AuthService from './auth.service';
-import { setAuthCookies, clearAuthCookies } from '../../utils/cookie';
+import { setAuthCookies, setSessionCookie, clearAuthCookies } from '../../utils/cookie';
+import { SessionService } from '../../services/session.service';
 import { AppError } from '../../middlewares/errorHandler';
 
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -26,6 +27,16 @@ export async function verifyRegistration(req: Request, res: Response, next: Next
     const { email, otp, role } = req.body;
     const result = await AuthService.verifyRegistration(email, otp, role);
     setAuthCookies(res, result.accessToken, result.refreshToken);
+    try {
+      const session = await SessionService.createSession({
+        userId: result.user.id,
+        ip: req.ip,
+        userAgent: req.headers['user-agent'],
+      });
+      setSessionCookie(res, session.sessionToken);
+    } catch {
+      // Non-fatal if DB is temporarily unavailable
+    }
     res.status(200).json({
       success: true,
       user: result.user,
@@ -52,6 +63,16 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
   try {
     const result = await AuthService.login(req.body);
     setAuthCookies(res, result.accessToken, result.refreshToken);
+    try {
+      const session = await SessionService.createSession({
+        userId: result.user.id,
+        ip: req.ip,
+        userAgent: req.headers['user-agent'],
+      });
+      setSessionCookie(res, session.sessionToken);
+    } catch {
+      // Non-fatal if DB is temporarily unavailable
+    }
     res.status(200).json({
       success: true,
       message: 'Logged in successfully',
@@ -75,6 +96,18 @@ export async function selectRole(req: Request, res: Response, next: NextFunction
     const { role } = req.body;
     const result = await AuthService.selectRole(identifier, role);
     setAuthCookies(res, result.accessToken, result.refreshToken);
+    if (!req.cookies?.session_token) {
+      try {
+        const session = await SessionService.createSession({
+          userId: result.user.id,
+          ip: req.ip,
+          userAgent: req.headers['user-agent'],
+        });
+        setSessionCookie(res, session.sessionToken);
+      } catch {
+        // Non-fatal if DB is temporarily unavailable
+      }
+    }
     res.status(200).json({
       success: true,
       message: `Role assigned successfully as ${role}`,
@@ -165,7 +198,7 @@ export async function verifyOtp(req: Request, res: Response, next: NextFunction)
 
 export async function refresh(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const refreshToken = req.cookies.refresh_token as string;
+    const refreshToken = (req.cookies?.refresh_token || req.body?.refreshToken) as string;
     if (!refreshToken) {
       res.status(401).json({ success: false, message: 'No refresh token provided' });
       return;
@@ -180,9 +213,17 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
 
 export async function logout(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const refreshToken = req.cookies.refresh_token as string;
+    const refreshToken = (req.cookies?.refresh_token || req.body?.refreshToken) as string;
     if (refreshToken) {
       await AuthService.logout(refreshToken);
+    }
+    const sessionToken = (req.cookies?.session_token || req.headers['x-session-token']) as string | undefined;
+    if (sessionToken) {
+      try {
+        await SessionService.terminateSessionByToken(sessionToken, 'LOGOUT');
+      } catch {
+        // Non-fatal
+      }
     }
     clearAuthCookies(res);
     res.status(200).json({ success: true, message: 'Logged out successfully' });
@@ -252,6 +293,43 @@ export async function toggleUserStatus(req: Request, res: Response, next: NextFu
 
 // ── Google OAuth Controllers ─────────────────────────────────────────────────────
 
+import crypto from 'crypto';
+import { env } from '../../config/env';
+
+function getAllowedGoogleRedirectUris(): string[] {
+  const bases = [
+    env.FRONTEND_URL,
+    ...(env.NODE_ENV !== 'production' ? ['http://localhost:3001', 'http://localhost:3000'] : []),
+  ].filter(Boolean);
+
+  return Array.from(new Set(bases.map((b) => `${b.replace(/\/$/, '')}/api/auth/google-callback`)));
+}
+
+function createOAuthState(type: 'login' | 'register'): string {
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const ts = Math.floor(Date.now() / 1000).toString();
+  const payload = `${type}.${ts}.${nonce}`;
+  const sig = crypto.createHmac('sha256', env.JWT_SECRET).update(payload).digest('hex');
+  return `${payload}.${sig}`;
+}
+
+function verifyOAuthState(state: unknown): 'login' | 'register' | null {
+  if (typeof state !== 'string') return null;
+  const parts = state.split('.');
+  if (parts.length !== 4) return null;
+  const [type, tsStr, nonce, sig] = parts;
+  if (type !== 'login' && type !== 'register') return null;
+  const ts = parseInt(tsStr, 10);
+  if (!Number.isFinite(ts) || Math.abs(Math.floor(Date.now() / 1000) - ts) > 600) return null;
+  if (!nonce || !sig) return null;
+
+  const payload = `${type}.${tsStr}.${nonce}`;
+  const expected = crypto.createHmac('sha256', env.JWT_SECRET).update(payload).digest('hex');
+  if (sig.length !== expected.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  return type;
+}
+
 export async function googleAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const { type, redirect_uri } = req.query;
@@ -261,18 +339,52 @@ export async function googleAuth(req: Request, res: Response, next: NextFunction
       return;
     }
 
-    if (!redirect_uri || typeof redirect_uri !== 'string') {
-      res.status(400).json({ success: false, message: 'redirect_uri is required' });
+    const allowedRedirectUris = getAllowedGoogleRedirectUris();
+    const defaultRedirectUri = `${env.FRONTEND_URL.replace(/\/$/, '')}/api/auth/google-callback`;
+    const resolvedRedirectUri = typeof redirect_uri === 'string' && redirect_uri.trim()
+      ? redirect_uri.trim()
+      : defaultRedirectUri;
+
+    if (!allowedRedirectUris.includes(resolvedRedirectUri)) {
+      res.status(400).json({ success: false, message: 'Invalid redirect_uri: not in allowlist.' });
       return;
     }
 
+    const clientId = env.GOOGLE_CLIENT_ID.trim();
+    const clientSecret = env.GOOGLE_CLIENT_SECRET.trim();
+    const looksLikePlaceholder =
+      !clientId ||
+      !clientSecret ||
+      !clientId.endsWith('.apps.googleusercontent.com') ||
+      clientId.includes('YOUR_GOOGLE_CLIENT_ID') ||
+      clientSecret.includes('YOUR_GOOGLE_CLIENT_SECRET');
+
+    if (looksLikePlaceholder) {
+      res.status(503).json({
+        success: false,
+        message:
+          'Google OAuth is not configured with a valid Client ID/Secret in .env. Please add real Google Cloud Console OAuth credentials and restart the backend.',
+      });
+      return;
+    }
+
+    const state = createOAuthState(type);
+    res.cookie('oauth_state', state, {
+      httpOnly: true,
+      secure: env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 10 * 60 * 1000,
+    });
+
     // Construct Google OAuth URL
     const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
-      `client_id=${encodeURIComponent(process.env.GOOGLE_CLIENT_ID || '')}&` +
-      `redirect_uri=${encodeURIComponent(redirect_uri)}&` +
+      `client_id=${encodeURIComponent(clientId)}&` +
+      `redirect_uri=${encodeURIComponent(resolvedRedirectUri)}&` +
       `response_type=code&` +
-      `scope=${encodeURIComponent('email profile')}&` +
-      `state=${encodeURIComponent(type)}`;
+      `scope=${encodeURIComponent('openid email profile')}&` +
+      `prompt=select_account&` +
+      `state=${encodeURIComponent(state)}`;
 
     res.status(200).json({ success: true, authUrl: googleAuthUrl });
   } catch (err) {
@@ -289,14 +401,31 @@ export async function googleCallback(req: Request, res: Response, next: NextFunc
       return;
     }
 
-    const type = state === 'register' ? 'register' : 'login';
-    const redirectUri = req.body.redirect_uri || `${process.env.FRONTEND_URL}/api/auth/google-callback`;
+    const type = verifyOAuthState(state);
+    if (!type) {
+      res.status(400).json({ success: false, message: 'Invalid or expired OAuth state parameter.' });
+      return;
+    }
+
+    const allowedRedirectUris = getAllowedGoogleRedirectUris();
+    const defaultRedirectUri = `${env.FRONTEND_URL.replace(/\/$/, '')}/api/auth/google-callback`;
+    const redirectUri = typeof req.body.redirect_uri === 'string' && req.body.redirect_uri.trim()
+      ? req.body.redirect_uri.trim()
+      : defaultRedirectUri;
+
+    if (!allowedRedirectUris.includes(redirectUri)) {
+      res.status(400).json({ success: false, message: 'Invalid redirect_uri: not in allowlist.' });
+      return;
+    }
 
     const result = await AuthService.handleGoogleAuth({
       code,
       redirectUri,
       type,
     });
+
+    setAuthCookies(res, result.accessToken, result.refreshToken);
+    res.clearCookie('oauth_state', { path: '/' });
 
     res.status(200).json({
       success: true,

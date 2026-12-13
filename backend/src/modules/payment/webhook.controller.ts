@@ -12,25 +12,41 @@ import { env } from '../../config/env';
  */
 export async function chapaWebhook(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { tx_ref, status } = req.body as { tx_ref: string; status: string };
-    const chapaSignature = req.headers['x-chapa-signature'] as string;
+    const { tx_ref } = req.body as { tx_ref?: string; status?: string; message?: string };
+    const chapaSignature = (req.headers['x-chapa-signature'] || req.headers['chapa-signature']) as string | undefined;
 
-    if (!tx_ref) {
+    if (!tx_ref || typeof tx_ref !== 'string') {
       res.status(400).json({ message: 'Missing tx_ref' });
       return;
     }
 
-    // 1. Verify Chapa signature (prevent tampering)
-    if (env.CHAPA_SECRET_KEY && chapaSignature) {
-      const expectedSignature = crypto
-        .createHmac('sha256', env.CHAPA_SECRET_KEY)
-        .update(JSON.stringify(req.body))
-        .digest('hex');
-      if (chapaSignature !== expectedSignature) {
-        console.warn('[Chapa Webhook] Invalid signature for tx_ref:', tx_ref);
-        res.status(401).json({ message: 'Invalid signature' });
-        return;
-      }
+    // 1. Always require signing secret and valid HMAC-SHA256 signature
+    const signingSecret = env.CHAPA_WEBHOOK_SECRET || env.CHAPA_SECRET_KEY;
+    if (!signingSecret) {
+      res.status(500).json({ message: 'Chapa webhook signing secret not configured' });
+      return;
+    }
+
+    if (!chapaSignature) {
+      console.warn('[Chapa Webhook] Missing signature header for tx_ref:', tx_ref);
+      res.status(401).json({ message: 'Missing signature' });
+      return;
+    }
+
+    const rawBody = (req as Request & { rawBody?: Buffer }).rawBody;
+    const payload = rawBody ? rawBody.toString('utf8') : JSON.stringify(req.body);
+    const expectedSignature = crypto
+      .createHmac('sha256', signingSecret)
+      .update(payload)
+      .digest('hex');
+
+    if (
+      chapaSignature.length !== expectedSignature.length ||
+      !crypto.timingSafeEqual(Buffer.from(chapaSignature), Buffer.from(expectedSignature))
+    ) {
+      console.warn('[Chapa Webhook] Invalid signature for tx_ref:', tx_ref);
+      res.status(401).json({ message: 'Invalid signature' });
+      return;
     }
 
     // 2. Find payment by transaction reference
@@ -47,21 +63,65 @@ export async function chapaWebhook(req: Request, res: Response, next: NextFuncti
       return;
     }
 
-    // 4. Determine new statuses
-    const paymentStatus: PaymentStatus =
-      status === 'success' ? PaymentStatus.COMPLETED : PaymentStatus.FAILED;
-    const orderStatus: OrderStatus =
-      paymentStatus === PaymentStatus.COMPLETED ? OrderStatus.CONFIRMED : OrderStatus.CANCELLED;
+    // 4. Double-check transaction with Chapa Verify API (status, amount, currency)
+    if (!env.CHAPA_SECRET_KEY) {
+      res.status(500).json({ message: 'Chapa secret key not configured for verification' });
+      return;
+    }
 
-    // 5. Update payment and order in a single transaction
+    const verifyRes = await fetch(
+      `https://api.chapa.co/v1/transaction/verify/${encodeURIComponent(tx_ref)}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${env.CHAPA_SECRET_KEY}`,
+        },
+      }
+    );
+
+    if (!verifyRes.ok) {
+      console.warn('[Chapa Webhook] Verify API HTTP error for tx_ref:', tx_ref, verifyRes.status);
+      res.status(502).json({ message: 'Failed to verify transaction with Chapa' });
+      return;
+    }
+
+    const verifyJson = (await verifyRes.json()) as {
+      status?: string;
+      message?: string;
+      data?: { status?: string; amount?: number | string; currency?: string };
+    };
+
+    const verifiedData = verifyJson.data;
+    const isSuccess =
+      verifyJson.status === 'success' && verifiedData?.status === 'success';
+
+    if (isSuccess) {
+      const paidAmount = Number(verifiedData?.amount);
+      const currency = (verifiedData?.currency || '').toUpperCase();
+      if (!Number.isFinite(paidAmount) || paidAmount < payment.amount || currency !== 'ETB') {
+        console.warn('[Chapa Webhook] Amount/currency mismatch for tx_ref:', tx_ref, {
+          paidAmount,
+          expectedAmount: payment.amount,
+          currency,
+        });
+        res.status(400).json({ message: 'Verified amount or currency does not match order' });
+        return;
+      }
+    }
+
+    // 5. Determine new statuses from verified API response (never trust webhook body alone)
+    const paymentStatus: PaymentStatus = isSuccess ? PaymentStatus.COMPLETED : PaymentStatus.FAILED;
+    const orderStatus: OrderStatus = isSuccess ? OrderStatus.CONFIRMED : OrderStatus.CANCELLED;
+
+    // 6. Update payment and order in a single transaction
     await prisma.$transaction([
       prisma.payment.update({
         where: { id: payment.id },
         data: {
           status: paymentStatus,
-          gatewayResponse: req.body,
-          paidAt: paymentStatus === PaymentStatus.COMPLETED ? new Date() : null,
-          failureReason: paymentStatus === PaymentStatus.FAILED ? req.body.message || 'Payment failed' : null,
+          gatewayResponse: verifyJson as any,
+          paidAt: isSuccess ? new Date() : null,
+          failureReason: !isSuccess ? verifyJson.message || 'Payment verification failed' : null,
         },
       }),
       prisma.order.update({

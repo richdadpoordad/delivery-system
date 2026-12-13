@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { status, data } = await proxyToBackend({
+    const { status, data, setCookies } = await proxyToBackend({
       path: '/api/auth/select-role',
       method: 'POST',
       body,
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       { status },
     );
 
-    attachSessionCookies(response, accessToken, refreshToken);
+    attachSessionCookies(response, accessToken, refreshToken, setCookies);
     return response;
   } catch (error: any) {
     console.error('[Select-Role Proxy Error]:', error);

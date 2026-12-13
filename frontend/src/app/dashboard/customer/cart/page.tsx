@@ -1,289 +1,274 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
+import CustomerHeader from "@/components/dashboard/CustomerHeader";
+import {
+  applyPromoCode,
+  CustomerCartItem,
+  getActivePromo,
+  getCustomerCart,
+  saveCustomerCart,
+} from "@/lib/customer-store";
 
 interface CartItem {
   id: string;
   name: string;
+  vendor: string;
   price: number;
   quantity: number;
-  shopId: string;
-  shopName: string;
-  notes: string;
+  image: string;
+  specialInstructions?: string;
 }
 
-interface CartShop {
-  shopId: string;
-  shopName: string;
-  deliveryFee: number;
-  minimumOrder: number;
-  items: CartItem[];
-}
+const initialCart: CartItem[] = [
+  {
+    id: "1",
+    name: "Tibs with Injera",
+    vendor: "Yod Abyssinia",
+    price: 350,
+    quantity: 2,
+    image: "🍖",
+  },
+  {
+    id: "2",
+    name: "Vegetarian Combo",
+    vendor: "Yod Abyssinia",
+    price: 250,
+    quantity: 1,
+    image: "🥗",
+  },
+  {
+    id: "3",
+    name: "Fresh Mango Juice",
+    vendor: "Yod Abyssinia",
+    price: 80,
+    quantity: 2,
+    image: "🥤",
+  },
+];
 
 export default function CartPage() {
-  const [cartData, setCartData] = useState<CartShop[]>([
-    {
-      shopId: '1',
-      shopName: 'Yod Abyssinia',
-      deliveryFee: 100,
-      minimumOrder: 250,
-      items: [
-        { id: '1', name: 'Doro Wat', price: 250, quantity: 2, shopId: '1', shopName: 'Yod Abyssinia', notes: 'Extra spicy' },
-        { id: '2', name: 'Injera', price: 50, quantity: 1, shopId: '1', shopName: 'Yod Abyssinia', notes: '' },
-      ],
-    },
-  ]);
-
-  const [promoCode, setPromoCode] = useState('');
+  const router = useRouter();
+  const [cartItems, setCartItems] = useState<CustomerCartItem[]>([]);
+  const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
+  const [promoMsg, setPromoMsg] = useState<{ text: string; ok: boolean } | null>(null);
 
-  const updateQuantity = (shopId: string, itemId: string, quantity: number) => {
-    setCartData(
-      cartData.map((shop) =>
-        shop.shopId === shopId
-          ? {
-              ...shop,
-              items: shop.items.map((item) =>
-                item.id === itemId ? { ...item, quantity: Math.max(0, quantity) } : item
-              ).filter((item) => item.quantity > 0),
-            }
-          : shop
-      ).filter((shop) => shop.items.length > 0)
+  useEffect(() => {
+    const sync = () => {
+      setCartItems(getCustomerCart());
+      const activePromo = getActivePromo();
+      if (activePromo) {
+        setPromoCode(activePromo.code);
+        setDiscount(activePromo.discountPct);
+      }
+    };
+    sync();
+    window.addEventListener("berry:customer-store", sync);
+    return () => window.removeEventListener("berry:customer-store", sync);
+  }, []);
+
+  const updateQuantity = (id: string, change: number) => {
+    const updated = cartItems.map((item) =>
+      item.id === id
+        ? { ...item, quantity: Math.max(1, item.quantity + change) }
+        : item,
     );
+    setCartItems(updated);
+    saveCustomerCart(updated);
   };
 
-  const removeItem = (shopId: string, itemId: string) => {
-    updateQuantity(shopId, itemId, 0);
+  const removeItem = (id: string) => {
+    const updated = cartItems.filter((item) => item.id !== id);
+    setCartItems(updated);
+    saveCustomerCart(updated);
   };
 
-  const updateNotes = (shopId: string, itemId: string, notes: string) => {
-    setCartData(
-      cartData.map((shop) =>
-        shop.shopId === shopId
-          ? {
-              ...shop,
-              items: shop.items.map((item) =>
-                item.id === itemId ? { ...item, notes } : item
-              ),
-            }
-          : shop
-      )
-    );
+  const applyPromo = () => {
+    const res = applyPromoCode(promoCode);
+    setDiscount(res.discountPct);
+    setPromoMsg({ text: res.message, ok: res.valid });
   };
 
-  const applyPromoCode = () => {
-    if (promoCode === 'SAVE20') {
-      setDiscount(Math.floor(calculateSubtotal() * 0.2));
-    } else if (promoCode === 'WELCOME10') {
-      setDiscount(Math.floor(calculateSubtotal() * 0.1));
+  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const deliveryFee = cartItems.length > 0 ? 40 : 0;
+  const discountAmount = subtotal * discount;
+  const total = subtotal + deliveryFee - discountAmount;
+
+  const handleCheckout = () => {
+    if (cartItems.length === 0) {
+      setPromoMsg({ text: "Your cart is empty. Add items before checking out.", ok: false });
+      return;
     }
+    router.push("/dashboard/customer/checkout");
   };
-
-  const calculateSubtotal = () => {
-    return cartData.reduce((sum, shop) => {
-      const shopSum = shop.items.reduce((itemSum, item) => itemSum + item.price * item.quantity, 0);
-      return sum + shopSum;
-    }, 0);
-  };
-
-  const calculateDeliveryFee = () => {
-    return cartData.reduce((sum, shop) => sum + shop.deliveryFee, 0);
-  };
-
-  const calculateServiceFee = () => {
-    return Math.floor(calculateSubtotal() * 0.05);
-  };
-
-  const subtotal = calculateSubtotal();
-  const deliveryFee = calculateDeliveryFee();
-  const serviceFee = calculateServiceFee();
-  const total = subtotal + deliveryFee + serviceFee - discount;
-
-  const minOrderWarning = cartData.some((shop) => subtotal < shop.minimumOrder);
-  const freeDeliveryProgress = Math.min((subtotal / 1000) * 100, 100);
-
-  if (cartData.length === 0) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
-        <CustomerSidebar />
-        <main className="lg:ml-64 px-4 sm:px-6 lg:px-8 py-8">
-          <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 backdrop-blur-md bg-opacity-90 px-4 sm:px-6 lg:px-8 py-4">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Your Cart</h1>
-          </header>
-          <div className="flex flex-col items-center justify-center py-20">
-            <p className="text-6xl mb-4">🛒</p>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Your cart is empty</h2>
-            <p className="text-slate-600 dark:text-slate-400 mb-6">Add items from your favorite shops</p>
-            <Link href="/dashboard/customer/browse" className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg">
-              Start Shopping
-            </Link>
-          </div>
-        </main>
-      </div>
-    );
-  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
+      <div className="lg:pl-64 min-h-screen flex flex-col">
+        <CustomerHeader />
+        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
+        <div className="max-w-6xl">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">🛒 Shopping Cart</h1>
 
-      <main className="lg:ml-64">
-        {/* Header */}
-        <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 backdrop-blur-md bg-opacity-90">
-          <div className="px-4 sm:px-6 lg:px-8 py-4">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Your Cart</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">{cartData.length} shop(s)</p>
-          </div>
-        </header>
+          {cartItems.length === 0 ? (
+            /* Empty Cart */
+            <div className="bg-white rounded-3xl p-12 text-center shadow-2xl">
+              <p className="text-7xl mb-4">🛒</p>
+              <h3 className="text-2xl font-bold text-slate-900 mb-2">Your cart is empty</h3>
+              <p className="text-slate-600 mb-6">Add some delicious items to get started!</p>
+              <Link
+                href="/dashboard/customer/browse"
+                className="inline-block px-8 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-colors"
+              >
+                Browse Vendors
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Cart Items */}
+              <div className="lg:col-span-2 space-y-4">
+                {/* Vendor Header */}
+                <div className="bg-white rounded-2xl p-4 shadow-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-2xl">
+                      🏪
+                    </div>
+                    <div>
+                      <h2 className="font-bold text-slate-900">Yod Abyssinia</h2>
+                      <p className="text-sm text-slate-600">⏱️ 20-30 min • 💵 ETB 100 delivery</p>
+                    </div>
+                  </div>
+                </div>
 
-        <div className="px-4 sm:px-6 lg:px-8 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Cart Items */}
-            <div className="lg:col-span-2 space-y-6">
-              {cartData.map((shop) => (
-                <div key={shop.shopId} className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4">{shop.shopName}</h2>
-                  <div className="space-y-4">
-                    {shop.items.map((item) => (
-                      <div key={item.id} className="flex gap-4 p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
-                        <div className="flex-1">
-                          <h3 className="font-bold text-slate-900 dark:text-white">{item.name}</h3>
-                          <p className="text-sm text-emerald-600 dark:text-emerald-400 font-semibold">ETB {item.price}</p>
-                          {item.notes && (
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">📝 {item.notes}</p>
-                          )}
-                          <input
-                            type="text"
-                            placeholder="Add special notes..."
-                            value={item.notes}
-                            onChange={(e) => updateNotes(shop.shopId, item.id, e.target.value)}
-                            className="mt-2 w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
-                          />
-                        </div>
+                {/* Cart Items List */}
+                {cartItems.map((item) => (
+                  <div key={item.id} className="bg-white rounded-2xl p-6 shadow-lg">
+                    <div className="flex gap-4">
+                      <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-4xl shrink-0">
+                        {item.image}
+                      </div>
 
-                        <div className="flex items-center gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-slate-900 mb-1">{item.name}</h3>
+                        <p className="text-sm text-slate-600 mb-3">ETB {item.price} each</p>
+
+                        {/* Quantity Controls */}
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2 bg-slate-100 rounded-lg p-1">
+                            <button
+                              onClick={() => updateQuantity(item.id, -1)}
+                              className="w-8 h-8 rounded-lg bg-white hover:bg-slate-200 flex items-center justify-center font-bold text-slate-700 transition-colors"
+                            >
+                              −
+                            </button>
+                            <span className="w-8 text-center font-bold">{item.quantity}</span>
+                            <button
+                              onClick={() => updateQuantity(item.id, 1)}
+                              className="w-8 h-8 rounded-lg bg-white hover:bg-slate-200 flex items-center justify-center font-bold text-slate-700 transition-colors"
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <span className="font-bold text-indigo-600">
+                            ETB {item.price * item.quantity}
+                          </span>
+
                           <button
-                            onClick={() => updateQuantity(shop.shopId, item.id, item.quantity - 1)}
-                            className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white font-bold"
+                            onClick={() => removeItem(item.id)}
+                            className="ml-auto px-4 py-2 bg-rose-100 text-rose-600 rounded-lg font-semibold hover:bg-rose-200 transition-colors"
                           >
-                            −
-                          </button>
-                          <span className="w-8 text-center font-bold text-slate-900 dark:text-white">{item.quantity}</span>
-                          <button
-                            onClick={() => updateQuantity(shop.shopId, item.id, item.quantity + 1)}
-                            className="w-8 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold"
-                          >
-                            +
-                          </button>
-                        </div>
-
-                        <div className="text-right">
-                          <p className="font-bold text-slate-900 dark:text-white">ETB {item.price * item.quantity}</p>
-                          <button
-                            onClick={() => removeItem(shop.shopId, item.id)}
-                            className="text-xs text-red-600 hover:text-red-700 font-semibold mt-1"
-                          >
-                            Remove
+                            🗑️ Remove
                           </button>
                         </div>
                       </div>
-                    ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
 
-            {/* Price Breakdown */}
-            <div className="space-y-4">
-              {/* Minimum Order Warning */}
-              {minOrderWarning && (
-                <div className="bg-red-50 dark:bg-red-950/40 border-2 border-red-300 dark:border-red-800 rounded-xl p-4">
-                  <p className="text-sm font-bold text-red-700 dark:text-red-300">⚠️ Minimum Order Not Met</p>
-                  <p className="text-xs text-red-600 dark:text-red-400 mt-1">Add ETB {Math.max(...cartData.map((s) => s.minimumOrder - subtotal))} more to proceed</p>
-                </div>
-              )}
-
-              {/* Free Delivery Progress */}
-              <div className="bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-200 dark:border-emerald-800 rounded-xl p-4">
-                <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">🎉 Free Delivery Progress</p>
-                <div className="mt-2 w-full bg-emerald-200 dark:bg-emerald-900 rounded-full h-2">
-                  <div
-                    className="bg-emerald-600 h-2 rounded-full transition-all"
-                    style={{ width: `${freeDeliveryProgress}%` }}
-                  />
-                </div>
-                <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2">Spend ETB {Math.max(0, 1000 - subtotal)} more for free delivery</p>
-              </div>
-
-              {/* Promo Code */}
-              <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 space-y-2">
-                <input
-                  type="text"
-                  placeholder="Enter promo code"
-                  value={promoCode}
-                  onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white text-sm"
-                />
-                <button
-                  onClick={applyPromoCode}
-                  className="w-full px-3 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white font-semibold text-sm rounded-lg"
+                {/* Add More Button */}
+                <Link
+                  href="/dashboard/customer/browse"
+                  className="block w-full text-center py-4 bg-white/20 hover:bg-white/30 text-white rounded-2xl font-semibold backdrop-blur-sm transition-colors"
                 >
-                  Apply Code
-                </button>
-                <p className="text-xs text-slate-500">💡 Try: SAVE20, WELCOME10</p>
+                  + Add More Items
+                </Link>
               </div>
 
               {/* Order Summary */}
-              <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
-                <h3 className="font-bold text-slate-900 dark:text-white">Order Summary</h3>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                    <span>Subtotal</span>
-                    <span>ETB {subtotal}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                    <span>Delivery Fee</span>
-                    <span>ETB {deliveryFee}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                    <span>Service Fee (5%)</span>
-                    <span>ETB {serviceFee}</span>
-                  </div>
-                  {discount > 0 && (
-                    <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
-                      <span>Discount</span>
-                      <span>-ETB {discount}</span>
+              <div className="lg:col-span-1">
+                <div className="bg-white rounded-2xl p-6 shadow-2xl sticky top-6">
+                  <h3 className="text-xl font-bold text-slate-900 mb-6">Order Summary</h3>
+
+                  <div className="space-y-3 mb-6">
+                    <div className="flex justify-between text-slate-700">
+                      <span>Subtotal ({cartItems.reduce((sum, item) => sum + item.quantity, 0)} items)</span>
+                      <span className="font-semibold">ETB {subtotal}</span>
                     </div>
-                  )}
-                  <div className="border-t border-slate-200 dark:border-slate-700 pt-2 flex justify-between font-bold text-lg text-slate-900 dark:text-white">
-                    <span>Total</span>
-                    <span>ETB {total}</span>
+                    <div className="flex justify-between text-slate-700">
+                      <span>Delivery Fee</span>
+                      <span className="font-semibold">ETB {deliveryFee}</span>
+                    </div>
+                    {discount > 0 && (
+                      <div className="flex justify-between text-emerald-600">
+                        <span>Discount (50%)</span>
+                        <span className="font-semibold">-ETB {discountAmount.toFixed(0)}</span>
+                      </div>
+                    )}
+                    <div className="border-t border-slate-200 pt-3 flex justify-between text-lg font-bold text-slate-900">
+                      <span>Total</span>
+                      <span className="text-indigo-600">ETB {total.toFixed(0)}</span>
+                    </div>
+                  </div>
+
+                  {/* Promo Code */}
+                  <div className="mb-6">
+                    <label className="text-sm font-semibold text-slate-700 mb-2 block">
+                      Have a promo code?
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={promoCode}
+                        onChange={(e) => setPromoCode(e.target.value)}
+                        placeholder="Enter code"
+                        className="flex-1 px-4 py-2 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none uppercase"
+                      />
+                      <button
+                        onClick={applyPromo}
+                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-colors"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Checkout Button */}
+                  <button
+                    onClick={handleCheckout}
+                    className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all"
+                  >
+                    Proceed to Checkout
+                  </button>
+
+                  {/* Info */}
+                  <div className="mt-4 p-3 bg-emerald-50 rounded-lg">
+                    <p className="text-xs text-emerald-700 text-center">
+                      ✓ Free cancellation within 2 minutes
+                    </p>
                   </div>
                 </div>
-
-                <Link
-                  href="/dashboard/customer/checkout"
-                  className="w-full px-4 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-center transition-colors disabled:opacity-50"
-                  onClick={(e) => {
-                    if (minOrderWarning) e.preventDefault();
-                  }}
-                >
-                  Proceed to Checkout →
-                </Link>
-
-                <Link
-                  href="/dashboard/customer/browse"
-                  className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold text-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                >
-                  Continue Shopping
-                </Link>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </main>
+      </div>
     </div>
   );
 }

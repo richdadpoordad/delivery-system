@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React from 'react';
-import ThemeToggle from '@/components/ui/ThemeToggle';
-import { Bell, Search, User } from 'lucide-react';
+import React from "react";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import { Bell, Search, User } from "lucide-react";
 
 interface DashboardHeaderProps {
   title: string;
@@ -28,7 +28,9 @@ export default function DashboardHeader({
       <div className="flex items-center gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-display font-bold text-lg text-white leading-tight">{title}</h1>
+            <h1 className="font-display font-bold text-lg text-white leading-tight">
+              {title}
+            </h1>
             {roleBadge && (
               <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-900/50 text-emerald-400 border border-emerald-700 capitalize">
                 {roleBadge}
@@ -62,7 +64,11 @@ export default function DashboardHeader({
         {userName && (
           <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 hover:bg-gray-700 transition-colors cursor-pointer">
             {userAvatar ? (
-              <img src={userAvatar} alt={userName} className="w-8 h-8 rounded-full" />
+              <img
+                src={userAvatar}
+                alt={userName}
+                className="w-8 h-8 rounded-full"
+              />
             ) : (
               <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white text-sm font-bold">
                 {userName[0]}

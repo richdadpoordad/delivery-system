@@ -1,0 +1,1014 @@
+import { prisma } from '../../config/database';
+import { AppError } from '../../middlewares/errorHandler';
+import bcrypt from 'bcryptjs';
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 1. DASHBOARD OVERVIEW
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function getDashboardOverview() {
+  // Get counts and metrics
+  const [
+    totalUsers,
+    totalVendors,
+    totalDrivers,
+    totalOrders,
+    pendingOrders,
+    activeOrders,
+    completedToday,
+    totalRevenue,
+    pendingApprovals,
+    openTickets,
+  ] = await Promise.all([
+    prisma.user.count(),
+    prisma.vendor.count(),
+    prisma.user.count({ where: { role: 'DRIVER' } }),
+    prisma.order.count(),
+    prisma.order.count({ where: { status: 'PENDING' } }),
+    prisma.order.count({ 
+      where: { 
+        status: { 
+          in: ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'] 
+        } 
+      } 
+    }),
+    prisma.order.count({ 
+      where: { 
+        status: 'DELIVERED',
+        placedAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) }
+      } 
+    }),
+    prisma.order.aggregate({
+      where: { status: { not: 'CANCELLED' } },
+      _sum: { total: true }
+    }),
+    // For now, return 0 for approvals (would need separate table)
+    Promise.resolve(0),
+    // For now, return 0 for tickets (would need separate table)
+    Promise.resolve(0),
+  ]);
+
+  // Get recent orders for activity feed
+  const recentOrders = await prisma.order.findMany({
+    take: 10,
+    orderBy: { placedAt: 'desc' },
+    include: {
+      customer: { select: { name: true, email: true } },
+      vendor: { select: { storeName: true } },
+    },
+  });
+
+  // Calculate status distribution
+  const statusDistribution = await prisma.order.groupBy({
+    by: ['status'],
+    _count: { status: true },
+  });
+
+  return {
+    kpis: {
+      totalRevenue: totalRevenue._sum?.total || 0,
+      totalUsers,
+      totalVendors,
+      totalDrivers,
+      totalOrders,
+      pendingOrders,
+      activeOrders,
+      completedToday,
+      pendingApprovals,
+      openTickets,
+    },
+    statusDistribution: statusDistribution.map(s => ({
+      status: s.status,
+      count: s._count.status,
+    })),
+    recentActivity: recentOrders.map(order => ({
+      id: order.id,
+      type: 'ORDER',
+      message: `Order #${order.id.slice(0, 8)} placed by ${order.customer?.name || 'Customer'}`,
+      timestamp: order.placedAt,
+      status: order.status,
+    })),
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 2. ORDERS MANAGEMENT
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function listOrders(filters: {
+  status?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}) {
+  const { status, search, page = 1, limit = 50 } = filters;
+  const skip = (page - 1) * limit;
+
+  const where: any = {};
+  if (status && status !== 'ALL') {
+    where.status = status;
+  }
+  if (search) {
+    where.OR = [
+      { id: { contains: search, mode: 'insensitive' } },
+      { customer: { name: { contains: search, mode: 'insensitive' } } },
+      { vendor: { storeName: { contains: search, mode: 'insensitive' } } },
+    ];
+  }
+
+  const [orders, total] = await Promise.all([
+    prisma.order.findMany({
+      where,
+      skip,
+      take: limit,
+      orderBy: { placedAt: 'desc' },
+      include: {
+        customer: { select: { id: true, name: true, email: true, phone: true } },
+        vendor: { select: { id: true, storeName: true, phone: true } },
+        items: {
+          include: {
+            product: { select: { name: true, price: true } },
+          },
+        },
+      },
+    }),
+    prisma.order.count({ where }),
+  ]);
+
+  return {
+    orders,
+    pagination: {
+      page,
+      limit,
+      total,
+      pages: Math.ceil(total / limit),
+    },
+  };
+}
+
+export async function getOrderDetails(orderId: string) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      customer: true,
+      vendor: true,
+      items: {
+        include: {
+          product: true,
+        },
+      },
+      payment: true,
+      driver: {
+        include: {
+          user: { select: { name: true, phone: true, email: true } },
+        },
+      },
+    },
+  });
+
+  if (!order) {
+    throw new AppError(404, 'Order not found');
+  }
+
+  return order;
+}
+
+export async function updateOrderStatus(orderId: string, status: string) {
+  const order = await prisma.order.update({
+    where: { id: orderId },
+    data: { status: status as any },
+    include: {
+      customer: true,
+      vendor: true,
+    },
+  });
+
+  return order;
+}
+
+export async function assignDriver(orderId: string, driverId: string) {
+  // Check if order exists
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order) {
+    throw new AppError(404, 'Order not found');
+  }
+
+  // Check if driver exists
+  const driver = await prisma.driver.findFirst({
+    where: { OR: [{ id: driverId }, { userId: driverId }] },
+    include: { user: true },
+  });
+  if (!driver) {
+    throw new AppError(404, 'Driver not found');
+  }
+
+  // Assign driver and update order status
+  const updatedOrder = await prisma.order.update({
+    where: { id: orderId },
+    data: {
+      driverId: driver.id,
+      status: 'OUT_FOR_DELIVERY',
+    },
+    include: {
+      driver: {
+        include: {
+          user: true,
+        },
+      },
+    },
+  });
+
+  return updatedOrder;
+}
+
+export async function cancelOrder(orderId: string, reason: string) {
+  const order = await prisma.order.update({
+    where: { id: orderId },
+    data: { 
+      status: 'CANCELLED',
+      note: reason,
+      cancellationReason: reason,
+    },
+    include: {
+      customer: true,
+      vendor: true,
+    },
+  });
+
+  return order;
+}
+
+export async function refundOrder(orderId: string, amount: number, reason: string) {
+  const order = await prisma.order.findUnique({ 
+    where: { id: orderId },
+    include: { payment: true },
+  });
+
+  if (!order) {
+    throw new AppError(404, 'Order not found');
+  }
+
+  // Update payment status
+  if (order.payment) {
+    await prisma.payment.update({
+      where: { id: order.payment.id },
+      data: { 
+        status: 'REFUNDED',
+        failureReason: reason,
+      },
+    });
+  }
+
+  // Update order
+  await prisma.order.update({
+    where: { id: orderId },
+    data: { status: 'REFUNDED' },
+  });
+
+  return { success: true, refundAmount: amount };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 3. USERS MANAGEMENT
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function getUserDetails(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      vendor: true,
+      orders: {
+        take: 10,
+        orderBy: { placedAt: 'desc' },
+      },
+    },
+  });
+
+  if (!user) {
+    throw new AppError(404, 'User not found');
+  }
+
+  // Calculate user statistics
+  const orderStats = await prisma.order.aggregate({
+    where: { customerId: user.id },
+    _count: { id: true },
+    _sum: { total: true },
+  });
+
+  return {
+    ...user,
+    statistics: {
+      totalOrders: orderStats._count?.id || 0,
+      totalSpent: orderStats._sum?.total || 0,
+    },
+  };
+}
+
+export async function createStaff(data: {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  role: string;
+}) {
+  // Check if email exists
+  const existing = await prisma.user.findUnique({
+    where: { email: data.email },
+  });
+
+  if (existing) {
+    throw new AppError(409, 'Email already registered');
+  }
+
+  // Hash password
+  const passwordHash = await bcrypt.hash(data.password, 10);
+
+  // Create user
+  const user = await prisma.user.create({
+    data: {
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      passwordHash,
+      role: data.role.toUpperCase() as any,
+      isActive: true,
+      isEmailVerified: true,
+    },
+  });
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+  };
+}
+
+export async function deleteUser(userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    throw new AppError(404, 'User not found');
+  }
+
+  // Check if user has active orders
+  const activeOrders = await prisma.order.count({
+    where: {
+      customerId: userId,
+      status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'] },
+    },
+  });
+
+  if (activeOrders > 0) {
+    throw new AppError(400, 'Cannot delete user with active orders');
+  }
+
+  // Soft delete by marking as inactive
+  await prisma.user.update({
+    where: { id: userId },
+    data: { isActive: false },
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 4. APPROVALS SYSTEM (Mock implementation - requires separate table)
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function listApprovals(filters: { type?: string; status?: string }) {
+  // Mock implementation - in production, use dedicated approvals table
+  return {
+    approvals: [],
+    message: 'Approvals system requires dedicated database table',
+  };
+}
+
+export async function approveApplication(approvalId: string, adminId: string) {
+  // Mock implementation
+  return {
+    success: true,
+    message: 'Application approved',
+  };
+}
+
+export async function rejectApplication(approvalId: string, reason: string, adminId: string) {
+  // Mock implementation
+  return {
+    success: true,
+    message: 'Application rejected',
+    reason,
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 5. VENDORS & SHOPS
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function listVendors(filters: {
+  status?: string;
+  category?: string;
+  search?: string;
+}) {
+  const { status, category, search } = filters;
+
+  const where: any = {};
+  if (status && status !== 'ALL') {
+    where.status = status;
+  }
+  if (category) {
+    where.category = category;
+  }
+  if (search) {
+    where.OR = [
+      { storeName: { contains: search, mode: 'insensitive' } },
+      { phone: { contains: search } },
+    ];
+  }
+
+  const vendors = await prisma.vendor.findMany({
+    where,
+    include: {
+      user: { select: { name: true, email: true } },
+      products: { select: { id: true } },
+      orders: { select: { id: true } },
+    },
+  });
+
+  return vendors.map(vendor => ({
+    ...vendor,
+    productCount: vendor.products.length,
+    orderCount: vendor.orders.length,
+  }));
+}
+
+export async function getVendorDetails(vendorId: string) {
+  const vendor = await prisma.vendor.findUnique({
+    where: { id: vendorId },
+    include: {
+      user: true,
+      products: true,
+      orders: {
+        take: 20,
+        orderBy: { placedAt: 'desc' },
+      },
+    },
+  });
+
+  if (!vendor) {
+    throw new AppError(404, 'Vendor not found');
+  }
+
+  return vendor;
+}
+
+export async function updateVendorStatus(vendorId: string, status: string) {
+  const isApproved = status.toUpperCase() === 'ACTIVE' || status.toUpperCase() === 'APPROVED';
+  const vendor = await prisma.vendor.update({
+    where: { id: vendorId },
+    data: { isOpen: isApproved, isVerified: isApproved },
+  });
+
+  return vendor;
+}
+
+export async function updateVendorCommission(vendorId: string, _commissionRate: number) {
+  const vendor = await prisma.vendor.findUnique({ where: { id: vendorId } });
+  if (!vendor) throw new AppError(404, 'Vendor not found');
+  return vendor;
+}
+
+export async function toggleVendorFeatured(vendorId: string, isFeatured: boolean) {
+  const vendor = await prisma.vendor.update({
+    where: { id: vendorId },
+    data: { isFeatured },
+  });
+
+  return vendor;
+}
+
+// Continue in next part...
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 6. CATALOG MANAGEMENT
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function listProducts(filters: {
+  moderation?: string;
+  flagged?: boolean;
+  vendorId?: string;
+}) {
+  const { moderation, flagged, vendorId } = filters;
+
+  const where: any = {};
+  if (vendorId) {
+    where.vendorId = vendorId;
+  }
+  if (flagged) {
+    where.isFlagged = true;
+  }
+  if (moderation === 'pending') {
+    where.isModerated = false;
+  }
+
+  const products = await prisma.product.findMany({
+    where,
+    include: {
+      vendor: { select: { storeName: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  return products;
+}
+
+export async function approveProduct(productId: string) {
+  const product = await prisma.product.update({
+    where: { id: productId },
+    data: {
+      isAvailable: true,
+    },
+  });
+
+  return product;
+}
+
+export async function flagProduct(productId: string, _reason: string) {
+  const product = await prisma.product.update({
+    where: { id: productId },
+    data: {
+      isAvailable: false,
+    },
+  });
+
+  return product;
+}
+
+export async function deleteProduct(productId: string) {
+  await prisma.product.delete({
+    where: { id: productId },
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 7. DRIVERS & FLEET
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function listDrivers(filters: { status?: string; zone?: string }) {
+  const { status, zone } = filters;
+
+  const where: any = { role: 'DRIVER' };
+  
+  const drivers = await prisma.user.findMany({
+    where,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      isActive: true,
+      createdAt: true,
+    },
+  });
+
+  // Get active order info for each driver
+  const driversWithDispatch = await Promise.all(
+    drivers.map(async (driver) => {
+      const driverProfile = await prisma.driver.findUnique({ where: { userId: driver.id } });
+      const activeOrder = driverProfile
+        ? await prisma.order.findFirst({
+            where: {
+              driverId: driverProfile.id,
+              status: { in: ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'] },
+            },
+            select: { id: true },
+          })
+        : null;
+
+      const completedOrders = driverProfile
+        ? await prisma.order.count({
+            where: { driverId: driverProfile.id, status: 'DELIVERED' },
+          })
+        : 0;
+
+      return {
+        ...driver,
+        status: activeOrder ? 'ON_DELIVERY' : (driver.isActive ? 'ONLINE' : 'OFFLINE'),
+        activeOrder: activeOrder?.id,
+        completedOrders,
+      };
+    })
+  );
+
+  return driversWithDispatch;
+}
+
+export async function getDriverDetails(driverId: string) {
+  const driver = await prisma.user.findFirst({
+    where: { id: driverId, role: 'DRIVER' },
+    include: { driver: true },
+  });
+
+  if (!driver) {
+    throw new AppError(404, 'Driver not found');
+  }
+
+  const dispatches = driver.driver
+    ? await prisma.order.findMany({
+        where: { driverId: driver.driver.id },
+        orderBy: { placedAt: 'desc' },
+        take: 20,
+      })
+    : [];
+
+  const deliveredCount = driver.driver
+    ? await prisma.order.count({
+        where: { driverId: driver.driver.id, status: 'DELIVERED' },
+      })
+    : 0;
+
+  return {
+    ...driver,
+    dispatches,
+    statistics: {
+      totalDeliveries: deliveredCount,
+    },
+  };
+}
+
+export async function updateDriverStatus(driverId: string, status: string) {
+  const isActive = status === 'ACTIVE';
+  
+  const driver = await prisma.user.update({
+    where: { id: driverId },
+    data: { isActive },
+  });
+
+  return driver;
+}
+
+export async function getDeliveryPricing() {
+  // Mock implementation - in production, store in database
+  return {
+    baseFeeEtb: 75,
+    perKmFeeEtb: 25,
+    surgeMultiplier: 1.0,
+    freeDeliveryThresholdEtb: 1500,
+  };
+}
+
+export async function updateDeliveryPricing(data: any) {
+  // Mock implementation - in production, update database
+  return data;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 8. FINANCE & PAYOUTS
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function listTransactions(filters: {
+  status?: string;
+  gateway?: string;
+  startDate?: string;
+  endDate?: string;
+}) {
+  const { status, gateway, startDate, endDate } = filters;
+
+  const where: any = {};
+  if (status && status !== 'ALL') {
+    where.status = status;
+  }
+  if (gateway) {
+    where.gateway = gateway;
+  }
+  if (startDate || endDate) {
+    where.createdAt = {};
+    if (startDate) where.createdAt.gte = new Date(startDate);
+    if (endDate) where.createdAt.lte = new Date(endDate);
+  }
+
+  const transactions = await prisma.payment.findMany({
+    where,
+    include: {
+      order: {
+        select: {
+          id: true,
+          total: true,
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const summary = await prisma.payment.aggregate({
+    where,
+    _sum: { amount: true },
+    _count: { id: true },
+  });
+
+  return {
+    transactions,
+    summary: {
+      total: summary._sum.amount || 0,
+      count: summary._count.id,
+    },
+  };
+}
+
+export async function listPayouts(filters: { status?: string; type?: string }) {
+  // Mock implementation - requires payout table
+  return {
+    payouts: [],
+    message: 'Payout system requires dedicated database table',
+  };
+}
+
+export async function processPayout(payoutId: string, adminId: string) {
+  // Mock implementation
+  return {
+    success: true,
+    message: 'Payout processed',
+  };
+}
+
+export async function bulkProcessPayouts(payoutIds: string[], adminId: string) {
+  // Mock implementation
+  return {
+    success: true,
+    processed: payoutIds.length,
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 9. PROMOTIONS
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function listPromotions(filters: { active?: boolean }) {
+  // Mock implementation - requires promo table
+  return [];
+}
+
+export async function createPromotion(data: any) {
+  // Mock implementation
+  return {
+    success: true,
+    message: 'Promotion created',
+  };
+}
+
+export async function updatePromotion(promoId: string, data: any) {
+  // Mock implementation
+  return {
+    success: true,
+    message: 'Promotion updated',
+  };
+}
+
+export async function deletePromotion(promoId: string) {
+  // Mock implementation
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 10. SUPPORT TICKETS
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function listTickets(filters: { status?: string; priority?: string }) {
+  // Mock implementation - requires ticket table
+  return [];
+}
+
+export async function getTicketDetails(ticketId: string) {
+  // Mock implementation
+  throw new AppError(404, 'Ticket system requires dedicated database table');
+}
+
+export async function replyToTicket(ticketId: string, message: string, adminId: string) {
+  // Mock implementation
+  return {
+    success: true,
+    message: 'Reply sent',
+  };
+}
+
+export async function updateTicketStatus(ticketId: string, status: string) {
+  // Mock implementation
+  return {
+    success: true,
+    status,
+  };
+}
+
+export async function updateTicketPriority(ticketId: string, priority: string) {
+  // Mock implementation
+  return {
+    success: true,
+    priority,
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 11. BROADCASTS
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function sendBroadcast(data: any, adminId: string) {
+  // Mock implementation - requires notification service
+  return {
+    success: true,
+    sent: 100,
+    message: 'Broadcast queued for delivery',
+  };
+}
+
+export async function getBroadcastHistory() {
+  // Mock implementation
+  return [];
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 12. ANALYTICS
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function getRevenueAnalytics(filters: {
+  startDate?: string;
+  endDate?: string;
+  groupBy?: string;
+}) {
+  const { startDate, endDate } = filters;
+
+  const where: any = { status: { not: 'CANCELLED' } };
+  if (startDate || endDate) {
+    where.placedAt = {};
+    if (startDate) where.placedAt.gte = new Date(startDate);
+    if (endDate) where.placedAt.lte = new Date(endDate);
+  }
+
+  const revenue = await prisma.order.aggregate({
+    where,
+    _sum: { total: true },
+    _count: { id: true },
+  });
+
+  const byVendor = await prisma.order.groupBy({
+    by: ['vendorId'],
+    where,
+    _sum: { total: true },
+    _count: { id: true },
+    orderBy: { _sum: { total: 'desc' } },
+    take: 10,
+  });
+
+  return {
+    totalRevenue: revenue._sum?.total || 0,
+    totalOrders: revenue._count?.id || 0,
+    topVendors: byVendor,
+  };
+}
+
+export async function getOrderAnalytics(filters: {
+  startDate?: string;
+  endDate?: string;
+}) {
+  const { startDate, endDate } = filters;
+
+  const where: any = {};
+  if (startDate || endDate) {
+    where.placedAt = {};
+    if (startDate) where.placedAt.gte = new Date(startDate);
+    if (endDate) where.placedAt.lte = new Date(endDate);
+  }
+
+  const statusDistribution = await prisma.order.groupBy({
+    by: ['status'],
+    where,
+    _count: { status: true },
+  });
+
+  const hourlyDistribution = await prisma.order.findMany({
+    where,
+    select: { placedAt: true },
+  });
+
+  return {
+    statusDistribution,
+    hourlyDistribution: hourlyDistribution.reduce((acc: any, order) => {
+      const hour = order.placedAt.getHours();
+      acc[hour] = (acc[hour] || 0) + 1;
+      return acc;
+    }, {}),
+  };
+}
+
+export async function getUserAnalytics(filters: {
+  startDate?: string;
+  endDate?: string;
+}) {
+  const { startDate, endDate } = filters;
+
+  const where: any = {};
+  if (startDate || endDate) {
+    where.createdAt = {};
+    if (startDate) where.createdAt.gte = new Date(startDate);
+    if (endDate) where.createdAt.lte = new Date(endDate);
+  }
+
+  const totalUsers = await prisma.user.count({ where });
+  
+  const byRole = await prisma.user.groupBy({
+    by: ['role'],
+    where,
+    _count: { role: true },
+  });
+
+  return {
+    totalUsers,
+    byRole,
+  };
+}
+
+export async function getPerformanceMetrics() {
+  // Calculate average delivery time
+  const deliveredOrders = await prisma.order.findMany({
+    where: { status: 'DELIVERED' },
+    select: { placedAt: true, updatedAt: true },
+    take: 100,
+  });
+
+  const avgDeliveryTime = deliveredOrders.length > 0
+    ? deliveredOrders.reduce((acc, order) => {
+        const diff = order.updatedAt.getTime() - order.placedAt.getTime();
+        return acc + diff;
+      }, 0) / deliveredOrders.length / (1000 * 60) // Convert to minutes
+    : 0;
+
+  return {
+    averageDeliveryTime: Math.round(avgDeliveryTime),
+    ordersLast24h: await prisma.order.count({
+      where: {
+        placedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      },
+    }),
+  };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 13. REVIEWS
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function listReviews(filters: { status?: string; targetType?: string }) {
+  // Mock implementation - requires review table
+  return [];
+}
+
+export async function flagReview(reviewId: string, reason: string) {
+  // Mock implementation
+  return {
+    success: true,
+    message: 'Review flagged',
+  };
+}
+
+export async function hideReview(reviewId: string) {
+  // Mock implementation
+  return {
+    success: true,
+    message: 'Review hidden',
+  };
+}
+
+export async function deleteReview(reviewId: string) {
+  // Mock implementation
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 15. SETTINGS
+// ══════════════════════════════════════════════════════════════════════════════
+
+export async function getSettings() {
+  // Mock implementation - should store in database
+  return {
+    platformName: 'Berry Delivery',
+    currency: 'ETB',
+    language: 'English',
+    commissionPct: 15,
+    taxPct: 15,
+    autoCancelMinutes: 15,
+    driverSearchRadiusKm: 5.0,
+    supportPhone: '+251 953 134 296',
+    supportEmail: 'support@berrydelivery.et',
+  };
+}
+
+export async function updateSettings(data: any) {
+  // Mock implementation - should update database
+  return data;
+}
+
+export async function getIntegrationStatus() {
+  // Check actual integration status
+  return {
+    telebirrStatus: process.env.TELEBIRR_APP_ID ? 'CONNECTED' : 'NOT_CONFIGURED',
+    chapaStatus: process.env.CHAPA_SECRET_KEY ? 'CONNECTED' : 'NOT_CONFIGURED',
+    cbeStatus: process.env.CBE_API_KEY ? 'CONNECTED' : 'NOT_CONFIGURED',
+    brevoEmailStatus: process.env.EMAIL_HOST ? 'CONNECTED' : 'NOT_CONFIGURED',
+    databaseStatus: 'CONNECTED',
+    redisStatus: process.env.REDIS_URL ? 'CONNECTED' : 'NOT_CONFIGURED',
+  };
+}
