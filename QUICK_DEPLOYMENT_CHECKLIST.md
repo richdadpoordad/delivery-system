@@ -1,151 +1,164 @@
-# ✅ Quick Deployment Checklist
+# ✅ Quick Deployment Checklist - Berry Delivery
 
-## 🚀 Push to GitHub (Do This First!)
+## ⚡ Pre-Flight Check
 
-```bash
-git push origin main
+Run this command first:
+```powershell
+.\verify-env-setup.ps1
 ```
 
-> ⚠️ **If you don't have a GitHub remote:**
-> 1. Create new repository at https://github.com/new
-> 2. Run: `git remote add origin https://github.com/YOUR_USERNAME/berry-delivery.git`
-> 3. Run: `git push -u origin main`
+✅ All required variables configured?  
+✅ GitHub repository up to date?  
+✅ Local development works?
 
 ---
 
-## 📋 Deployment Order
+## 🚀 Deployment Steps (5 Steps)
 
-### 1️⃣ Deploy Backend First (Render)
-- [ ] Go to https://render.com/dashboard
-- [ ] Click "New +" → "Web Service"
-- [ ] Connect GitHub repository: `berry-delivery`
-- [ ] Configure:
-  - **Root Directory:** `backend`
-  - **Build Command:** `bash deploy.sh`
-  - **Start Command:** `npm run start`
-- [ ] Copy ALL environment variables from `RENDER_ENV_VARIABLES.txt`
-- [ ] Click "Create Web Service"
-- [ ] ⏰ Wait 5-10 minutes for deployment
-- [ ] ✅ Copy your Render URL (e.g., `https://berry-delivery-backend.onrender.com`)
+### 1️⃣ Deploy Backend to Render (10 minutes)
 
-### 2️⃣ Deploy Frontend (Vercel)
-- [ ] Go to https://vercel.com/dashboard
-- [ ] Click "Add New..." → "Project"
-- [ ] Import GitHub repository: `berry-delivery`
-- [ ] Configure:
-  - **Framework:** Next.js
-  - **Root Directory:** `frontend`
-  - **Build Command:** `npm run build`
-- [ ] Add environment variables from `VERCEL_ENV_VARIABLES.txt`:
-  ```
-  NODE_ENV=production
-  NEXT_PUBLIC_API_URL=<YOUR_RENDER_URL_HERE>
-  NEXT_PUBLIC_FRONTEND_URL=<AUTO_GENERATED_BY_VERCEL>
-  ```
-- [ ] Click "Deploy"
-- [ ] ⏰ Wait 2-3 minutes
-- [ ] ✅ Copy your Vercel URL (e.g., `https://berry-delivery.vercel.app`)
-
-### 3️⃣ Update URLs (Critical!)
-- [ ] Update Render environment variables:
-  - `FRONTEND_URL` = your Vercel URL
-  - `WEBHOOK_BASE_URL` = your Render URL
-  - `GOOGLE_CALLBACK_URL` = `https://YOUR-VERCEL-URL/api/auth/google-callback`
-- [ ] Update Vercel environment variables:
-  - `NEXT_PUBLIC_FRONTEND_URL` = your Vercel URL
-  - `NEXT_PUBLIC_API_URL` = your Render URL
-- [ ] Redeploy both services
-
-### 4️⃣ Update Google OAuth
-- [ ] Go to https://console.cloud.google.com/apis/credentials
-- [ ] Edit your OAuth 2.0 Client ID
-- [ ] Add authorized redirect URI:
-  ```
-  https://YOUR-VERCEL-URL/api/auth/google-callback
-  ```
-- [ ] Save changes
+1. **Go to**: https://dashboard.render.com
+2. **Click**: "New +" → "Web Service"
+3. **Connect**: GitHub `richdadpoordad/delivery-system`
+4. **Configure**:
+   - Name: `berry-delivery-backend`
+   - Root Directory: `backend`
+   - Build: `npm install && npx prisma generate && npx prisma migrate deploy`
+   - Start: `npm start`
+5. **Add 15 environment variables** (copy from your `.env`)
+6. **Deploy** and wait 5-10 minutes
+7. ✅ **Copy backend URL**: `https://berry-delivery-backend.onrender.com`
 
 ---
 
-## 🧪 Testing
+### 2️⃣ Deploy Frontend to Vercel (3 minutes)
 
-### Backend Health Check
+1. **Go to**: https://vercel.com/dashboard
+2. **Click**: "Add New..." → "Project"
+3. **Import**: `richdadpoordad/delivery-system`
+4. **Configure**:
+   - Root Directory: `frontend`
+   - Build: `npm run build`
+5. **Add 3 environment variables**:
+   ```
+   NODE_ENV=production
+   NEXT_PUBLIC_API_URL=https://berry-delivery-backend.onrender.com
+   NEXT_PUBLIC_FRONTEND_URL=https://YOUR-APP.vercel.app
+   ```
+6. **Deploy** and wait 2-3 minutes
+7. ✅ **Copy frontend URL**: `https://berry-delivery-xxxx.vercel.app`
+
+---
+
+### 3️⃣ Update Environment Variables (2 minutes)
+
+**In Vercel:**
+- Edit `NEXT_PUBLIC_FRONTEND_URL` → Use actual Vercel URL
+- **Redeploy**
+
+**In Render:**
+- Edit `FRONTEND_URL` → Use actual Vercel URL
+- Edit `WEBHOOK_BASE_URL` → Use actual Render URL
+- Edit `GOOGLE_CALLBACK_URL` → Use actual Vercel URL + `/api/auth/google-callback`
+- **Save** (auto-redeploys)
+
+---
+
+### 4️⃣ Update Google OAuth (1 minute)
+
+1. **Go to**: https://console.cloud.google.com/apis/credentials
+2. **Edit** OAuth 2.0 Client ID
+3. **Add redirect URI**:
+   ```
+   https://berry-delivery-xxxx.vercel.app/api/auth/google-callback
+   ```
+4. **Save**
+
+---
+
+### 5️⃣ Test Deployment (5 minutes)
+
+**Visit frontend**: `https://berry-delivery-xxxx.vercel.app`
+
+✅ Landing page loads  
+✅ No console errors (F12)  
+✅ Register with email → OTP received  
+✅ Login with Google → Works  
+✅ Dashboard loads  
+✅ Mobile navigation works  
+✅ API calls succeed (check Network tab)
+
+---
+
+## 🎯 Environment Variables Quick Reference
+
+### Render Backend (15 required)
 ```
-Visit: https://YOUR-RENDER-URL/health
-Expected: {"status":"healthy"}
+✓ NODE_ENV
+✓ PORT
+✓ DATABASE_URL
+✓ DIRECT_URL
+✓ JWT_SECRET
+✓ JWT_EXPIRES_IN
+✓ REFRESH_TOKEN_SECRET
+✓ REFRESH_TOKEN_EXPIRES_IN
+✓ FRONTEND_URL
+✓ WEBHOOK_BASE_URL
+✓ GOOGLE_CLIENT_ID
+✓ GOOGLE_CLIENT_SECRET
+✓ GOOGLE_CALLBACK_URL
+✓ CLOUDINARY_CLOUD_NAME
+✓ CLOUDINARY_API_KEY
+✓ CLOUDINARY_API_SECRET
+✓ BREVO_API_KEY
+✓ EMAIL_HOST
+✓ EMAIL_USER
+✓ EMAIL_PASSWORD
+✓ EMAIL_FROM
+✓ ADMIN_EMAIL
+✓ OTP_EXPIRES_IN_SECONDS
 ```
 
-### Frontend Load
+### Vercel Frontend (3 required)
 ```
-Visit: https://YOUR-VERCEL-URL
-Expected: Landing page loads with no errors
+✓ NODE_ENV
+✓ NEXT_PUBLIC_API_URL
+✓ NEXT_PUBLIC_FRONTEND_URL
 ```
 
-### Authentication Test
-1. Register with email (check Render logs for OTP)
-2. Login with Google OAuth
-3. Access customer dashboard
+---
+
+## 🐛 Common Issues & Fixes
+
+| Issue | Fix |
+|-------|-----|
+| CORS error | Check `FRONTEND_URL` in Render = Vercel URL |
+| Google OAuth fails | Verify callback URL in Google Console |
+| OTP not sent | Check `BREVO_API_KEY` in Render |
+| "Service Unavailable" | Render free tier waking up (wait 60s) |
+| Build fails | Check logs in Render/Vercel dashboard |
+| API calls fail | Verify `NEXT_PUBLIC_API_URL` = Render URL |
 
 ---
 
-## 📁 Important Files Reference
+## 📞 Need Help?
 
-- `DEPLOYMENT_GUIDE.md` - Full deployment instructions (read first!)
-- `RENDER_ENV_VARIABLES.txt` - Backend environment variables (15 required)
-- `VERCEL_ENV_VARIABLES.txt` - Frontend environment variables (3 required)
-- `vercel.json` - Vercel deployment configuration
-- `render.yaml` - Render deployment configuration
-
----
-
-## ⚡ Quick Links
-
-- **Render Dashboard:** https://render.com/dashboard
-- **Vercel Dashboard:** https://vercel.com/dashboard
-- **Google OAuth Console:** https://console.cloud.google.com/apis/credentials
-- **Neon Database:** https://neon.tech (already configured)
-- **Cloudinary:** https://cloudinary.com/console (already configured)
+1. ✅ Read: `DEPLOYMENT_SETUP_COMPLETE.md` (detailed guide)
+2. ✅ Run: `.\verify-env-setup.ps1` (check variables)
+3. ✅ Check: Render/Vercel dashboards for logs
+4. ✅ Test: Backend health at `/health` endpoint
 
 ---
 
-## 🆘 Need Help?
+## ⏱️ Total Time: ~20 minutes
 
-1. Read `DEPLOYMENT_GUIDE.md` for detailed instructions
-2. Check troubleshooting section in deployment guide
-3. View logs:
-   - Render: Dashboard → Your Service → Logs
-   - Vercel: Dashboard → Your Project → Deployments → Click deployment
-
----
-
-## 💰 Cost
-
-**Total Monthly Cost: $0** 🎉
-
-All services using free tiers:
-- Vercel (Frontend): Free
-- Render (Backend): Free
-- Neon (Database): Free
-- Cloudinary (Images): Free
-
-> ⚠️ **Note:** Render free tier sleeps after 15min inactivity.
-> First request takes ~30 seconds to wake up.
+- Backend deploy: 10 min
+- Frontend deploy: 3 min
+- Update variables: 2 min
+- Google OAuth: 1 min
+- Testing: 5 min
 
 ---
 
-## ✅ Success Checklist
-
-- [ ] Code pushed to GitHub
-- [ ] Backend deployed on Render
-- [ ] Frontend deployed on Vercel
-- [ ] URLs updated in both platforms
-- [ ] Google OAuth redirect URIs updated
-- [ ] Backend health check passes
-- [ ] Frontend loads without errors
-- [ ] Email registration works
-- [ ] Google OAuth login works
-- [ ] Dashboard pages accessible
-
----
-
-🎉 **Ready to deploy? Start with:** `git push origin main`
+**Last Updated**: November 4, 2026  
+**Status**: ✅ Ready for deployment
