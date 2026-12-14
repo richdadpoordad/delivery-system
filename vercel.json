@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "name": "berry-delivery-frontend",
   "builds": [
     {
       "src": "frontend/package.json",
@@ -13,16 +14,9 @@
     }
   ],
   "env": {
-    "NEXT_PUBLIC_API_URL": "@next_public_api_url"
+    "NEXT_PUBLIC_API_URL": "@api-url",
+    "NEXT_PUBLIC_FRONTEND_URL": "@frontend-url"
   },
-  "build": {
-    "env": {
-      "NEXT_PUBLIC_API_URL": "@next_public_api_url"
-    }
-  },
-  "installCommand": "cd frontend && npm ci",
-  "buildCommand": "cd frontend && npm run build",
-  "outputDirectory": "frontend/.next",
-  "framework": "nextjs",
-  "regions": ["iad1"]
+  "regions": ["iad1"],
+  "framework": "nextjs"
 }

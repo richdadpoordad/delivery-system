@@ -1,0 +1,70 @@
+services:
+  - type: web
+    name: berry-delivery-backend
+    env: node
+    region: ohio
+    plan: starter
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: WEBHOOK_BASE_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CHAPA_SECRET_KEY
+        sync: false
+      - key: CHAPA_WEBHOOK_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: "Berry Delivery <noreply@berrydelivery.com>"
+      - key: AI_PROVIDER
+        value: openai
+      - key: OPENAI_CHAT_MODEL
+        value: gpt-4o
+      - key: OPENAI_EMBEDDING_MODEL
+        value: text-embedding-3-small
+      - key: AI_MAX_TOKENS
+        value: "1000"
+      - key: AI_TIMEOUT_MS
+        value: "30000"
+      - key: AI_USER_MONTHLY_BUDGET
+        value: "10.0"
+      - key: AI_MODERATION_ENABLED
+        value: "true"
+      - key: AI_CHATBOT_ENABLED
+        value: "true"
+      - key: AI_SEMANTIC_SEARCH_ENABLED
+        value: "true"
+      - key: AI_RECOMMENDATIONS_ENABLED
+        value: "true"
+      - key: AI_SENTIMENT_ANALYSIS_ENABLED
+        value: "true"

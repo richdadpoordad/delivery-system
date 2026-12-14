@@ -1,0 +1,7 @@
+# Add these scripts to backend/package.json if not present:
+
+"scripts": {
+  "build": "npx prisma@5.22.0 generate && tsc",
+  "start": "node dist/index.js",
+  "postinstall": "npx prisma generate"
+}

@@ -44,19 +44,15 @@ const allowedOrigins = [
   'http://localhost:3001', // Development frontend only
   'http://localhost:3000',
   process.env.FRONTEND_URL,
+  'https://berry-delivery.vercel.app', // Production Vercel
+  'https://berry-delivery-username.vercel.app', // Vercel preview
 ].filter(Boolean) as string[];
 
-// In production, explicitly configure allowed URLs
+// In production, use environment variable
 if (process.env.NODE_ENV === 'production') {
+  // FRONTEND_URL should be set in production environment
   if (process.env.FRONTEND_URL) {
-    allowedOrigins.length = 0; // Clear defaults in production
-    allowedOrigins.push(
-      process.env.FRONTEND_URL,
-      // Add verified production domains only
-      'https://berry-delivery.vercel.app',
-      'https://api.berrydelivery.com',
-      'https://www.berrydelivery.com'
-    );
+    console.log(`[CORS] Production frontend URL: ${process.env.FRONTEND_URL}`);
   }
 }
 
