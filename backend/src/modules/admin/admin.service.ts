@@ -1,6 +1,7 @@
 import { prisma } from '../../config/database';
 import { AppError } from '../../middlewares/errorHandler';
 import bcrypt from 'bcryptjs';
+import { OrderStatus } from '@prisma/client';
 
 // ══════════════════════════════════════════════════════════════════════════════
 // 1. DASHBOARD OVERVIEW

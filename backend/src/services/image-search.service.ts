@@ -52,7 +52,7 @@ export async function searchFoodImages(query: string, page: number = 1, perPage:
       throw new Error(`Pixabay API error: ${response.statusText}`);
     }
     
-    const data: PixabayResponse = await response.json();
+    const data = await response.json() as PixabayResponse;
     
     // Transform Pixabay response to our format
     const images: FoodImage[] = data.hits.map((hit) => ({

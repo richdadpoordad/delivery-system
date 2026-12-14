@@ -6,7 +6,7 @@ import { useSession } from '@/context/SessionContext';
 import MobileNav from '@/components/MobileNav';
 import BottomNav from '@/components/BottomNav';
 
-interface User {
+interface AdminUser {
   id: string;
   name: string;
   fullName: string;
@@ -39,8 +39,8 @@ export default function AdminDashboard() {
     totalRevenue: 0,
     pendingOrders: 0,
   });
-  const [users, setUsers] = useState<User[]>([]);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<AdminUser[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);

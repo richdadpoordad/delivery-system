@@ -200,13 +200,6 @@ export async function getAllOrders(req: Request, res: Response) {
               storeName: true,
             },
           },
-          driver: {
-            select: {
-              id: true,
-              fullName: true,
-              phone: true,
-            },
-          },
           items: {
             include: {
               product: {
@@ -226,8 +219,29 @@ export async function getAllOrders(req: Request, res: Response) {
       prisma.order.count({ where }),
     ]);
 
+    // Fetch driver info separately for orders that have driverId
+    const ordersWithDrivers = await Promise.all(
+      orders.map(async (order) => {
+        if (!order.driverId) return order;
+        
+        const user = await prisma.user.findUnique({
+          where: { id: order.driverId },
+          select: {
+            id: true,
+            fullName: true,
+            phone: true,
+          },
+        });
+        
+        return {
+          ...order,
+          driver: user,
+        };
+      })
+    );
+
     res.json({ 
-      orders, 
+      orders: ordersWithDrivers, 
       pagination: {
         total,
         page: pageNum,
@@ -245,53 +259,74 @@ export async function getAllOrders(req: Request, res: Response) {
  */
 export async function getAvailableDrivers(req: Request, res: Response) {
   try {
-    const drivers = await prisma.user.findMany({
+    const drivers = await prisma.driver.findMany({
       where: {
-        role: 'DRIVER',
-        status: 'ACTIVE',
-        isActive: true,
+        isOnline: true,
+        isVerified: true,
+        user: {
+          status: 'ACTIVE',
+          isActive: true,
+          role: 'DRIVER',
+        },
       },
       select: {
         id: true,
-        fullName: true,
-        phone: true,
-        email: true,
-        driver: {
+        userId: true,
+        vehicleType: true,
+        licensePlate: true,
+        isOnline: true,
+        latitude: true,
+        longitude: true,
+        totalDeliveries: true,
+        rating: true,
+        user: {
           select: {
-            id: true,
-            vehicleType: true,
-            vehicleNumber: true,
-            isOnline: true,
-            isAvailable: true,
-            currentLatitude: true,
-            currentLongitude: true,
-            totalDeliveries: true,
-            rating: true,
-          },
-        },
-        _count: {
-          select: {
-            ordersAsDriver: {
-              where: {
-                status: {
-                  in: ['CONFIRMED', 'PREPARING', 'OUT_FOR_DELIVERY'],
-                },
-              },
-            },
+            fullName: true,
+            phone: true,
+            email: true,
           },
         },
       },
       orderBy: {
-        driver: {
-          totalDeliveries: 'desc',
-        },
+        totalDeliveries: 'desc',
       },
     });
 
-    // Filter only online drivers
-    const onlineDrivers = drivers.filter(d => d.driver?.isOnline);
+    // Count active deliveries for each driver
+    const driversWithCount = await Promise.all(
+      drivers.map(async (driver) => {
+        const activeDeliveries = await prisma.order.count({
+          where: {
+            driverId: driver.userId,
+            status: {
+              in: ['CONFIRMED', 'PREPARING', 'OUT_FOR_DELIVERY'],
+            },
+          },
+        });
+        
+        return {
+          id: driver.userId,
+          fullName: driver.user.fullName,
+          phone: driver.user.phone,
+          email: driver.user.email,
+          driver: {
+            id: driver.id,
+            vehicleType: driver.vehicleType,
+            licensePlate: driver.licensePlate,
+            isOnline: driver.isOnline,
+            latitude: driver.latitude,
+            longitude: driver.longitude,
+            totalDeliveries: driver.totalDeliveries,
+            rating: driver.rating,
+          },
+          _count: {
+            ordersAsDriver: activeDeliveries,
+          },
+        };
+      })
+    );
 
-    res.json({ drivers: onlineDrivers });
+    res.json({ drivers: driversWithCount });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({ error: error.message });
   }
@@ -320,6 +355,7 @@ export async function assignDriver(req: Request, res: Response) {
           select: {
             status: true,
             isActive: true,
+            fullName: true,
           },
         },
       },
@@ -360,16 +396,11 @@ export async function assignDriver(req: Request, res: Response) {
         confirmedAt: new Date(),
       },
       include: {
-        driver: {
-          select: {
-            fullName: true,
-            phone: true,
-          },
-        },
         customer: {
           select: {
             name: true,
             email: true,
+            fullName: true,
           },
         },
       },
@@ -379,8 +410,9 @@ export async function assignDriver(req: Request, res: Response) {
     await prisma.orderStatusHistory.create({
       data: {
         orderId,
-        status: 'CONFIRMED',
-        notes: `Driver assigned by admin: ${driver.user}`,
+        fromStatus: 'PENDING',
+        toStatus: 'CONFIRMED',
+        reason: `Driver assigned by admin: ${driver.user.fullName}`,
       },
     });
 
@@ -408,8 +440,9 @@ export async function unassignDriver(req: Request, res: Response) {
     await prisma.orderStatusHistory.create({
       data: {
         orderId,
-        status: order.status,
-        notes: 'Driver unassigned by admin',
+        fromStatus: order.status,
+        toStatus: order.status,
+        reason: 'Driver unassigned by admin',
       },
     });
 
@@ -440,6 +473,16 @@ export async function forceUpdateStatus(req: Request, res: Response) {
       throw new AppError(400, 'Invalid status');
     }
 
+    // Get current order status
+    const currentOrder = await prisma.order.findUnique({
+      where: { id: orderId },
+      select: { status: true },
+    });
+
+    if (!currentOrder) {
+      throw new AppError(404, 'Order not found');
+    }
+
     const updateData: any = { status };
 
     // Set timestamps based on status
@@ -460,8 +503,9 @@ export async function forceUpdateStatus(req: Request, res: Response) {
     await prisma.orderStatusHistory.create({
       data: {
         orderId,
-        status,
-        notes: reason || 'Status updated by admin',
+        fromStatus: currentOrder.status,
+        toStatus: status as any,
+        reason: reason || 'Status updated by admin',
       },
     });
 
@@ -481,21 +525,6 @@ export async function getOrderTracking(req: Request, res: Response) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: {
-        driver: {
-          select: {
-            id: true,
-            userId: true,
-            user: {
-              select: {
-                fullName: true,
-                phone: true,
-              },
-            },
-            currentLatitude: true,
-            currentLongitude: true,
-            isOnline: true,
-          },
-        },
         address: true,
       },
     });
@@ -504,24 +533,58 @@ export async function getOrderTracking(req: Request, res: Response) {
       throw new AppError(404, 'Order not found');
     }
 
+    let driverInfo = null;
+    if (order.driverId) {
+      const driver = await prisma.driver.findUnique({
+        where: { userId: order.driverId },
+        select: {
+          id: true,
+          userId: true,
+          isOnline: true,
+          latitude: true,
+          longitude: true,
+          user: {
+            select: {
+              fullName: true,
+              phone: true,
+            },
+          },
+        },
+      });
+      
+      if (driver) {
+        driverInfo = {
+          id: driver.id,
+          userId: driver.userId,
+          user: driver.user,
+          isOnline: driver.isOnline,
+          latitude: driver.latitude,
+          longitude: driver.longitude,
+        };
+      }
+    }
+
     // Get tracking history
-    const tracking = await prisma.deliveryTracking.findMany({
+    const tracking = order.driverId ? await prisma.deliveryTracking.findMany({
       where: {
-        driverId: order.driver?.userId,
+        driverId: order.driverId,
         recordedAt: {
           gte: order.placedAt,
         },
       },
       orderBy: { recordedAt: 'desc' },
       take: 50,
-    });
+    }) : [];
 
     res.json({ 
-      order,
+      order: {
+        ...order,
+        driver: driverInfo,
+      },
       tracking,
-      currentLocation: order.driver ? {
-        latitude: order.driver.currentLatitude,
-        longitude: order.driver.currentLongitude,
+      currentLocation: driverInfo ? {
+        latitude: driverInfo.latitude,
+        longitude: driverInfo.longitude,
       } : null,
     });
   } catch (error: any) {

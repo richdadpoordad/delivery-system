@@ -2,20 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  role: string;
-  avatar?: string;
-  phone?: string;
-  address?: string;
-  createdAt?: string;
-  vehicleType?: string;
-  vehiclePlate?: string;
-  vehicleModel?: string;
-}
+import type { User } from '@/types';
 
 interface SessionContextType {
   user: User | null;

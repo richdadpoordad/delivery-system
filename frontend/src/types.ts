@@ -2,7 +2,7 @@
 // Shared TypeScript interfaces for Berry Delivery frontend
 // ──────────────────────────────────────────────────────────────
 
-export type Role = 'CUSTOMER' | 'VENDOR' | 'DRIVER' | 'ADMIN';
+export type Role = 'CUSTOMER' | 'VENDOR' | 'DRIVER' | 'ADMIN' | 'ADMINISTRATOR' | 'COURIER' | 'DELIVERY_WORKER' | 'DISPATCHER' | 'PENDING';
 
 export type OrderStatus =
   | 'PENDING'
@@ -19,12 +19,18 @@ export type PaymentMethod = 'TELEBIRR' | 'CBE' | 'CHAPA' | 'STRIPE' | 'CASH_ON_D
 
 export interface User {
   id: string;
-  phone: string;
+  phone?: string;
   name?: string;
+  fullName?: string;
   email?: string;
   avatarUrl?: string;
-  role: Role;
-  createdAt: string;
+  avatar?: string;
+  role?: Role;
+  createdAt?: string;
+  address?: string;
+  vehicleType?: string;
+  vehiclePlate?: string;
+  vehicleModel?: string;
 }
 
 export interface Category {
@@ -36,12 +42,13 @@ export interface Category {
 
 export interface Product {
   id: string;
-  vendorId: string;
+  vendorId?: string;
   categoryId?: string;
   name: string;
-  description?: string;
+  description?: string | null;
   price: number;
-  imageUrl?: string;
+  discountPrice?: number | null;
+  imageUrl?: string | null;
   isAvailable: boolean;
   vendor?: { storeName: string; logoUrl?: string };
   category?: Category;

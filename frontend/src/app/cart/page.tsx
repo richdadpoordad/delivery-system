@@ -17,6 +17,7 @@ interface CartItem {
     discountPrice?: number;
     imageUrl?: string;
     isAvailable: boolean;
+    vendorId?: string;
   };
 }
 
@@ -37,7 +38,7 @@ export default function CartPage() {
   const [selectedAddress, setSelectedAddress] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<'CHAPA' | 'CASH_ON_DELIVERY'>('CHAPA');
   const [loading, setLoading] = useState(true);
-  const [placing Order, setPlacingOrder] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [newAddress, setNewAddress] = useState({
     label: 'Home',
