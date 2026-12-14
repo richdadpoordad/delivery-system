@@ -108,17 +108,28 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   // Logout function
   const logout = useCallback(async () => {
     try {
+      // Call backend logout API
       await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`, {
         method: 'POST',
         credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
       });
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
+      // Clear all client-side data
       setUser(null);
       sessionStorage.removeItem('user_cache');
+      sessionStorage.clear();
       localStorage.removeItem('user');
       localStorage.removeItem('user_role');
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('refresh_token');
+      
+      // Redirect to login
       router.push('/login');
     }
   }, [router]);
