@@ -61,13 +61,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         setUser(userData);
         // Cache for fast subsequent loads
         sessionStorage.setItem('user_cache', JSON.stringify(userData));
-      } else {
+      } else if (response.status === 401) {
         // Try to refresh the token
         await refreshToken();
+      } else {
+        // Other errors (503, 500, etc.) - keep cached user if available
+        if (!cachedUser) {
+          setUser(null);
+        }
       }
     } catch (error) {
-      console.error('Session check failed:', error);
-      // Keep cached user if network fails
+      // Network error or backend not running - keep cached user, don't spam console
       if (!cachedUser) {
         setUser(null);
       }
