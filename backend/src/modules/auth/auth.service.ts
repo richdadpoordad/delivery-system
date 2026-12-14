@@ -796,7 +796,7 @@ export async function verifyOtp(phone: string, otp: string) {
 // ── 8. Refresh Token Rotation ────────────────────────────────────────────────
 
 export async function refreshTokens(token: string) {
-  let payload: { sub: string; role: Role };
+  let payload: { sub: string; role: Role; jti?: string };
   try {
     payload = jwt.verify(token, env.REFRESH_TOKEN_SECRET, {
       issuer: 'berry-delivery',
@@ -809,19 +809,35 @@ export async function refreshTokens(token: string) {
   if (isDbAvailable()) {
     let stored: any = null;
     try {
-      stored = await prisma.refreshToken.findUnique({ where: { token } });
+      stored = await withTimeout(
+        prisma.refreshToken.findUnique({ where: { token } }),
+        5000,
+        'Failed to find refresh token'
+      );
       markDbAvailable();
     } catch (err: any) {
       markDbUnavailable(err);
     }
 
+    // Check if token is revoked or expired
     if (stored && (stored.revokedAt || stored.expiresAt < new Date())) {
       throw new AppError(401, 'Refresh token revoked or expired');
     }
 
+    // Token rotation: revoke old token and issue new one
     if (stored) {
       try {
-        await prisma.refreshToken.deleteMany({ where: { token } });
+        await withTimeout(
+          prisma.refreshToken.update({
+            where: { id: stored.id },
+            data: { 
+              revokedAt: new Date(),
+              replacedBy: 'rotated'
+            }
+          }),
+          5000,
+          'Failed to revoke old refresh token'
+        );
       } catch (err: any) {
         markDbUnavailable(err);
       }
@@ -829,16 +845,49 @@ export async function refreshTokens(token: string) {
   }
 
   const user = await findUserByIdentifier(payload.sub);
-  return generateTokenPair(user || { id: payload.sub, role: payload.role });
+  if (!user) {
+    throw new AppError(404, 'User not found');
+  }
+
+  return generateTokenPair(user);
 }
 
-export async function logout(token: string): Promise<void> {
+export async function logout(userId: string, refreshToken?: string): Promise<void> {
   if (!isDbAvailable()) return;
+  
   try {
-    await prisma.refreshToken.deleteMany({ where: { token } });
+    // Delete specific refresh token if provided
+    if (refreshToken) {
+      await withTimeout(
+        prisma.refreshToken.updateMany({
+          where: { 
+            token: refreshToken,
+            userId: userId
+          },
+          data: {
+            revokedAt: new Date()
+          }
+        }),
+        5000,
+        'Failed to revoke refresh token'
+      );
+    }
+    
+    // Optionally revoke all refresh tokens for this user (for "logout all devices")
+    // Uncomment the following to implement logout from all devices:
+    // await withTimeout(
+    //   prisma.refreshToken.updateMany({
+    //     where: { userId: userId },
+    //     data: { revokedAt: new Date() }
+    //   }),
+    //   5000,
+    //   'Failed to revoke all refresh tokens'
+    // );
+    
     markDbAvailable();
   } catch (err: any) {
     markDbUnavailable(err);
+    console.error('[AuthService] Logout failed:', err.message);
   }
 }
 

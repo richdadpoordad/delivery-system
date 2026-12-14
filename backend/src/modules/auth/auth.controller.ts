@@ -213,10 +213,14 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
 
 export async function logout(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+    const userId = req.user?.sub;
     const refreshToken = (req.cookies?.refresh_token || req.body?.refreshToken) as string;
-    if (refreshToken) {
-      await AuthService.logout(refreshToken);
+    
+    if (userId && refreshToken) {
+      await AuthService.logout(userId, refreshToken);
     }
+    
+    // Terminate session
     const sessionToken = (req.cookies?.session_token || req.headers['x-session-token']) as string | undefined;
     if (sessionToken) {
       try {
@@ -225,8 +229,14 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
         // Non-fatal
       }
     }
+    
+    // Clear all auth cookies
     clearAuthCookies(res);
-    res.status(200).json({ success: true, message: 'Logged out successfully' });
+    
+    res.status(200).json({ 
+      success: true, 
+      message: 'Logged out successfully' 
+    });
   } catch (err) {
     next(err);
   }
