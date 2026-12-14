@@ -5,6 +5,23 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { LoadingProvider } from "@/context/LoadingContext";
 import GlobalLoader from "@/components/ui/GlobalLoader";
 import CookieCleaner from "@/components/CookieCleaner";
+import { Inter, Poppins } from 'next/font/google';
+
+// Configure Inter font
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+// Configure Poppins font
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-poppins',
+  display: 'swap',
+});
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${poppins.variable}`}>
       <head>
         <title>Berry Delivery - Fast Delivery in Ethiopia</title>
         <meta
@@ -36,7 +53,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>
+      <body className={inter.className}>
         <ThemeProvider>
           <SessionProvider>
             <AuthProvider>

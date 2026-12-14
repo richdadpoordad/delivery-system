@@ -158,8 +158,10 @@ html.dark {
 /* ── Sticky Header Styling (Dashboard Pages Only) ─────────────────────── */
 /* Moved to /dashboard/layout.css */
 
-/* ── Google Fonts ─────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap');
+/* ── Google Fonts (Loaded via Next.js Font Optimization) ───── */
+/* Fonts are now loaded in layout.tsx using next/font/google */
+/* This provides better performance, automatic font subsetting, */
+/* and zero layout shift. No @import needed! */
 
 /* ── Design tokens — light ────────────────────────────── */
 :root {
@@ -175,8 +177,9 @@ html.dark {
   --accent-fg:   #ffffff;
   --shadow:      rgba(0,0,0,0.08);
 
-  --font-inter:   'Inter';
-  --font-poppins: 'Poppins';
+  /* Font family variables (now using Next.js optimized fonts) */
+  --font-inter:   var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-poppins: var(--font-poppins), 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* ── Design tokens — dark ─────────────────────────────── */
