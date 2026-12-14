@@ -29,6 +29,8 @@ import trackingRoutes from './modules/tracking/tracking.routes';
 import uploadRoutes from './modules/upload/upload.routes';
 import vendorRoutes from './modules/vendor/vendor.routes';
 import aiRoutes from './modules/ai/ai.routes';
+import advancedAIRoutes from './modules/ai/advanced.routes';
+import { fraudCheckMiddleware } from './middlewares/fraudCheck';
 import { createOrder, getOrder, listOrders, updateOrderStatus } from './modules/order/order.controller';
 import { chapaWebhook } from './modules/payment/webhook.controller';
 import { initiatePayment } from './modules/payment/payment.gateway';
@@ -111,17 +113,18 @@ app.use('/api/driver', driverRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/vendor', vendorRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/ai/advanced', advancedAIRoutes);
 
 // Order & Payment routes (mounted synchronously before errorHandler)
 const orderRouter = express.Router();
-orderRouter.post('/', authenticate, createOrder);
+orderRouter.post('/', authenticate, fraudCheckMiddleware, createOrder);
 orderRouter.get('/', authenticate, listOrders);
 orderRouter.get('/:id', authenticate, getOrder);
 orderRouter.patch('/:id/status', authenticate, authorize('VENDOR', 'DRIVER', 'ADMIN'), updateOrderStatus);
 app.use('/api/orders', orderRouter);
 
 const paymentRouter = express.Router();
-paymentRouter.post('/initiate', authenticate, async (req, res, next) => {
+paymentRouter.post('/initiate', authenticate, fraudCheckMiddleware, async (req, res, next) => {
   try {
     const result = await initiatePayment(req.body, req.user!.sub, req.user!.role);
     res.json({ success: true, data: result });
@@ -196,6 +199,12 @@ async function bootstrap(): Promise<void> {
   }
   scheduleSessionCleanup();
   scheduleAIJobs();
+  
+  // Start AI System Monitoring
+  const { systemMonitorService } = await import('./modules/ai/system-monitor.service');
+  systemMonitorService.startMonitoring();
+  logger.info('🤖 AI System Monitor initialized');
+  
   app.listen(env.PORT, () => {
     logger.info(`🚀 Berry Delivery API running on http://localhost:${env.PORT}`);
   });

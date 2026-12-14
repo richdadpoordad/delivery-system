@@ -227,6 +227,8 @@ model User {
   aiUsage             AiUsage[]
   aiUserBudgets       AiUserBudget[]
   aiRecommendations   AiRecommendation[]
+  aiFraudDetections   AiFraudDetection[]   @relation("FraudDetections")
+  aiAdminCommands     AiAdminCommand[]     @relation("AdminCommands")
 
   @@index([role])
   @@index([status])
@@ -657,6 +659,7 @@ model Order {
   promoUsage     PromoUsage?
   supportTickets SupportTicket[]
   statusHistory  OrderStatusHistory[]
+  fraudDetections AiFraudDetection[]  @relation("OrderFraudDetections")
 
   @@index([customerId, status])
   @@index([vendorId, status])
@@ -983,6 +986,193 @@ model TicketMessage {
 
   @@index([ticketId, createdAt])
   @@map("ticket_messages")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ADVANCED AI FEATURES (System Monitor, Error Recovery, Fraud Detection)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// AI System Monitor - Tracks system health metrics
+model AiSystemMonitor {
+  id         String   @id @default(uuid())
+  metricName String   @map("metric_name")
+  metricType String   @map("metric_type") // API_LATENCY, ERROR_RATE, DB_QUERY_TIME, MEMORY_USAGE, CPU_USAGE
+  value      Float
+  threshold  Float?
+  severity   String   @default("INFO") // INFO, WARNING, CRITICAL
+  status     String   @default("NORMAL") // NORMAL, DEGRADED, DOWN
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([metricName])
+  @@index([severity])
+  @@index([createdAt])
+  @@map("ai_system_monitors")
+}
+
+/// AI System Alerts - Automated alerts for system issues
+model AiSystemAlert {
+  id                        String    @id @default(uuid())
+  alertType                 String    @map("alert_type") // PERFORMANCE_DEGRADATION, HIGH_ERROR_RATE, SYSTEM_DOWN, SECURITY_THREAT
+  severity                  String // WARNING, CRITICAL, EMERGENCY
+  title                     String
+  description               String
+  source                    String // Which service/component triggered alert
+  metricData                Json?    @map("metric_data")
+  status                    String    @default("ACTIVE") // ACTIVE, ACKNOWLEDGED, RESOLVED, AUTO_RESOLVED
+  autoResolutionAttempted   Boolean   @default(false) @map("auto_resolution_attempted")
+  resolutionAction          String?   @map("resolution_action")
+  resolutionResult          String?   @map("resolution_result")
+  acknowledgedAt            DateTime? @map("acknowledged_at")
+  acknowledgedBy            String?   @map("acknowledged_by")
+  resolvedAt                DateTime? @map("resolved_at")
+  createdAt                 DateTime  @default(now()) @map("created_at")
+  updatedAt                 DateTime  @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([severity])
+  @@index([createdAt])
+  @@map("ai_system_alerts")
+}
+
+/// AI Error Recovery Logs - Tracks automatic error recovery attempts
+model AiErrorRecovery {
+  id                 String    @id @default(uuid())
+  errorType          String    @map("error_type")
+  errorMessage       String    @map("error_message")
+  errorStack         String?   @map("error_stack")
+  context            Json? // Request details, user info, etc.
+  recoveryStrategy   String    @map("recovery_strategy") // RETRY, FALLBACK, CACHE, CIRCUIT_BREAKER
+  recoveryAttempted  Boolean   @default(false) @map("recovery_attempted")
+  recoverySuccessful Boolean?  @map("recovery_successful")
+  recoveryDetails    String?   @map("recovery_details")
+  attempts           Int       @default(1)
+  userNotified       Boolean   @default(false) @map("user_notified")
+  adminNotified      Boolean   @default(false) @map("admin_notified")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  resolvedAt         DateTime? @map("resolved_at")
+
+  @@index([errorType])
+  @@index([recoverySuccessful])
+  @@index([createdAt])
+  @@map("ai_error_recoveries")
+}
+
+/// AI Fraud Detection - Automated fraud detection and prevention
+model AiFraudDetection {
+  id               String    @id @default(uuid())
+  userId           String?   @map("user_id")
+  orderId          String?   @map("order_id")
+  detectionType    String    @map("detection_type") // PAYMENT_FRAUD, FAKE_ORDER, ACCOUNT_TAKEOVER, PROMO_ABUSE, MULTIPLE_ACCOUNTS
+  riskScore        Float     @map("risk_score") // 0-100
+  riskLevel        String    @map("risk_level") // LOW, MEDIUM, HIGH, CRITICAL
+  indicators       Json // Array of fraud indicators found
+  aiAnalysis       String?   @map("ai_analysis")
+  actionTaken      String?   @map("action_taken") // ALLOW, BLOCK, MANUAL_REVIEW, FLAG
+  isConfirmedFraud Boolean?  @map("is_confirmed_fraud")
+  adminReviewed    Boolean   @default(false) @map("admin_reviewed")
+  reviewedBy       String?   @map("reviewed_by")
+  reviewedAt       DateTime? @map("reviewed_at")
+  reviewNotes      String?   @map("review_notes")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  user  User?  @relation("FraudDetections", fields: [userId], references: [id], onDelete: SetNull)
+  order Order? @relation("OrderFraudDetections", fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([orderId])
+  @@index([riskLevel])
+  @@index([createdAt])
+  @@map("ai_fraud_detections")
+}
+
+/// AI Predictive Alerts - Predict and prevent issues before they occur
+model AiPredictiveAlert {
+  id                    String    @id @default(uuid())
+  predictionType        String    @map("prediction_type") // SERVICE_FAILURE, HIGH_LOAD, STORAGE_FULL, API_LIMIT
+  predictedIssue        String    @map("predicted_issue")
+  confidenceScore       Float     @map("confidence_score") // 0-100
+  timeToOccurrence      Int?      @map("time_to_occurrence") // minutes until predicted issue
+  recommendedActions    Json?     @map("recommended_actions")
+  preventionAttempted   Boolean   @default(false) @map("prevention_attempted")
+  preventionSuccessful  Boolean?  @map("prevention_successful")
+  actualOccurred        Boolean?  @map("actual_occurred")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  occurredAt            DateTime? @map("occurred_at")
+
+  @@index([predictionType])
+  @@index([createdAt])
+  @@map("ai_predictive_alerts")
+}
+
+/// AI Query Optimization - Track and optimize slow database queries
+model AiQueryOptimization {
+  id                     String   @id @default(uuid())
+  queryHash              String   @map("query_hash")
+  originalQuery          String   @map("original_query")
+  optimizedQuery         String?  @map("optimized_query")
+  executionTimeBefore    Int?     @map("execution_time_before") // milliseconds
+  executionTimeAfter     Int?     @map("execution_time_after")
+  improvementPercentage  Float?   @map("improvement_percentage")
+  optimizationStrategy   String?  @map("optimization_strategy")
+  applied                Boolean  @default(false)
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  @@index([queryHash])
+  @@index([applied])
+  @@map("ai_query_optimizations")
+}
+
+/// AI Auto-Scaling Events - Track automatic scaling decisions
+model AiScalingEvent {
+  id             String   @id @default(uuid())
+  eventType      String   @map("event_type") // SCALE_UP, SCALE_DOWN
+  trigger        String // HIGH_CPU, HIGH_MEMORY, HIGH_REQUESTS, LOW_LOAD
+  metricValue    Float    @map("metric_value")
+  thresholdValue Float    @map("threshold_value")
+  actionTaken    String   @map("action_taken")
+  success        Boolean  @default(true)
+  errorMessage   String?  @map("error_message")
+  metadata       Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([eventType])
+  @@index([createdAt])
+  @@map("ai_scaling_events")
+}
+
+/// AI Analytics Cache - Cache for dashboard metrics
+model AiAnalyticsCache {
+  id        String   @id @default(uuid())
+  metricKey String   @unique @map("metric_key")
+  metricData Json    @map("metric_data")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([expiresAt])
+  @@map("ai_analytics_cache")
+}
+
+/// AI Admin Commands - Natural language command history
+model AiAdminCommand {
+  id              String   @id @default(uuid())
+  adminId         String   @map("admin_id")
+  commandText     String   @map("command_text")
+  intent          String // QUERY_DATA, UPDATE_STATUS, GENERATE_REPORT, etc.
+  parsedParams    Json?    @map("parsed_params")
+  executedAction  String?  @map("executed_action")
+  result          Json?
+  success         Boolean  @default(true)
+  errorMessage    String?  @map("error_message")
+  executionTimeMs Int?     @map("execution_time_ms")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  admin User @relation("AdminCommands", fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([createdAt])
+  @@map("ai_admin_commands")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
