@@ -172,7 +172,6 @@ berry-delivery/
 │   └── package.json
 ├── .env                          # Environment variables (not in git)
 ├── .env.example                  # Template with all required vars
-├── docker-compose.yml            # PostgreSQL + Redis containers
 ├── README.md                     # Main documentation
 ├── FOOD_IMAGE_SEARCH_GUIDE.md    # Image search documentation
 ├── AUTHENTICATION_SYSTEM.md      # Auth system documentation

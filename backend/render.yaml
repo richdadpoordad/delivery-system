@@ -4,12 +4,14 @@ services:
     env: node
     region: ohio
     plan: starter
-    buildCommand: npm install && npx prisma generate && npm run build
+    buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "20"
       - key: PORT
         value: 4000
       - key: DATABASE_URL

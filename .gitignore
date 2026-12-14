@@ -62,9 +62,6 @@ temp/
 tmp/
 *.tmp
 
-# Docker
-*.dockerfile.local
-
 # Misc
 .vercel
 .render

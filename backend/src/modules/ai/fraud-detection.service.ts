@@ -5,12 +5,9 @@
  * ════════════════════════════════════════════════════════════════════════════
  */
 
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../config/database';
 import { logger } from '../../utils/logger';
 import { getAIProvider } from './providers';
-import { aiConfig } from '../../config/ai';
-
-const prisma = new PrismaClient();
 
 interface FraudCheck {
   userId?: string;
@@ -20,6 +17,7 @@ interface FraudCheck {
   ipAddress?: string;
   deviceId?: string;
   userAgent?: string;
+  items?: Array<{ productId: string; quantity?: number; qty?: number }>;
   metadata?: any;
 }
 
@@ -31,6 +29,7 @@ interface FraudResult {
   aiAnalysis: string;
   actionTaken: 'ALLOW' | 'BLOCK' | 'MANUAL_REVIEW' | 'FLAG';
   detectionType: string;
+  detectionId?: string;
 }
 
 export class FraudDetectionService {
@@ -94,7 +93,7 @@ export class FraudDetectionService {
       const detectionType = this.getDetectionType(indicators);
 
       // Log to database
-      await this.logFraudDetection({
+      const detectionId = await this.logFraudDetection({
         userId: check.userId,
         orderId: check.orderId,
         detectionType,
@@ -113,6 +112,7 @@ export class FraudDetectionService {
         aiAnalysis,
         actionTaken,
         detectionType,
+        detectionId,
       };
 
       if (result.isFraud) {
@@ -135,6 +135,40 @@ export class FraudDetectionService {
         detectionType: 'SYSTEM_ERROR',
       };
     }
+  }
+
+  /**
+   * Resolve the transaction amount from the request, existing order, or cart items.
+   */
+  private async resolveAmount(check: FraudCheck): Promise<number | undefined> {
+    if (typeof check.amount === 'number' && check.amount > 0) {
+      return check.amount;
+    }
+
+    if (check.orderId) {
+      const order = await prisma.order.findUnique({
+        where: { id: check.orderId },
+        select: { total: true },
+      });
+      if (order?.total) return order.total;
+    }
+
+    if (check.items?.length) {
+      const productIds = check.items.map((item) => item.productId);
+      const products = await prisma.product.findMany({
+        where: { id: { in: productIds } },
+        select: { id: true, price: true },
+      });
+      const priceMap = new Map(products.map((product) => [product.id, product.price]));
+      const subtotal = check.items.reduce((sum, item) => {
+        const quantity = item.quantity ?? item.qty ?? 1;
+        return sum + (priceMap.get(item.productId) || 0) * quantity;
+      }, 0);
+      // Match order.service delivery fee approximation for pre-order fraud checks.
+      return subtotal + 30;
+    }
+
+    return undefined;
   }
 
   /**
@@ -169,7 +203,8 @@ export class FraudDetectionService {
       }
 
       // Check for unusual payment amounts
-      if (check.amount && check.amount > 10000) {
+      const amount = await this.resolveAmount(check);
+      if (amount && amount > 10000) {
         const userOrders = await prisma.order.findMany({
           where: {
             customerId: check.userId,
@@ -181,13 +216,13 @@ export class FraudDetectionService {
         if (userOrders.length > 0) {
           const avgOrderValue = userOrders.reduce((sum, o) => sum + o.total, 0) / userOrders.length;
           
-          if (check.amount > avgOrderValue * 5) {
-            indicators.push(`Order amount (${check.amount} ETB) significantly exceeds user average (${avgOrderValue.toFixed(2)} ETB)`);
+          if (amount > avgOrderValue * 5) {
+            indicators.push(`Order amount (${amount} ETB) significantly exceeds user average (${avgOrderValue.toFixed(2)} ETB)`);
             score += 20;
           }
         } else {
           // First order with high amount
-          indicators.push(`First order with high amount (${check.amount} ETB)`);
+          indicators.push(`First order with high amount (${amount} ETB)`);
           score += 15;
         }
       }
@@ -279,21 +314,24 @@ export class FraudDetectionService {
           score += 20;
         }
 
-        // Check if same promo used multiple times with different accounts
-        const samePromoUsages = await prisma.promoUsage.count({
-          where: {
-            promoId: order.promoUsage.promoId,
-            user: {
-              devices: {
-                some: check.deviceId ? { deviceIdentifier: check.deviceId } : undefined,
+        // Check if the same promo was used by another account on the same device.
+        if (check.deviceId) {
+          const samePromoUsages = await prisma.promoUsage.count({
+            where: {
+              promoId: order.promoUsage.promoId,
+              userId: check.userId ? { not: check.userId } : undefined,
+              user: {
+                devices: {
+                  some: { deviceIdentifier: check.deviceId },
+                },
               },
             },
-          },
-        });
+          });
 
-        if (samePromoUsages > 1) {
-          indicators.push(`Same promo code used across multiple accounts`);
-          score += 25;
+          if (samePromoUsages > 0) {
+            indicators.push(`Same promo code used across multiple accounts`);
+            score += 25;
+          }
         }
       }
 
@@ -489,9 +527,9 @@ export class FraudDetectionService {
     indicators: string[];
     aiAnalysis: string;
     actionTaken: string;
-  }) {
+  }): Promise<string | undefined> {
     try {
-      await prisma.aiFraudDetection.create({
+      const detection = await prisma.aiFraudDetection.create({
         data: {
           userId: data.userId || null,
           orderId: data.orderId || null,
@@ -503,9 +541,75 @@ export class FraudDetectionService {
           actionTaken: data.actionTaken,
         },
       });
+      return detection.id;
     } catch (error) {
       logger.error({ err: error }, 'Failed to log fraud detection');
+      return undefined;
     }
+  }
+
+  /**
+   * Attach the latest unmatched fraud detection to a newly created order.
+   */
+  async attachOrderToLatestDetection(userId: string, orderId: string): Promise<void> {
+    try {
+      const since = new Date(Date.now() - 2 * 60 * 1000);
+      await prisma.aiFraudDetection.updateMany({
+        where: {
+          userId,
+          orderId: null,
+          createdAt: { gte: since },
+        },
+        data: { orderId },
+      });
+    } catch (error) {
+      logger.error({ err: error }, 'Failed to attach fraud detection to order');
+    }
+  }
+
+  /**
+   * List fraud detections for admin review.
+   */
+  async getDetections(options: { riskLevel?: string; actionTaken?: string; adminReviewed?: boolean; limit?: number; page?: number } = {}) {
+    const page = Math.max(1, options.page || 1);
+    const limit = Math.min(options.limit || 50, 200);
+    const where: any = {};
+
+    if (options.riskLevel) where.riskLevel = options.riskLevel;
+    if (options.actionTaken) where.actionTaken = options.actionTaken;
+    if (typeof options.adminReviewed === 'boolean') where.adminReviewed = options.adminReviewed;
+
+    const [items, total] = await Promise.all([
+      prisma.aiFraudDetection.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          user: { select: { id: true, fullName: true, phone: true, email: true } },
+          order: { select: { id: true, status: true, total: true, placedAt: true } },
+        },
+      }),
+      prisma.aiFraudDetection.count({ where }),
+    ]);
+
+    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
+  /**
+   * Mark a fraud detection as reviewed by an admin.
+   */
+  async reviewDetection(detectionId: string, adminId: string, payload: { isConfirmedFraud?: boolean; reviewNotes?: string }) {
+    return prisma.aiFraudDetection.update({
+      where: { id: detectionId },
+      data: {
+        adminReviewed: true,
+        reviewedBy: adminId,
+        reviewedAt: new Date(),
+        isConfirmedFraud: payload.isConfirmedFraud ?? null,
+        reviewNotes: payload.reviewNotes || null,
+      },
+    });
   }
 
   /**

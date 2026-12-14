@@ -12,6 +12,7 @@ import { errorHandler } from './middlewares/errorHandler';
 import { apiLimiter } from './middlewares/rateLimiter';
 import { authenticate, authorize } from './middlewares/authenticate';
 import { sessionMiddleware } from './middlewares/session';
+import { apiMetricsMiddleware } from './middlewares/apiMetrics';
 import { logger, createRequestLogger } from './utils/logger';
 import { setupQueues } from './queues';
 import { scheduleSessionCleanup } from './jobs/session-cleanup';
@@ -40,6 +41,7 @@ const app = express();
 // ── Security & logging ───────────────────────────────────────────────────────
 app.use(helmet());
 app.use(createRequestLogger());
+app.use(apiMetricsMiddleware);
 
 // ── CORS Configuration (Security Fix: Only allow configured origins) ─────
 const allowedOrigins = [
@@ -112,8 +114,8 @@ app.use('/api/sessions', sessionRoutes);
 app.use('/api/driver', driverRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/vendor', vendorRoutes);
-app.use('/api/ai', aiRoutes);
 app.use('/api/ai/advanced', advancedAIRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Order & Payment routes (mounted synchronously before errorHandler)
 const orderRouter = express.Router();

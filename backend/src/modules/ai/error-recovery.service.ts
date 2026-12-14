@@ -5,12 +5,10 @@
  * ════════════════════════════════════════════════════════════════════════════
  */
 
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../config/database';
 import { logger } from '../../utils/logger';
 
-const prisma = new PrismaClient();
-
-type RecoveryStrategy = 'RETRY' | 'FALLBACK' | 'CACHE' | 'CIRCUIT_BREAKER';
+type RecoveryStrategy = 'RETRY' | 'FALLBACK' | 'CACHE' | 'CIRCUIT_BREAKER' | 'NONE' | 'OBSERVE';
 
 interface ErrorContext {
   userId?: string;
@@ -18,6 +16,7 @@ interface ErrorContext {
   endpoint?: string;
   method?: string;
   params?: any;
+  safeToFallback?: boolean;
   [key: string]: any;
 }
 
@@ -67,30 +66,42 @@ export class ErrorRecoveryService {
       // Attempt recovery
       let result: RecoveryResult;
 
-      switch (strategy) {
-        case 'RETRY':
-          result = await this.retryWithBackoff(operation, context);
-          break;
+      if (strategy === 'NONE') {
+        result = {
+          success: false,
+          error: error.message,
+          strategy,
+          attempts: 0,
+        };
+      } else if (this.isCircuitBreakerOpen('global')) {
+        result = await this.useFallback(context);
+        result.strategy = 'CIRCUIT_BREAKER';
+      } else {
+        switch (strategy) {
+          case 'RETRY':
+            result = await this.retryWithBackoff(operation, context);
+            break;
 
-        case 'FALLBACK':
-          result = await this.useFallback(context);
-          break;
+          case 'FALLBACK':
+            result = await this.useFallback(context);
+            break;
 
-        case 'CACHE':
-          result = await this.useCache(context);
-          break;
+          case 'CACHE':
+            result = await this.useCache(context);
+            break;
 
-        case 'CIRCUIT_BREAKER':
-          result = await this.handleCircuitBreaker(context, operation);
-          break;
+          case 'CIRCUIT_BREAKER':
+            result = await this.handleCircuitBreaker(context, operation);
+            break;
 
-        default:
-          result = {
-            success: false,
-            error: 'No recovery strategy available',
-            strategy: 'RETRY',
-            attempts: 0,
-          };
+          default:
+            result = {
+              success: false,
+              error: 'No recovery strategy available',
+              strategy: 'RETRY',
+              attempts: 0,
+            };
+        }
       }
 
       // Log recovery attempt
@@ -122,14 +133,32 @@ export class ErrorRecoveryService {
    */
   private determineRecoveryStrategy(error: Error, context: ErrorContext): RecoveryStrategy {
     const errorMessage = error.message.toLowerCase();
+    const statusCode = (error as any).statusCode;
 
-    // Network/timeout errors -> Retry
+    // Client errors are deterministic - retrying or falling back will not help.
+    if (typeof statusCode === 'number' && statusCode >= 400 && statusCode < 500) {
+      return 'NONE';
+    }
+
+    // Network/timeout/database connectivity errors -> Retry
     if (
       errorMessage.includes('timeout') ||
+      errorMessage.includes('timed out') ||
       errorMessage.includes('econnrefused') ||
+      errorMessage.includes('econnreset') ||
+      errorMessage.includes('etimedout') ||
+      errorMessage.includes('socket hang up') ||
+      errorMessage.includes("can't reach database") ||
+      errorMessage.includes('p1001') ||
+      errorMessage.includes('p1002') ||
       errorMessage.includes('network')
     ) {
       return 'RETRY';
+    }
+
+    // Deterministic data errors should not be retried.
+    if (errorMessage.includes('p2002') || errorMessage.includes('unique constraint')) {
+      return 'NONE';
     }
 
     // Rate limit errors -> Circuit breaker
@@ -138,7 +167,12 @@ export class ErrorRecoveryService {
     }
 
     // Database errors -> Fallback or retry
-    if (errorMessage.includes('database') || errorMessage.includes('prisma')) {
+    if (
+      errorMessage.includes('database') ||
+      errorMessage.includes('prisma') ||
+      errorMessage.includes('p1000') ||
+      errorMessage.includes('p2024')
+    ) {
       // Check circuit breaker state
       const breakerKey = 'database';
       if (this.isCircuitBreakerOpen(breakerKey)) {
@@ -148,7 +182,7 @@ export class ErrorRecoveryService {
     }
 
     // External API errors -> Cache fallback
-    if (errorMessage.includes('api') || errorMessage.includes('external')) {
+    if (errorMessage.includes('api') || errorMessage.includes('external') || errorMessage.includes('gateway')) {
       return 'CACHE';
     }
 
@@ -208,6 +242,16 @@ export class ErrorRecoveryService {
   private async useFallback(context: ErrorContext): Promise<RecoveryResult> {
     try {
       logger.info('Using fallback strategy');
+
+      const safeMethod = !context.method || ['GET', 'HEAD', 'OPTIONS'].includes(context.method.toUpperCase());
+      if (context.safeToFallback === false || !safeMethod) {
+        return {
+          success: false,
+          error: 'Fallback is only available for safe read operations',
+          strategy: 'FALLBACK',
+          attempts: 1,
+        };
+      }
 
       // Different fallback based on context
       let fallbackData: any = null;
@@ -373,6 +417,47 @@ export class ErrorRecoveryService {
   }
 
   /**
+   * Open a circuit breaker manually (used by the system monitor for auto-healing).
+   */
+  tripCircuit(key: string, reason = 'Manual circuit breaker trip') {
+    this.circuitBreakers.set(key, {
+      failures: this.CIRCUIT_BREAKER_THRESHOLD,
+      lastFailure: new Date(),
+      isOpen: true,
+    });
+    logger.warn(`🔴 Circuit breaker OPENED for ${key}: ${reason}`);
+  }
+
+  /**
+   * Record an application error for observability without attempting recovery.
+   */
+  async recordError(error: unknown, context: ErrorContext): Promise<void> {
+    try {
+      const err = error instanceof Error ? error : new Error(String(error));
+      const statusCode = (error as any)?.statusCode;
+
+      await prisma.aiErrorRecovery.create({
+        data: {
+          errorType: err.name || 'UnknownError',
+          errorMessage: err.message,
+          errorStack: err.stack,
+          context,
+          recoveryStrategy: 'OBSERVE',
+          recoveryAttempted: false,
+          recoverySuccessful: null,
+          recoveryDetails: statusCode ? `HTTP ${statusCode}` : 'Captured by global error handler',
+          attempts: 0,
+          userNotified: false,
+          adminNotified: typeof statusCode === 'number' && statusCode >= 500,
+          resolvedAt: null,
+        },
+      });
+    } catch (logError) {
+      logger.error({ err: logError }, 'Failed to record observed error');
+    }
+  }
+
+  /**
    * Log recovery attempt to database
    */
   private async logRecoveryAttempt(
@@ -389,8 +474,8 @@ export class ErrorRecoveryService {
           errorStack: error.stack,
           context: context,
           recoveryStrategy: strategy,
-          recoveryAttempted: true,
-          recoverySuccessful: result.success,
+          recoveryAttempted: strategy !== 'NONE' && strategy !== 'OBSERVE',
+          recoverySuccessful: strategy === 'NONE' || strategy === 'OBSERVE' ? null : result.success,
           recoveryDetails: result.error || 'Recovery successful',
           attempts: result.attempts,
           userNotified: false,
@@ -418,6 +503,21 @@ export class ErrorRecoveryService {
   }
 
   /**
+   * List recent recovery attempts for admin review.
+   */
+  async getRecoveries(options: { hours?: number; limit?: number } = {}) {
+    const hours = options.hours || 24;
+    const limit = Math.min(options.limit || 50, 200);
+    const since = new Date(Date.now() - hours * 60 * 60 * 1000);
+
+    return prisma.aiErrorRecovery.findMany({
+      where: { createdAt: { gte: since } },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+  }
+
+  /**
    * Get recovery statistics
    */
   async getRecoveryStats(hours: number = 24) {
@@ -430,8 +530,8 @@ export class ErrorRecoveryService {
       });
 
       const totalRecoveries = recoveries.length;
-      const successfulRecoveries = recoveries.filter(r => r.recoverySuccessful).length;
-      const failedRecoveries = recoveries.filter(r => !r.recoverySuccessful).length;
+      const successfulRecoveries = recoveries.filter(r => r.recoverySuccessful === true).length;
+      const failedRecoveries = recoveries.filter(r => r.recoverySuccessful === false).length;
       const successRate = totalRecoveries > 0 ? (successfulRecoveries / totalRecoveries) * 100 : 0;
 
       const strategyCounts = recoveries.reduce((acc, r) => {

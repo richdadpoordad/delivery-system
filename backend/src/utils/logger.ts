@@ -19,6 +19,7 @@ export function createRequestLogger() {
   return (req: any, res: any, next: any) => {
     const requestId = req.headers['x-request-id'] || `req-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     req.requestId = requestId;
+    req.startTime = Date.now();
     
     res.on('finish', () => {
       logger.info({

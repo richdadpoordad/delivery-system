@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { errorRecoveryService } from '../modules/ai/error-recovery.service';
 
 export class AppError extends Error {
   constructor(
@@ -19,6 +20,16 @@ export function errorHandler(
 ): void {
   const ip = req.ip || 'unknown';
   const isProduction = process.env.NODE_ENV === 'production';
+  const statusCode = err instanceof AppError ? err.statusCode : 500;
+
+  if (!(err instanceof AppError) || statusCode >= 500) {
+    void errorRecoveryService.recordError(err, {
+      endpoint: req.originalUrl,
+      method: req.method,
+      userId: (req as any).user?.sub,
+      ip,
+    });
+  }
 
   if (err instanceof AppError) {
     // Log expected errors

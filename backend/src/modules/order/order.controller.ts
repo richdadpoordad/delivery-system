@@ -1,13 +1,29 @@
 import { Request, Response, NextFunction } from 'express';
 import * as OrderService from './order.service';
 import { OrderStatus } from '../../types/enums';
+import { withErrorRecovery } from '../ai/error-recovery.service';
+import { fraudDetectionService } from '../ai/fraud-detection.service';
 
 export async function createOrder(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const order = await OrderService.createOrder({
-      ...req.body,
-      customerId: req.user!.sub,
-    });
+    const order = await withErrorRecovery(
+      () =>
+        OrderService.createOrder({
+          ...req.body,
+          customerId: req.user!.sub,
+        }),
+      {
+        userId: req.user!.sub,
+        endpoint: `${req.baseUrl}${req.path}`,
+        method: req.method,
+        safeToFallback: false,
+      }
+    );
+
+    if (order?.id) {
+      await fraudDetectionService.attachOrderToLatestDetection(req.user!.sub, order.id);
+    }
+
     res.status(201).json({ success: true, data: order });
   } catch (err) {
     next(err);

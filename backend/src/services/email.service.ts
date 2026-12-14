@@ -26,7 +26,7 @@ function createSmtpTransporter(host: string, port: number, user: string, pass: s
     secure: port === 465,
     requireTLS: port === 587,
     auth: { user, pass },
-    family: 4, // Force IPv4 on Windows/Docker to avoid IPv6 SMTP connection timeouts
+    family: 4, // Force IPv4 on Windows to avoid IPv6 SMTP connection timeouts
     connectionTimeout: 15000,
     greetingTimeout: 15000,
     socketTimeout: 20000,

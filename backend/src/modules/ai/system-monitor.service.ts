@@ -5,18 +5,26 @@
  * ════════════════════════════════════════════════════════════════════════════
  */
 
-import { PrismaClient } from '@prisma/client';
+import os from 'os';
+import { prisma } from '../../config/database';
 import { logger } from '../../utils/logger';
 import { getAIProvider } from './providers';
-import { aiConfig } from '../../config/ai';
+import { errorRecoveryService } from './error-recovery.service';
 
-const prisma = new PrismaClient();
+interface ApiRequestMetric {
+  timestamp: number;
+  durationMs: number;
+  statusCode: number;
+  method: string;
+  path: string;
+}
 
 interface SystemMetric {
   name: string;
   type: 'API_LATENCY' | 'ERROR_RATE' | 'DB_QUERY_TIME' | 'MEMORY_USAGE' | 'CPU_USAGE';
   value: number;
   threshold?: number;
+  metadata?: any;
 }
 
 interface Alert {
@@ -32,6 +40,12 @@ export class SystemMonitorService {
   private static instance: SystemMonitorService;
   private monitoringInterval: NodeJS.Timeout | null = null;
   private readonly CHECK_INTERVAL = 60000; // 1 minute
+  private readonly TREND_ANALYSIS_INTERVAL = 15 * 60 * 1000; // 15 minutes
+  private readonly MAX_API_METRICS = 2000;
+  private apiMetrics: ApiRequestMetric[] = [];
+  private lastTrendAnalysisAt = 0;
+  private lastCpuUsage: NodeJS.CpuUsage | null = null;
+  private lastCpuCheckAt = 0;
 
   // Thresholds
   private readonly THRESHOLDS = {
@@ -83,6 +97,28 @@ export class SystemMonitorService {
   }
 
   /**
+   * Record an HTTP request metric for API latency/error-rate monitoring.
+   */
+  recordApiRequest(metric: Omit<ApiRequestMetric, 'timestamp'>) {
+    this.apiMetrics.push({ ...metric, timestamp: Date.now() });
+    if (this.apiMetrics.length > this.MAX_API_METRICS) {
+      this.apiMetrics.splice(0, this.apiMetrics.length - this.MAX_API_METRICS);
+    }
+  }
+
+  private getRecentApiMetrics(windowMs: number): ApiRequestMetric[] {
+    const cutoff = Date.now() - windowMs;
+    return this.apiMetrics.filter((metric) => metric.timestamp >= cutoff);
+  }
+
+  private percentile(values: number[], p: number): number {
+    if (values.length === 0) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const index = Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1);
+    return sorted[index];
+  }
+
+  /**
    * Perform comprehensive health check
    */
   private async performHealthCheck() {
@@ -112,11 +148,43 @@ export class SystemMonitorService {
    */
   private async checkAPILatency() {
     try {
+      const recentRequests = this.getRecentApiMetrics(5 * 60 * 1000);
+
+      if (recentRequests.length > 0) {
+        const durations = recentRequests.map((metric) => metric.durationMs);
+        const avgLatency = durations.reduce((sum, value) => sum + value, 0) / durations.length;
+        const p95Latency = this.percentile(durations, 95);
+        const latency = Math.round(p95Latency);
+
+        await this.recordMetric({
+          name: 'api_response_time_p95',
+          type: 'API_LATENCY',
+          value: latency,
+          threshold: this.THRESHOLDS.API_LATENCY,
+          metadata: {
+            sampleSize: recentRequests.length,
+            averageMs: Math.round(avgLatency),
+          },
+        });
+
+        if (latency > this.THRESHOLDS.API_LATENCY) {
+          await this.createAlert({
+            type: 'PERFORMANCE_DEGRADATION',
+            severity: 'WARNING',
+            title: 'High API Latency Detected',
+            description: `API p95 response time (${latency}ms) exceeds threshold (${this.THRESHOLDS.API_LATENCY}ms)`,
+            source: 'API Monitor',
+            metricData: { latency, averageMs: Math.round(avgLatency), sampleSize: recentRequests.length, threshold: this.THRESHOLDS.API_LATENCY },
+          });
+
+          await this.attemptLatencyOptimization();
+        }
+        return;
+      }
+
+      // Fallback for low-traffic environments: measure a lightweight DB ping.
       const startTime = Date.now();
-      
-      // Test database connection
       await prisma.$queryRaw`SELECT 1`;
-      
       const latency = Date.now() - startTime;
 
       await this.recordMetric({
@@ -125,20 +193,6 @@ export class SystemMonitorService {
         value: latency,
         threshold: this.THRESHOLDS.API_LATENCY,
       });
-
-      if (latency > this.THRESHOLDS.API_LATENCY) {
-        await this.createAlert({
-          type: 'PERFORMANCE_DEGRADATION',
-          severity: 'WARNING',
-          title: 'High API Latency Detected',
-          description: `API response time (${latency}ms) exceeds threshold (${this.THRESHOLDS.API_LATENCY}ms)`,
-          source: 'API Monitor',
-          metricData: { latency, threshold: this.THRESHOLDS.API_LATENCY },
-        });
-
-        // Attempt auto-resolution
-        await this.attemptLatencyOptimization();
-      }
     } catch (error) {
       logger.error({ err: error }, 'API latency check failed:');
     }
@@ -149,29 +203,39 @@ export class SystemMonitorService {
    */
   private async checkErrorRates() {
     try {
-      // Get error count from last 5 minutes
+      const recentRequests = this.getRecentApiMetrics(5 * 60 * 1000);
       const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-      
-      const errorCount = await prisma.aiErrorRecovery.count({
-        where: {
-          createdAt: { gte: fiveMinutesAgo },
-          recoverySuccessful: false,
-        },
-      });
 
-      const totalRequests = await prisma.aiUsage.count({
-        where: {
-          createdAt: { gte: fiveMinutesAgo },
-        },
-      });
+      const httpErrorCount = recentRequests.filter((metric) => metric.statusCode >= 500).length;
+      let totalRequests = recentRequests.length;
+      let errorRate = totalRequests > 0 ? (httpErrorCount / totalRequests) * 100 : 0;
+      let errorCount = httpErrorCount;
+      let source = 'HTTP 5xx responses';
 
-      const errorRate = totalRequests > 0 ? (errorCount / totalRequests) * 100 : 0;
+      // Fallback for low-traffic environments: use recovery failures vs AI usage volume.
+      if (totalRequests === 0) {
+        errorCount = await prisma.aiErrorRecovery.count({
+          where: {
+            createdAt: { gte: fiveMinutesAgo },
+            recoverySuccessful: false,
+          },
+        });
+
+        const aiUsageCount = await prisma.aiUsage.count({
+          where: { createdAt: { gte: fiveMinutesAgo } },
+        });
+
+        totalRequests = aiUsageCount;
+        errorRate = aiUsageCount > 0 ? (errorCount / aiUsageCount) * 100 : 0;
+        source = 'recovery failures / AI usage';
+      }
 
       await this.recordMetric({
         name: 'error_rate',
         type: 'ERROR_RATE',
         value: errorRate,
         threshold: this.THRESHOLDS.ERROR_RATE,
+        metadata: { source, sampleSize: totalRequests },
       });
 
       if (errorRate > this.THRESHOLDS.ERROR_RATE) {
@@ -181,7 +245,7 @@ export class SystemMonitorService {
           title: 'High Error Rate Detected',
           description: `Error rate (${errorRate.toFixed(2)}%) exceeds threshold (${this.THRESHOLDS.ERROR_RATE}%)`,
           source: 'Error Monitor',
-          metricData: { errorRate, errorCount, totalRequests },
+          metricData: { errorRate, errorCount, totalRequests, metricSource: source },
         });
       }
     } catch (error) {
@@ -235,6 +299,40 @@ export class SystemMonitorService {
    */
   private async checkSystemResources() {
     try {
+      const now = Date.now();
+      const cpuUsage = process.cpuUsage();
+      let cpuPercentage = 0;
+
+      if (this.lastCpuUsage && this.lastCpuCheckAt > 0) {
+        const elapsedMicros = (now - this.lastCpuCheckAt) * 1000;
+        const usedMicros =
+          (cpuUsage.user - this.lastCpuUsage.user) +
+          (cpuUsage.system - this.lastCpuUsage.system);
+        cpuPercentage = elapsedMicros > 0 ? Math.min(100, (usedMicros / elapsedMicros) * 100) : 0;
+      }
+
+      this.lastCpuUsage = cpuUsage;
+      this.lastCpuCheckAt = now;
+
+      await this.recordMetric({
+        name: 'cpu_usage',
+        type: 'CPU_USAGE',
+        value: cpuPercentage,
+        threshold: this.THRESHOLDS.CPU_USAGE,
+        metadata: { cpuCount: os.cpus().length },
+      });
+
+      if (cpuPercentage > this.THRESHOLDS.CPU_USAGE) {
+        await this.createAlert({
+          type: 'PERFORMANCE_DEGRADATION',
+          severity: 'WARNING',
+          title: 'High CPU Usage',
+          description: `CPU usage (${cpuPercentage.toFixed(2)}%) exceeds threshold (${this.THRESHOLDS.CPU_USAGE}%)`,
+          source: 'Resource Monitor',
+          metricData: { cpuPercentage, cpuCount: os.cpus().length },
+        });
+      }
+
       const memUsage = process.memoryUsage();
       const memoryPercentage = (memUsage.heapUsed / memUsage.heapTotal) * 100;
 
@@ -271,6 +369,12 @@ export class SystemMonitorService {
    */
   private async analyzeTrends() {
     try {
+      const now = Date.now();
+      if (now - this.lastTrendAnalysisAt < this.TREND_ANALYSIS_INTERVAL) {
+        return;
+      }
+      this.lastTrendAnalysisAt = now;
+
       // Get metrics from last hour
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
       
@@ -379,7 +483,7 @@ export class SystemMonitorService {
           threshold: metric.threshold,
           severity,
           status,
-          metadata: { timestamp: new Date().toISOString() },
+          metadata: { timestamp: new Date().toISOString(), ...(metric.metadata || {}) },
         },
       });
     } catch (error) {
@@ -448,9 +552,10 @@ export class SystemMonitorService {
           break;
 
         case 'HIGH_ERROR_RATE':
-          // Enable circuit breaker, increase retry limits
-          resolutionAction = 'Enable circuit breaker for failing services';
-          resolutionResult = 'Circuit breaker enabled, monitoring recovery';
+          // Trip the global circuit breaker so protected operations degrade safely.
+          resolutionAction = 'Trip global circuit breaker and shed non-critical load';
+          errorRecoveryService.tripCircuit('global', 'High error rate detected by system monitor');
+          resolutionResult = 'Global circuit breaker opened for 60 seconds';
           success = true;
           break;
 
@@ -483,6 +588,45 @@ export class SystemMonitorService {
     } catch (error) {
       logger.error({ err: error }, 'Auto-resolution failed:');
     }
+  }
+
+  /**
+   * List system alerts for admin review.
+   */
+  async getAlerts(options: { status?: string; severity?: string; limit?: number } = {}) {
+    const limit = Math.min(options.limit || 50, 200);
+    return prisma.aiSystemAlert.findMany({
+      where: {
+        ...(options.status ? { status: options.status } : {}),
+        ...(options.severity ? { severity: options.severity } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+  }
+
+  async acknowledgeAlert(alertId: string, adminId: string) {
+    return prisma.aiSystemAlert.update({
+      where: { id: alertId },
+      data: {
+        status: 'ACKNOWLEDGED',
+        acknowledgedAt: new Date(),
+        acknowledgedBy: adminId,
+      },
+    });
+  }
+
+  async resolveAlert(alertId: string, adminId: string, resolution?: string) {
+    return prisma.aiSystemAlert.update({
+      where: { id: alertId },
+      data: {
+        status: 'RESOLVED',
+        resolvedAt: new Date(),
+        acknowledgedAt: new Date(),
+        acknowledgedBy: adminId,
+        resolutionResult: resolution || 'Resolved by administrator',
+      },
+    });
   }
 
   /**
