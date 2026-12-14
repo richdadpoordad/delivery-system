@@ -1,360 +1,298 @@
-"use client";
-import DriverShell from '@/components/dashboard/DriverShell';
+'use client';
 
-import { useState } from "react";
-import {
-  ArrowLeft,
-  MapPin,
-  Clock,
-  DollarSign,
-  Star,
-  Filter,
-  Search,
-} from "lucide-react";
-import Link from "next/link";
+import { useState } from 'react';
+import { Package, MapPin, Clock, DollarSign, Star, Calendar, Filter, Search } from 'lucide-react';
 
-interface CompletedDelivery {
-  id: string;
-  orderNumber: string;
-  date: string;
-  time: string;
-  from: string;
-  to: string;
-  distance: string;
-  duration: string;
-  earning: number;
-  rating: number;
-  feedback: string;
-  status: "completed" | "cancelled";
-}
+export default function DriverHistoryPage() {
+  const [filter, setFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
-export default function HistoryPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState<
-    "all" | "completed" | "cancelled"
-  >("all");
-  const [sortBy, setSortBy] = useState<"recent" | "earning" | "distance">(
-    "recent",
-  );
-
-  const deliveries: CompletedDelivery[] = [
+  const deliveryHistory = [
     {
-      id: "1",
-      orderNumber: "ORD-2024-001234",
-      date: "Nov 4, 2024",
-      time: "2:30 PM",
-      from: "Pizza Palace, Downtown",
-      to: "456 Oak Ave, Residential Area",
-      distance: "2.3 km",
-      duration: "8 mins",
-      earning: 45.0,
+      id: 'ORD-1156',
+      date: '2024-11-04',
+      time: '2:45 PM',
+      customer: 'Sarah Johnson',
+      restaurant: 'Pizza Palace',
+      pickup: 'Bole, Addis Ababa',
+      delivery: '123 Main St, Apt 4B',
+      distance: '3.2 km',
+      duration: '18 min',
+      earnings: 40,
+      tip: 5,
       rating: 5,
-      feedback: "Very quick and friendly!",
-      status: "completed",
+      status: 'completed'
     },
     {
-      id: "2",
-      orderNumber: "ORD-2024-001233",
-      date: "Nov 4, 2024",
-      time: "1:15 PM",
-      from: "Burger House, Main St",
-      to: "789 Pine Rd, Downtown",
-      distance: "1.8 km",
-      duration: "6 mins",
-      earning: 35.5,
+      id: 'ORD-1155',
+      date: '2024-11-04',
+      time: '2:15 PM',
+      customer: 'Michael Chen',
+      restaurant: 'Burger Joint',
+      pickup: 'Kirkos, Addis Ababa',
+      delivery: '456 Oak Avenue',
+      distance: '1.8 km',
+      duration: '12 min',
+      earnings: 25,
+      tip: 3,
+      rating: 5,
+      status: 'completed'
+    },
+    {
+      id: 'ORD-1154',
+      date: '2024-11-04',
+      time: '1:50 PM',
+      customer: 'Emily Davis',
+      restaurant: 'Sushi House',
+      pickup: 'Bole, Addis Ababa',
+      delivery: '789 Pine Road',
+      distance: '4.5 km',
+      duration: '25 min',
+      earnings: 45,
+      tip: 8,
+      rating: 5,
+      status: 'completed'
+    },
+    {
+      id: 'ORD-1153',
+      date: '2024-11-04',
+      time: '1:20 PM',
+      customer: 'James Wilson',
+      restaurant: 'Pasta Paradise',
+      pickup: 'Lideta, Addis Ababa',
+      delivery: '321 Elm Street',
+      distance: '2.1 km',
+      duration: '15 min',
+      earnings: 30,
+      tip: 4,
       rating: 4,
-      feedback: "Good service",
-      status: "completed",
+      status: 'completed'
     },
     {
-      id: "3",
-      orderNumber: "ORD-2024-001232",
-      date: "Nov 3, 2024",
-      time: "6:45 PM",
-      from: "Sushi Restaurant",
-      to: "123 Maple Dr, West Side",
-      distance: "3.5 km",
-      duration: "12 mins",
-      earning: 65.0,
+      id: 'ORD-1152',
+      date: '2024-11-03',
+      time: '7:30 PM',
+      customer: 'Lisa Anderson',
+      restaurant: 'Thai Garden',
+      pickup: 'Bole, Addis Ababa',
+      delivery: '555 Maple Drive',
+      distance: '5.2 km',
+      duration: '28 min',
+      earnings: 50,
+      tip: 10,
       rating: 5,
-      feedback: "Perfect delivery!",
-      status: "completed",
+      status: 'completed'
     },
     {
-      id: "4",
-      orderNumber: "ORD-2024-001231",
-      date: "Nov 3, 2024",
-      time: "4:20 PM",
-      from: "Coffee Cafe",
-      to: "555 Cedar Ln, North",
-      distance: "4.2 km",
-      duration: "15 mins",
-      earning: 55.0,
-      rating: 3,
-      feedback: "Delivery took longer than expected",
-      status: "completed",
-    },
-    {
-      id: "5",
-      orderNumber: "ORD-2024-001230",
-      date: "Nov 2, 2024",
-      time: "11:30 AM",
-      from: "Bakery Shop",
-      to: "321 Birch St, South",
-      distance: "2.1 km",
-      duration: "7 mins",
-      earning: 40.0,
+      id: 'ORD-1151',
+      date: '2024-11-03',
+      time: '6:45 PM',
+      customer: 'David Brown',
+      restaurant: 'Mexican Fiesta',
+      pickup: 'Kirkos, Addis Ababa',
+      delivery: '888 Cedar Lane',
+      distance: '3.8 km',
+      duration: '20 min',
+      earnings: 42,
+      tip: 6,
       rating: 5,
-      feedback: "Excellent!",
-      status: "completed",
-    },
-    {
-      id: "6",
-      orderNumber: "ORD-2024-001229",
-      date: "Nov 1, 2024",
-      time: "8:00 PM",
-      from: "Thai Restaurant",
-      to: "999 Oak Ct, East",
-      distance: "5.0 km",
-      duration: "18 mins",
-      earning: 0,
-      rating: 0,
-      feedback: "Order cancelled by customer",
-      status: "cancelled",
-    },
+      status: 'completed'
+    }
   ];
 
-  const filteredDeliveries = deliveries
-    .filter((d) => {
-      if (filterStatus !== "all" && d.status !== filterStatus) return false;
-      if (
-        searchQuery &&
-        !d.orderNumber.includes(searchQuery) &&
-        !d.from.toLowerCase().includes(searchQuery.toLowerCase()) &&
-        !d.to.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-        return false;
-      return true;
-    })
-    .sort((a, b) => {
-      if (sortBy === "recent")
-        return new Date(b.date).getTime() - new Date(a.date).getTime();
-      if (sortBy === "earning") return b.earning - a.earning;
-      if (sortBy === "distance")
-        return parseFloat(b.distance) - parseFloat(a.distance);
-      return 0;
-    });
-
-  const stats = {
-    totalDeliveries: deliveries.filter((d) => d.status === "completed").length,
-    totalEarnings: deliveries
-      .filter((d) => d.status === "completed")
-      .reduce((sum, d) => sum + d.earning, 0),
-    averageRating: (
-      deliveries
-        .filter((d) => d.status === "completed" && d.rating > 0)
-        .reduce((sum, d) => sum + d.rating, 0) /
-      deliveries.filter((d) => d.status === "completed" && d.rating > 0).length
-    ).toFixed(1),
-    totalDistance: deliveries
-      .filter((d) => d.status === "completed")
-      .reduce((sum, d) => sum + parseFloat(d.distance), 0)
-      .toFixed(1),
-  };
+  const filteredHistory = deliveryHistory.filter(delivery => {
+    const matchesSearch = delivery.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         delivery.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         delivery.restaurant.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    if (filter === 'all') return matchesSearch;
+    return matchesSearch && delivery.status === filter;
+  });
 
   return (
-    <DriverShell breadcrumb="History">
-      {/* Header */}
-      <Link
-        href="/dashboard/driver"
-        className="inline-flex items-center gap-2 text-[#7a1c44] hover:text-[#611435] mb-6"
-      >
-        <ArrowLeft size={20} />
-        Back
-      </Link>
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+      <div className="max-w-7xl mx-auto p-6">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Delivery History</h1>
+          <p className="text-gray-600">View all your past deliveries</p>
+        </div>
 
-      <h1 className="text-2xl font-bold text-slate-900 mb-6">Delivery History</h1>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-4">
-          <p className="text-xs text-gray-400 mb-2">Total Deliveries</p>
-          <p className="text-xl font-bold text-slate-900">
-            {stats.totalDeliveries}
-          </p>
-        </div>
-        <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-4">
-          <p className="text-xs text-gray-400 mb-2">Total Earnings</p>
-          <p className="text-2xl font-bold text-emerald-400">
-            ${stats.totalEarnings.toFixed(2)}
-          </p>
-        </div>
-        <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-4">
-          <p className="text-xs text-gray-400 mb-2">Average Rating</p>
-          <p className="text-2xl font-bold text-yellow-400">
-            {stats.averageRating} ⭐
-          </p>
-        </div>
-        <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-4">
-          <p className="text-xs text-gray-400 mb-2">Total Distance</p>
-          <p className="text-2xl font-bold text-[#7a1c44]">
-            {stats.totalDistance} km
-          </p>
-        </div>
-      </div>
-
-      {/* Filters and Search */}
-      <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-4 mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="relative">
-            <Search
-              size={18}
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-            />
-            <input
-              type="text"
-              placeholder="Search by order or location..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-slate-100 border border-slate-600 text-white rounded-lg focus:outline-none focus:border-blue-500 text-sm"
-            />
+        {/* Summary Cards */}
+        <div className="grid md:grid-cols-4 gap-6 mb-8">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-emerald-100 rounded-lg p-3">
+                <Package className="w-6 h-6 text-emerald-600" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">1,248</div>
+            <div className="text-gray-600 text-sm">Total Deliveries</div>
           </div>
 
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value as any)}
-            className="bg-slate-100 border border-slate-600 text-white px-4 py-2 rounded-lg focus:outline-none focus:border-blue-500 text-sm"
-          >
-            <option value="all">All Status</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
+          <div className="bg-white rounded-2xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-teal-100 rounded-lg p-3">
+                <Clock className="w-6 h-6 text-teal-600" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">18 min</div>
+            <div className="text-gray-600 text-sm">Avg Delivery Time</div>
+          </div>
 
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
-            className="bg-slate-100 border border-slate-600 text-white px-4 py-2 rounded-lg focus:outline-none focus:border-blue-500 text-sm"
-          >
-            <option value="recent">Most Recent</option>
-            <option value="earning">Highest Earning</option>
-            <option value="distance">Longest Distance</option>
-          </select>
+          <div className="bg-white rounded-2xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-cyan-100 rounded-lg p-3">
+                <Star className="w-6 h-6 text-cyan-600" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">4.9</div>
+            <div className="text-gray-600 text-sm">Average Rating</div>
+          </div>
 
-          <button className="flex items-center gap-2 justify-center bg-slate-100 hover:bg-slate-600 text-white px-4 py-2 rounded-lg transition">
-            <Filter size={18} />
-            More Filters
-          </button>
+          <div className="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl shadow-lg p-6 text-white">
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-white/20 rounded-lg p-3">
+                <DollarSign className="w-6 h-6" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold mb-1">45,600 ETB</div>
+            <div className="text-emerald-100 text-sm">Total Earned</div>
+          </div>
         </div>
-      </div>
 
-      {/* Deliveries List */}
-      <div className="space-y-4">
-        {filteredDeliveries.length > 0 ? (
-          filteredDeliveries.map((delivery) => (
-            <div
-              key={delivery.id}
-              className={`rounded-lg border p-6 transition ${delivery.status === "cancelled" ? "bg-slate-100/20 border-slate-600" : "bg-slate-50 backdrop-blur border-slate-200 hover:bg-slate-100/30"}`}
-            >
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-                {/* Order Info */}
-                <div className="col-span-1">
-                  <p className="text-xs text-gray-400 mb-1">Order</p>
-                  <p className="font-bold text-slate-900">{delivery.orderNumber}</p>
-                  <p className="text-sm text-gray-400 mt-2">{delivery.date}</p>
-                  <p className="text-sm text-gray-400">{delivery.time}</p>
-                </div>
+        {/* Filters and Search */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+            {/* Search */}
+            <div className="relative flex-1 md:max-w-md">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <input
+                type="text"
+                placeholder="Search by order ID, customer, or restaurant..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              />
+            </div>
 
-                {/* Route Info */}
-                <div className="col-span-1 md:col-span-2">
-                  <p className="text-xs text-gray-400 mb-2">Route</p>
-                  <div className="space-y-2">
-                    <div className="flex items-start gap-2">
-                      <MapPin
-                        size={16}
-                        className="text-[#7a1c44] mt-1 flex-shrink-0"
-                      />
-                      <div className="text-sm text-gray-300">
-                        <p className="font-medium">{delivery.from}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <MapPin
-                        size={16}
-                        className="text-emerald-400 mt-1 flex-shrink-0"
-                      />
-                      <div className="text-sm text-gray-300">
-                        <p className="font-medium">{delivery.to}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            {/* Filters */}
+            <div className="flex space-x-3">
+              {['all', 'completed', 'cancelled'].map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  className={`px-6 py-3 rounded-xl font-semibold transition-all ${
+                    filter === f
+                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg'
+                      : 'bg-gray-100 text-gray-700 hover:bg-emerald-50'
+                  }`}
+                >
+                  {f.charAt(0).toUpperCase() + f.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
 
-                {/* Distance and Duration */}
-                <div className="col-span-1">
-                  <p className="text-xs text-gray-400 mb-2">Details</p>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <MapPin size={16} className="text-gray-400" />
-                      <span className="text-sm text-gray-300">
-                        {delivery.distance}
-                      </span>
+        {/* History List */}
+        <div className="space-y-4">
+          {filteredHistory.map((delivery) => (
+            <div key={delivery.id} className="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-all">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+                {/* Left Section */}
+                <div className="flex-1">
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-xl p-3">
+                      <Package className="w-6 h-6 text-white" />
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Clock size={16} className="text-gray-400" />
-                      <span className="text-sm text-gray-300">
-                        {delivery.duration}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Earnings and Rating */}
-                <div className="col-span-1">
-                  <p className="text-xs text-gray-400 mb-2">Result</p>
-                  {delivery.status === "completed" ? (
-                    <>
-                      <div className="flex items-center gap-2 mb-2">
-                        <DollarSign size={18} className="text-emerald-400" />
-                        <span className="text-lg font-bold text-emerald-400">
-                          ${delivery.earning.toFixed(2)}
+                    <div>
+                      <div className="font-bold text-gray-900 text-lg">{delivery.id}</div>
+                      <div className="flex items-center space-x-4 text-sm text-gray-600">
+                        <span className="flex items-center">
+                          <Calendar className="w-4 h-4 mr-1" />
+                          {delivery.date}
+                        </span>
+                        <span className="flex items-center">
+                          <Clock className="w-4 h-4 mr-1" />
+                          {delivery.time}
                         </span>
                       </div>
-                      {delivery.rating > 0 && (
-                        <div className="flex items-center gap-1">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              size={14}
-                              className={
-                                i < delivery.rating
-                                  ? "fill-yellow-400 text-yellow-400"
-                                  : "text-gray-600"
-                              }
-                            />
-                          ))}
-                        </div>
-                      )}
-                      {delivery.feedback && (
-                        <p className="text-xs text-gray-400 mt-2">
-                          "{delivery.feedback}"
-                        </p>
-                      )}
-                    </>
-                  ) : (
-                    <p className="text-sm text-gray-400 font-medium">
-                      Cancelled
-                    </p>
-                  )}
+                    </div>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {/* Pickup */}
+                    <div className="flex items-start space-x-3">
+                      <div className="bg-blue-100 rounded-lg p-2">
+                        <Package className="w-4 h-4 text-blue-600" />
+                      </div>
+                      <div>
+                        <div className="text-xs text-gray-600">Pickup from</div>
+                        <div className="font-semibold text-gray-900">{delivery.restaurant}</div>
+                        <div className="text-sm text-gray-600">{delivery.pickup}</div>
+                      </div>
+                    </div>
+
+                    {/* Delivery */}
+                    <div className="flex items-start space-x-3">
+                      <div className="bg-red-100 rounded-lg p-2">
+                        <MapPin className="w-4 h-4 text-red-600" />
+                      </div>
+                      <div>
+                        <div className="text-xs text-gray-600">Delivered to</div>
+                        <div className="font-semibold text-gray-900">{delivery.customer}</div>
+                        <div className="text-sm text-gray-600">{delivery.delivery}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Section */}
+                <div className="lg:text-right space-y-3">
+                  {/* Earnings */}
+                  <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-4">
+                    <div className="text-sm text-gray-600 mb-1">Total Earnings</div>
+                    <div className="text-2xl font-bold text-emerald-600">
+                      {delivery.earnings + delivery.tip} ETB
+                    </div>
+                    <div className="text-xs text-gray-600">
+                      Base: {delivery.earnings} ETB + Tip: {delivery.tip} ETB
+                    </div>
+                  </div>
+
+                  {/* Stats */}
+                  <div className="flex lg:justify-end space-x-4">
+                    <div className="bg-gray-100 rounded-lg px-3 py-2">
+                      <div className="text-xs text-gray-600">Distance</div>
+                      <div className="font-semibold text-gray-900">{delivery.distance}</div>
+                    </div>
+                    <div className="bg-gray-100 rounded-lg px-3 py-2">
+                      <div className="text-xs text-gray-600">Duration</div>
+                      <div className="font-semibold text-gray-900">{delivery.duration}</div>
+                    </div>
+                    <div className="bg-gray-100 rounded-lg px-3 py-2">
+                      <div className="text-xs text-gray-600">Rating</div>
+                      <div className="font-semibold text-gray-900 flex items-center">
+                        {delivery.rating} <Star className="w-4 h-4 text-yellow-400 ml-1 fill-current" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          ))
-        ) : (
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-12 text-center">
-            <p className="text-gray-400">No deliveries found</p>
+          ))}
+        </div>
+
+        {/* Load More */}
+        {filteredHistory.length >= 6 && (
+          <div className="text-center mt-8">
+            <button className="px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+              Load More
+            </button>
           </div>
         )}
       </div>
-    </DriverShell>
+    </div>
   );
 }

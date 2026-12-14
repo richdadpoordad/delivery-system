@@ -1,304 +1,313 @@
-"use client";
-import DriverShell from '@/components/dashboard/DriverShell';
+'use client';
 
-import { useState } from "react";
-import {
-  ArrowLeft,
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Car,
-  Edit2,
-  Save,
-  AlertCircle,
-} from "lucide-react";
-import Link from "next/link";
+import { useState } from 'react';
+import { User, Mail, Phone, MapPin, Calendar, Car, Camera, Edit2, Save, X } from 'lucide-react';
 
-interface DriverProfile {
-  name: string;
-  email: string;
-  phone: string;
-  city: string;
-  joinedDate: string;
-  rating: number;
-  totalDeliveries: number;
-  profilePhoto: string;
-  vehicle: {
-    type: string;
-    model: string;
-    plate: string;
-    color: string;
-  };
-}
-
-export default function ProfilePage() {
+export default function DriverProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
-  const [profile, setProfile] = useState<DriverProfile>({
-    name: "James Johnson",
-    email: "james@example.com",
-    phone: "+1 (555) 987-6543",
-    city: "New York, NY",
-    joinedDate: "August 15, 2024",
-    rating: 4.8,
-    totalDeliveries: 156,
-    profilePhoto: "👤",
-    vehicle: {
-      type: "Motorcycle",
-      model: "2023 Honda CB500X",
-      plate: "ABC-1234",
-      color: "Red",
-    },
+  const [profile, setProfile] = useState({
+    name: 'John Driver',
+    email: 'john.driver@example.com',
+    phone: '+251 912 345 678',
+    address: 'Bole, Addis Ababa',
+    joinDate: 'January 15, 2024',
+    vehicleType: 'Motorcycle',
+    vehiclePlate: 'AA-3-12345',
+    vehicleModel: 'Honda CB150',
+    emergencyContact: '+251 911 234 567',
+    emergencyName: 'Jane Driver'
   });
 
-  const [editData, setEditData] = useState(profile);
+  const stats = {
+    totalDeliveries: 1248,
+    rating: 4.9,
+    yearsActive: 1,
+    earnings: 45600
+  };
 
   const handleSave = () => {
-    setProfile(editData);
+    // Handle save logic
     setIsEditing(false);
   };
 
   return (
-    <DriverShell breadcrumb="Profile">
-      {/* Header */}
-      <Link
-        href="/dashboard/driver"
-        className="inline-flex items-center gap-2 text-[#7a1c44] hover:text-[#611435] mb-6"
-      >
-        <ArrowLeft size={20} />
-        Back
-      </Link>
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+      <div className="max-w-7xl mx-auto p-6">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">My Profile</h1>
+            <p className="text-gray-600">Manage your personal information</p>
+          </div>
+          <button
+            onClick={() => isEditing ? handleSave() : setIsEditing(true)}
+            className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center space-x-2"
+          >
+            {isEditing ? (
+              <>
+                <Save className="w-5 h-5" />
+                <span>Save Changes</span>
+              </>
+            ) : (
+              <>
+                <Edit2 className="w-5 h-5" />
+                <span>Edit Profile</span>
+              </>
+            )}
+          </button>
+        </div>
 
-      <h1 className="text-2xl font-bold text-slate-900 mb-6">Driver Profile</h1>
+        {/* Profile Card */}
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden mb-8">
+          {/* Cover */}
+          <div className="h-32 bg-gradient-to-r from-emerald-600 to-teal-600 relative">
+            {isEditing && (
+              <button className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors">
+                <Camera className="w-5 h-5 text-white" />
+              </button>
+            )}
+          </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Profile Header */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <div className="flex items-start justify-between mb-6">
-              <div className="flex items-center gap-4">
-                <div className="text-6xl">{profile.profilePhoto}</div>
-                <div>
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      value={editData.name}
-                      onChange={(e) =>
-                        setEditData({ ...editData, name: e.target.value })
-                      }
-                      className="text-2xl font-bold bg-slate-100 border border-slate-600 text-white px-4 py-2 rounded-lg w-full"
-                    />
-                  ) : (
-                    <h2 className="text-xl font-bold text-slate-900">
-                      {profile.name}
-                    </h2>
+          {/* Profile Info */}
+          <div className="px-8 pb-8">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between -mt-16 mb-6">
+              <div className="flex items-end space-x-6">
+                <div className="relative">
+                  <div className="w-32 h-32 bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl border-4 border-white shadow-xl flex items-center justify-center text-white text-4xl font-bold">
+                    JD
+                  </div>
+                  {isEditing && (
+                    <button className="absolute bottom-2 right-2 p-2 bg-white rounded-lg shadow-lg hover:shadow-xl transition-all">
+                      <Camera className="w-5 h-5 text-emerald-600" />
+                    </button>
                   )}
-                  <p className="text-gray-400 mt-1">Driver ID: DRV-201408001</p>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Member since {profile.joinedDate}
-                  </p>
+                </div>
+                <div className="mb-4">
+                  <h2 className="text-3xl font-bold text-gray-900 mb-1">{profile.name}</h2>
+                  <p className="text-gray-600">Professional Driver</p>
                 </div>
               </div>
-              <button
-                onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
-                className="flex items-center gap-2 bg-[#7a1c44] hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition"
-              >
-                {isEditing ? (
-                  <>
-                    <Save size={18} />
-                    Save
-                  </>
-                ) : (
-                  <>
-                    <Edit2 size={18} />
-                    Edit
-                  </>
-                )}
-              </button>
-            </div>
 
-            {/* Stats */}
-            <div className="grid grid-cols-3 gap-4">
-              <div className="bg-slate-100/30 rounded-lg p-4 text-center">
-                <p className="text-xs text-gray-400 mb-2">Rating</p>
-                <p className="text-2xl font-bold text-yellow-400">
-                  {profile.rating} ⭐
-                </p>
-              </div>
-              <div className="bg-slate-100/30 rounded-lg p-4 text-center">
-                <p className="text-xs text-gray-400 mb-2">Deliveries</p>
-                <p className="text-2xl font-bold text-blue-300">
-                  {profile.totalDeliveries}
-                </p>
-              </div>
-              <div className="bg-slate-100/30 rounded-lg p-4 text-center">
-                <p className="text-xs text-gray-400 mb-2">Response Time</p>
-                <p className="text-2xl font-bold text-emerald-300">98%</p>
+              <div className="grid grid-cols-4 gap-4 mt-4 md:mt-0">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-emerald-600">{stats.totalDeliveries}</div>
+                  <div className="text-sm text-gray-600">Deliveries</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-teal-600">{stats.rating}</div>
+                  <div className="text-sm text-gray-600">Rating</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-cyan-600">{stats.yearsActive}</div>
+                  <div className="text-sm text-gray-600">Year</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-purple-600">{stats.earnings}+</div>
+                  <div className="text-sm text-gray-600">ETB Earned</div>
+                </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Contact Information */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4">
-              Contact Information
-            </h3>
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Personal Information */}
+          <div className="bg-white rounded-2xl shadow-lg p-6">
+            <h3 className="text-xl font-bold text-gray-900 mb-6">Personal Information</h3>
             <div className="space-y-4">
               <div>
-                <label className="flex items-center gap-2 text-sm text-gray-400 mb-2">
-                  <Mail size={16} />
-                  Email
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <User className="w-4 h-4 inline mr-2" />
+                  Full Name
+                </label>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    value={profile.name}
+                    onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                  />
+                ) : (
+                  <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                    {profile.name}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <Mail className="w-4 h-4 inline mr-2" />
+                  Email Address
                 </label>
                 {isEditing ? (
                   <input
                     type="email"
-                    value={editData.email}
-                    onChange={(e) =>
-                      setEditData({ ...editData, email: e.target.value })
-                    }
-                    className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
+                    value={profile.email}
+                    onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                   />
                 ) : (
-                  <p className="text-gray-300">{profile.email}</p>
+                  <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                    {profile.email}
+                  </div>
                 )}
               </div>
 
               <div>
-                <label className="flex items-center gap-2 text-sm text-gray-400 mb-2">
-                  <Phone size={16} />
-                  Phone
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <Phone className="w-4 h-4 inline mr-2" />
+                  Phone Number
                 </label>
                 {isEditing ? (
                   <input
                     type="tel"
-                    value={editData.phone}
-                    onChange={(e) =>
-                      setEditData({ ...editData, phone: e.target.value })
-                    }
-                    className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
+                    value={profile.phone}
+                    onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                   />
                 ) : (
-                  <p className="text-gray-300">{profile.phone}</p>
+                  <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                    {profile.phone}
+                  </div>
                 )}
               </div>
 
               <div>
-                <label className="flex items-center gap-2 text-sm text-gray-400 mb-2">
-                  <MapPin size={16} />
-                  City
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <MapPin className="w-4 h-4 inline mr-2" />
+                  Address
                 </label>
                 {isEditing ? (
                   <input
                     type="text"
-                    value={editData.city}
-                    onChange={(e) =>
-                      setEditData({ ...editData, city: e.target.value })
-                    }
-                    className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
+                    value={profile.address}
+                    onChange={(e) => setProfile({ ...profile, address: e.target.value })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                   />
                 ) : (
-                  <p className="text-gray-300">{profile.city}</p>
+                  <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                    {profile.address}
+                  </div>
                 )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <Calendar className="w-4 h-4 inline mr-2" />
+                  Member Since
+                </label>
+                <div className="px-4 py-3 bg-gray-50 rounded-xl text-gray-600">
+                  {profile.joinDate}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Vehicle Information */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
-              <Car size={20} className="text-[#7a1c44]" />
-              Vehicle Information
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm text-gray-400 mb-2">
-                  Vehicle Type
-                </label>
-                {isEditing ? (
-                  <input
-                    type="text"
-                    value={editData.vehicle.type}
-                    onChange={(e) =>
-                      setEditData({
-                        ...editData,
-                        vehicle: { ...editData.vehicle, type: e.target.value },
-                      })
-                    }
-                    className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
-                  />
-                ) : (
-                  <p className="text-gray-300">{profile.vehicle.type}</p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm text-gray-400 mb-2">
-                  Model
-                </label>
-                {isEditing ? (
-                  <input
-                    type="text"
-                    value={editData.vehicle.model}
-                    onChange={(e) =>
-                      setEditData({
-                        ...editData,
-                        vehicle: { ...editData.vehicle, model: e.target.value },
-                      })
-                    }
-                    className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
-                  />
-                ) : (
-                  <p className="text-gray-300">{profile.vehicle.model}</p>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+          {/* Vehicle & Emergency */}
+          <div className="space-y-8">
+            {/* Vehicle Information */}
+            <div className="bg-white rounded-2xl shadow-lg p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-6">Vehicle Information</h3>
+              <div className="space-y-4">
                 <div>
-                  <label className="block text-sm text-gray-400 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Car className="w-4 h-4 inline mr-2" />
+                    Vehicle Type
+                  </label>
+                  {isEditing ? (
+                    <select
+                      value={profile.vehicleType}
+                      onChange={(e) => setProfile({ ...profile, vehicleType: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                    >
+                      <option>Motorcycle</option>
+                      <option>Car</option>
+                      <option>Bicycle</option>
+                    </select>
+                  ) : (
+                    <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                      {profile.vehicleType}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Vehicle Model
+                  </label>
+                  {isEditing ? (
+                    <input
+                      type="text"
+                      value={profile.vehicleModel}
+                      onChange={(e) => setProfile({ ...profile, vehicleModel: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                    />
+                  ) : (
+                    <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                      {profile.vehicleModel}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     License Plate
                   </label>
                   {isEditing ? (
                     <input
                       type="text"
-                      value={editData.vehicle.plate}
-                      onChange={(e) =>
-                        setEditData({
-                          ...editData,
-                          vehicle: {
-                            ...editData.vehicle,
-                            plate: e.target.value,
-                          },
-                        })
-                      }
-                      className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
+                      value={profile.vehiclePlate}
+                      onChange={(e) => setProfile({ ...profile, vehiclePlate: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                     />
                   ) : (
-                    <p className="text-gray-300">{profile.vehicle.plate}</p>
+                    <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl font-mono font-bold">
+                      {profile.vehiclePlate}
+                    </div>
                   )}
                 </div>
+              </div>
+            </div>
 
+            {/* Emergency Contact */}
+            <div className="bg-white rounded-2xl shadow-lg p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-6">Emergency Contact</h3>
+              <div className="space-y-4">
                 <div>
-                  <label className="block text-sm text-gray-400 mb-2">
-                    Color
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <User className="w-4 h-4 inline mr-2" />
+                    Contact Name
                   </label>
                   {isEditing ? (
                     <input
                       type="text"
-                      value={editData.vehicle.color}
-                      onChange={(e) =>
-                        setEditData({
-                          ...editData,
-                          vehicle: {
-                            ...editData.vehicle,
-                            color: e.target.value,
-                          },
-                        })
-                      }
-                      className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
+                      value={profile.emergencyName}
+                      onChange={(e) => setProfile({ ...profile, emergencyName: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                     />
                   ) : (
-                    <p className="text-gray-300">{profile.vehicle.color}</p>
+                    <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                      {profile.emergencyName}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Phone className="w-4 h-4 inline mr-2" />
+                    Contact Phone
+                  </label>
+                  {isEditing ? (
+                    <input
+                      type="tel"
+                      value={profile.emergencyContact}
+                      onChange={(e) => setProfile({ ...profile, emergencyContact: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                    />
+                  ) : (
+                    <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                      {profile.emergencyContact}
+                    </div>
                   )}
                 </div>
               </div>
@@ -306,98 +315,25 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-4">
-          {/* Verification Status */}
-          <div className="bg-emerald-600/10 border border-emerald-500/30 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4">
-              Verification Status
-            </h3>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-300">Identity</span>
-                <span className="text-emerald-400">✓</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-300">Driver License</span>
-                <span className="text-emerald-400">✓</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-300">Vehicle Details</span>
-                <span className="text-emerald-400">✓</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-300">Background Check</span>
-                <span className="text-emerald-400">✓</span>
-              </div>
-            </div>
+        {isEditing && (
+          <div className="mt-8 flex justify-end space-x-4">
+            <button
+              onClick={() => setIsEditing(false)}
+              className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all flex items-center space-x-2"
+            >
+              <X className="w-5 h-5" />
+              <span>Cancel</span>
+            </button>
+            <button
+              onClick={handleSave}
+              className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center space-x-2"
+            >
+              <Save className="w-5 h-5" />
+              <span>Save Changes</span>
+            </button>
           </div>
-
-          {/* Emergency Contact */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4">
-              Emergency Contact
-            </h3>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">Name</label>
-                <input
-                  type="text"
-                  placeholder="Contact name"
-                  className="w-full bg-slate-100 border border-slate-600 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">
-                  Relationship
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g., Spouse, Parent"
-                  className="w-full bg-slate-100 border border-slate-600 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">
-                  Phone
-                </label>
-                <input
-                  type="tel"
-                  placeholder="Contact phone"
-                  className="w-full bg-slate-100 border border-slate-600 text-white px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Preferences */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4">
-              Preferences
-            </h3>
-            <div className="space-y-3">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4" />
-                <span className="text-gray-300 text-sm">
-                  Receive order notifications
-                </span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4" />
-                <span className="text-gray-300 text-sm">
-                  Receive promotional offers
-                </span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4" />
-                <span className="text-gray-300 text-sm">
-                  Allow location access
-                </span>
-              </label>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
-    </DriverShell>
+    </div>
   );
 }

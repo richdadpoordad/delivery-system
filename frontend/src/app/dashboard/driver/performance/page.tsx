@@ -1,347 +1,216 @@
-"use client";
-import DriverShell from '@/components/dashboard/DriverShell';
+'use client';
 
-import { useState } from "react";
-import { ArrowLeft, TrendingUp, Award, AlertCircle, Zap } from "lucide-react";
-import Link from "next/link";
+import { TrendingUp, Award, Clock, Star, Target, ThumbsUp, Zap, Trophy } from 'lucide-react';
 
-interface PerformanceMetric {
-  label: string;
-  value: number;
-  target: number;
-  unit: string;
-  status: "good" | "warning" | "critical";
-  trend: number; // percentage change
-}
-
-export default function PerformancePage() {
-  const [timeframe, setTimeframe] = useState<"week" | "month" | "all">("month");
-
-  const metrics: PerformanceMetric[] = [
-    {
-      label: "Rating",
-      value: 4.8,
-      target: 4.5,
-      unit: "⭐",
-      status: "good",
-      trend: 2,
-    },
-    {
-      label: "On-time Delivery Rate",
-      value: 96,
-      target: 90,
-      unit: "%",
-      status: "good",
-      trend: 3,
-    },
-    {
-      label: "Cancellation Rate",
-      value: 2,
-      target: 5,
-      unit: "%",
-      status: "good",
-      trend: -1,
-    },
-    {
-      label: "Acceptance Rate",
-      value: 88,
-      target: 85,
-      unit: "%",
-      status: "good",
-      trend: 1,
-    },
-    {
-      label: "Customer Complaints",
-      value: 1,
-      target: 0,
-      unit: "",
-      status: "warning",
-      trend: 0,
-    },
-    {
-      label: "Documents Complete",
-      value: 100,
-      target: 100,
-      unit: "%",
-      status: "good",
-      trend: 0,
-    },
-  ];
-
-  const badgesEarned = [
-    {
-      name: "Speedster",
-      description: "Delivered 100+ orders in a month",
-      icon: "⚡",
-    },
-    {
-      name: "Perfect Score",
-      description: "4.8+ rating for 30 days",
-      icon: "⭐",
-    },
-    {
-      name: "Reliable Driver",
-      description: "0 cancellations in 60 days",
-      icon: "✅",
-    },
-    {
-      name: "Night Owl",
-      description: "Completed 50 late-night deliveries",
-      icon: "🌙",
-    },
-  ];
-
-  const improvements = [
-    {
-      area: "Delivery Time",
-      current: 8.2,
-      previous: 9.1,
-      improvement: "+8.9%",
-    },
-    {
-      area: "Customer Rating",
-      current: 4.8,
-      previous: 4.6,
-      improvement: "+4.3%",
-    },
-    {
-      area: "Acceptance Rate",
-      current: 88,
-      previous: 85,
-      improvement: "+3.5%",
-    },
-  ];
-
-  const statusColors = {
-    good: "text-emerald-400 bg-emerald-600/10 border-emerald-500/30",
-    warning: "text-yellow-400 bg-yellow-600/10 border-yellow-500/30",
-    critical: "text-red-400 bg-red-600/10 border-red-500/30",
+export default function DriverPerformancePage() {
+  const metrics = {
+    rating: 4.9,
+    acceptance: 95,
+    completion: 98,
+    onTime: 94,
+    customerSatisfaction: 4.8
   };
 
+  const achievements = [
+    { id: 1, title: 'Speed Demon', desc: '50 deliveries under 15 minutes', icon: Zap, earned: true },
+    { id: 2, title: '5-Star Champion', desc: '100 consecutive 5-star ratings', icon: Star, earned: true },
+    { id: 3, title: 'Early Bird', desc: 'Complete 50 morning deliveries', icon: Award, earned: true },
+    { id: 4, title: 'Weekend Warrior', desc: 'Work 20 consecutive weekends', icon: Trophy, earned: false },
+    { id: 5, title: 'Distance King', desc: 'Travel 1000 km in deliveries', icon: Target, earned: true },
+    { id: 6, title: 'Customer Favorite', desc: 'Receive 500 positive feedbacks', icon: ThumbsUp, earned: false }
+  ];
+
+  const weeklyStats = [
+    { day: 'Mon', deliveries: 12, rating: 4.9, onTime: 95 },
+    { day: 'Tue', deliveries: 15, rating: 5.0, onTime: 97 },
+    { day: 'Wed', deliveries: 10, rating: 4.8, onTime: 90 },
+    { day: 'Thu', deliveries: 13, rating: 4.9, onTime: 94 },
+    { day: 'Fri', deliveries: 18, rating: 5.0, onTime: 98 },
+    { day: 'Sat', deliveries: 20, rating: 4.9, onTime: 96 },
+    { day: 'Sun', deliveries: 16, rating: 5.0, onTime: 97 }
+  ];
+
   return (
-    <DriverShell breadcrumb="Performance">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <Link
-          href="/dashboard/driver"
-          className="inline-flex items-center gap-2 text-[#7a1c44] hover:text-[#611435]"
-        >
-          <ArrowLeft size={20} />
-          Back
-        </Link>
-        <div className="flex gap-2">
-          {(["week", "month", "all"] as const).map((time) => (
-            <button
-              key={time}
-              onClick={() => setTimeframe(time)}
-              className={`px-4 py-2 rounded-lg font-medium transition capitalize ${
-                timeframe === time
-                  ? "bg-[#7a1c44] text-white"
-                  : "bg-slate-50 border border-slate-200 text-gray-300 hover:text-white"
-              }`}
-            >
-              {time}
-            </button>
-          ))}
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+      <div className="max-w-7xl mx-auto p-6">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Performance Dashboard</h1>
+          <p className="text-gray-600">Track your metrics and achievements</p>
         </div>
-      </div>
 
-      <h1 className="text-2xl font-bold text-slate-900 mb-6">Performance</h1>
-
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-        {metrics.map((metric, idx) => (
-          <div
-            key={idx}
-            className={`rounded-lg border p-6 ${statusColors[metric.status]}`}
-          >
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <p className="text-sm font-medium opacity-80">{metric.label}</p>
-                <p className="text-3xl font-bold mt-2">
-                  {metric.value}
-                  {metric.unit}
-                </p>
-              </div>
-              {metric.trend !== 0 && (
-                <div
-                  className={`text-sm font-semibold ${metric.trend > 0 ? "text-emerald-400" : "text-red-400"}`}
-                >
-                  {metric.trend > 0 ? "↑" : "↓"} {Math.abs(metric.trend)}%
-                </div>
-              )}
+        {/* Performance Score */}
+        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl shadow-xl p-8 text-white mb-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-emerald-100 text-sm mb-2">Overall Performance Score</div>
+              <div className="text-6xl font-bold mb-2">96/100</div>
+              <div className="text-emerald-100">Top 5% of all drivers</div>
             </div>
-            <div className="flex items-center justify-between text-xs">
-              <span>
-                Target: {metric.target}
-                {metric.unit}
-              </span>
-              <div className="w-full max-w-xs h-1.5 bg-black/30 rounded-full ml-2">
-                <div
-                  className="h-full bg-current rounded-full"
-                  style={{
-                    width: `${Math.min((metric.value / metric.target) * 100, 100)}%`,
-                  }}
-                ></div>
-              </div>
+            <div className="bg-white/20 rounded-full p-6">
+              <Trophy className="w-16 h-16" />
             </div>
           </div>
-        ))}
-      </div>
+        </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Recent Improvements */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-4 flex items-center gap-2">
-              <TrendingUp size={24} className="text-emerald-400" />
-              Recent Improvements
-            </h2>
-            <div className="space-y-4">
-              {improvements.map((improvement, idx) => (
-                <div key={idx} className="p-4 bg-slate-100/30 rounded-lg">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="font-semibold text-slate-900">
-                      {improvement.area}
-                    </p>
-                    <span className="text-emerald-400 font-bold">
-                      {improvement.improvement}
-                    </span>
+        {/* Key Metrics */}
+        <div className="grid md:grid-cols-5 gap-6 mb-8">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-emerald-100 rounded-lg p-3">
+                <Star className="w-6 h-6 text-emerald-600" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.rating}</div>
+            <div className="text-gray-600 text-sm">Average Rating</div>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+              <div className="bg-emerald-500 h-2 rounded-full" style={{ width: `${(metrics.rating / 5) * 100}%` }}></div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-teal-100 rounded-lg p-3">
+                <ThumbsUp className="w-6 h-6 text-teal-600" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.acceptance}%</div>
+            <div className="text-gray-600 text-sm">Acceptance Rate</div>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+              <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${metrics.acceptance}%` }}></div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-cyan-100 rounded-lg p-3">
+                <Target className="w-6 h-6 text-cyan-600" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.completion}%</div>
+            <div className="text-gray-600 text-sm">Completion Rate</div>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+              <div className="bg-cyan-500 h-2 rounded-full" style={{ width: `${metrics.completion}%` }}></div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-purple-100 rounded-lg p-3">
+                <Clock className="w-6 h-6 text-purple-600" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.onTime}%</div>
+            <div className="text-gray-600 text-sm">On-Time Delivery</div>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+              <div className="bg-purple-500 h-2 rounded-full" style={{ width: `${metrics.onTime}%` }}></div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-amber-100 rounded-lg p-3">
+                <Award className="w-6 h-6 text-amber-600" />
+              </div>
+            </div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.customerSatisfaction}</div>
+            <div className="text-gray-600 text-sm">Customer Satisfaction</div>
+            <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+              <div className="bg-amber-500 h-2 rounded-full" style={{ width: `${(metrics.customerSatisfaction / 5) * 100}%` }}></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Weekly Performance Chart */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
+          <h2 className="text-xl font-bold text-gray-900 mb-6">Weekly Performance</h2>
+          <div className="space-y-4">
+            {weeklyStats.map((day, index) => {
+              const maxDeliveries = Math.max(...weeklyStats.map(d => d.deliveries));
+              const percentage = (day.deliveries / maxDeliveries) * 100;
+
+              return (
+                <div key={index} className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-gray-900 w-16">{day.day}</span>
+                    <span className="text-gray-600 text-sm w-32">{day.deliveries} deliveries</span>
+                    <div className="flex-1 mx-4">
+                      <div className="bg-gray-100 rounded-full h-10 overflow-hidden">
+                        <div 
+                          className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-500"
+                          style={{ width: `${percentage}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-4">
+                      <div className="text-center">
+                        <div className="text-sm font-bold text-emerald-600">{day.rating}</div>
+                        <div className="text-xs text-gray-600">Rating</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-sm font-bold text-teal-600">{day.onTime}%</div>
+                        <div className="text-xs text-gray-600">On-Time</div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between text-sm text-gray-400">
-                    <span>Current: {improvement.current}</span>
-                    <span>Previous: {improvement.previous}</span>
-                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Performance Chart */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-4">
-              Rating Trend
-            </h2>
-            <div className="bg-slate-100/30 rounded-lg h-64 flex items-end justify-around gap-2 px-4 py-6">
-              {[3.5, 3.8, 4.0, 4.3, 4.5, 4.6, 4.8].map((rating, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col items-center gap-2 flex-1"
-                >
-                  <div
-                    className="w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded-t-lg"
-                    style={{ height: `${(rating / 5) * 100}%` }}
-                  ></div>
-                  <span className="text-xs text-gray-400">W{idx + 1}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Recommendations */}
-          <div className="bg-[#7a1c44]/10 border border-blue-500/30 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-4 flex items-center gap-2">
-              <AlertCircle size={24} className="text-[#7a1c44]" />
-              Recommendations
-            </h2>
-            <div className="space-y-3">
-              <div className="p-3 bg-[#7a1c44]/20 rounded-lg">
-                <p className="font-medium text-white mb-1">
-                  Improve delivery time
-                </p>
-                <p className="text-sm text-gray-300">
-                  Your avg delivery time is 8.2 mins. Target is 6-7 mins. Focus
-                  on route optimization.
-                </p>
-              </div>
-              <div className="p-3 bg-[#7a1c44]/20 rounded-lg">
-                <p className="font-medium text-white mb-1">
-                  Maintain your rating
-                </p>
-                <p className="text-sm text-gray-300">
-                  You're doing great! Keep up the excellent service to earn more
-                  incentives.
-                </p>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Badges */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
-              <Award size={20} className="text-yellow-400" />
-              Badges Earned
-            </h2>
-            <div className="space-y-3">
-              {badgesEarned.map((badge, idx) => (
+        {/* Achievements */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-bold text-gray-900">Achievements</h2>
+            <span className="text-emerald-600 font-semibold">4 of 6 earned</span>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {achievements.map((achievement) => {
+              const Icon = achievement.icon;
+              return (
                 <div
-                  key={idx}
-                  className="p-3 bg-yellow-600/10 border border-yellow-500/30 rounded-lg text-center"
+                  key={achievement.id}
+                  className={`rounded-xl p-6 transition-all ${
+                    achievement.earned
+                      ? 'bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300'
+                      : 'bg-gray-50 border-2 border-gray-200 opacity-60'
+                  }`}
                 >
-                  <p className="text-2xl mb-2">{badge.icon}</p>
-                  <p className="font-semibold text-slate-900 text-sm">
-                    {badge.name}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    {badge.description}
-                  </p>
+                  <div className={`rounded-full p-4 inline-block mb-4 ${
+                    achievement.earned ? 'bg-emerald-600' : 'bg-gray-400'
+                  }`}>
+                    <Icon className="w-8 h-8 text-white" />
+                  </div>
+                  <div className="font-bold text-gray-900 mb-2">{achievement.title}</div>
+                  <div className="text-sm text-gray-600">{achievement.desc}</div>
+                  {achievement.earned && (
+                    <div className="mt-3 text-emerald-600 font-semibold text-sm">✓ Earned</div>
+                  )}
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Quick Stats */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4">
-              Quick Stats
-            </h3>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-400">Rank in City</span>
-                <span className="font-bold text-emerald-400">#12</span>
-              </div>
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                <span className="text-gray-400">Streak</span>
-                <span className="font-bold text-yellow-400">15 days</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-400">Completed Orders</span>
-                <span className="font-bold text-slate-900">156</span>
-              </div>
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                <span className="text-gray-400">Repeat Customers</span>
-                <span className="font-bold text-slate-900">24</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-400">Member Since</span>
-                <span className="font-bold text-slate-900">Aug 2024</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Incentives */}
-          <div className="bg-emerald-600/10 border border-emerald-500/30 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
-              <Zap size={20} className="text-emerald-400" />
-              Next Incentive
-            </h3>
-            <p className="text-2xl font-bold text-emerald-400 mb-2">$50</p>
-            <p className="text-sm text-gray-300 mb-3">
-              Complete 6 more deliveries with 5⭐ rating
-            </p>
-            <div className="w-full h-2 bg-black/30 rounded-full">
-              <div
-                className="h-full bg-emerald-500 rounded-full"
-                style={{ width: "70%" }}
-              ></div>
+        {/* Performance Tips */}
+        <div className="bg-gradient-to-br from-blue-50 to-cyan-50 border-l-4 border-blue-500 rounded-lg p-6">
+          <div className="flex items-start space-x-3">
+            <TrendingUp className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+            <div>
+              <div className="font-bold text-blue-900 mb-2">Tips to Improve Your Score</div>
+              <ul className="text-blue-800 text-sm space-y-1">
+                <li>• Accept more orders during peak hours to increase earnings and ratings</li>
+                <li>• Communicate proactively with customers about delivery status</li>
+                <li>• Plan optimal routes to reduce delivery times</li>
+                <li>• Maintain a 95%+ acceptance rate for bonus eligibility</li>
+                <li>• Complete deliveries within estimated time for higher ratings</li>
+              </ul>
             </div>
           </div>
         </div>
       </div>
-    </DriverShell>
+    </div>
   );
 }

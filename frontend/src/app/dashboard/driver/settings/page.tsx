@@ -1,415 +1,350 @@
-"use client";
-import DriverShell from '@/components/dashboard/DriverShell';
+'use client';
 
-import { useState } from "react";
-import {
-  ArrowLeft,
-  Settings,
-  Bell,
-  Lock,
-  Eye,
-  ToggleLeft,
-  ToggleRight,
-  LogOut,
-  Trash2,
-  AlertTriangle,
-} from "lucide-react";
-import Link from "next/link";
+import { useState } from 'react';
+import { Settings, Bell, Lock, Globe, Moon, Smartphone, Shield, CreditCard, LogOut, User, Mail, AlertCircle } from 'lucide-react';
 
-export default function SettingsPage() {
+export default function DriverSettingsPage() {
   const [settings, setSettings] = useState({
-    emailNotifications: true,
-    pushNotifications: true,
-    smsNotifications: false,
-    locationTracking: true,
+    // Notifications
+    orderAlerts: true,
+    messageAlerts: true,
+    earningsAlerts: true,
+    ratingAlerts: true,
+    peakHoursAlerts: true,
+    systemUpdates: true,
+    marketing: false,
+    
+    // Privacy
+    shareLocation: true,
+    showOnlineStatus: true,
+    profileVisibility: 'public',
+    
+    // App Settings
+    language: 'en',
+    darkMode: false,
+    soundEffects: true,
+    vibration: true,
     autoAccept: false,
-    darkMode: true,
-    twoFactorAuth: true,
-    dataCollection: true,
+    
+    // Work Settings
+    workRadius: '10',
+    minOrderValue: '20',
+    preferredVehicle: 'motorcycle'
   });
 
-  const [showChangePassword, setShowChangePassword] = useState(false);
-  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
-
-  const handleToggle = (key: keyof typeof settings) => {
-    setSettings({ ...settings, [key]: !settings[key] });
+  const handleToggle = (key: string) => {
+    setSettings(prev => ({ ...prev, [key]: !prev[key as keyof typeof prev] }));
   };
 
   return (
-    <DriverShell breadcrumb="Settings">
-      {/* Header */}
-      <Link
-        href="/dashboard/driver"
-        className="inline-flex items-center gap-2 text-[#7a1c44] hover:text-[#611435] mb-6"
-      >
-        <ArrowLeft size={20} />
-        Back
-      </Link>
-
-      <h1 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-        <Settings size={32} className="text-[#7a1c44]" />
-        Settings
-      </h1>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Settings */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Notification Preferences */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
-              <Bell size={24} className="text-[#7a1c44]" />
-              Notification Preferences
-            </h2>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-semibold text-slate-900">
-                    Email Notifications
-                  </p>
-                  <p className="text-sm text-gray-400">
-                    Receive notifications via email
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleToggle("emailNotifications")}
-                  className="text-2xl"
-                >
-                  {settings.emailNotifications ? (
-                    <ToggleRight className="text-blue-500" size={32} />
-                  ) : (
-                    <ToggleLeft className="text-gray-500" size={32} />
-                  )}
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between py-4 border-t border-slate-200">
-                <div>
-                  <p className="font-semibold text-slate-900">Push Notifications</p>
-                  <p className="text-sm text-gray-400">
-                    Get real-time delivery alerts
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleToggle("pushNotifications")}
-                  className="text-2xl"
-                >
-                  {settings.pushNotifications ? (
-                    <ToggleRight className="text-blue-500" size={32} />
-                  ) : (
-                    <ToggleLeft className="text-gray-500" size={32} />
-                  )}
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between py-4 border-t border-slate-200">
-                <div>
-                  <p className="font-semibold text-slate-900">SMS Notifications</p>
-                  <p className="text-sm text-gray-400">
-                    Critical updates via SMS
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleToggle("smsNotifications")}
-                  className="text-2xl"
-                >
-                  {settings.smsNotifications ? (
-                    <ToggleRight className="text-blue-500" size={32} />
-                  ) : (
-                    <ToggleLeft className="text-gray-500" size={32} />
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* App Settings */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-6">
-              App Settings
-            </h2>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-semibold text-slate-900">Location Tracking</p>
-                  <p className="text-sm text-gray-400">
-                    Allow app to track your location
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleToggle("locationTracking")}
-                  className="text-2xl"
-                >
-                  {settings.locationTracking ? (
-                    <ToggleRight className="text-blue-500" size={32} />
-                  ) : (
-                    <ToggleLeft className="text-gray-500" size={32} />
-                  )}
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between py-4 border-t border-slate-200">
-                <div>
-                  <p className="font-semibold text-slate-900">Auto-Accept Orders</p>
-                  <p className="text-sm text-gray-400">
-                    Automatically accept eligible orders
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleToggle("autoAccept")}
-                  className="text-2xl"
-                >
-                  {settings.autoAccept ? (
-                    <ToggleRight className="text-blue-500" size={32} />
-                  ) : (
-                    <ToggleLeft className="text-gray-500" size={32} />
-                  )}
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between py-4 border-t border-slate-200">
-                <div>
-                  <p className="font-semibold text-slate-900">Dark Mode</p>
-                  <p className="text-sm text-gray-400">
-                    Use dark theme for the app
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleToggle("darkMode")}
-                  className="text-2xl"
-                >
-                  {settings.darkMode ? (
-                    <ToggleRight className="text-blue-500" size={32} />
-                  ) : (
-                    <ToggleLeft className="text-gray-500" size={32} />
-                  )}
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between py-4 border-t border-slate-200">
-                <div>
-                  <p className="font-semibold text-slate-900">Data Collection</p>
-                  <p className="text-sm text-gray-400">
-                    Allow collection of usage data
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleToggle("dataCollection")}
-                  className="text-2xl"
-                >
-                  {settings.dataCollection ? (
-                    <ToggleRight className="text-blue-500" size={32} />
-                  ) : (
-                    <ToggleLeft className="text-gray-500" size={32} />
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Security */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
-              <Lock size={24} className="text-[#7a1c44]" />
-              Security
-            </h2>
-
-            <div className="space-y-3">
-              <button
-                onClick={() => setShowChangePassword(true)}
-                className="w-full text-left p-4 rounded-lg border border-slate-600 hover:border-blue-500 hover:bg-slate-100/30 transition"
-              >
-                <p className="font-semibold text-slate-900">Change Password</p>
-                <p className="text-sm text-gray-400">
-                  Update your password regularly
-                </p>
-              </button>
-
-              <div className="flex items-center justify-between p-4 border border-slate-600 rounded-lg">
-                <div>
-                  <p className="font-semibold text-slate-900">
-                    Two-Factor Authentication
-                  </p>
-                  <p className="text-sm text-gray-400">
-                    Add extra security to your account
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleToggle("twoFactorAuth")}
-                  className="text-2xl"
-                >
-                  {settings.twoFactorAuth ? (
-                    <ToggleRight className="text-blue-500" size={32} />
-                  ) : (
-                    <ToggleLeft className="text-gray-500" size={32} />
-                  )}
-                </button>
-              </div>
-
-              <button className="w-full text-left p-4 rounded-lg border border-slate-600 hover:border-yellow-500 hover:bg-yellow-600/10 transition">
-                <p className="font-semibold text-slate-900">Active Sessions</p>
-                <p className="text-sm text-gray-400">
-                  Manage your active sessions
-                </p>
-              </button>
-            </div>
-          </div>
-
-          {/* Change Password Modal */}
-          {showChangePassword && (
-            <div className="fixed inset-0 bg-white shadow-sm backdrop-blur flex items-center justify-center z-50 p-4">
-              <div className="bg-slate-50 border border-slate-200 rounded-lg max-w-md w-full p-6">
-                <h2 className="text-xl font-semibold text-slate-900 mb-4">
-                  Change Password
-                </h2>
-
-                <div className="space-y-4 mb-4">
-                  <div>
-                    <label className="block text-sm text-gray-400 mb-2">
-                      Current Password
-                    </label>
-                    <input
-                      type="password"
-                      className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm text-gray-400 mb-2">
-                      New Password
-                    </label>
-                    <input
-                      type="password"
-                      className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm text-gray-400 mb-2">
-                      Confirm Password
-                    </label>
-                    <input
-                      type="password"
-                      className="w-full bg-slate-100 border border-slate-600 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setShowChangePassword(false)}
-                    className="flex-1 bg-slate-100 hover:bg-slate-600 text-white py-3 rounded-lg font-medium transition"
-                  >
-                    Cancel
-                  </button>
-                  <button className="flex-1 bg-[#7a1c44] hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition">
-                    Save
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+      <div className="max-w-7xl mx-auto p-6">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Settings</h1>
+          <p className="text-gray-600">Manage your preferences and account settings</p>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-4">
-          {/* About */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4">About</h3>
-            <div className="space-y-2 text-sm text-gray-300">
-              <div className="flex items-center justify-between">
-                <span>Version</span>
-                <span className="font-semibold">1.0.0</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Last Updated</span>
-                <span className="font-semibold">Nov 4, 2024</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Build</span>
-                <span className="font-semibold">1004</span>
-              </div>
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Settings Navigation */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-2xl shadow-lg p-6 sticky top-6">
+              <nav className="space-y-2">
+                {[
+                  { icon: Bell, label: 'Notifications', id: 'notifications' },
+                  { icon: Shield, label: 'Privacy & Security', id: 'privacy' },
+                  { icon: Smartphone, label: 'App Settings', id: 'app' },
+                  { icon: User, label: 'Work Preferences', id: 'work' },
+                  { icon: CreditCard, label: 'Payment Methods', id: 'payment' },
+                  { icon: Globe, label: 'Language & Region', id: 'language' }
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      className="flex items-center space-x-3 p-3 rounded-xl hover:bg-gradient-to-r hover:from-emerald-50 hover:to-teal-50 transition-all group"
+                    >
+                      <Icon className="w-5 h-5 text-gray-600 group-hover:text-emerald-600" />
+                      <span className="font-medium text-gray-900">{item.label}</span>
+                    </a>
+                  );
+                })}
+              </nav>
             </div>
           </div>
 
-          {/* Links */}
-          <div className="bg-slate-50 backdrop-blur border border-slate-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4">
-              Help & Support
-            </h3>
-            <div className="space-y-2">
-              <button className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100/30 text-gray-300 hover:text-white transition">
-                Privacy Policy
-              </button>
-              <button className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100/30 text-gray-300 hover:text-white transition">
-                Terms of Service
-              </button>
-              <button className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100/30 text-gray-300 hover:text-white transition">
-                Contact Support
-              </button>
-              <button className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100/30 text-gray-300 hover:text-white transition">
-                FAQ
-              </button>
+          {/* Settings Content */}
+          <div className="lg:col-span-2 space-y-8">
+            {/* Notifications */}
+            <div id="notifications" className="bg-white rounded-2xl shadow-lg p-6">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="bg-emerald-100 rounded-lg p-3">
+                  <Bell className="w-6 h-6 text-emerald-600" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">Notifications</h2>
+                  <p className="text-sm text-gray-600">Manage your notification preferences</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {[
+                  { key: 'orderAlerts', label: 'New Order Alerts', desc: 'Get notified about new delivery requests' },
+                  { key: 'messageAlerts', label: 'Message Alerts', desc: 'Notifications for new messages' },
+                  { key: 'earningsAlerts', label: 'Earnings Updates', desc: 'Updates about payouts and earnings' },
+                  { key: 'ratingAlerts', label: 'Rating Notifications', desc: 'When customers rate your service' },
+                  { key: 'peakHoursAlerts', label: 'Peak Hours Alerts', desc: 'High demand area notifications' },
+                  { key: 'systemUpdates', label: 'System Updates', desc: 'App updates and maintenance notices' },
+                  { key: 'marketing', label: 'Marketing & Promotions', desc: 'Special offers and news' }
+                ].map((item) => (
+                  <label key={item.key} className="flex items-start justify-between p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl cursor-pointer hover:shadow-md transition-all">
+                    <div className="flex-1">
+                      <div className="font-semibold text-gray-900">{item.label}</div>
+                      <div className="text-sm text-gray-600 mt-1">{item.desc}</div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={settings[item.key as keyof typeof settings] as boolean}
+                      onChange={() => handleToggle(item.key)}
+                      className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 ml-4"
+                    />
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Actions */}
-          <div className="space-y-3">
-            <button className="w-full flex items-center justify-center gap-2 bg-[#7a1c44] hover:bg-blue-700 text-white py-3 rounded-lg transition font-medium">
-              <LogOut size={18} />
-              Logout
-            </button>
+            {/* Privacy & Security */}
+            <div id="privacy" className="bg-white rounded-2xl shadow-lg p-6">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="bg-teal-100 rounded-lg p-3">
+                  <Shield className="w-6 h-6 text-teal-600" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">Privacy & Security</h2>
+                  <p className="text-sm text-gray-600">Manage your privacy and security settings</p>
+                </div>
+              </div>
 
-            <button
-              onClick={() => setShowDeleteAccount(true)}
-              className="w-full flex items-center justify-center gap-2 bg-red-600/10 border border-red-500/30 hover:bg-red-600/20 text-red-400 py-3 rounded-lg transition font-medium"
-            >
-              <Trash2 size={18} />
-              Delete Account
-            </button>
-          </div>
-
-          {/* Delete Account Warning */}
-          {showDeleteAccount && (
-            <div className="fixed inset-0 bg-white shadow-sm backdrop-blur flex items-center justify-center z-50 p-4">
-              <div className="bg-slate-50 border border-slate-200 rounded-lg max-w-md w-full p-6">
-                <div className="flex items-start gap-3 mb-4">
-                  <AlertTriangle
-                    size={24}
-                    className="text-red-400 flex-shrink-0"
-                  />
-                  <div>
-                    <h2 className="text-xl font-semibold text-slate-900">
-                      Delete Account
-                    </h2>
-                    <p className="text-sm text-gray-400 mt-1">
-                      This action is permanent and cannot be undone
-                    </p>
+              <div className="space-y-4">
+                <label className="flex items-start justify-between p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl cursor-pointer">
+                  <div className="flex-1">
+                    <div className="font-semibold text-gray-900">Share Live Location</div>
+                    <div className="text-sm text-gray-600 mt-1">Allow customers to track delivery in real-time</div>
                   </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.shareLocation}
+                    onChange={() => handleToggle('shareLocation')}
+                    className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 ml-4"
+                  />
+                </label>
+
+                <label className="flex items-start justify-between p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl cursor-pointer">
+                  <div className="flex-1">
+                    <div className="font-semibold text-gray-900">Show Online Status</div>
+                    <div className="text-sm text-gray-600 mt-1">Let others see when you are available</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.showOnlineStatus}
+                    onChange={() => handleToggle('showOnlineStatus')}
+                    className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 ml-4"
+                  />
+                </label>
+
+                <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                  <div className="font-semibold text-gray-900 mb-3">Profile Visibility</div>
+                  <select
+                    value={settings.profileVisibility}
+                    onChange={(e) => setSettings({ ...settings, profileVisibility: e.target.value })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                  >
+                    <option value="public">Public - Visible to everyone</option>
+                    <option value="customers">Customers Only - Only active customers</option>
+                    <option value="private">Private - Hidden from public</option>
+                  </select>
                 </div>
 
-                <p className="text-gray-300 mb-4">
-                  Are you sure you want to delete your account? All your data
-                  will be permanently removed.
-                </p>
+                <button className="w-full p-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center space-x-2">
+                  <Lock className="w-5 h-5" />
+                  <span>Change Password</span>
+                </button>
+              </div>
+            </div>
 
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setShowDeleteAccount(false)}
-                    className="flex-1 bg-slate-100 hover:bg-slate-600 text-white py-3 rounded-lg font-medium transition"
+            {/* App Settings */}
+            <div id="app" className="bg-white rounded-2xl shadow-lg p-6">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="bg-cyan-100 rounded-lg p-3">
+                  <Smartphone className="w-6 h-6 text-cyan-600" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">App Settings</h2>
+                  <p className="text-sm text-gray-600">Customize your app experience</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <label className="flex items-start justify-between p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl cursor-pointer">
+                  <div className="flex-1">
+                    <div className="font-semibold text-gray-900 flex items-center space-x-2">
+                      <Moon className="w-5 h-5" />
+                      <span>Dark Mode</span>
+                    </div>
+                    <div className="text-sm text-gray-600 mt-1">Enable dark theme for the app</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.darkMode}
+                    onChange={() => handleToggle('darkMode')}
+                    className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 ml-4"
+                  />
+                </label>
+
+                <label className="flex items-start justify-between p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl cursor-pointer">
+                  <div className="flex-1">
+                    <div className="font-semibold text-gray-900">Sound Effects</div>
+                    <div className="text-sm text-gray-600 mt-1">Play sounds for notifications</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.soundEffects}
+                    onChange={() => handleToggle('soundEffects')}
+                    className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 ml-4"
+                  />
+                </label>
+
+                <label className="flex items-start justify-between p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl cursor-pointer">
+                  <div className="flex-1">
+                    <div className="font-semibold text-gray-900">Vibration</div>
+                    <div className="text-sm text-gray-600 mt-1">Vibrate on notifications</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.vibration}
+                    onChange={() => handleToggle('vibration')}
+                    className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 ml-4"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Work Preferences */}
+            <div id="work" className="bg-white rounded-2xl shadow-lg p-6">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="bg-purple-100 rounded-lg p-3">
+                  <User className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">Work Preferences</h2>
+                  <p className="text-sm text-gray-600">Customize your delivery preferences</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <label className="flex items-start justify-between p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl cursor-pointer">
+                  <div className="flex-1">
+                    <div className="font-semibold text-gray-900">Auto-Accept Orders</div>
+                    <div className="text-sm text-gray-600 mt-1">Automatically accept matching orders</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.autoAccept}
+                    onChange={() => handleToggle('autoAccept')}
+                    className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 ml-4"
+                  />
+                </label>
+
+                <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                  <div className="font-semibold text-gray-900 mb-3">Work Radius (km)</div>
+                  <input
+                    type="range"
+                    min="5"
+                    max="50"
+                    value={settings.workRadius}
+                    onChange={(e) => setSettings({ ...settings, workRadius: e.target.value })}
+                    className="w-full"
+                  />
+                  <div className="text-center mt-2 text-emerald-600 font-bold">{settings.workRadius} km</div>
+                </div>
+
+                <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                  <div className="font-semibold text-gray-900 mb-3">Minimum Order Value (ETB)</div>
+                  <input
+                    type="number"
+                    value={settings.minOrderValue}
+                    onChange={(e) => setSettings({ ...settings, minOrderValue: e.target.value })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                  />
+                </div>
+
+                <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                  <div className="font-semibold text-gray-900 mb-3">Preferred Vehicle</div>
+                  <select
+                    value={settings.preferredVehicle}
+                    onChange={(e) => setSettings({ ...settings, preferredVehicle: e.target.value })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                   >
-                    Cancel
-                  </button>
-                  <button className="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg font-medium transition">
-                    Delete
-                  </button>
+                    <option value="motorcycle">Motorcycle</option>
+                    <option value="car">Car</option>
+                    <option value="bicycle">Bicycle</option>
+                  </select>
                 </div>
               </div>
             </div>
-          )}
+
+            {/* Language & Region */}
+            <div id="language" className="bg-white rounded-2xl shadow-lg p-6">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="bg-amber-100 rounded-lg p-3">
+                  <Globe className="w-6 h-6 text-amber-600" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">Language & Region</h2>
+                  <p className="text-sm text-gray-600">Set your language and regional preferences</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
+                  <div className="font-semibold text-gray-900 mb-3">Language</div>
+                  <select
+                    value={settings.language}
+                    onChange={(e) => setSettings({ ...settings, language: e.target.value })}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                  >
+                    <option value="en">English</option>
+                    <option value="am">አማርኛ (Amharic)</option>
+                    <option value="om">Oromifa</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Danger Zone */}
+            <div className="bg-red-50 border-2 border-red-200 rounded-2xl p-6">
+              <div className="flex items-start space-x-3 mb-6">
+                <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
+                <div>
+                  <h2 className="text-xl font-bold text-red-900">Danger Zone</h2>
+                  <p className="text-sm text-red-700">Irreversible and destructive actions</p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <button className="w-full p-4 bg-white border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all">
+                  Deactivate Account
+                </button>
+                <button className="w-full p-4 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-all flex items-center justify-center space-x-2">
+                  <LogOut className="w-5 h-5" />
+                  <span>Delete Account Permanently</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </DriverShell>
+    </div>
   );
 }
