@@ -73,4 +73,20 @@ export const env = {
 
   FRONTEND_URL: process.env.FRONTEND_URL ?? 'http://localhost:3001',
   WEBHOOK_BASE_URL: process.env.WEBHOOK_BASE_URL ?? 'http://localhost:4000',
+
+  // AI Configuration
+  AI_PROVIDER: (process.env.AI_PROVIDER ?? 'openai') as 'openai' | 'anthropic',
+  OPENAI_API_KEY: process.env.OPENAI_API_KEY ?? '',
+  OPENAI_CHAT_MODEL: process.env.OPENAI_CHAT_MODEL ?? 'gpt-4o-mini',
+  OPENAI_EMBEDDING_MODEL: process.env.OPENAI_EMBEDDING_MODEL ?? 'text-embedding-3-small',
+  ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? '',
+  ANTHROPIC_CHAT_MODEL: process.env.ANTHROPIC_CHAT_MODEL ?? 'claude-3-5-haiku-20241022',
+  AI_MAX_TOKENS: parseInt(process.env.AI_MAX_TOKENS ?? '1000', 10),
+  AI_TIMEOUT_MS: parseInt(process.env.AI_TIMEOUT_MS ?? '30000', 10),
+  AI_USER_MONTHLY_BUDGET: parseFloat(process.env.AI_USER_MONTHLY_BUDGET ?? '10.0'),
+  AI_MODERATION_ENABLED: process.env.AI_MODERATION_ENABLED === 'true',
+  AI_CHATBOT_ENABLED: process.env.AI_CHATBOT_ENABLED !== 'false',
+  AI_SEMANTIC_SEARCH_ENABLED: process.env.AI_SEMANTIC_SEARCH_ENABLED !== 'false',
+  AI_RECOMMENDATIONS_ENABLED: process.env.AI_RECOMMENDATIONS_ENABLED !== 'false',
+  AI_SENTIMENT_ANALYSIS_ENABLED: process.env.AI_SENTIMENT_ANALYSIS_ENABLED !== 'false',
 } as const;

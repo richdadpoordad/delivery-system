@@ -15,6 +15,7 @@ import { sessionMiddleware } from './middlewares/session';
 import { logger, createRequestLogger } from './utils/logger';
 import { setupQueues } from './queues';
 import { scheduleSessionCleanup } from './jobs/session-cleanup';
+import { scheduleAIJobs } from './jobs/ai-background';
 
 // Route modules
 import authRoutes from './modules/auth/auth.routes';
@@ -27,6 +28,7 @@ import driverRoutes from './modules/driver/driver.routes';
 import trackingRoutes from './modules/tracking/tracking.routes';
 import uploadRoutes from './modules/upload/upload.routes';
 import vendorRoutes from './modules/vendor/vendor.routes';
+import aiRoutes from './modules/ai/ai.routes';
 import { createOrder, getOrder, listOrders, updateOrderStatus } from './modules/order/order.controller';
 import { chapaWebhook } from './modules/payment/webhook.controller';
 import { initiatePayment } from './modules/payment/payment.gateway';
@@ -112,6 +114,7 @@ app.use('/api/sessions', sessionRoutes);
 app.use('/api/driver', driverRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/vendor', vendorRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Order & Payment routes (mounted synchronously before errorHandler)
 const orderRouter = express.Router();
@@ -196,6 +199,7 @@ async function bootstrap(): Promise<void> {
     logger.warn(`Queue setup skipped: ${err.message}`);
   }
   scheduleSessionCleanup();
+  scheduleAIJobs();
   app.listen(env.PORT, () => {
     logger.info(`🚀 Berry Delivery API running on http://localhost:${env.PORT}`);
   });

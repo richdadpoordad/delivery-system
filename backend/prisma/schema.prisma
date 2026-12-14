@@ -8,19 +8,20 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["fullTextSearch", "fullTextIndex"]
+  previewFeatures = ["fullTextSearch", "fullTextIndex", "postgresqlExtensions"]
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  extensions = [pgvector(map: "vector")]
 }
 
 // Seed script for database initialization
 model Seed {
-  id      String  @id @default(cuid())
-  name    String
+  id        String   @id @default(cuid())
+  name      String
   appliedAt DateTime @default(now())
 
   @@unique([name])
@@ -167,59 +168,65 @@ enum AuditSeverity {
 /// Platform user – all roles share this table.
 /// Phone is the primary identifier; email is optional.
 model User {
-  id               String       @id @default(uuid())
-  phone            String       @unique
-  fullName         String?      @map("full_name")
-  name             String?      // legacy alias
-  email            String?      @unique
-  passwordHash     String?      @map("password_hash")
-  role             Role         @default(PENDING)
-  language         Language     @default(ENGLISH)
-  status           UserStatus   @default(UNVERIFIED)
-  profilePhotoUrl  String?      @map("profile_photo_url")
-  avatarUrl        String?      // legacy alias
-  failedLoginCount Int          @default(0) @map("failed_login_count")
-  lockedUntil      DateTime?    @map("locked_until")
-  isActive         Boolean      @default(true) @map("is_active")
-  isPhoneVerified  Boolean      @default(false) @map("is_phone_verified")
-  isEmailVerified  Boolean      @default(false) @map("is_email_verified")
+  id               String     @id @default(uuid())
+  phone            String     @unique
+  fullName         String?    @map("full_name")
+  name             String? // legacy alias
+  email            String?    @unique
+  passwordHash     String?    @map("password_hash")
+  role             Role       @default(PENDING)
+  language         Language   @default(ENGLISH)
+  status           UserStatus @default(UNVERIFIED)
+  profilePhotoUrl  String?    @map("profile_photo_url")
+  avatarUrl        String? // legacy alias
+  failedLoginCount Int        @default(0) @map("failed_login_count")
+  lockedUntil      DateTime?  @map("locked_until")
+  isActive         Boolean    @default(true) @map("is_active")
+  isPhoneVerified  Boolean    @default(false) @map("is_phone_verified")
+  isEmailVerified  Boolean    @default(false) @map("is_email_verified")
   fcmToken         String?
-  timezone         String       @default("Africa/Addis_Ababa")
-  createdAt        DateTime     @default(now()) @map("created_at")
-  updatedAt        DateTime     @updatedAt @map("updated_at")
-  deletedAt        DateTime?    @map("deleted_at")
+  timezone         String     @default("Africa/Addis_Ababa")
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+  deletedAt        DateTime?  @map("deleted_at")
 
   // Auth Relations
-  refreshTokens   RefreshToken[]
-  sessions        Session[]
-  devices         Device[]
-  otpCodes        OtpCode[]
-  auditLogsAuth   AuthAuditLog[]      @relation("UserAuthLogs")
+  refreshTokens RefreshToken[]
+  sessions      Session[]
+  devices       Device[]
+  otpCodes      OtpCode[]
+  auditLogsAuth AuthAuditLog[] @relation("UserAuthLogs")
 
   // Role Extensions
-  farmer          Farmer?
-  buyer           Buyer?
-  deliveryWorker  DeliveryWorker?
-  administrator   Administrator?
+  farmer         Farmer?
+  buyer          Buyer?
+  deliveryWorker DeliveryWorker?
+  administrator  Administrator?
 
   // Profile extensions
-  vendor        Vendor?
-  driver        Driver?
+  vendor Vendor?
+  driver Driver?
 
   // Activity
-  orders        Order[]             @relation("CustomerOrders")
-  addresses     Address[]
-  cartItems     CartItem[]
-  reviews       Review[]
-  wallet        Wallet?
-  rewardPoints  RewardPoint?
-  promoUsages   PromoUsage[]
-  notifications Notification[]
+  orders         Order[]         @relation("CustomerOrders")
+  addresses      Address[]
+  cartItems      CartItem[]
+  reviews        Review[]
+  wallet         Wallet?
+  rewardPoints   RewardPoint?
+  promoUsages    PromoUsage[]
+  notifications  Notification[]
   supportTickets SupportTicket[]
-  auditLogs     AuditLog[]          @relation("AuditActor")
-  broadcasts    Broadcast[]         @relation("BroadcastSender")
-  payouts       Payout[]            @relation("RecipientPayouts")
-  favorites     Favorite[]
+  auditLogs      AuditLog[]      @relation("AuditActor")
+  broadcasts     Broadcast[]     @relation("BroadcastSender")
+  payouts        Payout[]        @relation("RecipientPayouts")
+  favorites      Favorite[]
+
+  // AI Relations
+  aiChatConversations AiChatConversation[]
+  aiUsage             AiUsage[]
+  aiUserBudgets       AiUserBudget[]
+  aiRecommendations   AiRecommendation[]
 
   @@index([role])
   @@index([status])
@@ -230,51 +237,51 @@ model User {
 
 /// Farmer role profile extension
 model Farmer {
-  id          String   @id @default(uuid())
-  userId      String   @unique @map("user_id")
-  farmName    String?  @map("farm_name")
-  location    String?
-  region      String?
-  woreda      String?
-  kebele      String?
-  isVerified  Boolean  @default(false) @map("is_verified")
-  rating      Float    @default(0)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id         String   @id @default(uuid())
+  userId     String   @unique @map("user_id")
+  farmName   String?  @map("farm_name")
+  location   String?
+  region     String?
+  woreda     String?
+  kebele     String?
+  isVerified Boolean  @default(false) @map("is_verified")
+  rating     Float    @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
 
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("farmers")
 }
 
 /// Buyer role profile extension
 model Buyer {
-  id             String   @id @default(uuid())
-  userId         String   @unique @map("user_id")
-  organization   String?
-  businessType   String?  @map("business_type") // Wholesaler, Retailer, Individual
-  deliveryAddress String? @map("delivery_address")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id              String   @id @default(uuid())
+  userId          String   @unique @map("user_id")
+  organization    String?
+  businessType    String?  @map("business_type") // Wholesaler, Retailer, Individual
+  deliveryAddress String?  @map("delivery_address")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("buyers")
 }
 
 /// Delivery Worker role profile extension
 model DeliveryWorker {
-  id             String   @id @default(uuid())
-  userId         String   @unique @map("user_id")
-  vehicleType    String?  @map("vehicle_type") // MOTORCYCLE, TRUCK, PICKUP, BICYCLE
-  licenseNumber  String?  @unique @map("license_number")
-  isAvailable    Boolean  @default(true) @map("is_available")
-  rating         Float    @default(0)
-  totalDeliveries Int     @default(0) @map("total_deliveries")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id              String   @id @default(uuid())
+  userId          String   @unique @map("user_id")
+  vehicleType     String?  @map("vehicle_type") // MOTORCYCLE, TRUCK, PICKUP, BICYCLE
+  licenseNumber   String?  @unique @map("license_number")
+  isAvailable     Boolean  @default(true) @map("is_available")
+  rating          Float    @default(0)
+  totalDeliveries Int      @default(0) @map("total_deliveries")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("delivery_workers")
 }
@@ -288,24 +295,24 @@ model Administrator {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("administrators")
 }
 
 /// Track user devices for session auditing and push tokens
 model Device {
-  id               String         @id @default(uuid())
-  userId           String         @map("user_id")
-  deviceIdentifier String         @map("device_identifier")
-  pushToken        String?        @map("push_token")
+  id               String   @id @default(uuid())
+  userId           String   @map("user_id")
+  deviceIdentifier String   @map("device_identifier")
+  pushToken        String?  @map("push_token")
   ip               String?
-  userAgent        String?        @map("user_agent")
-  firstSeenAt      DateTime       @default(now()) @map("first_seen_at")
-  lastSeenAt       DateTime       @default(now()) @map("last_seen_at")
+  userAgent        String?  @map("user_agent")
+  firstSeenAt      DateTime @default(now()) @map("first_seen_at")
+  lastSeenAt       DateTime @default(now()) @map("last_seen_at")
 
-  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refreshTokens    RefreshToken[]
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
 
   @@unique([userId, deviceIdentifier])
   @@index([deviceIdentifier])
@@ -314,19 +321,19 @@ model Device {
 
 /// JWT rotating refresh tokens with family tracking and reuse detection
 model RefreshToken {
-  id          String    @id @default(uuid())
-  token       String    @unique
-  tokenHash   String?   @unique @map("token_hash")
-  userId      String    @map("user_id")
-  deviceId    String?   @map("device_id")
-  familyId    String    @default(uuid()) @map("family_id")
-  expiresAt   DateTime  @map("expires_at")
-  revokedAt   DateTime? @map("revoked_at")
-  replacedBy  String?   @map("replaced_by")
-  createdAt   DateTime  @default(now()) @map("created_at")
+  id         String    @id @default(uuid())
+  token      String    @unique
+  tokenHash  String?   @unique @map("token_hash")
+  userId     String    @map("user_id")
+  deviceId   String?   @map("device_id")
+  familyId   String    @default(uuid()) @map("family_id")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  replacedBy String?   @map("replaced_by")
+  createdAt  DateTime  @default(now()) @map("created_at")
 
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  device      Device?   @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([familyId])
@@ -336,27 +343,27 @@ model RefreshToken {
 
 /// User session tracking for activity monitoring and security
 model Session {
-  id               String    @id @default(uuid())
-  userId           String    @map("user_id")
-  sessionToken     String    @unique @map("session_token")
-  deviceId         String?   @map("device_id")
-  deviceName       String?   @map("device_name")
-  deviceType       String?   @map("device_type") // mobile, desktop, tablet
-  browser          String?
-  os               String?
-  ip               String?
-  userAgent        String?   @map("user_agent")
-  location         String?   // city, country derived from IP
-  latitude         Float?
-  longitude        Float?
-  isActive         Boolean   @default(true) @map("is_active")
-  lastActivityAt   DateTime  @default(now()) @map("last_activity_at")
-  expiresAt        DateTime  @map("expires_at")
-  createdAt        DateTime  @default(now()) @map("created_at")
-  terminatedAt     DateTime? @map("terminated_at")
-  terminationReason String?  @map("termination_reason") // LOGOUT, TIMEOUT, FORCE_LOGOUT, SECURITY
+  id                String    @id @default(uuid())
+  userId            String    @map("user_id")
+  sessionToken      String    @unique @map("session_token")
+  deviceId          String?   @map("device_id")
+  deviceName        String?   @map("device_name")
+  deviceType        String?   @map("device_type") // mobile, desktop, tablet
+  browser           String?
+  os                String?
+  ip                String?
+  userAgent         String?   @map("user_agent")
+  location          String? // city, country derived from IP
+  latitude          Float?
+  longitude         Float?
+  isActive          Boolean   @default(true) @map("is_active")
+  lastActivityAt    DateTime  @default(now()) @map("last_activity_at")
+  expiresAt         DateTime  @map("expires_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  terminatedAt      DateTime? @map("terminated_at")
+  terminationReason String?   @map("termination_reason") // LOGOUT, TIMEOUT, FORCE_LOGOUT, SECURITY
 
-  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isActive])
   @@index([sessionToken])
@@ -372,11 +379,11 @@ model AuthAuditLog {
   eventType        String   @map("event_type") // REGISTER, LOGIN_SUCCESS, LOGIN_FAILED, LOCKOUT, OTP_SENT, OTP_VERIFIED, REFRESH, LOGOUT, PASSWORD_RESET
   deviceIdentifier String?  @map("device_identifier")
   ip               String?
-  result           String   // SUCCESS, FAILURE
+  result           String // SUCCESS, FAILURE
   metadata         Json?
   createdAt        DateTime @default(now()) @map("created_at")
 
-  user             User?    @relation("UserAuthLogs", fields: [userId], references: [id], onDelete: SetNull)
+  user User? @relation("UserAuthLogs", fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([eventType])
@@ -386,15 +393,15 @@ model AuthAuditLog {
 
 /// One-time password record; verified then deleted or expired.
 model OtpCode {
-  id         String   @id @default(uuid())
-  userId     String   @map("user_id")
-  codeHash   String   @map("code_hash")  // bcrypt hash of 6-digit code
-  purpose    String   @default("VERIFY") // VERIFY | PASSWORD_RESET | LOGIN_2FA
-  attempts   Int      @default(0)
-  expiresAt  DateTime @map("expires_at")
-  createdAt  DateTime @default(now()) @map("created_at")
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  codeHash  String   @map("code_hash") // bcrypt hash of 6-digit code
+  purpose   String   @default("VERIFY") // VERIFY | PASSWORD_RESET | LOGIN_2FA
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
 
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([expiresAt])
@@ -407,37 +414,37 @@ model OtpCode {
 
 /// Extended profile for users with role = VENDOR.
 model Vendor {
-  id              String    @id @default(uuid())
-  userId          String    @unique
-  storeName       String
-  description     String?
-  logoUrl         String?
-  coverUrl        String?
-  phone           String?
-  email           String?
-  category        String?   // e.g. "Restaurant", "Grocery", "Pharmacy"
-  address         String?
-  city            String    @default("Addis Ababa")
-  latitude        Float?
-  longitude       Float?
-  deliveryRadius  Float?    @default(5)   // km
-  minOrderAmount  Float     @default(0)
-  deliveryFee     Float     @default(0)
-  avgPrepTime     Int       @default(30)  // minutes
-  rating          Float     @default(0)
-  reviewCount     Int       @default(0)
-  isOpen          Boolean   @default(true)
-  isVerified      Boolean   @default(false)
-  isFeatured      Boolean   @default(false)
-  openingHours    Json?     // { mon: { open: "08:00", close: "22:00" }, ... }
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  storeName      String
+  description    String?
+  logoUrl        String?
+  coverUrl       String?
+  phone          String?
+  email          String?
+  category       String? // e.g. "Restaurant", "Grocery", "Pharmacy"
+  address        String?
+  city           String   @default("Addis Ababa")
+  latitude       Float?
+  longitude      Float?
+  deliveryRadius Float?   @default(5) // km
+  minOrderAmount Float    @default(0)
+  deliveryFee    Float    @default(0)
+  avgPrepTime    Int      @default(30) // minutes
+  rating         Float    @default(0)
+  reviewCount    Int      @default(0)
+  isOpen         Boolean  @default(true)
+  isVerified     Boolean  @default(false)
+  isFeatured     Boolean  @default(false)
+  openingHours   Json? // { mon: { open: "08:00", close: "22:00" }, ... }
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  products        Product[]
-  orders          Order[]   @relation("VendorOrders")
-  reviews         Review[]
-  payouts         Payout[]  @relation("VendorPayouts")
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products Product[]
+  orders   Order[]   @relation("VendorOrders")
+  reviews  Review[]
+  payouts  Payout[]  @relation("VendorPayouts")
 
   @@index([city])
   @@index([isOpen, isVerified])
@@ -451,30 +458,30 @@ model Vendor {
 
 /// Extended profile for users with role = DRIVER.
 model Driver {
-  id             String      @id @default(uuid())
-  userId         String      @unique
-  vehicleType    VehicleType?
-  licensePlate   String?     @unique
-  vehicleMake    String?
-  vehicleModel   String?
-  vehicleYear    Int?
-  licenseNumber  String?     @unique
-  nationalIdUrl  String?
-  isVerified     Boolean     @default(false)
-  isOnline       Boolean     @default(false)
-  rating         Float       @default(0)
-  reviewCount    Int         @default(0)
-  totalDeliveries Int        @default(0)
-  latitude       Float?
-  longitude      Float?
-  lastSeenAt     DateTime?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  id              String       @id @default(uuid())
+  userId          String       @unique
+  vehicleType     VehicleType?
+  licensePlate    String?      @unique
+  vehicleMake     String?
+  vehicleModel    String?
+  vehicleYear     Int?
+  licenseNumber   String?      @unique
+  nationalIdUrl   String?
+  isVerified      Boolean      @default(false)
+  isOnline        Boolean      @default(false)
+  rating          Float        @default(0)
+  reviewCount     Int          @default(0)
+  totalDeliveries Int          @default(0)
+  latitude        Float?
+  longitude       Float?
+  lastSeenAt      DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
-  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  deliveries     Order[]     @relation("DriverDeliveries")
-  tracking       DeliveryTracking[]
-  payouts        Payout[]    @relation("DriverPayouts")
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries Order[]            @relation("DriverDeliveries")
+  tracking   DeliveryTracking[]
+  payouts    Payout[]           @relation("DriverPayouts")
 
   @@index([isOnline, isVerified])
   @@map("drivers")
@@ -500,8 +507,8 @@ model Address {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  orders    Order[]
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders Order[]
 
   @@index([userId])
   @@map("addresses")
@@ -513,17 +520,17 @@ model Address {
 
 /// Top-level product category (e.g. Burgers, Pizza, Groceries).
 model Category {
-  id        String    @id @default(uuid())
-  name      String    @unique
-  slug      String    @unique
-  icon      String?   // emoji or icon key
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  icon      String? // emoji or icon key
   imageUrl  String?
-  sortOrder Int       @default(0)
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  products  Product[]
+  products Product[]
 
   @@index([isActive, sortOrder])
   @@map("categories")
@@ -531,30 +538,34 @@ model Category {
 
 /// Individual menu / catalog item belonging to a Vendor.
 model Product {
-  id           String    @id @default(uuid())
-  vendorId     String
-  categoryId   String?
-  name         String
-  description  String?
-  price        Float
-  discountPrice Float?   // optional sale price
-  imageUrl     String?
-  imageUrls    String[]  // multiple photos
-  tags         String[]  // e.g. ["spicy", "vegetarian"]
-  isAvailable  Boolean   @default(true)
-  isFeatured   Boolean   @default(false)
-  orderCount   Int       @default(0)
-  sortOrder    Int       @default(0)
-  stock        Int       @default(0)  // Inventory count (0 = unlimited)
-  reservedStock Int      @default(0)  // Stock reserved in pending orders
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id            String   @id @default(uuid())
+  vendorId      String
+  categoryId    String?
+  name          String
+  description   String?
+  price         Float
+  discountPrice Float? // optional sale price
+  imageUrl      String?
+  imageUrls     String[] // multiple photos
+  tags          String[] // e.g. ["spicy", "vegetarian"]
+  isAvailable   Boolean  @default(true)
+  isFeatured    Boolean  @default(false)
+  orderCount    Int      @default(0)
+  sortOrder     Int      @default(0)
+  stock         Int      @default(0) // Inventory count (0 = unlimited)
+  reservedStock Int      @default(0) // Stock reserved in pending orders
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  vendor       Vendor      @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  category     Category?   @relation(fields: [categoryId], references: [id])
-  cartItems    CartItem[]
-  orderItems   OrderItem[]
-  favorites    Favorite[]
+  vendor     Vendor      @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  category   Category?   @relation(fields: [categoryId], references: [id])
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  favorites  Favorite[]
+
+  // AI Relations
+  embedding         ProductEmbedding?
+  aiRecommendations AiRecommendation[]
 
   @@index([vendorId, isAvailable])
   @@index([categoryId])
@@ -567,12 +578,12 @@ model CartItem {
   userId    String
   productId String
   qty       Int      @default(1)
-  note      String?  // special instruction
+  note      String? // special instruction
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([userId, productId])
   @@index([userId])
@@ -586,8 +597,8 @@ model Favorite {
   productId String
   createdAt DateTime @default(now())
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([userId, productId])
   @@index([userId])
@@ -600,52 +611,52 @@ model Favorite {
 
 /// Central order record linking customer → vendor → driver.
 model Order {
-  id              String        @id @default(uuid())
-  idempotencyKey  String        @unique   // prevent duplicate submissions
-  customerId      String
-  vendorId        String
-  driverId        String?
-  addressId       String?
-  status          OrderStatus   @default(PENDING)
+  id             String      @id @default(uuid())
+  idempotencyKey String      @unique // prevent duplicate submissions
+  customerId     String
+  vendorId       String
+  driverId       String?
+  addressId      String?
+  status         OrderStatus @default(PENDING)
 
   // Financials (in ETB)
-  subtotal        Float
-  deliveryFee     Float         @default(0)
-  discount        Float         @default(0)
-  tip             Float         @default(0)
-  total           Float
+  subtotal    Float
+  deliveryFee Float @default(0)
+  discount    Float @default(0)
+  tip         Float @default(0)
+  total       Float
 
   // Delivery snapshot (denormalised for history)
   deliveryAddress String?
   deliveryLat     Float?
   deliveryLng     Float?
 
-  paymentMethod   PaymentMethod
-  paymentStatus   PaymentStatus @default(PENDING)
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(PENDING)
 
-  note            String?
+  note               String?
   cancellationReason String?
   estimatedDelivery  DateTime?
 
-  placedAt        DateTime      @default(now())
-  confirmedAt     DateTime?
-  preparedAt      DateTime?
-  pickedUpAt      DateTime?
-  deliveredAt     DateTime?
-  cancelledAt     DateTime?
-  updatedAt       DateTime      @updatedAt
+  placedAt    DateTime  @default(now())
+  confirmedAt DateTime?
+  preparedAt  DateTime?
+  pickedUpAt  DateTime?
+  deliveredAt DateTime?
+  cancelledAt DateTime?
+  updatedAt   DateTime  @updatedAt
 
-  customer        User          @relation("CustomerOrders",   fields: [customerId], references: [id])
-  vendor          Vendor        @relation("VendorOrders",     fields: [vendorId],   references: [id])
-  driver          Driver?       @relation("DriverDeliveries", fields: [driverId],   references: [id])
-  address         Address?      @relation(fields: [addressId], references: [id])
-  items           OrderItem[]
-  payment         Payment?
-  tracking        DeliveryTracking[]
-  review          Review?
-  promoUsage      PromoUsage?
-  supportTickets  SupportTicket[]
-  statusHistory   OrderStatusHistory[]
+  customer       User                 @relation("CustomerOrders", fields: [customerId], references: [id])
+  vendor         Vendor               @relation("VendorOrders", fields: [vendorId], references: [id])
+  driver         Driver?              @relation("DriverDeliveries", fields: [driverId], references: [id])
+  address        Address?             @relation(fields: [addressId], references: [id])
+  items          OrderItem[]
+  payment        Payment?
+  tracking       DeliveryTracking[]
+  review         Review?
+  promoUsage     PromoUsage?
+  supportTickets SupportTicket[]
+  statusHistory  OrderStatusHistory[]
 
   @@index([customerId, status])
   @@index([vendorId, status])
@@ -656,15 +667,15 @@ model Order {
 
 /// Order status change history for audit trail
 model OrderStatusHistory {
-  id         String   @id @default(uuid())
+  id         String      @id @default(uuid())
   orderId    String
   fromStatus OrderStatus
   toStatus   OrderStatus
   reason     String?
-  changedBy  String?  // userId
-  changedAt  DateTime @default(now())
+  changedBy  String? // userId
+  changedAt  DateTime    @default(now())
 
-  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, changedAt])
   @@map("order_status_history")
@@ -672,16 +683,16 @@ model OrderStatusHistory {
 
 /// Immutable snapshot of a product at time of order (price/name can change).
 model OrderItem {
-  id          String   @id @default(uuid())
+  id          String  @id @default(uuid())
   orderId     String
   productId   String
-  productName String   // snapshot
-  unitPrice   Float    // snapshot
+  productName String // snapshot
+  unitPrice   Float // snapshot
   qty         Int
   note        String?
 
-  order       Order    @relation(fields: [orderId],   references: [id], onDelete: Cascade)
-  product     Product  @relation(fields: [productId], references: [id])
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
 
   @@index([orderId])
   @@map("order_items")
@@ -699,15 +710,15 @@ model Payment {
   status          PaymentStatus @default(PENDING)
   amount          Float
   currency        String        @default("ETB")
-  transactionRef  String?       @unique  // gateway TX id
-  checkoutUrl     String?                // redirect URL (Chapa / Stripe)
-  gatewayResponse Json?                  // raw webhook payload
+  transactionRef  String?       @unique // gateway TX id
+  checkoutUrl     String? // redirect URL (Chapa / Stripe)
+  gatewayResponse Json? // raw webhook payload
   paidAt          DateTime?
   failureReason   String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([status])
   @@map("payments")
@@ -719,18 +730,18 @@ model Payment {
 
 /// GPS breadcrumb trail emitted by the driver app during delivery.
 model DeliveryTracking {
-  id          String   @id @default(uuid())
-  orderId     String
-  driverId    String?
-  latitude    Float
-  longitude   Float
-  heading     Float?   // degrees 0-360
-  speed       Float?   // km/h
-  accuracy    Float?   // metres
-  recordedAt  DateTime @default(now())
+  id         String   @id @default(uuid())
+  orderId    String
+  driverId   String?
+  latitude   Float
+  longitude  Float
+  heading    Float? // degrees 0-360
+  speed      Float? // km/h
+  accuracy   Float? // metres
+  recordedAt DateTime @default(now())
 
-  order       Order    @relation(fields: [orderId],  references: [id], onDelete: Cascade)
-  driver      Driver?  @relation(fields: [driverId], references: [id])
+  order  Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  driver Driver? @relation(fields: [driverId], references: [id])
 
   @@index([orderId, recordedAt])
   @@index([driverId])
@@ -743,21 +754,21 @@ model DeliveryTracking {
 
 /// Post-delivery review left by the customer; one per order.
 model Review {
-  id           String   @id @default(uuid())
-  orderId      String   @unique
-  customerId   String
-  vendorId     String
-  rating       Int      // 1-5
-  comment      String?
-  imageUrls    String[]
-  vendorReply  String?
-  isPublished  Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id          String   @id @default(uuid())
+  orderId     String   @unique
+  customerId  String
+  vendorId    String
+  rating      Int // 1-5
+  comment     String?
+  imageUrls   String[]
+  vendorReply String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  order        Order    @relation(fields: [orderId],    references: [id], onDelete: Cascade)
-  customer     User     @relation(fields: [customerId], references: [id])
-  vendor       Vendor   @relation(fields: [vendorId],   references: [id])
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customer User   @relation(fields: [customerId], references: [id])
+  vendor   Vendor @relation(fields: [vendorId], references: [id])
 
   @@index([vendorId, rating])
   @@index([customerId])
@@ -785,16 +796,16 @@ model Wallet {
 
 /// Individual credit / debit record for a wallet.
 model WalletTransaction {
-  id          String       @id @default(uuid())
-  walletId    String
-  amount      Float
-  type        WalletTxType
-  description String?
-  reference   String?      // orderId, payoutId, etc.
+  id           String       @id @default(uuid())
+  walletId     String
+  amount       Float
+  type         WalletTxType
+  description  String?
+  reference    String? // orderId, payoutId, etc.
   balanceAfter Float
-  createdAt   DateTime     @default(now())
+  createdAt    DateTime     @default(now())
 
-  wallet      Wallet       @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
   @@index([walletId, createdAt])
   @@map("wallet_transactions")
@@ -809,8 +820,8 @@ model RewardPoint {
   totalRedeemed Int      @default(0)
   updatedAt     DateTime @updatedAt
 
-  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  transactions  RewardTransaction[]
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions RewardTransaction[]
 
   @@map("reward_points")
 }
@@ -822,10 +833,10 @@ model RewardTransaction {
   points      Int
   type        RewardTxType
   description String?
-  reference   String?      // orderId that earned the points
+  reference   String? // orderId that earned the points
   createdAt   DateTime     @default(now())
 
-  rewardPoint RewardPoint  @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  rewardPoint RewardPoint @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@map("reward_transactions")
@@ -837,24 +848,24 @@ model RewardTransaction {
 
 /// Promo / coupon code created by admin or vendor.
 model PromoCode {
-  id            String     @id @default(uuid())
-  code          String     @unique
-  type          PromoType
-  value         Float      // percentage or flat ETB amount
+  id             String    @id @default(uuid())
+  code           String    @unique
+  type           PromoType
+  value          Float // percentage or flat ETB amount
   minOrderAmount Float     @default(0)
-  maxUses       Int?       // null = unlimited
-  usedCount     Int        @default(0)
-  perUserLimit  Int        @default(1)
-  vendorId      String?    // null = platform-wide
-  startsAt      DateTime
-  expiresAt     DateTime
-  isActive      Boolean    @default(true)
-  description   String?
-  createdById   String     // admin user id
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  maxUses        Int? // null = unlimited
+  usedCount      Int       @default(0)
+  perUserLimit   Int       @default(1)
+  vendorId       String? // null = platform-wide
+  startsAt       DateTime
+  expiresAt      DateTime
+  isActive       Boolean   @default(true)
+  description    String?
+  createdById    String // admin user id
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  usages        PromoUsage[]
+  usages PromoUsage[]
 
   @@index([isActive, expiresAt])
   @@index([vendorId])
@@ -863,16 +874,16 @@ model PromoCode {
 
 /// Record of a promo code being applied to an order.
 model PromoUsage {
-  id        String    @id @default(uuid())
-  promoId   String
-  userId    String
-  orderId   String    @unique
-  discount  Float
-  usedAt    DateTime  @default(now())
+  id       String   @id @default(uuid())
+  promoId  String
+  userId   String
+  orderId  String   @unique
+  discount Float
+  usedAt   DateTime @default(now())
 
-  promo     PromoCode @relation(fields: [promoId], references: [id])
-  user      User      @relation(fields: [userId],  references: [id])
-  order     Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  promo PromoCode @relation(fields: [promoId], references: [id])
+  user  User      @relation(fields: [userId], references: [id])
+  order Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([promoId])
   @@index([userId])
@@ -885,23 +896,23 @@ model PromoUsage {
 
 /// Payout request from a vendor or driver to their bank/wallet.
 model Payout {
-  id           String       @id @default(uuid())
-  recipientId  String       // userId of vendor or driver
-  vendorId     String?      // set if payout belongs to a vendor
-  driverId     String?      // set if payout belongs to a driver
-  amount       Float
-  currency     String       @default("ETB")
-  method       PaymentMethod
-  bankAccount  String?      // bank account or mobile money number
-  reference    String?      // gateway reference
-  status       PayoutStatus @default(REQUESTED)
-  adminNote    String?
-  requestedAt  DateTime     @default(now())
-  processedAt  DateTime?
+  id          String        @id @default(uuid())
+  recipientId String // userId of vendor or driver
+  vendorId    String? // set if payout belongs to a vendor
+  driverId    String? // set if payout belongs to a driver
+  amount      Float
+  currency    String        @default("ETB")
+  method      PaymentMethod
+  bankAccount String? // bank account or mobile money number
+  reference   String? // gateway reference
+  status      PayoutStatus  @default(REQUESTED)
+  adminNote   String?
+  requestedAt DateTime      @default(now())
+  processedAt DateTime?
 
-  recipient    User         @relation("RecipientPayouts", fields: [recipientId], references: [id])
-  vendor       Vendor?      @relation("VendorPayouts",  fields: [vendorId], references: [id])
-  driver       Driver?      @relation("DriverPayouts",  fields: [driverId], references: [id])
+  recipient User    @relation("RecipientPayouts", fields: [recipientId], references: [id])
+  vendor    Vendor? @relation("VendorPayouts", fields: [vendorId], references: [id])
+  driver    Driver? @relation("DriverPayouts", fields: [driverId], references: [id])
 
   @@index([recipientId, status])
   @@index([status, requestedAt])
@@ -919,12 +930,12 @@ model Notification {
   type      NotificationType
   title     String
   body      String
-  data      Json?            // arbitrary metadata (orderId, etc.)
+  data      Json? // arbitrary metadata (orderId, etc.)
   isRead    Boolean          @default(false)
   readAt    DateTime?
   createdAt DateTime         @default(now())
 
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
   @@index([userId, createdAt])
@@ -944,15 +955,15 @@ model SupportTicket {
   subject    String
   message    String
   status     TicketStatus   @default(OPEN)
-  priority   Int            @default(1)   // 1 = normal, 2 = high, 3 = urgent
-  assignedTo String?        // admin userId
+  priority   Int            @default(1) // 1 = normal, 2 = high, 3 = urgent
+  assignedTo String? // admin userId
   resolution String?
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
 
-  user       User           @relation(fields: [userId],  references: [id])
-  order      Order?         @relation(fields: [orderId], references: [id])
-  messages   TicketMessage[]
+  user     User            @relation(fields: [userId], references: [id])
+  order    Order?          @relation(fields: [orderId], references: [id])
+  messages TicketMessage[]
 
   @@index([userId, status])
   @@index([status, priority])
@@ -961,14 +972,14 @@ model SupportTicket {
 
 /// Individual messages/replies within a support ticket thread.
 model TicketMessage {
-  id        String        @id @default(uuid())
+  id        String   @id @default(uuid())
   ticketId  String
   senderId  String
   body      String
-  isStaff   Boolean       @default(false)
-  createdAt DateTime      @default(now())
+  isStaff   Boolean  @default(false)
+  createdAt DateTime @default(now())
 
-  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   @@index([ticketId, createdAt])
   @@map("ticket_messages")
@@ -980,12 +991,12 @@ model TicketMessage {
 
 /// Outbox pattern for reliable event publishing
 model OutboxEvent {
-  id        String   @id @default(uuid())
-  eventType String   // ORDER_CREATED, PAYMENT_COMPLETED, etc.
-  payload   Json
-  status    String   @default("PENDING") // PENDING, PROCESSED, FAILED
+  id          String    @id @default(uuid())
+  eventType   String // ORDER_CREATED, PAYMENT_COMPLETED, etc.
+  payload     Json
+  status      String    @default("PENDING") // PENDING, PROCESSED, FAILED
   processedAt DateTime?
-  createdAt DateTime @default(now())
+  createdAt   DateTime  @default(now())
 
   @@index([status, createdAt])
   @@map("outbox_events")
@@ -997,17 +1008,17 @@ model OutboxEvent {
 
 /// Immutable audit trail for admin/system actions (GDPR / compliance).
 model AuditLog {
-  id         String        @id @default(uuid())
-  actorId    String?       // null = system action
-  action     String        // e.g. "USER_SUSPENDED", "ORDER_CANCELLED"
-  resource   String        // e.g. "User:uuid", "Order:uuid"
-  payload    Json?         // before/after diff
-  ipAddress  String?
-  userAgent  String?
-  severity   AuditSeverity @default(INFO)
-  createdAt  DateTime      @default(now())
+  id        String        @id @default(uuid())
+  actorId   String? // null = system action
+  action    String // e.g. "USER_SUSPENDED", "ORDER_CANCELLED"
+  resource  String // e.g. "User:uuid", "Order:uuid"
+  payload   Json? // before/after diff
+  ipAddress String?
+  userAgent String?
+  severity  AuditSeverity @default(INFO)
+  createdAt DateTime      @default(now())
 
-  actor      User?         @relation("AuditActor", fields: [actorId], references: [id])
+  actor User? @relation("AuditActor", fields: [actorId], references: [id])
 
   @@index([actorId])
   @@index([resource])
@@ -1021,17 +1032,17 @@ model AuditLog {
 
 /// Mass notification sent by an admin to a subset of users.
 model Broadcast {
-  id         String      @id @default(uuid())
-  senderId   String
-  target     PromoTarget @default(ALL)
-  title      String
-  body       String
-  imageUrl   String?
-  data       Json?
-  sentAt     DateTime    @default(now())
-  openCount  Int         @default(0)
+  id        String      @id @default(uuid())
+  senderId  String
+  target    PromoTarget @default(ALL)
+  title     String
+  body      String
+  imageUrl  String?
+  data      Json?
+  sentAt    DateTime    @default(now())
+  openCount Int         @default(0)
 
-  sender     User        @relation("BroadcastSender", fields: [senderId], references: [id])
+  sender User @relation("BroadcastSender", fields: [senderId], references: [id])
 
   @@index([target, sentAt])
   @@map("broadcasts")
@@ -1049,4 +1060,189 @@ model AppConfig {
   updatedAt   DateTime @updatedAt
 
   @@map("app_config")
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// AI FEATURES (Customer Support, Semantic Search, Recommendations)
+// ═════════════════════════════════════════════════════════════════════════════
+
+enum AiProvider {
+  OPENAI
+  ANTHROPIC
+}
+
+enum ConversationStatus {
+  ACTIVE
+  RESOLVED
+  ESCALATED
+  ABANDONED
+}
+
+enum SentimentScore {
+  VERY_NEGATIVE
+  NEGATIVE
+  NEUTRAL
+  POSITIVE
+  VERY_POSITIVE
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI CHAT CONVERSATIONS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// AI-powered customer support chat conversations
+model AiChatConversation {
+  id              String             @id @default(uuid())
+  userId          String
+  status          ConversationStatus @default(ACTIVE)
+  title           String? // Auto-generated from first message
+  lastMessageAt   DateTime           @default(now())
+  escalatedAt     DateTime?
+  escalatedReason String?
+  metadata        Json? // { orderId?, ticketId?, language? }
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AiChatMessage[]
+
+  @@index([userId, status, lastMessageAt])
+  @@index([status, lastMessageAt])
+  @@map("ai_chat_conversations")
+}
+
+/// Individual messages in AI chat conversations
+model AiChatMessage {
+  id             String   @id @default(uuid())
+  conversationId String
+  role           String // "user" | "assistant" | "system"
+  content        String
+  tokensUsed     Int      @default(0)
+  model          String? // e.g. "gpt-4o-mini"
+  latencyMs      Int? // Response time in milliseconds
+  metadata       Json? // { intent?, entities?, functionCalls? }
+  createdAt      DateTime @default(now())
+
+  conversation AiChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("ai_chat_messages")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI USAGE TRACKING & COST MANAGEMENT
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Track all AI API calls for cost management and analytics
+model AiUsage {
+  id           String     @id @default(uuid())
+  userId       String? // null for system/background jobs
+  provider     AiProvider
+  model        String // e.g. "gpt-4o-mini", "claude-3-5-haiku"
+  feature      String // "chatbot", "semantic_search", "recommendations", "sentiment"
+  inputTokens  Int        @default(0)
+  outputTokens Int        @default(0)
+  totalTokens  Int        @default(0)
+  cost         Float      @default(0) // USD
+  latencyMs    Int        @default(0)
+  success      Boolean    @default(true)
+  errorMessage String?
+  metadata     Json? // { conversationId?, productId?, orderId? }
+  createdAt    DateTime   @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([feature, createdAt])
+  @@index([provider, createdAt])
+  @@map("ai_usage")
+}
+
+/// Monthly AI usage budget per user
+model AiUserBudget {
+  id           String   @id @default(uuid())
+  userId       String
+  month        String // Format: "2026-11" (YYYY-MM)
+  totalSpent   Float    @default(0) // USD
+  totalTokens  Int      @default(0)
+  requestCount Int      @default(0)
+  budgetLimit  Float    @default(10.0) // USD
+  lastResetAt  DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month])
+  @@index([userId, month])
+  @@map("ai_user_budgets")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SEMANTIC SEARCH & EMBEDDINGS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Product embeddings for semantic search
+model ProductEmbedding {
+  id          String                      @id @default(uuid())
+  productId   String                      @unique
+  embedding   Unsupported("vector(1536)") // OpenAI text-embedding-3-small
+  contentHash String // MD5 hash to detect content changes
+  model       String                      @default("text-embedding-3-small")
+  createdAt   DateTime                    @default(now())
+  updatedAt   DateTime                    @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_embeddings")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SENTIMENT ANALYSIS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Sentiment analysis for reviews and support tickets
+model SentimentAnalysis {
+  id           String         @id @default(uuid())
+  resourceType String // "review" | "support_ticket" | "ticket_message"
+  resourceId   String
+  sentiment    SentimentScore
+  confidence   Float // 0.0 to 1.0
+  keyPhrases   String[] // Extracted topics/issues
+  summary      String? // AI-generated summary
+  model        String // e.g. "gpt-4o-mini"
+  analyzedAt   DateTime       @default(now())
+
+  @@unique([resourceType, resourceId])
+  @@index([resourceType, sentiment])
+  @@index([sentiment, analyzedAt])
+  @@map("sentiment_analysis")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI RECOMMENDATIONS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// AI-generated product recommendations for users
+model AiRecommendation {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  score     Float // Recommendation score (0.0 to 1.0)
+  reason    String // "based_on_order_history" | "similar_items" | "trending"
+  context   Json? // { currentCartItems?, orderId?, categoryId? }
+  shown     Boolean  @default(false)
+  clicked   Boolean  @default(false)
+  converted Boolean  @default(false) // User added to cart/ordered
+  expiresAt DateTime // Recommendations expire after 24 hours
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, shown, clicked])
+  @@index([expiresAt])
+  @@map("ai_recommendations")
 }
