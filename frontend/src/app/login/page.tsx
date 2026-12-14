@@ -104,7 +104,7 @@ export default function LoginPage() {
       localStorage.setItem('refresh_token', refresh);
       
       // Fetch user info and redirect
-      fetch('/api/auth/me', {
+      fetch(`${API}/api/auth/me`, {
         headers: {
           'Authorization': `Bearer ${token}`
         },
@@ -131,7 +131,8 @@ export default function LoginPage() {
         })
         .catch(err => {
           console.error('Error fetching user after Google login:', err);
-          // Clean params and show generic error
+          setError('Failed to fetch user information. Please try again.');
+          // Clean params
           window.history.replaceState({}, '', '/login');
         });
     }
@@ -148,14 +149,13 @@ export default function LoginPage() {
   async function handleGoogle() {
     setGLoading(true);
     try {
+      const redirectUri = `${window.location.origin}/api/auth/google-callback`;
       const res = await fetch(
-        `/api/auth/google?type=login&redirect_uri=${encodeURIComponent(
-          `${window.location.origin}/api/auth/google-callback`,
-        )}`,
+        `${API}/api/auth/google?type=login&redirect_uri=${encodeURIComponent(redirectUri)}`,
         { credentials: "include" },
       );
       const data = await res.json();
-      if (!res.ok || !data.authUrl) {
+      if (!res.ok || !data.success || !data.authUrl) {
         throw new Error(
           data.message || "Failed to initiate Google authentication",
         );

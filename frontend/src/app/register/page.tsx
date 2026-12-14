@@ -167,14 +167,13 @@ export default function RegisterPage() {
   async function handleGoogle() {
     setGLoading(true);
     try {
+      const redirectUri = `${window.location.origin}/api/auth/google-callback`;
       const res = await fetch(
-        `/api/auth/google?type=register&redirect_uri=${encodeURIComponent(
-          `${window.location.origin}/api/auth/google-callback`,
-        )}`,
+        `${API}/api/auth/google?type=register&redirect_uri=${encodeURIComponent(redirectUri)}`,
         { credentials: "include" },
       );
       const data = await res.json();
-      if (!res.ok || !data.authUrl) {
+      if (!res.ok || !data.success || !data.authUrl) {
         throw new Error(
           data.message || "Failed to initiate Google authentication",
         );
