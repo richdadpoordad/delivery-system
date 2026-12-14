@@ -2,15 +2,122 @@ import { prisma } from '../../config/database';
 import { AppError } from '../../middlewares/errorHandler';
 import { OrderStatus } from '../../types/enums';
 
+export async function getDriverStats(driverId: string) {
+  const driver = await prisma.driver.findUnique({ where: { id: driverId } });
+  if (!driver) throw new AppError(404, 'Driver not found');
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const [totalDeliveries, activeDeliveries, todayDeliveries, todayEarnings, totalEarnings] = await Promise.all([
+    prisma.order.count({
+      where: { driverId, status: OrderStatus.DELIVERED },
+    }),
+    prisma.order.count({
+      where: { driverId, status: OrderStatus.OUT_FOR_DELIVERY },
+    }),
+    prisma.order.count({
+      where: { 
+        driverId, 
+        status: OrderStatus.DELIVERED,
+        deliveredAt: { gte: today }
+      },
+    }),
+    prisma.order.aggregate({
+      where: { 
+        driverId, 
+        status: OrderStatus.DELIVERED,
+        deliveredAt: { gte: today }
+      },
+      _sum: { deliveryFee: true }
+    }),
+    prisma.order.aggregate({
+      where: { 
+        driverId, 
+        status: OrderStatus.DELIVERED
+      },
+      _sum: { deliveryFee: true, tip: true }
+    }),
+  ]);
+
+  return {
+    totalDeliveries,
+    activeDeliveries,
+    todayDeliveries,
+    todayEarnings: todayEarnings._sum.deliveryFee || 0,
+    totalEarnings: (totalEarnings._sum.deliveryFee || 0) + (totalEarnings._sum.tip || 0),
+    rating: driver.rating,
+    isOnline: driver.isOnline,
+  };
+}
+
 export async function getDriverOrders(driverId: string) {
   const driver = await prisma.driver.findUnique({ where: { id: driverId } });
   if (!driver) throw new AppError(404, 'Driver not found');
 
   return prisma.order.findMany({
     where: { driverId },
-    include: { items: true, vendor: true, customer: true },
+    include: { 
+      items: { include: { product: true } },
+      vendor: true, 
+      customer: { select: { id: true, name: true, fullName: true, phone: true } },
+      address: true,
+    },
     orderBy: { placedAt: 'desc' },
   });
+}
+
+export async function getAvailableOrders(latitude?: number, longitude?: number, radiusKm: number = 10) {
+  // Get orders ready for pickup without a driver assigned
+  const availableOrders = await prisma.order.findMany({
+    where: {
+      status: OrderStatus.READY_FOR_PICKUP,
+      driverId: null,
+    },
+    include: {
+      items: { include: { product: true } },
+      vendor: true,
+      customer: { select: { id: true, name: true, fullName: true, phone: true } },
+      address: true,
+    },
+    orderBy: { placedAt: 'asc' },
+    take: 20, // Limit to 20 nearest orders
+  });
+
+  // If driver location provided, calculate distance and sort by proximity
+  if (latitude && longitude) {
+    const ordersWithDistance = availableOrders.map(order => {
+      const distance = calculateDistance(
+        latitude,
+        longitude,
+        order.vendor.latitude || 0,
+        order.vendor.longitude || 0
+      );
+      return { ...order, distance };
+    }).filter(order => order.distance <= radiusKm);
+
+    return ordersWithDistance.sort((a, b) => a.distance - b.distance);
+  }
+
+  return availableOrders;
+}
+
+function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371; // Earth's radius in km
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  
+  const a = 
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+function toRad(degrees: number): number {
+  return degrees * (Math.PI / 180);
 }
 
 export async function acceptOrder(orderId: string, driverId: string) {
@@ -32,10 +139,17 @@ export async function acceptOrder(orderId: string, driverId: string) {
   });
 }
 
-export async function updateLocation(driverId: string, latitude: number, longitude: number) {
+export async function updateLocation(
+  driverId: string, 
+  latitude: number, 
+  longitude: number,
+  heading?: number,
+  speed?: number,
+  accuracy?: number
+) {
   const driver = await prisma.driver.update({
     where: { id: driverId },
-    data: { latitude, longitude, lastSeenAt: new Date() },
+    data: { latitude, longitude, lastSeenAt: new Date(), isOnline: true },
   });
 
   // Update tracking for active orders
@@ -50,6 +164,9 @@ export async function updateLocation(driverId: string, latitude: number, longitu
         driverId,
         latitude,
         longitude,
+        heading,
+        speed,
+        accuracy,
       },
     });
   }
@@ -57,33 +174,91 @@ export async function updateLocation(driverId: string, latitude: number, longitu
   return driver;
 }
 
+export async function toggleOnlineStatus(driverId: string, isOnline: boolean) {
+  return prisma.driver.update({
+    where: { id: driverId },
+    data: { isOnline, lastSeenAt: new Date() },
+  });
+}
+
 export async function markPickedUp(orderId: string, driverId: string) {
-  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  const order = await prisma.order.findUnique({ 
+    where: { id: orderId },
+    include: { vendor: true, customer: true }
+  });
   if (!order) throw new AppError(404, 'Order not found');
   if (order.driverId !== driverId) throw new AppError(403, 'Not your order');
-  if (order.status !== OrderStatus.OUT_FOR_DELIVERY) {
-    throw new AppError(400, 'Order is not out for delivery');
+  
+  if (order.status !== OrderStatus.READY_FOR_PICKUP && order.status !== OrderStatus.OUT_FOR_DELIVERY) {
+    throw new AppError(400, 'Order cannot be marked as picked up');
   }
+
+  // Create status history
+  await prisma.orderStatusHistory.create({
+    data: {
+      orderId,
+      fromStatus: order.status,
+      toStatus: OrderStatus.OUT_FOR_DELIVERY,
+      reason: 'Order picked up by driver',
+    },
+  });
 
   return prisma.order.update({
     where: { id: orderId },
-    data: { pickedUpAt: new Date() },
+    data: { 
+      status: OrderStatus.OUT_FOR_DELIVERY,
+      pickedUpAt: new Date() 
+    },
+    include: { 
+      vendor: true, 
+      customer: { select: { id: true, name: true, fullName: true, phone: true } },
+      address: true,
+      items: { include: { product: true } }
+    }
   });
 }
 
 export async function markDelivered(orderId: string, driverId: string) {
-  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  const order = await prisma.order.findUnique({ 
+    where: { id: orderId },
+    include: { driver: true }
+  });
   if (!order) throw new AppError(404, 'Order not found');
   if (order.driverId !== driverId) throw new AppError(403, 'Not your order');
   if (order.status !== OrderStatus.OUT_FOR_DELIVERY) {
     throw new AppError(400, 'Order is not out for delivery');
   }
+
+  // Create status history
+  await prisma.orderStatusHistory.create({
+    data: {
+      orderId,
+      fromStatus: order.status,
+      toStatus: OrderStatus.DELIVERED,
+      reason: 'Order delivered successfully',
+    },
+  });
+
+  // Update driver stats
+  await prisma.driver.update({
+    where: { id: driverId },
+    data: { 
+      totalDeliveries: { increment: 1 }
+    },
+  });
 
   return prisma.order.update({
     where: { id: orderId },
     data: {
       status: OrderStatus.DELIVERED,
       deliveredAt: new Date(),
+      paymentStatus: order.paymentMethod === 'CASH_ON_DELIVERY' ? 'COMPLETED' : order.paymentStatus,
     },
+    include: { 
+      vendor: true, 
+      customer: { select: { id: true, name: true, fullName: true, phone: true } },
+      address: true,
+      items: { include: { product: true } }
+    }
   });
 }
