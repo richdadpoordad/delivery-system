@@ -9,6 +9,7 @@ import { EmailService } from '../../services/email.service';
 import twilio from 'twilio';
 import axios from 'axios';
 import crypto from 'crypto';
+import https from 'https';
 
 const twilioClient = env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN
   ? twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN)
@@ -1076,6 +1077,11 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
       client_secret: env.GOOGLE_CLIENT_SECRET,
       redirect_uri: redirectUri,
       grant_type: 'authorization_code',
+    }, {
+      // Fix SSL certificate verification issue in development
+      httpsAgent: env.NODE_ENV === 'development' 
+        ? new https.Agent({ rejectUnauthorized: false })
+        : undefined,
     });
     accessTokenGoogle = tokenResponse.data?.access_token;
     id_token = tokenResponse.data?.id_token;
@@ -1102,6 +1108,10 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
     try {
       const userInfoRes = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${accessTokenGoogle}` },
+        // Fix SSL certificate verification issue in development
+        httpsAgent: env.NODE_ENV === 'development' 
+          ? new https.Agent({ rejectUnauthorized: false })
+          : undefined,
       });
       googleEmail = userInfoRes.data?.email;
       googleName = userInfoRes.data?.name;
