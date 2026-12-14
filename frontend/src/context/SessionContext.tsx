@@ -9,6 +9,12 @@ interface User {
   name: string;
   role: string;
   avatar?: string;
+  phone?: string;
+  address?: string;
+  createdAt?: string;
+  vehicleType?: string;
+  vehiclePlate?: string;
+  vehicleModel?: string;
 }
 
 interface SessionContextType {
@@ -29,6 +35,16 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   // Check session and refresh token if needed
   const checkSession = useCallback(async () => {
+    // Use cached user data for instant loading
+    const cachedUser = sessionStorage.getItem('user_cache');
+    if (cachedUser) {
+      try {
+        setUser(JSON.parse(cachedUser));
+      } catch (e) {
+        // Invalid cache
+      }
+    }
+
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/me`, {
         method: 'GET',
@@ -43,13 +59,18 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         const data = await response.json();
         const userData = data.data || data.user;
         setUser(userData);
+        // Cache for fast subsequent loads
+        sessionStorage.setItem('user_cache', JSON.stringify(userData));
       } else {
         // Try to refresh the token
         await refreshToken();
       }
     } catch (error) {
       console.error('Session check failed:', error);
-      setUser(null);
+      // Keep cached user if network fails
+      if (!cachedUser) {
+        setUser(null);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -95,6 +116,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       console.error('Logout error:', error);
     } finally {
       setUser(null);
+      sessionStorage.removeItem('user_cache');
+      localStorage.removeItem('user');
+      localStorage.removeItem('user_role');
       router.push('/login');
     }
   }, [router]);
@@ -102,6 +126,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   // Update user data
   const updateUser = useCallback((userData: User) => {
     setUser(userData);
+    // Update cache immediately
+    sessionStorage.setItem('user_cache', JSON.stringify(userData));
   }, []);
 
   // Initial session check

@@ -1,6 +1,7 @@
 'use client';
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import PageTransition from '@/components/PageTransition';
 
 export default function DriverDashboardLayout({
   children,
@@ -9,7 +10,9 @@ export default function DriverDashboardLayout({
 }) {
   return (
     <ProtectedRoute allowedRoles={['DRIVER']}>
-      {children}
+      <PageTransition>
+        {children}
+      </PageTransition>
     </ProtectedRoute>
   );
 }

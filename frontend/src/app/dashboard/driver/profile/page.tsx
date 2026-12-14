@@ -1,22 +1,51 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { User, Mail, Phone, MapPin, Calendar, Car, Camera, Edit2, Save, X } from 'lucide-react';
+import { useSession } from '@/context/SessionContext';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function DriverProfilePage() {
+  const { user, isLoading, updateUser } = useSession();
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState({
-    name: 'John Driver',
-    email: 'john.driver@example.com',
-    phone: '+251 912 345 678',
-    address: 'Bole, Addis Ababa',
-    joinDate: 'January 15, 2024',
-    vehicleType: 'Motorcycle',
-    vehiclePlate: 'AA-3-12345',
-    vehicleModel: 'Honda CB150',
-    emergencyContact: '+251 911 234 567',
-    emergencyName: 'Jane Driver'
+    name: '',
+    email: '',
+    phone: '',
+    address: '',
+    joinDate: '',
+    vehicleType: '',
+    vehiclePlate: '',
+    vehicleModel: '',
+    emergencyContact: '',
+    emergencyName: ''
   });
+
+  // Load user data into profile
+  useEffect(() => {
+    if (user) {
+      setProfile({
+        name: user.name || '',
+        email: user.email || '',
+        phone: user.phone || '',
+        address: user.address || '',
+        joinDate: user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A',
+        vehicleType: user.vehicleType || 'Motorcycle',
+        vehiclePlate: user.vehiclePlate || '',
+        vehicleModel: user.vehicleModel || '',
+        emergencyContact: '',
+        emergencyName: ''
+      });
+    }
+  }, [user]);
+
+  if (isLoading) {
+    return <LoadingSpinner />;
+  }
+
+  if (!user) {
+    return null;
+  }
 
   const stats = {
     totalDeliveries: 1248,
@@ -25,9 +54,32 @@ export default function DriverProfilePage() {
     earnings: 45600
   };
 
-  const handleSave = () => {
-    // Handle save logic
-    setIsEditing(false);
+  const handleSave = async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/profile`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: profile.name,
+          phone: profile.phone,
+          address: profile.address,
+          vehicleType: profile.vehicleType,
+          vehiclePlate: profile.vehiclePlate,
+          vehicleModel: profile.vehicleModel,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        updateUser(data.user);
+        setIsEditing(false);
+      }
+    } catch (error) {
+      console.error('Failed to update profile:', error);
+    }
   };
 
   return (

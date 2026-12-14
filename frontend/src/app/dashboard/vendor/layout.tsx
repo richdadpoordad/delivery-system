@@ -1,6 +1,7 @@
 'use client';
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import PageTransition from '@/components/PageTransition';
 
 export default function VendorDashboardLayout({
   children,
@@ -9,7 +10,9 @@ export default function VendorDashboardLayout({
 }) {
   return (
     <ProtectedRoute allowedRoles={['VENDOR']}>
-      {children}
+      <PageTransition>
+        {children}
+      </PageTransition>
     </ProtectedRoute>
   );
 }
