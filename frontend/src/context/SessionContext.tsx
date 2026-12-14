@@ -62,8 +62,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         // Cache for fast subsequent loads
         sessionStorage.setItem('user_cache', JSON.stringify(userData));
       } else if (response.status === 401) {
-        // Try to refresh the token
-        await refreshToken();
+        // 401 is expected when not logged in - try refresh silently
+        const refreshed = await refreshToken();
+        if (!refreshed && !cachedUser) {
+          setUser(null);
+        }
       } else {
         // Other errors (503, 500, etc.) - keep cached user if available
         if (!cachedUser) {
@@ -81,7 +84,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Refresh JWT token
-  const refreshToken = async () => {
+  const refreshToken = async (): Promise<boolean> => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/refresh`, {
         method: 'POST',
@@ -96,14 +99,21 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         const userData = data.data?.user || data.user;
         if (userData) {
           setUser(userData);
+          sessionStorage.setItem('user_cache', JSON.stringify(userData));
           return true;
         }
       }
       
+      // 401 is expected when no valid refresh token - don't log as error
+      if (response.status !== 401) {
+        console.warn('Token refresh failed with status:', response.status);
+      }
+      
       setUser(null);
+      sessionStorage.removeItem('user_cache');
       return false;
     } catch (error) {
-      console.error('Token refresh failed:', error);
+      // Network errors - silent fail
       setUser(null);
       return false;
     }
