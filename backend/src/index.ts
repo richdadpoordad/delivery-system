@@ -131,6 +131,10 @@ paymentRouter.post('/initiate', authenticate, async (req, res, next) => {
 paymentRouter.post('/webhook/chapa', chapaWebhook);
 app.use('/api/payments', paymentRouter);
 
+// Chapa payment routes
+import chapaRoutes from './modules/payment/chapa.routes';
+app.use('/api/payments/chapa', chapaRoutes);
+
 // ── Root info & Health check ─────────────────────────────────────────────────
 app.get('/', (_req, res) => {
   res.json({

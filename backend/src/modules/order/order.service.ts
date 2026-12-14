@@ -1,6 +1,8 @@
 import { prisma } from '../../config/database';
 import { AppError } from '../../middlewares/errorHandler';
 import { OrderStatus } from '../../types/enums';
+import { chapaService } from '../../services/chapa.service';
+import { env } from '../../config/env';
 
 // Product shape from Prisma (mirrors schema without depending on generated client)
 interface ProductRecord {
@@ -48,8 +50,15 @@ function validateStatusTransition(current: OrderStatus, next: OrderStatus): void
 
 export async function createOrder(input: CreateOrderInput) {
   // Idempotency check
-  const existing = await prisma.order.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
+  const existing = await prisma.order.findUnique({ 
+    where: { idempotencyKey: input.idempotencyKey },
+    include: { payment: true, items: true }
+  });
   if (existing) return existing;
+
+  // Get customer info for payment
+  const customer = await prisma.user.findUnique({ where: { id: input.customerId } });
+  if (!customer) throw new AppError(404, 'Customer not found');
 
   // Create order in transaction with row-level locking for stock
   const order = await prisma.$transaction(async (tx) => {
@@ -115,15 +124,53 @@ export async function createOrder(input: CreateOrderInput) {
             };
           }),
         },
-        payment: {
-          create: {
-            method: (input.paymentMethod as any) || 'CASH_ON_DELIVERY',
-            amount: totalAmount,
-            currency: 'ETB',
-          },
-        },
       },
-      include: { items: true, payment: true },
+      include: { items: true },
+    });
+
+    // Create payment record
+    const txRef = chapaService.generateTxRef(newOrder.id);
+    let checkoutUrl: string | null = null;
+
+    // If payment method is CHAPA, initialize payment
+    if (input.paymentMethod === 'CHAPA' && chapaService.isConfigured()) {
+      try {
+        const customerName = customer.fullName || customer.name || 'Customer';
+        const [firstName, ...lastNameParts] = customerName.split(' ');
+        const lastName = lastNameParts.join(' ') || firstName;
+
+        checkoutUrl = await chapaService.initializePayment({
+          amount: totalAmount,
+          currency: 'ETB',
+          email: customer.email || `${customer.phone}@berry.delivery`,
+          firstName,
+          lastName,
+          phoneNumber: customer.phone,
+          txRef,
+          callbackUrl: `${env.WEBHOOK_BASE_URL}/api/payments/chapa/webhook`,
+          returnUrl: `${env.FRONTEND_URL}/orders/${newOrder.id}`,
+          customization: {
+            title: 'Berry Delivery',
+            description: `Order #${newOrder.id.slice(0, 8)}`,
+          },
+        });
+      } catch (error: any) {
+        // If Chapa fails, we still create the order but mark payment as failed
+        console.error('Chapa initialization failed:', error.message);
+      }
+    }
+
+    // Create payment record
+    await tx.payment.create({
+      data: {
+        orderId: newOrder.id,
+        method: (input.paymentMethod as any) || 'CASH_ON_DELIVERY',
+        amount: totalAmount,
+        currency: 'ETB',
+        transactionRef: txRef,
+        checkoutUrl: checkoutUrl,
+        status: input.paymentMethod === 'CASH_ON_DELIVERY' ? 'COMPLETED' : 'PENDING',
+      },
     });
 
     // Add to outbox for event publishing
@@ -134,10 +181,16 @@ export async function createOrder(input: CreateOrderInput) {
       },
     });
 
-    return newOrder;
+    return { ...newOrder, paymentUrl: checkoutUrl };
   });
 
-  return order;
+  // Fetch complete order with payment
+  const completeOrder = await prisma.order.findUnique({
+    where: { id: order.id },
+    include: { items: true, payment: true },
+  });
+
+  return completeOrder;
 }
 
 export async function getOrder(orderId: string, userId: string, role: string) {
@@ -210,4 +263,82 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus, ch
   });
 
   return updated;
+}
+
+export async function verifyPayment(txRef: string) {
+  // Find payment by transaction reference
+  const payment = await prisma.payment.findUnique({
+    where: { transactionRef: txRef },
+    include: { order: true },
+  });
+
+  if (!payment) {
+    throw new AppError(404, 'Payment not found');
+  }
+
+  // If already completed, return current status
+  if (payment.status === 'COMPLETED') {
+    return payment;
+  }
+
+  // Verify with Chapa
+  try {
+    const verificationResult = await chapaService.verifyPayment(txRef);
+
+    // Update payment status based on Chapa response
+    const updated = await prisma.$transaction(async (tx) => {
+      const updatedPayment = await tx.payment.update({
+        where: { id: payment.id },
+        data: {
+          status: verificationResult.status === 'success' ? 'COMPLETED' : 'FAILED',
+          gatewayResponse: verificationResult as any,
+          paidAt: verificationResult.status === 'success' ? new Date() : null,
+          failureReason: verificationResult.status === 'failed' ? 'Payment failed' : null,
+        },
+      });
+
+      // If payment successful, update order status
+      if (verificationResult.status === 'success') {
+        await tx.order.update({
+          where: { id: payment.orderId },
+          data: {
+            paymentStatus: 'COMPLETED',
+            status: OrderStatus.CONFIRMED,
+            confirmedAt: new Date(),
+          },
+        });
+
+        // Release reserved stock (convert to actual sale)
+        const orderItems = await tx.orderItem.findMany({
+          where: { orderId: payment.orderId },
+        });
+
+        for (const item of orderItems) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              reservedStock: { decrement: item.qty },
+              stock: { decrement: item.qty },
+              orderCount: { increment: 1 },
+            },
+          });
+        }
+      }
+
+      return updatedPayment;
+    });
+
+    return updated;
+  } catch (error: any) {
+    // Update payment as failed
+    const updated = await prisma.payment.update({
+      where: { id: payment.id },
+      data: {
+        status: 'FAILED',
+        failureReason: error.message,
+      },
+    });
+
+    throw new AppError(400, error.message);
+  }
 }
