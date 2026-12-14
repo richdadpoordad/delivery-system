@@ -40,9 +40,49 @@ module.exports = {
         slideDown: { from: { opacity: '0', transform: 'translateY(-12px)' },   to: { opacity: '1', transform: 'translateY(0)' } },
         float:     { '0%,100%': { transform: 'translateY(0)' },                '50%': { transform: 'translateY(-10px)' } },
       },
+      // Mobile-first responsive breakpoints
+      screens: {
+        'xs': '475px',
+        'sm': '640px',
+        'md': '768px',
+        'lg': '1024px',
+        'xl': '1280px',
+        '2xl': '1536px',
+      },
+      // Mobile spacing
+      spacing: {
+        'safe-top': 'env(safe-area-inset-top)',
+        'safe-bottom': 'env(safe-area-inset-bottom)',
+        'safe-left': 'env(safe-area-inset-left)',
+        'safe-right': 'env(safe-area-inset-right)',
+      },
     },
   },
   plugins: [
     require('@tailwindcss/typography'),
+    // Add custom utilities for mobile
+    function({ addUtilities }) {
+      const newUtilities = {
+        '.safe-top': {
+          paddingTop: 'env(safe-area-inset-top)',
+        },
+        '.safe-bottom': {
+          paddingBottom: 'env(safe-area-inset-bottom)',
+        },
+        '.safe-left': {
+          paddingLeft: 'env(safe-area-inset-left)',
+        },
+        '.safe-right': {
+          paddingRight: 'env(safe-area-inset-right)',
+        },
+        '.safe-area-pb': {
+          paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+        },
+        '.touch-manipulation': {
+          touchAction: 'manipulation',
+        },
+      }
+      addUtilities(newUtilities)
+    },
   ],
 };

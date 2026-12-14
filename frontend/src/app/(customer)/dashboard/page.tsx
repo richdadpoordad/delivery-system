@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from '@/context/SessionContext';
 import Image from 'next/image';
+import MobileNav from '@/components/MobileNav';
+import BottomNav from '@/components/BottomNav';
 
 interface Product {
   id: string;
@@ -218,7 +220,10 @@ export default function CustomerDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 pb-safe mb-20 lg:mb-0">
+      {/* Mobile Navigation */}
+      <MobileNav isOpen={showMobileMenu} onClose={() => setShowMobileMenu(false)} />
+      
       {/* Header */}
       <header className="bg-white shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -227,13 +232,14 @@ export default function CustomerDashboard() {
             <div className="flex items-center">
               <button
                 onClick={() => setShowMobileMenu(!showMobileMenu)}
-                className="mr-4 lg:hidden text-gray-600"
+                className="mr-3 lg:hidden text-gray-600 p-2 hover:bg-gray-100 rounded-lg transition-colors touch-target"
+                aria-label="Open menu"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
-              <h1 className="text-2xl font-bold text-emerald-600">🍓 Berry Delivery</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-emerald-600">🍓 Berry Delivery</h1>
             </div>
 
             {/* Search Bar (Desktop) */}
@@ -258,26 +264,27 @@ export default function CustomerDashboard() {
             </div>
             
             {/* Actions */}
-            <div className="flex items-center gap-2 sm:gap-4">
+            <div className="flex items-center gap-1 sm:gap-3">
               {/* Cart */}
               <button
                 onClick={() => router.push('/cart')}
-                className="relative p-2 text-gray-600 hover:text-emerald-600 transition-colors"
+                className="relative p-2 text-gray-600 hover:text-emerald-600 hover:bg-gray-100 rounded-lg transition-all touch-target"
+                aria-label="Shopping cart"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-emerald-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                    {cartCount}
+                  <span className="absolute -top-1 -right-1 bg-emerald-600 text-white text-xs rounded-full min-w-[20px] h-5 flex items-center justify-center font-bold px-1">
+                    {cartCount > 99 ? '99+' : cartCount}
                   </span>
                 )}
               </button>
 
-              {/* Orders */}
+              {/* Orders - Desktop only */}
               <button
                 onClick={() => router.push('/orders')}
-                className="hidden sm:flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-emerald-600 transition-colors"
+                className="hidden sm:flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-emerald-600 hover:bg-gray-100 rounded-lg transition-all touch-target"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -285,13 +292,13 @@ export default function CustomerDashboard() {
                 <span className="hidden lg:inline">Orders</span>
               </button>
 
-              {/* User Menu */}
-              <div className="relative">
+              {/* User Menu - Desktop only */}
+              <div className="relative hidden lg:block">
                 <button
                   onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-all touch-target"
                 >
-                  <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
                     {user?.name?.[0]?.toUpperCase() || user?.fullName?.[0]?.toUpperCase() || 'U'}
                   </div>
                   <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -300,55 +307,75 @@ export default function CustomerDashboard() {
                 </button>
 
                 {showUserMenu && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50">
-                    <div className="px-4 py-2 border-b">
-                      <p className="text-sm font-semibold text-gray-900">{user?.name || user?.fullName}</p>
-                      <p className="text-xs text-gray-500">{user?.email}</p>
-                    </div>
-                    <button
-                      onClick={() => router.push('/profile')}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    >
-                      Profile Settings
-                    </button>
-                    <button
-                      onClick={() => router.push('/orders')}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    >
-                      My Orders
-                    </button>
-                    <button
-                      onClick={() => router.push('/addresses')}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    >
-                      Delivery Addresses
-                    </button>
-                    <div className="border-t mt-2">
+                  <>
+                    <div 
+                      className="fixed inset-0 z-40" 
+                      onClick={() => setShowUserMenu(false)}
+                    />
+                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl py-2 z-50 border border-gray-100">
+                      <div className="px-4 py-3 border-b border-gray-100">
+                        <p className="text-sm font-semibold text-gray-900 truncate">{user?.name || user?.fullName}</p>
+                        <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                      </div>
                       <button
-                        onClick={() => {
-                          logout();
-                          router.push('/login');
-                        }}
-                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                        onClick={() => { setShowUserMenu(false); router.push('/profile'); }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
                       >
-                        Logout
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        Profile Settings
                       </button>
+                      <button
+                        onClick={() => { setShowUserMenu(false); router.push('/orders'); }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        My Orders
+                      </button>
+                      <button
+                        onClick={() => { setShowUserMenu(false); router.push('/addresses'); }}
+                        className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        Delivery Addresses
+                      </button>
+                      <div className="border-t border-gray-100 mt-2">
+                        <button
+                          onClick={() => {
+                            setShowUserMenu(false);
+                            logout();
+                            router.push('/login');
+                          }}
+                          className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                          </svg>
+                          Logout
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  </>
                 )}
               </div>
             </div>
           </div>
 
           {/* Mobile Search */}
-          <div className="md:hidden pb-4">
+          <div className="md:hidden pb-3">
             <div className="relative">
               <input
                 type="text"
                 placeholder="Search for food..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                className="w-full px-4 py-2.5 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-base"
               />
               <svg
                 className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
@@ -364,12 +391,12 @@ export default function CustomerDashboard() {
       </header>
 
       {/* Categories */}
-      <div className="bg-white border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+      <div className="bg-white border-b shadow-sm sticky top-16 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-1 px-1">
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+              className={`px-4 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all touch-target flex-shrink-0 ${
                 selectedCategory === 'all'
                   ? 'bg-emerald-600 text-white shadow-md'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -381,7 +408,7 @@ export default function CustomerDashboard() {
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
-                className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+                className={`px-4 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all touch-target flex-shrink-0 ${
                   selectedCategory === category.id
                     ? 'bg-emerald-600 text-white shadow-md'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -395,29 +422,29 @@ export default function CustomerDashboard() {
       </div>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
           {/* Products Grid */}
           <div className="lg:col-span-3">
             {/* Welcome Section */}
             {recentOrders.length === 0 && (
-              <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-lg p-6 mb-6 text-white">
-                <h2 className="text-2xl font-bold mb-2">Welcome, {user?.name || user?.fullName}! 👋</h2>
-                <p className="text-emerald-50">Order your favorite food and get it delivered fast!</p>
+              <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl p-6 mb-6 text-white">
+                <h2 className="text-xl sm:text-2xl font-bold mb-2">Welcome, {user?.name || user?.fullName}! 👋</h2>
+                <p className="text-emerald-50 text-sm sm:text-base">Order your favorite food and get it delivered fast!</p>
               </div>
             )}
 
             {/* Products */}
             {filteredProducts.length === 0 ? (
-              <div className="text-center py-12">
-                <svg className="w-24 h-24 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="text-center py-12 px-4">
+                <svg className="w-20 h-20 sm:w-24 sm:h-24 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <p className="text-gray-500 text-lg">No products found</p>
+                <p className="text-gray-500 text-base sm:text-lg font-medium">No products found</p>
                 <p className="text-gray-400 text-sm mt-2">Try adjusting your search or category filter</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {filteredProducts.map((product) => {
                   const quantity = cart.get(product.id) || 0;
                   const isInCart = quantity > 0;
@@ -428,7 +455,7 @@ export default function CustomerDashboard() {
                       className="bg-white rounded-xl shadow-sm hover:shadow-lg transition-all overflow-hidden group"
                     >
                       {/* Product Image */}
-                      <div className="relative h-48 bg-gradient-to-br from-gray-100 to-gray-200">
+                      <div className="relative h-44 sm:h-48 bg-gradient-to-br from-gray-100 to-gray-200">
                         {product.imageUrl ? (
                           <Image
                             src={product.imageUrl}
@@ -438,7 +465,7 @@ export default function CustomerDashboard() {
                           />
                         ) : (
                           <div className="h-full flex items-center justify-center text-gray-400">
-                            <svg className="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-12 h-12 sm:w-16 sm:h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                           </div>
@@ -446,7 +473,7 @@ export default function CustomerDashboard() {
                         
                         {!product.isAvailable && (
                           <div className="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center">
-                            <span className="text-white font-bold text-lg">Out of Stock</span>
+                            <span className="text-white font-bold text-base sm:text-lg">Out of Stock</span>
                           </div>
                         )}
 
@@ -459,22 +486,22 @@ export default function CustomerDashboard() {
 
                       {/* Product Info */}
                       <div className="p-4">
-                        <h3 className="font-bold text-gray-900 mb-1 line-clamp-1">{product.name}</h3>
+                        <h3 className="font-bold text-gray-900 mb-1 line-clamp-1 text-base sm:text-lg">{product.name}</h3>
                         <p className="text-sm text-gray-600 mb-3 line-clamp-2 h-10">{product.description}</p>
                         
                         <div className="flex items-center justify-between mb-3">
                           <div>
                             {product.discountPrice ? (
                               <div className="flex items-baseline gap-2">
-                                <span className="text-lg font-bold text-emerald-600">
+                                <span className="text-lg sm:text-xl font-bold text-emerald-600">
                                   {product.discountPrice} ETB
                                 </span>
-                                <span className="text-sm text-gray-400 line-through">
+                                <span className="text-xs sm:text-sm text-gray-400 line-through">
                                   {product.price} ETB
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-lg font-bold text-emerald-600">
+                              <span className="text-lg sm:text-xl font-bold text-emerald-600">
                                 {product.price} ETB
                               </span>
                             )}
@@ -485,7 +512,7 @@ export default function CustomerDashboard() {
                         {!product.isAvailable ? (
                           <button
                             disabled
-                            className="w-full py-2.5 px-4 bg-gray-200 text-gray-500 rounded-lg cursor-not-allowed font-medium"
+                            className="w-full py-3 px-4 bg-gray-200 text-gray-500 rounded-lg cursor-not-allowed font-medium text-sm sm:text-base touch-target"
                           >
                             Unavailable
                           </button>
@@ -493,14 +520,14 @@ export default function CustomerDashboard() {
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => updateQuantity(product.id, quantity - 1)}
-                              className="flex-1 py-2.5 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+                              className="flex-1 py-3 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 active:bg-gray-300 transition-colors font-semibold text-lg touch-target"
                             >
                               −
                             </button>
-                            <span className="px-4 font-bold text-lg">{quantity}</span>
+                            <span className="px-4 font-bold text-lg min-w-[48px] text-center">{quantity}</span>
                             <button
                               onClick={() => updateQuantity(product.id, quantity + 1)}
-                              className="flex-1 py-2.5 px-4 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium"
+                              className="flex-1 py-3 px-4 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 active:bg-emerald-800 transition-colors font-semibold text-lg touch-target"
                             >
                               +
                             </button>
@@ -509,7 +536,7 @@ export default function CustomerDashboard() {
                           <button
                             onClick={() => addToCart(product.id)}
                             disabled={addingToCart === product.id}
-                            className="w-full py-2.5 px-4 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 font-medium"
+                            className="w-full py-3 px-4 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 active:bg-emerald-800 transition-colors disabled:opacity-50 font-medium text-sm sm:text-base touch-target"
                           >
                             {addingToCart === product.id ? 'Adding...' : 'Add to Cart'}
                           </button>
@@ -603,21 +630,24 @@ export default function CustomerDashboard() {
 
       {/* Floating Cart (Mobile) */}
       {cartCount > 0 && (
-        <div className="fixed bottom-4 left-4 right-4 lg:hidden bg-white rounded-xl shadow-2xl p-4 z-40">
-          <div className="flex justify-between items-center mb-3">
+        <div className="fixed bottom-20 left-4 right-4 lg:hidden bg-white rounded-xl shadow-2xl p-4 z-30 safe-area-pb">
+          <div className="flex justify-between items-center">
             <div>
-              <p className="text-sm text-gray-600">{cartCount} items</p>
+              <p className="text-sm text-gray-600">{cartCount} {cartCount === 1 ? 'item' : 'items'}</p>
               <p className="text-lg font-bold text-emerald-600">{(cartTotal + 30).toFixed(2)} ETB</p>
             </div>
             <button
               onClick={() => router.push('/cart')}
-              className="px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-semibold shadow-md"
+              className="px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 active:bg-emerald-800 transition-colors font-semibold shadow-md touch-target"
             >
               View Cart
             </button>
           </div>
         </div>
       )}
+
+      {/* Bottom Navigation (Mobile) */}
+      <BottomNav />
     </div>
   );
 }

@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from '@/context/SessionContext';
+import MobileNav from '@/components/MobileNav';
+import BottomNav from '@/components/BottomNav';
 
 interface User {
   id: string;
@@ -43,6 +45,7 @@ export default function AdminDashboard() {
   const [roleFilter, setRoleFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'vendors' | 'drivers'>('overview');
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   useEffect(() => {
     if (user?.role !== 'ADMIN' && user?.role !== 'ADMINISTRATOR') {
@@ -204,26 +207,38 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 pb-safe mb-20 lg:mb-0">
+      {/* Mobile Navigation */}
+      <MobileNav isOpen={showMobileMenu} onClose={() => setShowMobileMenu(false)} role="ADMIN" />
+      
       {/* Header */}
-      <header className="bg-gradient-to-r from-red-600 to-red-700 shadow-lg">
+      <header className="bg-gradient-to-r from-red-600 to-red-700 shadow-lg sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-4">
-              <h1 className="text-2xl font-bold text-white">👑 Admin Dashboard</h1>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowMobileMenu(!showMobileMenu)}
+                className="lg:hidden text-white p-2 hover:bg-white/10 rounded-lg transition-colors touch-target"
+                aria-label="Open menu"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+              <h1 className="text-xl sm:text-2xl font-bold text-white">👑 Admin</h1>
             </div>
             
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <p className="text-sm text-red-100">Administrator</p>
-                <p className="text-sm font-semibold text-white">{user?.name || user?.fullName}</p>
+            <div className="flex items-center gap-2 sm:gap-4">
+              <div className="hidden sm:block text-right">
+                <p className="text-xs text-red-100">Administrator</p>
+                <p className="text-sm font-semibold text-white truncate max-w-[150px]">{user?.name || user?.fullName}</p>
               </div>
               <button
                 onClick={() => {
                   logout();
                   router.push('/login');
                 }}
-                className="px-4 py-2 text-sm bg-white text-red-600 rounded-lg hover:bg-red-50 font-medium transition-colors"
+                className="hidden lg:block px-4 py-2 text-sm bg-white text-red-600 rounded-lg hover:bg-red-50 font-medium transition-colors"
               >
                 Logout
               </button>
@@ -516,6 +531,9 @@ export default function AdminDashboard() {
           </div>
         )}
       </main>
+
+      {/* Bottom Navigation (Mobile) */}
+      <BottomNav role="ADMIN" />
     </div>
   );
 }

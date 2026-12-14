@@ -25,6 +25,17 @@ const poppins = Poppins({
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Berry Delivery - Fast Delivery in Ethiopia",
+  description: "Order food, groceries, and everyday essentials from hundreds of local vendors in Ethiopia",
+  viewport: {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 5,
+    userScalable: true,
+  },
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -33,11 +44,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${poppins.variable}`}>
       <head>
-        <title>Berry Delivery - Fast Delivery in Ethiopia</title>
-        <meta
-          name="description"
-          content="Order food, groceries, and everyday essentials from hundreds of local vendors in Ethiopia"
-        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
