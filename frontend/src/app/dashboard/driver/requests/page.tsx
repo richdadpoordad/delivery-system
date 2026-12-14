@@ -1,262 +1,240 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import DriverShell from "@/components/dashboard/DriverShell";
+import { useState } from 'react';
+import DriverSidebar from '@/components/dashboard/DriverSidebar';
+import DriverHeader from '@/components/dashboard/DriverHeader';
+import { Package, MapPin, Clock, DollarSign, Navigation, X, Check } from 'lucide-react';
 
-interface Request {
+interface DeliveryRequest {
   id: string;
+  orderId: string;
   vendor: string;
-  pickup: string;
-  dropoff: string;
-  distance: number;
-  estimatedEarning: number;
-  estimatedTime: number;
-  status: "pending" | "accepted" | "declined" | "missed";
+  vendorAddress: string;
+  customer: string;
+  deliveryAddress: string;
+  items: number;
+  distance: string;
+  estimatedTime: string;
+  earnings: number;
+  pickupReady: string;
+  priority: 'normal' | 'urgent';
 }
 
-const mockRequests: Request[] = [
-  {
-    id: "1",
-    vendor: "Pizza Palace",
-    pickup: "Kazanchis",
-    dropoff: "Bole Medhanialem",
-    distance: 5.8,
-    estimatedEarning: 185,
-    estimatedTime: 35,
-    status: "pending",
-  },
-  {
-    id: "2",
-    vendor: "Kategna",
-    pickup: "Atlas Junction",
-    dropoff: "Sarbet",
-    distance: 4.2,
-    estimatedEarning: 145,
-    estimatedTime: 25,
-    status: "pending",
-  },
-  {
-    id: "3",
-    vendor: "Grocery Express",
-    pickup: "Mexico Square",
-    dropoff: "Arat Kilo",
-    distance: 3.5,
-    estimatedEarning: 120,
-    estimatedTime: 20,
-    status: "pending",
-  },
-];
-
 export default function RequestsPage() {
-  const [requests, setRequests] = useState(mockRequests);
-  const [activeTab, setActiveTab] = useState<"pending" | "history">("pending");
-  const [showDeclineModal, setShowDeclineModal] = useState<string | null>(null);
-  const [selectedReason, setSelectedReason] = useState("");
+  const [requests, setRequests] = useState<DeliveryRequest[]>([
+    {
+      id: '1',
+      orderId: 'ORD-8830',
+      vendor: 'Pizza Perfection',
+      vendorAddress: 'Bole, Addis Ababa',
+      customer: 'Sarah Johnson',
+      deliveryAddress: 'Bole Medhanialem, Addis Ababa',
+      items: 3,
+      distance: '3.2 km',
+      estimatedTime: '15 mins',
+      earnings: 18.50,
+      pickupReady: '2 mins',
+      priority: 'urgent'
+    },
+    {
+      id: '2',
+      orderId: 'ORD-8828',
+      vendor: 'Berry Burger & Cafe',
+      vendorAddress: 'Sarbet, Addis Ababa',
+      customer: 'Michael Chen',
+      deliveryAddress: 'CMC, Addis Ababa',
+      items: 2,
+      distance: '5.1 km',
+      estimatedTime: '20 mins',
+      earnings: 22.00,
+      pickupReady: 'Now',
+      priority: 'normal'
+    },
+    {
+      id: '3',
+      orderId: 'ORD-8825',
+      vendor: 'Yod Abyssinia',
+      vendorAddress: 'Piazza, Addis Ababa',
+      customer: 'Emily Davis',
+      deliveryAddress: 'Megenagna, Addis Ababa',
+      items: 5,
+      distance: '7.3 km',
+      estimatedTime: '25 mins',
+      earnings: 28.50,
+      pickupReady: '5 mins',
+      priority: 'normal'
+    },
+  ]);
 
-  const handleAccept = (id: string) => {
-    alert("Request accepted! Proceeding to active delivery...");
+  const handleAccept = (requestId: string) => {
+    // In real app, call API to accept
+    alert(`Accepted delivery request ${requestId}`);
+    setRequests(requests.filter(r => r.id !== requestId));
   };
 
-  const handleDecline = (id: string, reason: string) => {
-    setRequests(
-      requests.map((req) =>
-        req.id === id ? { ...req, status: "declined" as const } : req,
-      ),
-    );
-    setShowDeclineModal(null);
-    setSelectedReason("");
+  const handleReject = (requestId: string) => {
+    // In real app, call API to reject
+    setRequests(requests.filter(r => r.id !== requestId));
   };
-
-  const pendingRequests = requests.filter((r) => r.status === "pending");
-  const historyRequests = requests.filter((r) => r.status !== "pending");
-
-  const displayRequests =
-    activeTab === "pending" ? pendingRequests : historyRequests;
 
   return (
-    <DriverShell breadcrumb="Requests" title="Delivery Requests">
-      <div>
-        {/* Decline Modal */}
-        {showDeclineModal && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl p-6 max-w-md w-full border border-slate-200">
-              <h2 className="text-lg font-bold text-slate-900 mb-4">
-                Why are you declining?
-              </h2>
-              <div className="space-y-2 mb-4">
-                {[
-                  "Too far",
-                  "Vehicle problem",
-                  "Low earnings",
-                  "Wrong direction",
-                  "Other",
-                ].map((reason) => (
-                  <label
-                    key={reason}
-                    className="flex items-center gap-3 cursor-pointer p-2 hover:bg-slate-50:bg-slate-700 rounded"
-                  >
-                    <input
-                      type="radio"
-                      name="reason"
-                      value={reason}
-                      checked={selectedReason === reason}
-                      onChange={(e) => setSelectedReason(e.target.value)}
-                      className="w-4 h-4"
-                    />
-                    <span className="text-sm text-slate-700">{reason}</span>
-                  </label>
-                ))}
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() =>
-                    handleDecline(showDeclineModal, selectedReason)
-                  }
-                  className="flex-1 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold"
-                >
-                  Decline
-                </button>
-                <button
-                  onClick={() => setShowDeclineModal(null)}
-                  className="flex-1 px-4 py-2 rounded-lg border border-slate-200 text-slate-900 font-bold hover:bg-slate-50:bg-slate-800"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Header */}
-        <header className="sticky top-0 z-30 bg-white border-b border-slate-200 backdrop-blur-md bg-opacity-90">
-          <div className="px-4 sm:px-6 lg:px-8 py-4">
-            <h1 className="text-2xl font-bold text-slate-900">
-              Delivery Requests
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+      <DriverSidebar />
+      
+      <div className="lg:pl-64">
+        <DriverHeader />
+        
+        <main className="p-4 lg:p-6 space-y-6">
+          {/* Header */}
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">
+              Delivery Requests 📦
             </h1>
-            <p className="text-sm text-slate-500">
-              Accept or decline incoming orders
+            <p className="text-slate-600 mt-1">
+              {requests.length} new {requests.length === 1 ? 'request' : 'requests'} waiting for your response
             </p>
-          </div>
-        </header>
-
-        <div className="px-4 sm:px-6 lg:px-8 py-8">
-          {/* Tabs */}
-          <div className="flex gap-4 mb-6 border-b border-slate-200">
-            {["pending", "history"].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab as typeof activeTab)}
-                className={`pb-3 font-semibold border-b-2 transition-colors capitalize ${
-                  activeTab === tab
-                    ? "border-blue-600 text-blue-600"
-                    : "border-transparent text-slate-600 hover:text-slate-900:text-white"
-                }`}
-              >
-                {tab === "pending"
-                  ? `📬 Active (${pendingRequests.length})`
-                  : `📋 History (${historyRequests.length})`}
-              </button>
-            ))}
           </div>
 
           {/* Stats */}
-          {activeTab === "pending" && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
-                <p className="text-sm text-emerald-600">Acceptance Rate</p>
-                <p className="text-2xl font-bold text-emerald-700">98%</p>
-              </div>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-600">
-                  Total Earned (This Month)
-                </p>
-                <p className="text-2xl font-bold text-blue-700">ETB 45,300</p>
-              </div>
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                <p className="text-sm text-purple-600">Response Time</p>
-                <p className="text-2xl font-bold text-purple-700">&lt;5s</p>
-              </div>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-emerald-100">
+              <p className="text-sm text-slate-600">Pending</p>
+              <p className="text-2xl font-bold text-emerald-600">{requests.length}</p>
             </div>
-          )}
-
-          {/* Requests List */}
-          <div className="space-y-4">
-            {displayRequests.map((request) => (
-              <div
-                key={request.id}
-                className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all border border-slate-200"
-              >
-                <div className="p-4">
-                  {/* Request Header */}
-                  <div className="flex items-start justify-between gap-4 mb-4">
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg text-slate-900">
-                        {request.vendor}
-                      </h3>
-                      <div className="space-y-1 text-sm text-slate-600 mt-2">
-                        <p>📍 Pickup: {request.pickup}</p>
-                        <p>🏠 Dropoff: {request.dropoff}</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-3xl font-bold text-emerald-600">
-                        ETB {request.estimatedEarning}
-                      </p>
-                      <p className="text-xs text-slate-500 mt-1">Estimated</p>
-                    </div>
-                  </div>
-
-                  {/* Stats */}
-                  <div className="flex gap-3 mb-4 flex-wrap">
-                    <span className="px-3 py-1 bg-slate-100 rounded-full text-sm font-semibold text-slate-700">
-                      📏 {request.distance} km
-                    </span>
-                    <span className="px-3 py-1 bg-slate-100 rounded-full text-sm font-semibold text-slate-700">
-                      ⏱️ ~{request.estimatedTime} min
-                    </span>
-                  </div>
-
-                  {/* Actions */}
-                  {request.status === "pending" && (
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleAccept(request.id)}
-                        className="flex-1 px-4 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors"
-                      >
-                        ✓ Accept
-                      </button>
-                      <button
-                        onClick={() => setShowDeclineModal(request.id)}
-                        className="flex-1 px-4 py-3 rounded-lg border-2 border-slate-300 text-slate-900 font-bold hover:bg-slate-50:bg-slate-700 transition-colors"
-                      >
-                        ✗ Decline
-                      </button>
-                    </div>
-                  )}
-
-                  {request.status === "declined" && (
-                    <p className="text-sm text-red-600 font-semibold">
-                      ❌ Declined
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))}
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-teal-100">
+              <p className="text-sm text-slate-600">Today Accepted</p>
+              <p className="text-2xl font-bold text-teal-600">8</p>
+            </div>
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-cyan-100">
+              <p className="text-sm text-slate-600">Acceptance Rate</p>
+              <p className="text-2xl font-bold text-cyan-600">96%</p>
+            </div>
           </div>
 
-          {displayRequests.length === 0 && (
-            <div className="text-center py-12">
-              <p className="text-6xl mb-4">📭</p>
-              <p className="text-slate-600">No {activeTab} requests</p>
-              {activeTab === "pending" && (
-                <p className="text-sm text-slate-500 mt-2">
-                  Check back soon for new requests
-                </p>
-              )}
+          {/* Requests List */}
+          {requests.length === 0 ? (
+            <div className="bg-white rounded-2xl p-12 text-center shadow-sm border border-slate-200">
+              <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
+                <Package className="w-10 h-10 text-slate-400" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">No Pending Requests</h3>
+              <p className="text-slate-600">New delivery requests will appear here</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {requests.map((request) => (
+                <div 
+                  key={request.id}
+                  className={`bg-white rounded-2xl shadow-sm border ${
+                    request.priority === 'urgent' 
+                      ? 'border-pink-300 ring-2 ring-pink-100' 
+                      : 'border-slate-200'
+                  } overflow-hidden`}
+                >
+                  {request.priority === 'urgent' && (
+                    <div className="bg-gradient-to-r from-pink-500 to-rose-500 px-4 py-2 text-white text-sm font-semibold flex items-center gap-2">
+                      🔥 Urgent - Ready for pickup in {request.pickupReady}
+                    </div>
+                  )}
+                  
+                  <div className="p-6 space-y-4">
+                    {/* Order Info */}
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-lg font-bold text-slate-900">{request.orderId}</h3>
+                          {request.priority === 'urgent' && (
+                            <span className="px-2 py-0.5 bg-pink-100 text-pink-700 rounded-full text-xs font-bold">
+                              URGENT
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-slate-600 mt-1">{request.items} items</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-2xl font-bold text-emerald-600">${request.earnings}</p>
+                        <p className="text-sm text-slate-600">Estimated earnings</p>
+                      </div>
+                    </div>
+
+                    {/* Pickup Location */}
+                    <div className="flex items-start gap-4 p-4 bg-teal-50 rounded-xl">
+                      <div className="w-10 h-10 rounded-lg bg-teal-100 flex items-center justify-center shrink-0">
+                        <Package className="w-5 h-5 text-teal-600" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm text-teal-700 font-semibold">PICKUP</p>
+                        <p className="font-semibold text-slate-900 mt-1">{request.vendor}</p>
+                        <p className="text-sm text-slate-600">{request.vendorAddress}</p>
+                        <p className="text-sm text-teal-600 font-semibold mt-1">
+                          Ready: {request.pickupReady}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Delivery Location */}
+                    <div className="flex items-start gap-4 p-4 bg-emerald-50 rounded-xl">
+                      <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
+                        <MapPin className="w-5 h-5 text-emerald-600" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm text-emerald-700 font-semibold">DELIVER TO</p>
+                        <p className="font-semibold text-slate-900 mt-1">{request.customer}</p>
+                        <p className="text-sm text-slate-600">{request.deliveryAddress}</p>
+                      </div>
+                    </div>
+
+                    {/* Trip Details */}
+                    <div className="flex items-center gap-6 pt-2">
+                      <div className="flex items-center gap-2 text-sm">
+                        <Navigation className="w-4 h-4 text-cyan-600" />
+                        <span className="text-slate-700">{request.distance}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm">
+                        <Clock className="w-4 h-4 text-cyan-600" />
+                        <span className="text-slate-700">{request.estimatedTime}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm">
+                        <DollarSign className="w-4 h-4 text-emerald-600" />
+                        <span className="font-semibold text-emerald-700">${request.earnings}</span>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex gap-3 pt-2">
+                      <button
+                        onClick={() => handleReject(request.id)}
+                        className="flex-1 px-6 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2"
+                      >
+                        <X className="w-5 h-5" />
+                        Decline
+                      </button>
+                      <button
+                        onClick={() => handleAccept(request.id)}
+                        className="flex-1 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                      >
+                        <Check className="w-5 h-5" />
+                        Accept Delivery
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
-        </div>
+
+          {/* Info Card */}
+          <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-6">
+            <h4 className="font-semibold text-cyan-900 mb-2">💡 Quick Tips</h4>
+            <ul className="space-y-2 text-sm text-cyan-800">
+              <li>• Accept requests quickly to maintain high acceptance rate</li>
+              <li>• Check pickup time before accepting to avoid delays</li>
+              <li>• Urgent orders may offer bonus earnings</li>
+              <li>• Your acceptance rate affects priority for future requests</li>
+            </ul>
+          </div>
+        </main>
       </div>
-    </DriverShell>
+    </div>
   );
 }
