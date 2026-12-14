@@ -2,12 +2,12 @@ services:
   # Backend API Service
   - type: web
     name: berry-delivery-backend
-    env: node
+    runtime: node
     region: oregon
     plan: free
-    rootDir: backend
-    buildCommand: bash deploy.sh
-    startCommand: npm run start
+    buildCommand: cd backend && npm ci && npm run build || echo "No build needed"
+    startCommand: cd backend && npm start
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
@@ -25,8 +25,6 @@ services:
         sync: false
       - key: REFRESH_TOKEN_EXPIRES_IN
         value: 30d
-      - key: REDIS_URL
-        sync: false
       - key: FRONTEND_URL
         sync: false
       - key: WEBHOOK_BASE_URL
@@ -43,8 +41,10 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      - key: BREVO_API_KEY
+        sync: false
       - key: EMAIL_HOST
-        value: smtp.gmail.com
+        value: smtp-relay.brevo.com
       - key: EMAIL_PORT
         value: 587
       - key: EMAIL_USER
@@ -54,6 +54,9 @@ services:
       - key: EMAIL_FROM
         sync: false
       - key: ADMIN_EMAIL
-        value: admin@berrydelivery.com
+        sync: false
       - key: OTP_EXPIRES_IN_SECONDS
         value: 300
+      - key: REDIS_URL
+        value: ""
+    autoDeploy: true

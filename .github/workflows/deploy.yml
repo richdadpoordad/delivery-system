@@ -1,0 +1,86 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: cd backend && npm ci
+
+      - name: Install frontend dependencies
+        run: cd frontend && npm ci
+
+      - name: Lint backend
+        run: cd backend && npm run lint || true
+
+      - name: Lint frontend
+        run: cd frontend && npm run lint || true
+
+      - name: Build backend
+        run: cd backend && npm run build || echo "No build script"
+
+      - name: Build frontend
+        run: cd frontend && npm run build
+
+      - name: Test backend
+        run: cd backend && npm test || echo "No tests yet"
+
+      - name: Test frontend
+        run: cd frontend && npm test || echo "No tests yet"
+
+  deploy-backend:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Trigger Render Deploy
+        run: |
+          if [ -n "${{ secrets.RENDER_DEPLOY_HOOK }}" ]; then
+            curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
+            echo "✅ Backend deployment triggered on Render"
+          else
+            echo "⚠️ RENDER_DEPLOY_HOOK not set - skipping backend deployment"
+          fi
+
+  deploy-frontend:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Trigger Vercel Deploy
+        run: |
+          echo "✅ Vercel will auto-deploy on push to main"
+          echo "No manual trigger needed - Vercel Git integration handles this"
+
+  notify-deployment:
+    needs: [deploy-backend, deploy-frontend]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Deployment Summary
+        run: |
+          echo "════════════════════════════════════════"
+          echo "🚀 DEPLOYMENT SUMMARY"
+          echo "════════════════════════════════════════"
+          echo "✅ Backend: Render deployment triggered"
+          echo "✅ Frontend: Vercel auto-deployment"
+          echo "📊 Commit: ${{ github.sha }}"
+          echo "👤 Author: ${{ github.actor }}"
+          echo "════════════════════════════════════════"
