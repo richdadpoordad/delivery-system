@@ -386,8 +386,8 @@ export default function AdminDashboard() {
                 onClick={() => router.push('/admin/orders')}
                 className="bg-white rounded-lg shadow-sm p-6 text-left hover:shadow-md transition-shadow"
               >
-                <h3 className="text-lg font-bold text-gray-900 mb-2">View Orders</h3>
-                <p className="text-sm text-gray-600">Monitor and manage all orders</p>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">📦 Manage Orders</h3>
+                <p className="text-sm text-gray-600">Assign drivers and track deliveries</p>
               </button>
 
               <button

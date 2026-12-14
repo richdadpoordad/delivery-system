@@ -1012,3 +1012,240 @@ export async function getIntegrationStatus() {
     redisStatus: process.env.REDIS_URL ? 'CONNECTED' : 'NOT_CONFIGURED',
   };
 }
+
+
+// Get all orders with full details for admin
+export async function getAllOrders(page: number = 1, limit: number = 50, status?: string) {
+  const skip = (page - 1) * limit;
+  
+  const where: any = {};
+  if (status && status !== 'all') {
+    where.status = status;
+  }
+
+  const [orders, total] = await Promise.all([
+    prisma.order.findMany({
+      where,
+      include: {
+        customer: {
+          select: { id: true, name: true, fullName: true, phone: true, email: true }
+        },
+        vendor: {
+          select: { id: true, userId: true, storeName: true, phone: true }
+        },
+        driver: {
+          select: { 
+            id: true, 
+            userId: true,
+            vehicleType: true,
+            isOnline: true,
+            latitude: true,
+            longitude: true
+          }
+        },
+        address: true,
+        items: {
+          include: {
+            product: {
+              select: { name: true, imageUrl: true }
+            }
+          }
+        },
+      },
+      orderBy: { placedAt: 'desc' },
+      skip,
+      take: limit,
+    }),
+    prisma.order.count({ where }),
+  ]);
+
+  return {
+    orders,
+    total,
+    page,
+    totalPages: Math.ceil(total / limit),
+  };
+}
+
+// Get available drivers for assignment
+export async function getAvailableDrivers() {
+  return prisma.driver.findMany({
+    where: {
+      isOnline: true,
+      isVerified: true,
+    },
+    include: {
+      user: {
+        select: { name: true, fullName: true, phone: true }
+      },
+    },
+    orderBy: { totalDeliveries: 'asc' }, // Prioritize drivers with fewer deliveries
+  });
+}
+
+// Assign driver to order (admin override)
+export async function assignDriverToOrder(orderId: string, driverId: string) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { driver: true }
+  });
+
+  if (!order) {
+    throw new AppError(404, 'Order not found');
+  }
+
+  const driver = await prisma.driver.findUnique({
+    where: { id: driverId },
+    include: { user: true }
+  });
+
+  if (!driver) {
+    throw new AppError(404, 'Driver not found');
+  }
+
+  if (!driver.isOnline) {
+    throw new AppError(400, 'Driver is currently offline');
+  }
+
+  // Check if driver already has too many active deliveries
+  const activeDeliveries = await prisma.order.count({
+    where: {
+      driverId,
+      status: { in: ['OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'] }
+    }
+  });
+
+  if (activeDeliveries >= 3) {
+    throw new AppError(400, 'Driver already has maximum active deliveries');
+  }
+
+  // Update order and create history
+  const [updatedOrder] = await Promise.all([
+    prisma.order.update({
+      where: { id: orderId },
+      data: {
+        driverId,
+        status: order.status === 'PENDING' ? 'CONFIRMED' : order.status,
+        updatedAt: new Date(),
+      },
+      include: {
+        customer: { select: { name: true, fullName: true, phone: true } },
+        vendor: { select: { storeName: true } },
+        driver: { select: { user: { select: { name: true, fullName: true, phone: true } } } },
+      },
+    }),
+    prisma.orderStatusHistory.create({
+      data: {
+        orderId,
+        fromStatus: order.status,
+        toStatus: order.status === 'PENDING' ? 'CONFIRMED' : order.status,
+        reason: `Driver ${driver.user.name || driver.user.fullName} assigned by admin`,
+      },
+    }),
+  ]);
+
+  return updatedOrder;
+}
+
+// Unassign driver from order
+export async function unassignDriverFromOrder(orderId: string) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId }
+  });
+
+  if (!order) {
+    throw new AppError(404, 'Order not found');
+  }
+
+  if (!order.driverId) {
+    throw new AppError(400, 'Order has no driver assigned');
+  }
+
+  if (order.status === 'DELIVERED') {
+    throw new AppError(400, 'Cannot unassign driver from delivered order');
+  }
+
+  const updatedOrder = await prisma.order.update({
+    where: { id: orderId },
+    data: {
+      driverId: null,
+      status: 'READY_FOR_PICKUP',
+    },
+    include: {
+      customer: { select: { name: true, fullName: true, phone: true } },
+      vendor: { select: { storeName: true } },
+    },
+  });
+
+  await prisma.orderStatusHistory.create({
+    data: {
+      orderId,
+      fromStatus: order.status,
+      toStatus: 'READY_FOR_PICKUP',
+      reason: 'Driver unassigned by admin',
+    },
+  });
+
+  return updatedOrder;
+}
+
+// Force update order status (admin override)
+export async function forceUpdateOrderStatus(orderId: string, newStatus: OrderStatus, reason?: string) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId }
+  });
+
+  if (!order) {
+    throw new AppError(404, 'Order not found');
+  }
+
+  const updatedOrder = await prisma.order.update({
+    where: { id: orderId },
+    data: {
+      status: newStatus,
+      updatedAt: new Date(),
+      deliveredAt: newStatus === OrderStatus.DELIVERED ? new Date() : order.deliveredAt,
+      cancelledAt: newStatus === OrderStatus.CANCELLED ? new Date() : order.cancelledAt,
+    },
+    include: {
+      customer: { select: { name: true, fullName: true, phone: true } },
+      vendor: { select: { storeName: true } },
+      driver: { 
+        select: { 
+          user: { select: { name: true, fullName: true } }
+        } 
+      },
+    },
+  });
+
+  await prisma.orderStatusHistory.create({
+    data: {
+      orderId,
+      fromStatus: order.status,
+      toStatus: newStatus,
+      reason: reason || 'Status updated by admin',
+    },
+  });
+
+  return updatedOrder;
+}
+
+// Get delivery tracking for an order
+export async function getOrderTracking(orderId: string) {
+  const tracking = await prisma.deliveryTracking.findMany({
+    where: { orderId },
+    include: {
+      driver: {
+        include: {
+          user: {
+            select: { name: true, fullName: true, phone: true }
+          }
+        }
+      }
+    },
+    orderBy: { recordedAt: 'desc' },
+    take: 100, // Last 100 tracking points
+  });
+
+  return tracking;
+}
