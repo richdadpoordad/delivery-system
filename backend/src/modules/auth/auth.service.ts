@@ -73,7 +73,7 @@ const seedAccounts: CachedUser[] = [
   {
     id: 'usr-admin-1',
     name: 'Platform Admin',
-    email: 'delivery_mele@gmail.com',
+    email: 'melesemuche70@gmail.com',
     phone: '+251911000000',
     passwordHash: adminSeedHash,
     role: Role.ADMIN,
@@ -103,7 +103,7 @@ const seedAccounts: CachedUser[] = [
   {
     id: 'usr-customer-1',
     name: 'Selam Customer',
-    email: 'meletaka565@gmail.com',
+    email: 'customer@berrydelivery.com',
     phone: '+251911000001',
     passwordHash: seededHash,
     role: Role.CUSTOMER,

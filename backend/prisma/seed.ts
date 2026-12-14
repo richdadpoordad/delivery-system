@@ -17,7 +17,7 @@ async function main() {
         id: 'usr_admin_001',
         name: 'Admin User',
         fullName: 'Admin User',
-        email: 'delivery_mele@gmail.com',
+        email: 'melesemuche70@gmail.com',
         phone: '+251911000001',
         passwordHash: adminPasswordHash,
         role: Role.ADMIN,
