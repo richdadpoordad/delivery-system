@@ -18,6 +18,8 @@ dist/
 build/
 .next/
 out/
+tsconfig.tsbuildinfo
+**/tsconfig.tsbuildinfo
 
 # Logs
 *.log
