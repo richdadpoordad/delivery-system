@@ -33,22 +33,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   const fetchProfile = useCallback(async (token?: string | null) => {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
     if (token) headers["Authorization"] = `Bearer ${token}`;
 
-    let res = await fetch("/api/auth/me", {
+    let res = await fetch(`${API}/api/auth/me`, {
       headers,
       credentials: "include",
     });
 
     // Transparently renew expired JWT session using HttpOnly refresh_token cookie
     if (res.status === 401) {
-      const refreshRes = await fetch("/api/auth/refresh", {
+      const refreshRes = await fetch(`${API}/api/auth/refresh`, {
         method: "POST",
         credentials: "include",
       });
       if (refreshRes.ok) {
-        res = await fetch("/api/auth/me", { credentials: "include" });
+        res = await fetch(`${API}/api/auth/me`, { 
+          headers,
+          credentials: "include" 
+        });
       }
     }
 
@@ -110,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
-      await fetch("/api/auth/logout", {
+      await fetch(`${API}/api/auth/logout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
