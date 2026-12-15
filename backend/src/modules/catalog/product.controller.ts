@@ -14,7 +14,21 @@ export async function listProducts(req: Request, res: Response, next: NextFuncti
         ...(vendorId && { vendorId }),
         ...(q && { name: { contains: q, mode: 'insensitive' } }),
       },
-      include: { vendor: { select: { storeName: true, logoUrl: true } }, category: true },
+      include: {
+        vendor: {
+          select: {
+            id: true,
+            storeName: true,
+            logoUrl: true,
+            rating: true,
+            category: true,
+            deliveryFee: true,
+            avgPrepTime: true,
+            city: true,
+          },
+        },
+        category: true,
+      },
       skip,
       take: parseInt(limit),
       orderBy: { createdAt: 'desc' },

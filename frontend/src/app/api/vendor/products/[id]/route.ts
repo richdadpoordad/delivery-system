@@ -31,7 +31,7 @@ export async function DELETE(
 ) {
   try {
     const { status, data } = await proxyToBackend({
-      path: `/api/products/${params.id}`,
+      path: `/api/vendor/products/${params.id}`,
       method: 'DELETE',
       cookie: req.headers.get('cookie'),
       authorization: req.headers.get('authorization'),

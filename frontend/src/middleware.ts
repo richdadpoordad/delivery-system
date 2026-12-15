@@ -74,11 +74,8 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // AUTH PAGES: Only redirect authenticated, verified users away
+  // AUTH PAGES: Never redirect - let users register/login freely
   if (pathname === '/login' || pathname === '/register') {
-    if (hasAuth && !isPendingRole(normalizedRole)) {
-      return NextResponse.redirect(new URL(dashboardPath(normalizedRole), req.url));
-    }
     return NextResponse.next();
   }
 
@@ -90,14 +87,18 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/complete-profile')
   ) {
     const hasEmailParam = req.nextUrl.searchParams.has('email');
-    if (hasAuth && !isPendingRole(normalizedRole) && pathname === '/verify-email' && !hasEmailParam) {
-      return NextResponse.redirect(new URL(dashboardPath(normalizedRole), req.url));
+    // Allow access to onboarding pages with email param even without auth
+    if (hasEmailParam) {
+      return NextResponse.next();
     }
-
-    if (pathname === '/setup-profile' && !hasAuth) {
+    // For users without email param, they must be authenticated
+    if (!hasAuth) {
       return NextResponse.redirect(new URL('/login', req.url));
     }
-
+    // If authenticated with completed role, redirect to dashboard
+    if (hasAuth && !isPendingRole(normalizedRole)) {
+      return NextResponse.redirect(new URL(dashboardPath(normalizedRole), req.url));
+    }
     return NextResponse.next();
   }
 

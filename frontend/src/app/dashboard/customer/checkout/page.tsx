@@ -4,7 +4,9 @@
 
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
 import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
+import ScreenshotUpload from '@/components/checkout/ScreenshotUpload';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   applyPromoCode,
   CustomerCartItem,
@@ -38,7 +40,8 @@ interface PaymentMethod {
 }
 
 export default function CheckoutPage() {
-  const [step, setStep] = useState(1); // 1: Address, 2: Payment, 3: Review, 4: Success
+  const router = useRouter();
+  const [step, setStep] = useState(1); // 1: Address, 2: Payment, 3: Review, 4: Screenshot Upload, 5: Success
   const [selectedAddress, setSelectedAddress] = useState('1');
   const [selectedPayment, setSelectedPayment] = useState('1');
   const [deliveryTime, setDeliveryTime] = useState('asap');
@@ -49,6 +52,7 @@ export default function CheckoutPage() {
   const [orderId, setOrderId] = useState('');
   const [cartItems, setCartItems] = useState<CustomerCartItem[]>([]);
   const [discountPct, setDiscountPct] = useState(0);
+  const [needsScreenshot, setNeedsScreenshot] = useState(false);
 
   useEffect(() => {
     setCartItems(getCustomerCart());
@@ -78,17 +82,21 @@ export default function CheckoutPage() {
   const paymentMethods: PaymentMethod[] = [
     {
       id: '1',
-      type: 'card',
-      label: 'Visa ending in 4242',
-      last4: '4242'
+      type: 'chapa',
+      label: 'Chapa (Card/Mobile Money)'
     },
     {
       id: '2',
-      type: 'mobile',
-      label: 'Telebirr (+251 911 234 567)'
+      type: 'telebirr',
+      label: 'Telebirr'
     },
     {
       id: '3',
+      type: 'cbebirr',
+      label: 'CBE Birr'
+    },
+    {
+      id: '4',
       type: 'cash',
       label: 'Cash on Delivery'
     }
@@ -112,7 +120,12 @@ export default function CheckoutPage() {
     const chosenAddress =
       addresses.find((a) => a.id === selectedAddress)?.full || getActiveDeliveryAddress();
     const chosenPayment =
-      paymentMethods.find((p) => p.id === selectedPayment)?.label || 'Telebirr';
+      paymentMethods.find((p) => p.id === selectedPayment)?.label || 'Chapa';
+
+    // Determine if manual payment needs screenshot
+    const selectedPaymentType = paymentMethods.find((p) => p.id === selectedPayment)?.type;
+    const manualPaymentTypes = ['telebirr', 'cbebirr'];
+    const requiresScreenshot = manualPaymentTypes.includes(selectedPaymentType || '');
 
     // Try to place a real order on the backend for catalog items (with product/vendor IDs)
     try {
@@ -121,11 +134,10 @@ export default function CheckoutPage() {
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
       const paymentEnum: Record<string, string> = {
-        Telebirr: 'TELEBIRR',
+        'Chapa (Card/Mobile Money)': 'CHAPA',
+        'Telebirr': 'TELEBIRR',
         'CBE Birr': 'CBE_BIRR',
-        Chapa: 'CHAPA',
         'Cash on Delivery': 'CASH_ON_DELIVERY',
-        '💳': 'CHAPA',
       };
 
       // Group orderable items by vendor (backend orders are per-vendor)
@@ -164,14 +176,20 @@ export default function CheckoutPage() {
         deliveryAddress: chosenAddress,
         paymentMethod: chosenPayment,
       });
+      
       if (realOrderIds.length > 0) {
         created.id = realOrderIds[0];
       }
+      
       setOrderId(created.id);
-      setStep(4);
+      setNeedsScreenshot(requiresScreenshot);
+      
+      // If manual payment, show screenshot upload; otherwise show success
+      setStep(requiresScreenshot ? 4 : 5);
       setIsProcessing(false);
       return;
-    } catch {
+    } catch (error) {
+      console.error('Order placement error:', error);
       // Fall back to local order record if backend is unreachable
     }
 
@@ -183,11 +201,63 @@ export default function CheckoutPage() {
     });
 
     setOrderId(created.id);
-    setStep(4);
+    setNeedsScreenshot(requiresScreenshot);
+    setStep(requiresScreenshot ? 4 : 5);
     setIsProcessing(false);
   };
 
-  if (step === 4) {
+  // Step 4: Screenshot Upload (for manual payments)
+  if (step === 4 && needsScreenshot) {
+    const selectedPaymentMethod = paymentMethods.find((p) => p.id === selectedPayment);
+    const paymentMethodEnum = selectedPaymentMethod?.type === 'telebirr' ? 'TELEBIRR' : 'CBE_BIRR';
+
+    return (
+      <div className="min-h-screen bg-[#f8f9fb] text-slate-900 pl-6 lg:pl-64 pr-6 py-6">
+        <div className="max-w-3xl mx-auto">
+          <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20 mb-6">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CreditCard className="w-8 h-8 text-blue-600" />
+              </div>
+              <h1 className="text-3xl font-bold text-gray-800 mb-2">
+                Order Created Successfully!
+              </h1>
+              <p className="text-gray-600">Order ID: <span className="font-mono text-sm">{orderId.slice(0, 8)}...</span></p>
+            </div>
+
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" />
+                <div className="text-sm text-yellow-800">
+                  <p className="font-semibold mb-1">Payment Verification Required</p>
+                  <p>Please complete your payment using {selectedPaymentMethod?.label} and upload a screenshot of the transaction for verification.</p>
+                </div>
+              </div>
+            </div>
+
+            <ScreenshotUpload
+              orderId={orderId}
+              amount={total}
+              paymentMethod={paymentMethodEnum as any}
+              onUploadSuccess={() => {
+                setStep(5);
+              }}
+            />
+          </div>
+
+          <button
+            onClick={() => router.push('/dashboard/customer/orders')}
+            className="w-full py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
+          >
+            Skip for now - Upload later from Order History
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Step 5: Success
+  if (step === 5) {
     return (
       <div className="min-h-screen bg-[#f8f9fb] text-slate-900 pl-6 lg:pl-64 pr-6 py-6 flex items-center justify-center">
         <div className="max-w-2xl w-full">
@@ -389,7 +459,7 @@ export default function CheckoutPage() {
                             <div className="font-bold text-gray-800">{pm.label}</div>
                           </div>
                           <div className="text-2xl">
-                            {pm.type === 'card' ? '💳' : pm.type === 'mobile' ? '📱' : '💵'}
+                            {pm.type === 'chapa' ? '💳' : pm.type === 'telebirr' ? '📱' : pm.type === 'cbebirr' ? '🏦' : '💵'}
                           </div>
                         </div>
                       </div>

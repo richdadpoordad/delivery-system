@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
+import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -195,17 +196,24 @@ export default function RegisterPage() {
     if (!form.fullName.trim()) return setError("Please enter your full name.");
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
       return setError("Please enter a valid email address.");
-    if (!form.phone.trim()) return setError("Please enter your phone number.");
+    // Phone is optional - no validation needed
     if (strength.score < 3)
       return setError('Please choose a stronger password (at least "Fair").');
     if (!agreed)
       return setError("You must agree to the Terms & Privacy Policy.");
 
     setLoading(true);
-    
-    // Optimistic UI - show progress immediately
-    const startTime = Date.now();
-    
+
+    // Clear any existing session data before registering
+    localStorage.removeItem('user');
+    localStorage.removeItem('user_role');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('selected_email');
+    sessionStorage.removeItem('user_cache');
+    sessionStorage.clear();
+
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -216,37 +224,19 @@ export default function RegisterPage() {
           email: form.email,
           phone: form.phone,
           password: form.password,
+          role: "CUSTOMER", // Default role for direct registration
         }),
       });
-      
-      // Ensure minimum loading time for better UX (feels more secure)
-      const elapsed = Date.now() - startTime;
-      if (elapsed < 800) {
-        await new Promise(resolve => setTimeout(resolve, 800 - elapsed));
-      }
-      
+
       const data = await res.json();
       if (!res.ok)
         throw new Error(
           data.message ?? "Registration failed. Please try again.",
         );
 
-      if (data.previewOtp) {
-        if (process.env.NODE_ENV === "development") {
-          sessionStorage.setItem("dev_preview_otp", data.previewOtp);
-        }
-      }
-
-      sessionStorage.setItem(
-        "reg_pending",
-        JSON.stringify({
-          email: form.email,
-          fullName: form.fullName,
-        }),
-      );
-      localStorage.setItem("selected_email", form.email);
-
-      window.location.href = `/verify-email?email=${encodeURIComponent(form.email)}`;
+      // Registration successful - redirect to email verification
+      const redirectPath = `/verify-email?email=${encodeURIComponent(form.email)}`;
+      window.location.href = redirectPath;
     } catch (err: any) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally {
@@ -258,32 +248,10 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-40 shrink-0 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7a1c44] to-[#9d174d] flex items-center justify-center text-white text-base group-hover:scale-105 transition-transform shadow-sm">
-              🍇
-            </div>
-            <span className="font-sans font-bold text-base text-slate-900 tracking-tight">
-              Berry <span className="text-[#7a1c44]">Delivery</span>
-            </span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-500 font-medium select-none hidden sm:inline">
-              Already a member?
-            </span>
-            <Link
-              href="/login"
-              className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#7a1c44] to-[#9d174d] hover:from-[#611435] hover:to-[#7a1c44] text-white text-xs font-semibold shadow-sm transition-all inline-flex items-center"
-            >
-              Log in
-            </Link>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       {/* ── Side-by-side layout ── */}
-      <main className="lg:min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row">
+      <main className="lg:min-h-[calc(100vh-5rem)] flex flex-col lg:flex-row">{/* adjusted from 3.5rem to 5rem for Navbar height */}
         {/* Left — brand copy (desktop only) */}
         <div className="hidden lg:flex w-1/2 flex-col justify-center px-12 xl:px-20 text-slate-900 bg-[#fdf2f8] border-r border-rose-100 relative overflow-hidden">
           <div className="absolute inset-0 opacity-40 pointer-events-none">
@@ -418,7 +386,7 @@ export default function RegisterPage() {
                     htmlFor="reg-phone"
                     className="block text-xs font-bold text-slate-700 mb-1"
                   >
-                    Phone Number <span className="text-red-500 font-normal">*</span>
+                    Phone Number <span className="text-slate-400 font-normal text-xs">(Optional)</span>
                   </label>
                   <div className="relative flex rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-[#7a1c44] focus-within:border-[#7a1c44] bg-slate-50/70 transition-all">
                     <div className="flex items-center gap-1.5 px-2.5 bg-slate-100 border-r border-slate-200 shrink-0 select-none">
@@ -430,7 +398,7 @@ export default function RegisterPage() {
                       name="phone"
                       type="tel"
                       inputMode="numeric"
-                      placeholder="911 xxx xxxx"
+                      placeholder="911 xxx xxxx (optional)"
                       value={form.phone}
                       onChange={handleChange}
                       className="flex-1 min-w-0 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 bg-transparent focus:outline-none"

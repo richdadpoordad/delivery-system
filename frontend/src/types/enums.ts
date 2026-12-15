@@ -1,0 +1,17 @@
+export enum PaymentMethod {
+  TELEBIRR = 'TELEBIRR',
+  CBE_BIRR = 'CBE_BIRR',
+  CHAPA = 'CHAPA',
+  CASH_ON_DELIVERY = 'CASH_ON_DELIVERY',
+  STRIPE = 'STRIPE',
+}
+
+export enum Role {
+  PENDING = 'PENDING',
+  CUSTOMER = 'CUSTOMER',
+  VENDOR = 'VENDOR',
+  DRIVER = 'DRIVER',
+  COURIER = 'COURIER',
+  DISPATCHER = 'DISPATCHER',
+  ADMIN = 'ADMIN',
+}

@@ -1,6 +1,11 @@
 const path = require('path');
 const fs = require('fs');
 
+// DEVELOPMENT ONLY: Disable SSL verification for Google Fonts during build
+if (process.env.NODE_ENV !== 'production') {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+}
+
 // Load root repository .env file into Next.js process.env using built-in fs/path (no external module required)
 try {
   const rootEnvPath = path.resolve(__dirname, '../.env');
@@ -32,6 +37,14 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: '**.berry-delivery.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'unsplash.com',
       },
     ],
   },

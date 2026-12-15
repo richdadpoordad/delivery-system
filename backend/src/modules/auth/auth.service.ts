@@ -253,16 +253,52 @@ export function normalizeEthiopianPhone(rawPhone?: string): { valid: boolean; no
     return { valid: false, normalized: '', isGenerated: false };
   }
 
+  // Remove all formatting characters
   let cleaned = rawPhone.replace(/[\s\-\(\)]/g, '');
-  if (cleaned.startsWith('+')) cleaned = cleaned.substring(1);
-  if (cleaned.startsWith('251')) cleaned = cleaned.substring(3);
-  if (cleaned.startsWith('0')) cleaned = cleaned.substring(1);
+  
+  // Remove country code prefix if present
+  if (cleaned.startsWith('+251')) {
+    cleaned = cleaned.substring(4);
+  } else if (cleaned.startsWith('251')) {
+    cleaned = cleaned.substring(3);
+  } else if (cleaned.startsWith('+')) {
+    cleaned = cleaned.substring(1);
+  }
+  
+  // Remove leading 0 if present
+  if (cleaned.startsWith('0')) {
+    cleaned = cleaned.substring(1);
+  }
 
-  if (/^[79]\d{8}$/.test(cleaned)) {
+  // Ethiopian phone numbers: 9 digits starting with 7, 9, or 1
+  // Examples: 911234567, 711234567, 912345678, 115123456 (landline)
+  // More flexible: accept any 9-digit number
+  if (/^\d{9}$/.test(cleaned)) {
     return { valid: true, normalized: `+251${cleaned}`, isGenerated: false };
   }
 
+  // Also accept 10-digit numbers with leading 0 (original format)
+  if (/^0\d{9}$/.test(rawPhone.replace(/[\s\-\(\)]/g, ''))) {
+    const withoutZero = rawPhone.replace(/[\s\-\(\)]/g, '').substring(1);
+    return { valid: true, normalized: `+251${withoutZero}`, isGenerated: false };
+  }
+
   return { valid: false, normalized: rawPhone, isGenerated: false };
+}
+
+// Helper function to get dashboard redirect path based on role
+function getRoleRedirectPath(role: Role): string {
+  const rolePathMap: Record<string, string> = {
+    'BUYER': '/dashboard/customer',
+    'DELIVERY_WORKER': '/dashboard/driver',
+    'ADMINISTRATOR': '/dashboard/admin',
+    'FARMER': '/dashboard/vendor',
+    'PENDING': '/select-role',
+  };
+  
+  // Use the actual enum value, not the alias
+  const roleValue = role.toString();
+  return rolePathMap[roleValue] || '/dashboard/customer';
 }
 
 // ── 1. User Registration ─────────────────────────────────────────────────────
@@ -279,31 +315,33 @@ export interface RegisterInput {
 export async function register(input: RegisterInput) {
   const resolvedName = (input.fullName || input.name || '').trim();
   const { email, phone, password } = input;
-  const role = input.role || Role.PENDING;
-
-  // SECURITY FIX: Require phone number
-  if (!phone || !phone.trim()) {
-    throw new AppError(400, 'Phone number is required. Please enter your valid phone number.');
-  }
+  const role = input.role || Role.CUSTOMER; // Default to CUSTOMER instead of PENDING
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  const phoneResult = normalizeEthiopianPhone(phone);
-  if (!phoneResult.valid) {
-    throw new AppError(400, 'Invalid Ethiopian phone number. Please enter a valid number (e.g., 0911234567 or 0711234567).');
+  // Phone number is optional - validate only if provided
+  let normalizedPhone: string | undefined;
+  if (phone && phone.trim()) {
+    const phoneResult = normalizeEthiopianPhone(phone);
+    if (!phoneResult.valid) {
+      throw new AppError(400, 'Invalid phone number format. Please enter a valid Ethiopian phone number (e.g., 0911234567, 0711234567, +251911234567, or 911234567).');
+    }
+    normalizedPhone = phoneResult.normalized;
+    
+    // Check if phone already exists
+    const existingPhone = await findUserByIdentifier(normalizedPhone);
+    if (existingPhone) {
+      throw new AppError(409, 'An account with this phone number already exists.');
+    }
+  } else {
+    // Generate a unique placeholder phone if not provided
+    normalizedPhone = `+251000${Date.now().toString().slice(-6)}`;
   }
-  const normalizedPhone = phoneResult.normalized;
 
   // Check if email already exists - generic message for security (user enumeration prevention)
   const existingUser = await findUserByIdentifier(normalizedEmail);
   if (existingUser) {
     throw new AppError(409, 'An account with this email address already exists.');
-  }
-
-  // Check if phone already exists
-  const existingPhone = await findUserByIdentifier(normalizedPhone);
-  if (existingPhone) {
-    throw new AppError(409, 'An account with this phone number already exists.');
   }
 
   // Hash password with strong salt rounds (security fix: 12 rounds instead of 8/10)
@@ -321,24 +359,27 @@ export async function register(input: RegisterInput) {
     createdAt: new Date(),
   };
 
-  // Persist to DB if accessible
+  // Persist to DB if accessible - with FULL user data
   try {
     const dbUser = await withTimeout(
       (prisma.user as any).create({
         data: {
           id: userId,
           name: resolvedName,
+          fullName: resolvedName,
           email: normalizedEmail,
           phone: normalizedPhone,
           passwordHash,
           role,
           isActive: true,
+          isEmailVerified: false, // Email not verified yet, but account is active
         },
       }),
       5000,
       'Failed to create user in database'
     );
     createdUser.id = (dbUser as any).id;
+    console.log(`[AuthService] ✅ User registered successfully: ${createdUser.email} (${role})`);
   } catch (err: any) {
     console.warn('[AuthService] DB create failed, saved in session memory:', err.message);
   }
@@ -348,14 +389,22 @@ export async function register(input: RegisterInput) {
   memoryUsers.set(`email:${normalizedEmail}`, createdUser);
   memoryUsers.set(`phone:${normalizedPhone}`, createdUser);
 
-  // Generate 6-digit verification OTP and send to email
-  const otp = EmailService.generateOtp();
-  await EmailService.sendRegistrationOtp(normalizedEmail, createdUser.name || 'User', otp);
+  // OPTIONAL: Send verification email in background (non-blocking)
+  // User can still use the app immediately
+  try {
+    const otp = EmailService.generateOtp();
+    EmailService.sendRegistrationOtp(normalizedEmail, createdUser.name || 'User', otp).catch(err => {
+      console.warn('[AuthService] Background OTP email failed (non-critical):', err.message);
+    });
+  } catch (err) {
+    // Email sending is optional - don't block registration
+    console.warn('[AuthService] OTP generation skipped');
+  }
 
   const tokens = generateTokenPair(createdUser);
 
   return {
-    message: `Account created successfully! A 6-digit verification code from Delivery System Melese was sent to ${normalizedEmail}.`,
+    message: `Account created successfully! Welcome to Berry Delivery, ${createdUser.name}!`,
     user: {
       id: createdUser.id,
       name: createdUser.name,
@@ -364,6 +413,7 @@ export async function register(input: RegisterInput) {
       role: createdUser.role,
       isActive: createdUser.isActive,
     },
+    redirectTo: getRoleRedirectPath(role),
     ...tokens,
   };
 }
@@ -812,7 +862,7 @@ export async function refreshTokens(token: string) {
     try {
       stored = await withTimeout(
         prisma.refreshToken.findUnique({ where: { token } }),
-        5000,
+        2000, // Reduced from 5000ms to 2000ms
         'Failed to find refresh token'
       );
       markDbAvailable();
@@ -825,23 +875,18 @@ export async function refreshTokens(token: string) {
       throw new AppError(401, 'Refresh token revoked or expired');
     }
 
-    // Token rotation: revoke old token and issue new one
+    // Token rotation: revoke old token and issue new one (async, don't wait)
     if (stored) {
-      try {
-        await withTimeout(
-          prisma.refreshToken.update({
-            where: { id: stored.id },
-            data: { 
-              revokedAt: new Date(),
-              replacedBy: 'rotated'
-            }
-          }),
-          5000,
-          'Failed to revoke old refresh token'
-        );
-      } catch (err: any) {
-        markDbUnavailable(err);
-      }
+      // Fire and forget - don't block token refresh
+      prisma.refreshToken.update({
+        where: { id: stored.id },
+        data: { 
+          revokedAt: new Date(),
+          replacedBy: 'rotated'
+        }
+      }).catch(() => {
+        // Silent fail - token rotation is not critical for user experience
+      });
     }
   }
 
@@ -895,15 +940,17 @@ export async function logout(userId: string, refreshToken?: string): Promise<voi
 // ── 9. Profile & User Management ─────────────────────────────────────────────
 
 export async function getProfile(userId: string) {
-  // Try to fetch fresh from DB first to get latest role changes
-  let user: CachedUser | null = null;
-  if (isDbAvailable()) {
+  // Check memory cache first for instant response
+  let user: CachedUser | null = memoryUsers.get(userId) || null;
+  
+  // Try to fetch fresh from DB only if not in cache
+  if (!user && isDbAvailable()) {
     try {
       const dbUser: any = await withTimeout(
         (prisma.user as any).findUnique({
           where: { id: userId },
         }),
-        5000,
+        2000, // Reduced from 5000ms to 2000ms
         'Failed to fetch user from database'
       );
       markDbAvailable();
@@ -918,6 +965,9 @@ export async function getProfile(userId: string) {
           isActive: dbUser.isActive,
           createdAt: dbUser.createdAt,
         } as CachedUser;
+        // Cache for fast subsequent requests
+        memoryUsers.set(userId, user);
+        if (user.email) memoryUsers.set(`email:${user.email.toLowerCase()}`, user);
       }
     } catch (err: any) {
       markDbUnavailable(err);
@@ -925,7 +975,7 @@ export async function getProfile(userId: string) {
     }
   }
 
-  // Fallback to memory cache
+  // Fallback to memory cache search
   if (!user) {
     user = await findUserByIdentifier(userId);
   }
@@ -1079,9 +1129,11 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
       grant_type: 'authorization_code',
     }, {
       // Fix SSL certificate verification issue in development
-      httpsAgent: env.NODE_ENV === 'development' 
-        ? new https.Agent({ rejectUnauthorized: false })
-        : undefined,
+      // Windows systems may not have the latest root CA certificates
+      httpsAgent: new https.Agent({ 
+        rejectUnauthorized: env.NODE_ENV === 'production' ? true : false 
+      }),
+      timeout: 30000, // 30 second timeout
     });
     accessTokenGoogle = tokenResponse.data?.access_token;
     id_token = tokenResponse.data?.id_token;
@@ -1091,6 +1143,11 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
       err?.response?.data?.error ||
       err?.message ||
       'Failed to exchange Google authorization code';
+    console.error('[Google OAuth] Token exchange error:', {
+      message: err?.message,
+      code: err?.code,
+      response: err?.response?.data,
+    });
     throw new AppError(400, `Google OAuth token exchange failed: ${googleError}`);
   }
 
@@ -1109,9 +1166,11 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
       const userInfoRes = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${accessTokenGoogle}` },
         // Fix SSL certificate verification issue in development
-        httpsAgent: env.NODE_ENV === 'development' 
-          ? new https.Agent({ rejectUnauthorized: false })
-          : undefined,
+        // Windows systems may not have the latest root CA certificates
+        httpsAgent: new https.Agent({ 
+          rejectUnauthorized: env.NODE_ENV === 'production' ? true : false 
+        }),
+        timeout: 30000, // 30 second timeout
       });
       googleEmail = userInfoRes.data?.email;
       googleName = userInfoRes.data?.name;

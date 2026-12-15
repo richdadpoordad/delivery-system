@@ -97,6 +97,13 @@ export default function AdminDashboard() {
               color: "blue",
             },
             {
+              label: "Payment Verification",
+              icon: "🖼️",
+              href: "/admin/payment-screenshots",
+              color: "yellow",
+              badge: true, // Will show pending count
+            },
+            {
               label: "View Users",
               icon: "👥",
               href: "/admin/users",

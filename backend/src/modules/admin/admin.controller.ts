@@ -478,6 +478,9 @@ export async function assignDriver(req: Request, res: Response) {
       },
     });
 
+    const { ensureOrderThread } = await import('../messages/messages.service');
+    ensureOrderThread(orderId).catch(() => undefined);
+
     res.json({ success: true, order });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({ error: error.message });

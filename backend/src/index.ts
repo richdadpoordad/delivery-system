@@ -29,6 +29,7 @@ import driverRoutes from './modules/driver/driver.routes';
 import trackingRoutes from './modules/tracking/tracking.routes';
 import uploadRoutes from './modules/upload/upload.routes';
 import vendorRoutes from './modules/vendor/vendor.routes';
+import messageRoutes from './modules/messages/messages.routes';
 import aiRoutes from './modules/ai/ai.routes';
 import advancedAIRoutes from './modules/ai/advanced.routes';
 import { fraudCheckMiddleware } from './middlewares/fraudCheck';
@@ -114,6 +115,7 @@ app.use('/api/sessions', sessionRoutes);
 app.use('/api/driver', driverRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/vendor', vendorRoutes);
+app.use('/api/messages', messageRoutes);
 app.use('/api/ai/advanced', advancedAIRoutes);
 app.use('/api/ai', aiRoutes);
 
@@ -122,7 +124,12 @@ const orderRouter = express.Router();
 orderRouter.post('/', authenticate, fraudCheckMiddleware, createOrder);
 orderRouter.get('/', authenticate, listOrders);
 orderRouter.get('/:id', authenticate, getOrder);
-orderRouter.patch('/:id/status', authenticate, authorize('VENDOR', 'DRIVER', 'ADMIN'), updateOrderStatus);
+orderRouter.patch(
+  '/:id/status',
+  authenticate,
+  authorize('VENDOR', 'DRIVER', 'COURIER', 'DELIVERY_WORKER', 'ADMIN', 'ADMINISTRATOR', 'CUSTOMER', 'BUYER'),
+  updateOrderStatus,
+);
 app.use('/api/orders', orderRouter);
 
 const paymentRouter = express.Router();
@@ -140,6 +147,10 @@ app.use('/api/payments', paymentRouter);
 // Chapa payment routes
 import chapaRoutes from './modules/payment/chapa.routes';
 app.use('/api/payments/chapa', chapaRoutes);
+
+// Payment screenshot routes
+import screenshotRoutes from './modules/payment/screenshot.routes';
+app.use('/api/payments', screenshotRoutes);
 
 // ── Root info & Health check ─────────────────────────────────────────────────
 app.get('/', (_req, res) => {

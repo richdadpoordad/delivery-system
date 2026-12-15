@@ -67,7 +67,7 @@ export default function DashboardSidebar({
           <div
             className={
               isBerry
-                ? "w-9 h-9 rounded-xl bg-[#fdf2f8] text-[#881337] flex items-center justify-center text-xl"
+                ? "w-9 h-9 rounded-xl bg-white text-slate-800 border border-slate-200 flex items-center justify-center text-xl"
                 : isIndigo
                   ? "w-10 h-10 rounded-full bg-white text-[#4524c6] flex items-center justify-center text-xl shadow-lg hover:scale-105 transition-transform"
                   : "w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-xl shadow-lg hover:scale-105 transition-transform"
@@ -127,7 +127,7 @@ export default function DashboardSidebar({
               {item.badge && (
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${isBerry
-                    ? "bg-[#fce7f3] text-[#9d174d]"
+                    ? "bg-white text-slate-700 border border-slate-200"
                     : item.badgeColor || "bg-emerald-600 text-white"
                     }`}
                 >
@@ -139,7 +139,7 @@ export default function DashboardSidebar({
 
           const className = isBerry
             ? `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all relative ${isActive
-              ? "bg-[#f8eff3] text-[#7a1c44] font-semibold before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[#7a1c44]"
+              ? "bg-white text-slate-900 font-semibold border border-slate-200 shadow-sm before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-slate-900"
               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
             }`
             : isIndigo

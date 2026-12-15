@@ -41,14 +41,14 @@ export async function initializeAIServices(): Promise<void> {
           systemMonitorService.startMonitoring();
           logger.info('✅ AI System Monitor started');
         } catch (error) {
-          logger.error('❌ AI System Monitor failed:', error);
+          logger.error({ msg: '❌ AI System Monitor failed', err: error });
         }
       }, 5000); // Start after 5 seconds
 
       logger.info('✅ AI services initialized');
       aiServicesInitialized = true;
     } catch (error) {
-      logger.error('❌ AI services initialization failed:', error);
+      logger.error({ msg: '❌ AI services initialization failed', err: error });
       aiServicesInitialized = false;
     } finally {
       initializationPromise = null;

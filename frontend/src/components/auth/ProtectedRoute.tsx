@@ -72,7 +72,7 @@ export default function ProtectedRoute({
       if (allowedRoles && allowedRoles.length > 0) {
         const userRole = (user.role || '').toUpperCase();
         const normalizedAllowedRoles = allowedRoles.map(r => r.toUpperCase());
-        
+
         if (!normalizedAllowedRoles.includes(userRole)) {
           // User doesn't have permission - redirect to their dashboard
           router.replace(dashboardPath(user.role));
@@ -104,7 +104,7 @@ export default function ProtectedRoute({
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto"></div>
-          <p className="text-slate-600 font-medium">Verifying session...</p>
+          <p className="text-slate-600 font-medium">Loading...</p>
         </div>
       </div>
     );

@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { dashboardPath } from "@/lib/dashboard-path";
 
@@ -180,6 +181,17 @@ export default function LoginPage() {
     if (!password) return setError("Please enter your password.");
 
     setLoading(true);
+
+    // Clear any existing session data before logging in
+    localStorage.removeItem('user');
+    localStorage.removeItem('user_role');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('selected_email');
+    sessionStorage.removeItem('user_cache');
+    sessionStorage.clear();
+
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -229,32 +241,10 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-40 shrink-0 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7a1c44] to-[#9d174d] flex items-center justify-center text-white text-base group-hover:scale-105 transition-transform shadow-sm">
-              🍇
-            </div>
-            <span className="font-sans font-bold text-base text-slate-900 tracking-tight">
-              Berry <span className="text-[#7a1c44]">Delivery</span>
-            </span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-              New to Berry?
-            </span>
-            <Link
-              href="/register"
-              className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#7a1c44] to-[#9d174d] hover:from-[#611435] hover:to-[#7a1c44] text-white text-xs font-semibold shadow-sm transition-all inline-flex items-center"
-            >
-              Create account
-            </Link>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       {/* ── Side-by-side layout ── */}
-      <main className="lg:min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row">
+      <main className="lg:min-h-[calc(100vh-5rem)] flex flex-col lg:flex-row">{/* adjusted from 3.5rem to 5rem for Navbar height */}
         {/* Left — brand copy (desktop only) */}
         <div className="hidden lg:flex w-1/2 flex-col justify-center px-12 xl:px-20 text-slate-900 bg-[#fdf2f8] border-r border-rose-100 relative overflow-hidden">
           <div className="absolute inset-0 opacity-40 pointer-events-none">

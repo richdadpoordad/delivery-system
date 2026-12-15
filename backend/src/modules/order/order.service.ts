@@ -207,28 +207,69 @@ export async function getOrder(orderId: string, userId: string, role: string) {
 }
 
 export async function listOrders(userId: string, role: string) {
-  if (role === 'ADMIN') {
-    return prisma.order.findMany({ include: { items: true, payment: true }, orderBy: { placedAt: 'desc' } });
+  const include = {
+    items: true,
+    payment: true,
+    customer: { select: { id: true, fullName: true, name: true, phone: true } },
+    vendor: { select: { id: true, storeName: true, userId: true, address: true, city: true } },
+    driver: { select: { id: true, user: { select: { fullName: true, name: true, phone: true } } } },
+  };
+
+  if (role === 'ADMIN' || role === 'ADMINISTRATOR' || role === 'DISPATCHER') {
+    return prisma.order.findMany({ include, orderBy: { placedAt: 'desc' } });
   }
   if (role === 'VENDOR') {
     const vendor = await prisma.vendor.findUnique({ where: { userId } });
     if (!vendor) return [];
     return prisma.order.findMany({
       where: { vendorId: vendor.id },
-      include: { items: true, payment: true },
+      include,
+      orderBy: { placedAt: 'desc' },
+    });
+  }
+  if (role === 'DRIVER' || role === 'COURIER' || role === 'DELIVERY_WORKER') {
+    const driver = await prisma.driver.findUnique({ where: { userId } });
+    if (!driver) return [];
+    return prisma.order.findMany({
+      where: { driverId: driver.id },
+      include,
       orderBy: { placedAt: 'desc' },
     });
   }
   return prisma.order.findMany({
     where: { customerId: userId },
-    include: { items: true, payment: true },
+    include,
     orderBy: { placedAt: 'desc' },
   });
 }
 
-export async function updateOrderStatus(orderId: string, status: OrderStatus, changedBy?: string, reason?: string) {
-  const order = await prisma.order.findUnique({ where: { id: orderId } });
+export async function updateOrderStatus(
+  orderId: string,
+  status: OrderStatus,
+  changedBy?: string,
+  role?: string,
+  reason?: string,
+) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { vendor: { select: { userId: true } }, driver: { select: { userId: true } } },
+  });
   if (!order) throw new AppError(404, 'Order not found');
+
+  const actorRole = String(role || '').toUpperCase();
+  if (changedBy && actorRole && actorRole !== 'ADMIN' && actorRole !== 'ADMINISTRATOR' && actorRole !== 'DISPATCHER') {
+    if (actorRole === 'CUSTOMER' || actorRole === 'BUYER') {
+      if (order.customerId !== changedBy) throw new AppError(403, 'Forbidden');
+      if (status !== OrderStatus.CANCELLED) throw new AppError(403, 'Customers can only cancel an order');
+      if (order.status !== OrderStatus.PENDING && order.status !== OrderStatus.CONFIRMED) {
+        throw new AppError(400, 'This order can no longer be cancelled');
+      }
+    } else if (actorRole === 'VENDOR') {
+      if (order.vendor.userId !== changedBy) throw new AppError(403, 'Forbidden');
+    } else if (actorRole === 'DRIVER' || actorRole === 'COURIER' || actorRole === 'DELIVERY_WORKER') {
+      if (order.driver?.userId !== changedBy) throw new AppError(403, 'Forbidden');
+    }
+  }
 
   // Validate status transition
   validateStatusTransition(order.status as OrderStatus, status);

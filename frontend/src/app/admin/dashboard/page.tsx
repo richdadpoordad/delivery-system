@@ -177,8 +177,8 @@ export default function AdminDashboard() {
 
   const getRoleColor = (role: string) => {
     const colors: Record<string, string> = {
-      ADMIN: 'bg-red-100 text-red-800',
-      ADMINISTRATOR: 'bg-red-100 text-red-800',
+      ADMIN: 'bg-white text-slate-800 border border-slate-200',
+      ADMINISTRATOR: 'bg-white text-slate-800 border border-slate-200',
       VENDOR: 'bg-purple-100 text-purple-800',
       DRIVER: 'bg-blue-100 text-blue-800',
       CUSTOMER: 'bg-green-100 text-green-800',
@@ -199,7 +199,7 @@ export default function AdminDashboard() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-red-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-slate-800 mx-auto"></div>
           <p className="mt-4 text-gray-600 font-medium">Loading admin dashboard...</p>
         </div>
       </div>
@@ -212,33 +212,33 @@ export default function AdminDashboard() {
       <MobileNav isOpen={showMobileMenu} onClose={() => setShowMobileMenu(false)} role="ADMIN" />
       
       {/* Header */}
-      <header className="bg-gradient-to-r from-red-600 to-red-700 shadow-lg sticky top-0 z-50">
+      <header className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowMobileMenu(!showMobileMenu)}
-                className="lg:hidden text-white p-2 hover:bg-white/10 rounded-lg transition-colors touch-target"
+                className="lg:hidden text-slate-800 p-2 hover:bg-slate-100 rounded-lg transition-colors touch-target"
                 aria-label="Open menu"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
-              <h1 className="text-xl sm:text-2xl font-bold text-white">👑 Admin</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900">👑 Admin</h1>
             </div>
             
             <div className="flex items-center gap-2 sm:gap-4">
               <div className="hidden sm:block text-right">
-                <p className="text-xs text-red-100">Administrator</p>
-                <p className="text-sm font-semibold text-white truncate max-w-[150px]">{user?.name || user?.fullName}</p>
+                <p className="text-xs text-slate-500">Administrator</p>
+                <p className="text-sm font-semibold text-slate-900 truncate max-w-[150px]">{user?.name || user?.fullName}</p>
               </div>
               <button
                 onClick={() => {
                   logout();
                   router.push('/login');
                 }}
-                className="hidden lg:block px-4 py-2 text-sm bg-white text-red-600 rounded-lg hover:bg-red-50 font-medium transition-colors"
+                className="hidden lg:block px-4 py-2 text-sm bg-white text-slate-800 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium transition-colors"
               >
                 Logout
               </button>
@@ -255,7 +255,7 @@ export default function AdminDashboard() {
               onClick={() => setActiveTab('overview')}
               className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === 'overview'
-                  ? 'border-red-600 text-red-600'
+                  ? 'border-slate-900 text-slate-900'
                   : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -268,7 +268,7 @@ export default function AdminDashboard() {
               }}
               className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === 'users'
-                  ? 'border-red-600 text-red-600'
+                  ? 'border-slate-900 text-slate-900'
                   : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -281,7 +281,7 @@ export default function AdminDashboard() {
               }}
               className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === 'vendors'
-                  ? 'border-red-600 text-red-600'
+                  ? 'border-slate-900 text-slate-900'
                   : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -294,7 +294,7 @@ export default function AdminDashboard() {
               }}
               className={`py-4 px-2 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === 'drivers'
-                  ? 'border-red-600 text-red-600'
+                  ? 'border-slate-900 text-slate-900'
                   : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -413,13 +413,13 @@ export default function AdminDashboard() {
                     placeholder="Search by name, email, or phone..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-slate-400 focus:border-transparent"
                   />
                 </div>
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-slate-400 focus:border-transparent"
                 >
                   <option value="all">All Roles</option>
                   <option value="CUSTOMER">Customers</option>
@@ -503,7 +503,7 @@ export default function AdminDashboard() {
                                 onChange={(e) => toggleUserStatus(u.id, e.target.checked)}
                                 className="sr-only peer"
                               />
-                              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-red-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600"></div>
+                              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600"></div>
                             </label>
                             <button
                               onClick={() => deleteUser(u.id)}

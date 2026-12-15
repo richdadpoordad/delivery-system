@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import ProfileMenu from "@/components/dashboard/ProfileMenu";
+import CrossDashboardMessages from "@/components/dashboard/CrossDashboardMessages";
 import { logoutUser } from "@/lib/useAuthUser";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
@@ -1210,7 +1211,7 @@ function AdminDashboardContent() {
       onClick: () => setActiveTab("messages"),
       badge:
         kpiData.openTicketsCount > 0 ? kpiData.openTicketsCount : undefined,
-      badgeColor: "bg-rose-500 text-white",
+      badgeColor: "bg-white text-slate-800 border border-slate-300",
     },
     {
       label: "Notifications",
@@ -1253,7 +1254,7 @@ function AdminDashboardContent() {
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-20 right-5 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-lg bg-white border border-[#7a1c44]/30 text-slate-900">
+        <div className="fixed top-20 right-5 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-lg bg-white border border-slate-200 text-slate-900">
           <span className="text-lg">
             {toast.type === "success"
               ? "✅"
@@ -1311,15 +1312,6 @@ function AdminDashboardContent() {
               <span>🔔</span>
             </button>
 
-            {/* Primary Berry CTA Button */}
-            <button
-              onClick={() => setActiveTab("orders")}
-              className="px-4 py-2 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white font-semibold text-xs shadow-sm transition-colors flex items-center gap-1.5"
-            >
-              <span>+</span>
-              <span>New Order</span>
-            </button>
-
             {/* Admin Profile Chip with Logout */}
             <ProfileMenu
               initials={(currentUser?.name || "A").charAt(0).toUpperCase()}
@@ -1348,10 +1340,10 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("orders")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-rose-200 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-[#7a1c44]">🛍️</span>
+                  <span className="text-slate-800">🛍️</span>
                   <span>Today&apos;s Orders</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
@@ -1365,10 +1357,10 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("finance")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-rose-200 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-[#7a1c44]">💰</span>
+                  <span className="text-slate-800">💰</span>
                   <span>Revenue</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
@@ -1382,10 +1374,10 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("delivery")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-rose-200 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-[#7a1c44]">🛵</span>
+                  <span className="text-slate-800">🛵</span>
                   <span>Active Drivers</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
@@ -1399,10 +1391,10 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("approvals")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-rose-200 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-[#7a1c44]">✅</span>
+                  <span className="text-slate-800">✅</span>
                   <span>Pending Approvals</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
@@ -1414,29 +1406,29 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("notifications")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-rose-200 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-rose-600">⚠️</span>
+                  <span className="text-slate-700">⚠️</span>
                   <span>Alerts</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
                   {orders.filter((o) => (o.delayedMinutes || 0) > 10).length +
                     tickets.filter((t) => t.status === "OPEN" && t.priority === "HIGH").length}
                 </div>
-                <div className="text-xs text-rose-600 font-semibold mt-1">urgent</div>
+                <div className="text-xs text-slate-700 font-semibold mt-1">urgent</div>
               </button>
             </div>
 
             {/* AI System Insights */}
             {aiInsights?.available && (
-              <div className="bg-gradient-to-r from-[#4a0e2e] to-[#6b123b] rounded-xl p-5 shadow-sm text-white">
+              <div className="bg-white rounded-xl p-5 shadow-sm text-slate-900 border border-slate-200">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-2">
                     <span className="text-xl">🤖</span>
                     <div>
                       <h2 className="text-sm font-bold">AI System Monitor</h2>
-                      <p className="text-[11px] text-rose-200">
+                      <p className="text-[11px] text-slate-500">
                         Self-healing health, fraud detection &amp; error recovery — live
                       </p>
                     </div>
@@ -1446,19 +1438,19 @@ function AdminDashboardContent() {
                       <div className="text-lg font-extrabold">
                         {aiInsights.systemHealth?.healthScore ?? "—"}
                       </div>
-                      <div className="text-rose-200">Health Score</div>
+                      <div className="text-slate-500">Health Score</div>
                     </div>
                     <div className="text-center">
                       <div className="text-lg font-extrabold">
                         {aiInsights.systemHealth?.status || "—"}
                       </div>
-                      <div className="text-rose-200">Status</div>
+                      <div className="text-slate-500">Status</div>
                     </div>
                     <div className="text-center">
                       <div className="text-lg font-extrabold">
                         {aiInsights.pendingFraudReviews}
                       </div>
-                      <div className="text-rose-200">Fraud Reviews</div>
+                      <div className="text-slate-500">Fraud Reviews</div>
                     </div>
                     <div className="text-center">
                       <div className="text-lg font-extrabold">
@@ -1466,24 +1458,24 @@ function AdminDashboardContent() {
                           ? `${Math.round(aiInsights.errorRecovery.successRate)}%`
                           : "—"}
                       </div>
-                      <div className="text-rose-200">Recovery Rate</div>
+                      <div className="text-slate-500">Recovery Rate</div>
                     </div>
                   </div>
                 </div>
                 {(aiInsights.alerts || []).length > 0 && (
-                  <div className="space-y-1.5 pt-3 border-t border-white/15">
+                  <div className="space-y-1.5 pt-3 border-t border-slate-200">
                     {aiInsights.alerts.slice(0, 3).map((a: any, i: number) => (
                       <div key={a.id || i} className="flex items-center gap-2 text-xs">
                         <span
                           className={`px-2 py-0.5 rounded-full font-bold ${
                             a.severity === "CRITICAL" || a.severity === "EMERGENCY"
-                              ? "bg-rose-500/30 text-rose-100"
-                              : "bg-amber-400/20 text-amber-100"
+                              ? "bg-white text-slate-800 border border-slate-200"
+                              : "bg-amber-50 text-amber-800 border border-amber-200"
                           }`}
                         >
                           {a.severity}
                         </span>
-                        <span className="text-rose-100 truncate">{a.message || a.type || "System alert"}</span>
+                        <span className="text-slate-700 truncate">{a.message || a.type || "System alert"}</span>
                       </div>
                     ))}
                   </div>
@@ -1501,11 +1493,11 @@ function AdminDashboardContent() {
                   </h2>
                   <div className="inline-flex items-center bg-slate-50 border border-slate-200/80 rounded-lg p-0.5 text-[11px] font-semibold">
                     <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-sm">
-                      <span className="w-2 h-2 rounded-full bg-[#6b123b]" />
+                      <span className="w-2 h-2 rounded-full bg-slate-700" />
                       Hourly
                     </span>
                     <span className="flex items-center gap-1.5 px-2.5 py-1 text-slate-500">
-                      <span className="w-2 h-2 rounded-full bg-rose-500" />
+                      <span className="w-2 h-2 rounded-full bg-slate-400" />
                       Revenue
                     </span>
                   </div>
@@ -1514,12 +1506,12 @@ function AdminDashboardContent() {
                 <svg viewBox="0 0 640 200" className="w-full h-52">
                   <defs>
                     <linearGradient id="berryArea1" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#6b123b" stopOpacity="0.22" />
-                      <stop offset="100%" stopColor="#6b123b" stopOpacity="0.01" />
+                      <stop offset="0%" stopColor="#334155" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="#334155" stopOpacity="0.01" />
                     </linearGradient>
                     <linearGradient id="berryArea2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#e11d48" stopOpacity="0.18" />
-                      <stop offset="100%" stopColor="#e11d48" stopOpacity="0.01" />
+                      <stop offset="0%" stopColor="#cbd5e1" stopOpacity="0.18" />
+                      <stop offset="100%" stopColor="#cbd5e1" stopOpacity="0.01" />
                     </linearGradient>
                   </defs>
                   {/* Grid & Y-axis labels */}
@@ -1545,7 +1537,7 @@ function AdminDashboardContent() {
                   <path
                     d="M 40,145 C 90,110 140,115 190,122 C 235,128 265,68 310,76 C 355,84 385,112 425,74 C 465,36 500,98 545,92 C 585,86 610,55 626,38"
                     fill="none"
-                    stroke="#6b123b"
+                    stroke="#334155"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                   />
@@ -1557,7 +1549,7 @@ function AdminDashboardContent() {
                   <path
                     d="M 40,158 C 90,130 140,126 190,142 C 235,156 265,102 310,110 C 355,118 385,126 425,100 C 465,78 500,120 545,116 C 585,112 610,95 626,82"
                     fill="none"
-                    stroke="#e11d48"
+                    stroke="#94a3b8"
                     strokeWidth="2"
                     strokeLinecap="round"
                   />
@@ -1585,9 +1577,9 @@ function AdminDashboardContent() {
 
                 <button
                   onClick={() => setActiveTab("delivery")}
-                  className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 hover:border-[#7a1c44]/40 hover:bg-[#fdf2f8]/40 text-left transition"
+                  className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 hover:bg-slate-50 text-left transition"
                 >
-                  <span className="text-lg text-[#7a1c44]">🛵</span>
+                  <span className="text-lg text-slate-800">🛵</span>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-slate-900">Assign drivers</div>
                     <div className="text-[11px] text-slate-500 truncate">
@@ -1599,9 +1591,9 @@ function AdminDashboardContent() {
 
                 <button
                   onClick={() => setActiveTab("approvals")}
-                  className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 hover:border-[#7a1c44]/40 hover:bg-[#fdf2f8]/40 text-left transition"
+                  className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 hover:bg-slate-50 text-left transition"
                 >
-                  <span className="text-lg text-[#7a1c44]">📋</span>
+                  <span className="text-lg text-slate-800">📋</span>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-slate-900">
                       Pending driver approval queue
@@ -1615,9 +1607,9 @@ function AdminDashboardContent() {
 
                 <button
                   onClick={() => setActiveTab("orders")}
-                  className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 hover:border-rose-300 hover:bg-rose-50/40 text-left transition"
+                  className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 hover:bg-slate-50 text-left transition"
                 >
-                  <span className="text-lg text-rose-600">⚠️</span>
+                  <span className="text-lg text-slate-700">⚠️</span>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-slate-900">
                       Critical delivery delay alerts
@@ -1641,7 +1633,7 @@ function AdminDashboardContent() {
                   </h2>
                   <button
                     onClick={() => setActiveTab("orders")}
-                    className="text-xs font-semibold text-[#7a1c44] hover:underline"
+                    className="text-xs font-semibold text-slate-800 hover:underline"
                   >
                     View All
                   </button>
@@ -1672,7 +1664,7 @@ function AdminDashboardContent() {
                           order.status === "DELIVERED"
                             ? "bg-emerald-50 text-emerald-700"
                             : order.status === "OUT_FOR_DELIVERY"
-                              ? "bg-rose-50 text-rose-700"
+                              ? "bg-white text-slate-700 border border-slate-200"
                               : "bg-amber-50 text-amber-700"
                         }`}
                       >
@@ -1691,7 +1683,7 @@ function AdminDashboardContent() {
                   </h2>
                   <button
                     onClick={() => setActiveTab("shops")}
-                    className="text-xs font-semibold text-[#7a1c44] hover:underline"
+                    className="text-xs font-semibold text-slate-800 hover:underline"
                   >
                     View All
                   </button>
@@ -1711,7 +1703,7 @@ function AdminDashboardContent() {
                     <div key={v.name} className="py-3 grid grid-cols-12 items-center text-xs">
                       <div className="col-span-1 font-semibold text-slate-500">{idx + 1}</div>
                       <div className="col-span-7 flex items-center gap-2.5 min-w-0">
-                        <span className="w-8 h-8 rounded-full bg-[#fdf2f8] text-[#7a1c44] font-bold flex items-center justify-center text-xs shrink-0">
+                        <span className="w-8 h-8 rounded-full bg-white text-slate-800 border border-slate-200 font-bold flex items-center justify-center text-xs shrink-0">
                           {v.name.charAt(0)}
                         </span>
                         <div className="min-w-0">
@@ -1791,14 +1783,14 @@ function AdminDashboardContent() {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200">
-                  <div className="text-xs font-bold text-rose-700 uppercase">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200">
+                  <div className="text-xs font-bold text-slate-700 uppercase">
                     Cancelled
                   </div>
-                  <div className="text-2xl font-black text-rose-900 mt-1">
+                  <div className="text-2xl font-black text-slate-900 mt-1">
                     {kpiData.cancelledCount}
                   </div>
-                  <div className="text-[11px] text-rose-600 mt-0.5">
+                  <div className="text-[11px] text-slate-700 mt-0.5">
                     Refunded / cancelled
                   </div>
                 </div>
@@ -1813,7 +1805,7 @@ function AdminDashboardContent() {
                   <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                     <span>🚨</span> Operational Attention & Alerts
                   </h2>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200">
                     4 Actionable
                   </span>
                 </div>
@@ -1866,7 +1858,7 @@ function AdminDashboardContent() {
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-200">
                     <div className="flex items-center gap-3">
                       <span className="text-xl">💬</span>
                       <div>
@@ -1884,7 +1876,7 @@ function AdminDashboardContent() {
                         setActiveTab("messages");
                         setSelectedTicket(tickets[0]);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs"
+                      className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-xs"
                     >
                       Open Ticket
                     </button>
@@ -2124,7 +2116,7 @@ function AdminDashboardContent() {
                                     : o.status === "PREPARING"
                                       ? "bg-blue-100 text-blue-800"
                                       : o.status === "CANCELLED"
-                                        ? "bg-rose-100 text-rose-800"
+                                        ? "bg-white text-slate-800 border border-slate-200"
                                         : "bg-amber-100 text-amber-800"
                               }`}
                             >
@@ -2427,7 +2419,7 @@ function AdminDashboardContent() {
                               "info",
                             );
                           }}
-                          className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs"
+                          className="py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs"
                         >
                           Cancel & Refund
                         </button>
@@ -2526,7 +2518,7 @@ function AdminDashboardContent() {
                             className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                               u.status === "ACTIVE"
                                 ? "bg-emerald-100 text-emerald-800"
-                                : "bg-rose-100 text-rose-800"
+                                : "bg-white text-slate-800 border border-slate-200"
                             }`}
                           >
                             {u.status}
@@ -2731,7 +2723,7 @@ function AdminDashboardContent() {
                         app.status === "APPROVED"
                           ? "bg-emerald-100 text-emerald-800"
                           : app.status === "REJECTED"
-                            ? "bg-rose-100 text-rose-800"
+                            ? "bg-white text-slate-800 border border-slate-200"
                             : "bg-amber-100 text-amber-800"
                       }`}
                     >
@@ -2806,7 +2798,7 @@ function AdminDashboardContent() {
                         onClick={() => {
                           setRejectModalApp(app);
                         }}
-                        className="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition-all"
+                        className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs transition-all"
                       >
                         Reject
                       </button>
@@ -2859,7 +2851,7 @@ function AdminDashboardContent() {
                           "info",
                         );
                       }}
-                      className="flex-1 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs"
+                      className="flex-1 py-2 rounded-xl bg-white text-slate-900 border border-slate-300 font-bold text-xs"
                     >
                       Confirm Rejection
                     </button>
@@ -3041,7 +3033,7 @@ function AdminDashboardContent() {
                       </td>
                       <td className="px-4 py-3.5">
                         {p.isFlagged ? (
-                          <span className="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">
+                          <span className="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
                             ⚠️ {p.flagReason || "Flagged item"}
                           </span>
                         ) : (
@@ -3092,7 +3084,7 @@ function AdminDashboardContent() {
                                 "info",
                               );
                             }}
-                            className="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100"
+                            className="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
                           >
                             Remove
                           </button>
@@ -3396,7 +3388,7 @@ function AdminDashboardContent() {
                               tx.status === "COMPLETED"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : tx.status === "REFUNDED"
-                                  ? "bg-rose-100 text-rose-800"
+                                  ? "bg-white text-slate-800 border border-slate-200"
                                   : "bg-amber-100 text-amber-800"
                             }`}
                           >
@@ -3557,6 +3549,20 @@ function AdminDashboardContent() {
         {/* ── TAB 10: MESSAGES & SUPPORT ───────────────────────────────────── */}
         {activeTab === "messages" && (
           <div className="space-y-6">
+            <div className="space-y-2">
+              <h2 className="text-base font-bold text-slate-900">
+                Live Cross-Dashboard Messaging (Customers, Vendors &amp; Drivers)
+              </h2>
+              <CrossDashboardMessages
+                role="admin"
+                quickReplies={[
+                  "Thank you for reaching out — our team is checking this now.",
+                  "Your promo & account status are verified.",
+                  "Your payout has been processed.",
+                ]}
+              />
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Ticket List */}
               <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
@@ -3564,7 +3570,7 @@ function AdminDashboardContent() {
                   <h3 className="font-bold text-sm">
                     Support Inbox ({tickets.length})
                   </h3>
-                  <span className="text-xs text-rose-500 font-bold">
+                  <span className="text-xs text-slate-600 font-bold">
                     {tickets.filter((t) => t.status === "OPEN").length} Open
                   </span>
                 </div>
@@ -3586,7 +3592,7 @@ function AdminDashboardContent() {
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                             t.priority === "HIGH"
-                              ? "bg-rose-100 text-rose-700"
+                              ? "bg-white text-slate-700 border border-slate-200"
                               : "bg-slate-200 text-slate-700"
                           }`}
                         >
@@ -4007,7 +4013,7 @@ function AdminDashboardContent() {
                         );
                         notify("Review deleted permanently", "info");
                       }}
-                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100"
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
                     >
                       Delete
                     </button>
@@ -4036,16 +4042,16 @@ function AdminDashboardContent() {
                   onClick={() =>
                     notify("Banner changes published to Customer Home & Landing Page!")
                   }
-                  className="px-4 py-2 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-bold shadow-sm transition cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 text-xs font-bold shadow-sm transition cursor-pointer"
                 >
                   Publish Banner Updates
                 </button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-5 rounded-2xl bg-gradient-to-r from-[#7a1c44] to-[#9d174d] text-white space-y-2">
+                <div className="p-5 rounded-2xl bg-white text-slate-900 border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider opacity-85">
                     <span>Banner #1 (Hero)</span>
-                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">LIVE</span>
+                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px]">LIVE</span>
                   </div>
                   <div className="font-black text-lg">
                     Fast Doro Wat &amp; Injera at Your Door
@@ -4235,7 +4241,7 @@ function AdminDashboardContent() {
                     "Platform configuration saved and applied across server nodes",
                   );
                 }}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white font-bold text-sm shadow-md transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-sm shadow-md transition-colors cursor-pointer"
               >
                 Save All Settings
               </button>
@@ -4253,7 +4259,7 @@ export default function AdminDashboardPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-[#f8f9fb]">
-          <div className="w-10 h-10 border-4 border-[#7a1c44] border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-slate-800 border-t-transparent rounded-full animate-spin" />
         </div>
       }
     >

@@ -23,14 +23,14 @@ export default function VendorLayout({
   const { user, displayName } = useAuthUser();
 
   return (
-    <div className="flex h-screen bg-[#070b13] overflow-hidden">
+    <div className="flex h-screen overflow-hidden">
       <Sidebar
         role="vendor"
         navItems={navItems}
         userName={displayName || "Firehouse Kitchen"}
         userRole="Vendor"
       />
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col min-w-0">
         <DashboardTopBar
           title="Vendor Dashboard"
           subtitle="Manage your store and orders"
@@ -41,7 +41,7 @@ export default function VendorLayout({
           profileHref="/vendor/dashboard"
           notificationCount={5}
         />
-        <main className="flex-1 overflow-y-auto scrollbar-modern dark">
+        <main className="flex-1 overflow-y-auto bg-[#070b13] p-4 md:p-6">
           {children}
         </main>
       </div>

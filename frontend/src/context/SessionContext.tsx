@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import type { User } from '@/types';
+import { authFetch } from '@/lib/fetch-wrapper';
 
 interface SessionContextType {
   user: User | null;
@@ -18,24 +19,34 @@ const SessionContext = createContext<SessionContextType | undefined>(undefined);
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [lastActivity, setLastActivity] = useState<number>(Date.now());
   const router = useRouter();
+
+  // Session timeout: 2 minutes of inactivity
+  const SESSION_TIMEOUT = 2 * 60 * 1000; // 2 minutes in milliseconds
 
   // Check session and refresh token if needed
   const checkSession = useCallback(async () => {
-    // Use cached user data for instant loading
-    const cachedUser = sessionStorage.getItem('user_cache');
-    if (cachedUser) {
+    // Try to get user from localStorage first
+    const localUser = localStorage.getItem('user');
+    if (localUser) {
       try {
-        setUser(JSON.parse(cachedUser));
+        const userData = JSON.parse(localUser);
+        setUser(userData);
+        sessionStorage.setItem('user_cache', localUser);
       } catch (e) {
-        // Invalid cache
+        // Invalid user data - clear it
+        localStorage.removeItem('user');
       }
     }
 
+    // Set loading to false immediately for fast page load
+    setIsLoading(false);
+
+    // Try to verify with backend in background (non-blocking)
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/me`, {
+      const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/me`, {
         method: 'GET',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           'Cache-Control': 'no-cache',
@@ -45,37 +56,28 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       if (response.ok) {
         const data = await response.json();
         const userData = data.data || data.user;
-        setUser(userData);
-        // Cache for fast subsequent loads
-        sessionStorage.setItem('user_cache', JSON.stringify(userData));
-      } else if (response.status === 401) {
-        // 401 is expected when not logged in - try refresh silently
-        const refreshed = await refreshToken();
-        if (!refreshed && !cachedUser) {
-          setUser(null);
+        if (userData) {
+          setUser(userData);
+          sessionStorage.setItem('user_cache', JSON.stringify(userData));
+          localStorage.setItem('user', JSON.stringify(userData));
         }
       } else {
-        // Other errors (503, 500, etc.) - keep cached user if available
-        if (!cachedUser) {
-          setUser(null);
-        }
+        // Not authenticated - clear user
+        setUser(null);
+        sessionStorage.removeItem('user_cache');
+        localStorage.removeItem('user');
       }
     } catch (error) {
-      // Network error or backend not running - keep cached user, don't spam console
-      if (!cachedUser) {
-        setUser(null);
-      }
-    } finally {
-      setIsLoading(false);
+      // Network error - keep existing user data if available
+      console.log('[SessionContext] Backend not available, using local data');
     }
   }, []);
 
   // Refresh JWT token
   const refreshToken = async (): Promise<boolean> => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/refresh`, {
+      const response = await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/refresh`, {
         method: 'POST',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -91,11 +93,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         }
       }
       
-      // 401 is expected when no valid refresh token - don't log as error
-      if (response.status !== 401) {
-        console.warn('Token refresh failed with status:', response.status);
-      }
-      
+      // 401 is expected when no valid refresh token - completely silent
       setUser(null);
       sessionStorage.removeItem('user_cache');
       return false;
@@ -110,15 +108,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     try {
       // Call backend logout API
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`, {
+      await authFetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`, {
         method: 'POST',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
       });
     } catch (error) {
-      console.error('Logout error:', error);
+      // Silent - logout should work even if backend is down
     } finally {
       // Clear all client-side data
       setUser(null);
@@ -142,33 +139,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     sessionStorage.setItem('user_cache', JSON.stringify(userData));
   }, []);
 
+  // Track user activity
+  const updateActivity = useCallback(() => {
+    setLastActivity(Date.now());
+  }, []);
+
   // Initial session check
   useEffect(() => {
     checkSession();
   }, [checkSession]);
-
-  // Auto-refresh token every 20 minutes
-  useEffect(() => {
-    if (!user) return;
-
-    const interval = setInterval(() => {
-      refreshToken();
-    }, 20 * 60 * 1000); // 20 minutes
-
-    return () => clearInterval(interval);
-  }, [user]);
-
-  // Check session on page focus
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (!document.hidden && user) {
-        checkSession();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [user, checkSession]);
 
   const value: SessionContextType = {
     user,

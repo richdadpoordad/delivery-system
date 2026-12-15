@@ -1,4 +1,5 @@
 import { prisma } from '../../config/database';
+import { ensureOrderThread } from '../messages/messages.service';
 import { AppError } from '../../middlewares/errorHandler';
 import { OrderStatus } from '../../types/enums';
 
@@ -128,7 +129,7 @@ export async function acceptOrder(orderId: string, driverId: string) {
   }
   if (order.driverId) throw new AppError(409, 'Order already assigned to another driver');
 
-  return prisma.order.update({
+  const updated = await prisma.order.update({
     where: { id: orderId },
     data: {
       driverId,
@@ -137,6 +138,8 @@ export async function acceptOrder(orderId: string, driverId: string) {
     },
     include: { vendor: true, customer: true },
   });
+  ensureOrderThread(orderId).catch(() => undefined);
+  return updated;
 }
 
 export async function updateLocation(

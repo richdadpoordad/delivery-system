@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { status, data } = await proxyToBackend({
-      path: '/api/products',
+      path: '/api/vendor/products',
       method: 'POST',
       body,
       cookie: req.headers.get('cookie'),

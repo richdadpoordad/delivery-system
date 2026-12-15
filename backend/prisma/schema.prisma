@@ -217,6 +217,8 @@ model User {
   promoUsages    PromoUsage[]
   notifications  Notification[]
   supportTickets SupportTicket[]
+  conversationMemberships ConversationParticipant[]
+  sentChatMessages        ChatMessage[]            @relation("ChatSender")
   auditLogs      AuditLog[]      @relation("AuditActor")
   broadcasts     Broadcast[]     @relation("BroadcastSender")
   payouts        Payout[]        @relation("RecipientPayouts")
@@ -663,6 +665,7 @@ model Order {
   promoUsage     PromoUsage?
   supportTickets SupportTicket[]
   statusHistory  OrderStatusHistory[]
+  conversation   Conversation?
   fraudDetections AiFraudDetection[]  @relation("OrderFraudDetections")
 
   @@index([customerId, status])
@@ -725,10 +728,37 @@ model Payment {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order              Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  paymentScreenshots PaymentScreenshot[]
 
   @@index([status])
   @@map("payments")
+}
+
+/// Payment proof screenshots uploaded by customers for verification
+model PaymentScreenshot {
+  id              String        @id @default(uuid())
+  orderId         String
+  paymentId       String
+  userId          String
+  screenshotUrl   String
+  paymentMethod   PaymentMethod
+  amount          Float
+  isVerified      Boolean       @default(false)
+  verifiedBy      String? // admin userId
+  verifiedAt      DateTime?
+  rejectionReason String?
+  note            String? // customer note
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([userId])
+  @@index([isVerified])
+  @@index([createdAt])
+  @@map("payment_screenshots")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -990,6 +1020,52 @@ model TicketMessage {
 
   @@index([ticketId, createdAt])
   @@map("ticket_messages")
+}
+
+/// Shared thread between a customer, the restaurant, the assigned driver, and support.
+model Conversation {
+  id        String   @id @default(uuid())
+  kind      String   @default("SUPPORT") // ORDER | SUPPORT
+  orderId   String?  @unique
+  subject   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order        Order?                     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  participants ConversationParticipant[]
+  messages     ChatMessage[]
+
+  @@index([kind, updatedAt])
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  id             String    @id @default(uuid())
+  conversationId String
+  userId         String
+  lastReadAt     DateTime?
+  joinedAt       DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+  @@map("conversation_participants")
+}
+
+model ChatMessage {
+  id             String   @id @default(uuid())
+  conversationId String
+  senderId       String
+  body           String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("ChatSender", fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@map("chat_messages")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
