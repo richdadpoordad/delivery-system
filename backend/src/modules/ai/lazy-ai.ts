@@ -1,0 +1,93 @@
+/**
+ * Lazy AI Loading
+ * Prevents AI services from blocking server startup
+ */
+
+import { logger } from '../../utils/logger';
+
+let aiServicesInitialized = false;
+let initializationPromise: Promise<void> | null = null;
+
+/**
+ * Initialize AI services lazily (non-blocking)
+ */
+export async function initializeAIServices(): Promise<void> {
+  if (aiServicesInitialized) {
+    return;
+  }
+
+  if (initializationPromise) {
+    return initializationPromise;
+  }
+
+  initializationPromise = (async () => {
+    try {
+      logger.info('🤖 Initializing AI services...');
+
+      // Check if AI provider is configured
+      const aiProvider = process.env.AI_PROVIDER || 'openai';
+      const hasApiKey = process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY;
+
+      if (!hasApiKey) {
+        logger.warn('⚠️  AI features disabled: No API keys configured');
+        aiServicesInitialized = true;
+        return;
+      }
+
+      // Initialize AI System Monitor (after delay to not block startup)
+      setTimeout(async () => {
+        try {
+          const { systemMonitorService } = await import('./system-monitor.service');
+          systemMonitorService.startMonitoring();
+          logger.info('✅ AI System Monitor started');
+        } catch (error) {
+          logger.error('❌ AI System Monitor failed:', error);
+        }
+      }, 5000); // Start after 5 seconds
+
+      logger.info('✅ AI services initialized');
+      aiServicesInitialized = true;
+    } catch (error) {
+      logger.error('❌ AI services initialization failed:', error);
+      aiServicesInitialized = false;
+    } finally {
+      initializationPromise = null;
+    }
+  })();
+
+  return initializationPromise;
+}
+
+/**
+ * Check if AI services are available (doesn't block)
+ */
+export function isAIAvailable(): boolean {
+  const hasApiKey = !!(process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY);
+  return hasApiKey;
+}
+
+/**
+ * Ensure AI services are initialized before use
+ * Returns immediately if not critical, or waits if critical
+ */
+export async function ensureAIInitialized(critical: boolean = false): Promise<boolean> {
+  if (!isAIAvailable()) {
+    if (critical) {
+      throw new Error('AI services not available: No API keys configured');
+    }
+    return false;
+  }
+
+  if (aiServicesInitialized) {
+    return true;
+  }
+
+  if (critical) {
+    await initializeAIServices();
+    return aiServicesInitialized;
+  }
+
+  // Non-critical: initialize in background
+  initializeAIServices().catch(() => {});
+  return false;
+}

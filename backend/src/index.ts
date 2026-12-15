@@ -202,13 +202,15 @@ async function bootstrap(): Promise<void> {
   scheduleSessionCleanup();
   scheduleAIJobs();
   
-  // Start AI System Monitoring
-  const { systemMonitorService } = await import('./modules/ai/system-monitor.service');
-  systemMonitorService.startMonitoring();
-  logger.info('🤖 AI System Monitor initialized');
-  
   app.listen(env.PORT, () => {
     logger.info(`🚀 Berry Delivery API running on http://localhost:${env.PORT}`);
+    
+    // Initialize AI services in background (non-blocking)
+    import('./modules/ai/lazy-ai').then(({ initializeAIServices }) => {
+      initializeAIServices().catch((error) => {
+        logger.warn('AI services initialization failed:', error);
+      });
+    });
   });
 }
 

@@ -202,6 +202,10 @@ export default function RegisterPage() {
       return setError("You must agree to the Terms & Privacy Policy.");
 
     setLoading(true);
+    
+    // Optimistic UI - show progress immediately
+    const startTime = Date.now();
+    
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -214,6 +218,13 @@ export default function RegisterPage() {
           password: form.password,
         }),
       });
+      
+      // Ensure minimum loading time for better UX (feels more secure)
+      const elapsed = Date.now() - startTime;
+      if (elapsed < 800) {
+        await new Promise(resolve => setTimeout(resolve, 800 - elapsed));
+      }
+      
       const data = await res.json();
       if (!res.ok)
         throw new Error(
