@@ -45,7 +45,7 @@ export default function LandingPage() {
   return (
     <>
       {/* Scroll Progress Bar */}
-      <div className="fixed top-0 left-0 w-full h-1 bg-slate-200 z-[60]">
+      <div className="fixed top-0 left-0 w-full h-1 bg-slate-200 z-[100]">
         <div
           className="h-full bg-gradient-to-r from-[#7a1c44] to-[#9d174d] transition-all duration-150 ease-out"
           style={{ width: `${scrollProgress}%` }}
@@ -53,7 +53,7 @@ export default function LandingPage() {
       </div>
 
       <Navbar />
-      <main>
+      <main className="pt-0">
         <Hero />
         <LiveStats />
         <PopularShops />
