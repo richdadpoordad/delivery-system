@@ -38,6 +38,30 @@ router.patch('/orders/:orderId/status', AdminController.forceUpdateStatus);
 // DRIVERS & FLEET
 // ══════════════════════════════════════════════════════════════════════════════
 
+router.get('/drivers', AdminController.getAdminDrivers);
 router.get('/drivers/available', AdminController.getAvailableDrivers);
+router.patch('/drivers/:driverId/status', AdminController.updateDriverOnlineStatus);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// VENDORS MANAGEMENT
+// ══════════════════════════════════════════════════════════════════════════════
+
+router.get('/vendors', AdminController.getAdminVendors);
+router.get('/vendors/:vendorId', AdminController.getAdminVendor);
+router.patch('/vendors/:vendorId/status', AdminController.updateVendorStatus);
+router.patch('/vendors/:vendorId/featured', AdminController.updateVendorFeatured);
+router.patch('/vendors/:vendorId/commission', AdminController.updateVendorCommission);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CATALOG / PRODUCTS MANAGEMENT
+// ══════════════════════════════════════════════════════════════════════════════
+
+router.get('/products', AdminController.getAdminProducts);
+router.get('/products/:productId', AdminController.getAdminProduct);
+router.patch('/products/:productId', AdminController.updateAdminProduct);
+router.delete('/products/:productId', AdminController.deleteAdminProduct);
+router.post('/products/:productId/approve', AdminController.approveAdminProduct);
+router.patch('/products/:productId/approve', AdminController.approveAdminProduct);
+router.post('/products/:productId/flag', AdminController.flagAdminProduct);
 
 export default router;

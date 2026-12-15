@@ -224,12 +224,13 @@ function AdminDashboardContent() {
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const [meRes, usersRes, vendorsRes, productsRes, ordersRes] = await Promise.allSettled([
+        const [meRes, usersRes, vendorsRes, productsRes, ordersRes, aiRes] = await Promise.allSettled([
           fetch("/api/auth/me", { headers, credentials: "include" }),
           fetch("/api/admin/users?limit=100", { headers, credentials: "include" }),
           fetch("/api/admin/vendors", { headers, credentials: "include" }),
           fetch("/api/admin/products", { headers, credentials: "include" }),
           fetch("/api/admin/orders", { headers, credentials: "include" }),
+          fetch("/api/admin/ai-insights", { headers, credentials: "include" }),
         ]);
 
         if (meRes.status === "fulfilled" && meRes.value.ok) {
@@ -326,6 +327,13 @@ function AdminDashboardContent() {
                 timeline: o.timeline || [{ time: "Now", event: "Order synced" }],
               })),
             );
+          }
+        }
+
+        if (aiRes.status === "fulfilled" && aiRes.value.ok) {
+          const aiData = await aiRes.value.json();
+          if (aiData?.insights) {
+            setAiInsights(aiData.insights);
           }
         }
 
@@ -1075,6 +1083,9 @@ function AdminDashboardContent() {
     redisStatus: "CONNECTED (Cache Active)",
   });
 
+  // AI-powered admin insights (system health, fraud, error recovery)
+  const [aiInsights, setAiInsights] = useState<any>(null);
+
   // Calculate live KPI metrics
   const kpiData = useMemo(() => {
     const totalRev = orders
@@ -1416,6 +1427,69 @@ function AdminDashboardContent() {
                 <div className="text-xs text-rose-600 font-semibold mt-1">urgent</div>
               </button>
             </div>
+
+            {/* AI System Insights */}
+            {aiInsights?.available && (
+              <div className="bg-gradient-to-r from-[#4a0e2e] to-[#6b123b] rounded-xl p-5 shadow-sm text-white">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">🤖</span>
+                    <div>
+                      <h2 className="text-sm font-bold">AI System Monitor</h2>
+                      <p className="text-[11px] text-rose-200">
+                        Self-healing health, fraud detection &amp; error recovery — live
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 text-xs">
+                    <div className="text-center">
+                      <div className="text-lg font-extrabold">
+                        {aiInsights.systemHealth?.healthScore ?? "—"}
+                      </div>
+                      <div className="text-rose-200">Health Score</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lg font-extrabold">
+                        {aiInsights.systemHealth?.status || "—"}
+                      </div>
+                      <div className="text-rose-200">Status</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lg font-extrabold">
+                        {aiInsights.pendingFraudReviews}
+                      </div>
+                      <div className="text-rose-200">Fraud Reviews</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-lg font-extrabold">
+                        {aiInsights.errorRecovery?.successRate != null
+                          ? `${Math.round(aiInsights.errorRecovery.successRate)}%`
+                          : "—"}
+                      </div>
+                      <div className="text-rose-200">Recovery Rate</div>
+                    </div>
+                  </div>
+                </div>
+                {(aiInsights.alerts || []).length > 0 && (
+                  <div className="space-y-1.5 pt-3 border-t border-white/15">
+                    {aiInsights.alerts.slice(0, 3).map((a: any, i: number) => (
+                      <div key={a.id || i} className="flex items-center gap-2 text-xs">
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-bold ${
+                            a.severity === "CRITICAL" || a.severity === "EMERGENCY"
+                              ? "bg-rose-500/30 text-rose-100"
+                              : "bg-amber-400/20 text-amber-100"
+                          }`}
+                        >
+                          {a.severity}
+                        </span>
+                        <span className="text-rose-100 truncate">{a.message || a.type || "System alert"}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Row 2: Live Order & Revenue Trend (8 cols) + Quick Actions & Active Alerts (4 cols) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

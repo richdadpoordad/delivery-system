@@ -1,82 +1,192 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
 
 interface Product {
   id: string;
   name: string;
-  category: string;
+  description?: string;
+  category?: { name?: string } | string | null;
   price: number;
+  discountPrice?: number | null;
   stock: number;
-  status: "active" | "inactive";
-  icon: string;
+  imageUrl?: string | null;
+  isAvailable: boolean;
+  createdAt?: string;
 }
 
-const initialProducts: Product[] = [
-  { id: "p1", name: "Double Berry Burger", category: "Burgers", price: 380, stock: 24, status: "active", icon: "🍔" },
-  { id: "p2", name: "Margherita Wood-Fired Pizza", category: "Pizza", price: 520, stock: 14, status: "active", icon: "🍕" },
-  { id: "p3", name: "Special Tibs Combo", category: "Ethiopian", price: 490, stock: 18, status: "active", icon: "🥘" },
-  { id: "p4", name: "Strawberry Waffle", category: "Desserts", price: 260, stock: 6, status: "active", icon: "🧇" },
-  { id: "p5", name: "Iced Vanilla Latte", category: "Coffee", price: 140, stock: 30, status: "inactive", icon: "🧋" },
-];
+function authHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  try {
+    const token = localStorage.getItem("access_token");
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+  } catch {}
+  return headers;
+}
+
+function fileToDataUri(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function categoryName(p: Product): string {
+  if (typeof p.category === "string") return p.category;
+  return p.category?.name || "Menu";
+}
 
 export default function VendorProductsPage() {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [showAdd, setShowAdd] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [newName, setNewName] = useState("");
-  const [newCategory, setNewCategory] = useState("Burgers");
+  const [newDescription, setNewDescription] = useState("");
+  const [newCategory, setNewCategory] = useState("");
   const [newPrice, setNewPrice] = useState("");
   const [newStock, setNewStock] = useState("");
+  const [newImage, setNewImage] = useState<File | null>(null);
+  const [newImagePreview, setNewImagePreview] = useState<string | null>(null);
 
-  const addProduct = (e: React.FormEvent) => {
+  const loadProducts = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/vendor/products", {
+        headers: authHeaders(),
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || "Failed to load products");
+      setProducts(data.products || []);
+    } catch (e: any) {
+      setError(e.message || "Failed to load products");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  const handleImagePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file (JPG, PNG, WebP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image must be under 5 MB.");
+      return;
+    }
+    setNewImage(file);
+    setNewImagePreview(URL.createObjectURL(file));
+  };
+
+  const addProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || !newPrice) return;
-    setProducts((prev) => [
-      {
-        id: `p-${Date.now()}`,
-        name: newName.trim(),
-        category: newCategory,
-        price: Number(newPrice) || 0,
-        stock: Number(newStock) || 10,
-        status: "active",
-        icon: "🍽️",
-      },
-      ...prev,
-    ]);
-    setNewName("");
-    setNewPrice("");
-    setNewStock("");
-    setShowAdd(false);
+    setSaving(true);
+    setError(null);
+    try {
+      let imageUrl: string | undefined;
+      if (newImage) {
+        const dataUri = await fileToDataUri(newImage);
+        const upRes = await fetch("/api/uploads/image", {
+          method: "POST",
+          headers: authHeaders(),
+          credentials: "include",
+          body: JSON.stringify({ file: dataUri }),
+        });
+        const upData = await upRes.json();
+        if (upRes.ok && upData?.data?.url) {
+          imageUrl = upData.data.url;
+        } else {
+          setError(upData?.message || "Image upload failed — product will be saved without a photo.");
+        }
+      }
+
+      const res = await fetch("/api/vendor/products", {
+        method: "POST",
+        headers: authHeaders(),
+        credentials: "include",
+        body: JSON.stringify({
+          name: newName.trim(),
+          description: newDescription.trim() || undefined,
+          price: Number(newPrice) || 0,
+          stock: Number(newStock) || 0,
+          imageUrl,
+          imageUrls: imageUrl ? [imageUrl] : [],
+          tags: newCategory.trim() ? [newCategory.trim()] : [],
+          isAvailable: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || "Failed to create product");
+
+      setNewName("");
+      setNewDescription("");
+      setNewCategory("");
+      setNewPrice("");
+      setNewStock("");
+      setNewImage(null);
+      setNewImagePreview(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setShowAdd(false);
+      await loadProducts();
+    } catch (e: any) {
+      setError(e.message || "Failed to create product");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const toggleStatus = (id: string) => {
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === id
-          ? { ...p, status: p.status === "active" ? "inactive" : "active" }
-          : p,
-      ),
-    );
+  const toggleStatus = async (p: Product) => {
+    try {
+      const res = await fetch(`/api/vendor/products/${p.id}`, {
+        method: "PATCH",
+        headers: authHeaders(),
+        credentials: "include",
+        body: JSON.stringify({ isAvailable: !p.isAvailable }),
+      });
+      if (res.ok) await loadProducts();
+    } catch {}
   };
 
-  const deleteProduct = (id: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== id));
+  const deleteProduct = async (id: string) => {
+    if (!confirm("Delete this product permanently?")) return;
+    try {
+      const res = await fetch(`/api/vendor/products/${id}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+        credentials: "include",
+      });
+      if (res.ok) await loadProducts();
+    } catch {}
   };
 
   const filtered = products.filter(
     (p) =>
       !search ||
       p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.category.toLowerCase().includes(search.toLowerCase()),
+      categoryName(p).toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
     <VendorShell
       breadcrumb="Products"
       title="Products & Catalog"
-      subtitle="Add new items, update prices, and manage daily stock availability"
+      subtitle="Add food items with photos — customers can order them instantly from the app"
       actions={
         <button
           type="button"
@@ -87,66 +197,129 @@ export default function VendorProductsPage() {
         </button>
       }
     >
+      {error && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl px-4 py-3">
+          {error}
+        </div>
+      )}
+
       {showAdd && (
         <form
           onSubmit={addProduct}
-          className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+          className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4"
         >
-          <div className="sm:col-span-2">
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-              Product Name
-            </label>
-            <input
-              type="text"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="e.g. Berry Chicken Wrap"
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
-              required
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Product Name *
+              </label>
+              <input
+                type="text"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="e.g. Berry Chicken Wrap"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Category / Section
+              </label>
+              <input
+                type="text"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                placeholder="e.g. Burgers, Coffee, Breakfast"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Price (ETB) *
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={newPrice}
+                onChange={(e) => setNewPrice(e.target.value)}
+                placeholder="350"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Stock (0 = unlimited)
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={newStock}
+                onChange={(e) => setNewStock(e.target.value)}
+                placeholder="10"
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
+              />
+            </div>
           </div>
+
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-              Category
+              Description
             </label>
-            <select
-              value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
+            <textarea
+              value={newDescription}
+              onChange={(e) => setNewDescription(e.target.value)}
+              rows={2}
+              placeholder="Short description customers will see…"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+              Product Photo
+            </label>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                {newImagePreview ? "Change Photo" : "📷 Upload Photo"}
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImagePick}
+                className="hidden"
+              />
+              {newImagePreview && (
+                <img
+                  src={newImagePreview}
+                  alt="Preview"
+                  className="w-14 h-14 rounded-lg object-cover border border-slate-200"
+                />
+              )}
+              {newImage && <span className="text-[11px] text-slate-500">{newImage.name}</span>}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAdd(false)}
+              className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100"
             >
-              <option>Burgers</option>
-              <option>Pizza</option>
-              <option>Ethiopian</option>
-              <option>Desserts</option>
-              <option>Coffee</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-              Price (ETB)
-            </label>
-            <input
-              type="number"
-              value={newPrice}
-              onChange={(e) => setNewPrice(e.target.value)}
-              placeholder="350"
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
-              required
-            />
-          </div>
-          <div className="flex gap-2">
-            <input
-              type="number"
-              value={newStock}
-              onChange={(e) => setNewStock(e.target.value)}
-              placeholder="Stock"
-              className="w-20 px-3 py-2 rounded-lg border border-slate-200 text-xs"
-            />
+              Cancel
+            </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 rounded-lg bg-[#7a1c44] text-white text-xs font-semibold"
+              disabled={saving}
+              className="px-5 py-2 rounded-lg bg-[#7a1c44] text-white text-xs font-semibold disabled:opacity-50"
             >
-              Save
+              {saving ? "Saving…" : "Save Product"}
             </button>
           </div>
         </form>
@@ -162,53 +335,65 @@ export default function VendorProductsPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map((product) => (
-          <div
-            key={product.id}
-            className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between gap-4"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[#fdf2f8] flex items-center justify-center text-2xl shrink-0">
-                {product.icon}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-bold text-slate-900 truncate">
-                  {product.name}
+      {loading ? (
+        <div className="text-center py-12 text-sm text-slate-500">Loading your menu…</div>
+      ) : filtered.length === 0 ? (
+        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+          No products yet. Add your first food item so customers can order it!
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filtered.map((p) => (
+            <div
+              key={p.id}
+              className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between gap-4"
+            >
+              <div className="flex items-start gap-3">
+                {p.imageUrl ? (
+                  <img
+                    src={p.imageUrl}
+                    alt={p.name}
+                    className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100"
+                  />
+                ) : (
+                  <div className="w-14 h-14 rounded-xl bg-[#fdf2f8] flex items-center justify-center text-2xl shrink-0">
+                    🍽️
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-bold text-slate-900 truncate">{p.name}</div>
+                  <div className="text-xs text-slate-500">{categoryName(p)}</div>
+                  <div className="flex items-center gap-3 mt-2 text-xs">
+                    <span className="font-extrabold text-[#7a1c44]">ETB {p.discountPrice ?? p.price}</span>
+                    <span className="text-slate-500">Stock: {p.stock || "∞"}</span>
+                  </div>
                 </div>
-                <div className="text-xs text-slate-500">{product.category}</div>
-                <div className="flex items-center gap-3 mt-2 text-xs">
-                  <span className="font-extrabold text-[#7a1c44]">
-                    ETB {product.price}
-                  </span>
-                  <span className="text-slate-500">Stock: {product.stock}</span>
-                </div>
               </div>
-            </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => toggleStatus(product.id)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                  product.status === "active"
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-slate-100 text-slate-600"
-                }`}
-              >
-                {product.status === "active" ? "● Available" : "○ Hidden"}
-              </button>
-              <button
-                type="button"
-                onClick={() => deleteProduct(product.id)}
-                className="text-xs font-semibold text-rose-600 hover:underline"
-              >
-                Remove
-              </button>
+              <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => toggleStatus(p)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                    p.isAvailable
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {p.isAvailable ? "● Available" : "○ Hidden"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteProduct(p.id)}
+                  className="text-xs font-semibold text-rose-600 hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </VendorShell>
   );
 }

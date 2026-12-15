@@ -1,16 +1,50 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { courierFleet, addAuditLog } from '@/lib/admin-store';
+import { proxyToBackend } from '@/lib/backend-proxy';
+import { addAuditLog } from '@/lib/admin-store';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+const VEHICLE_LABELS: Record<string, string> = {
+  BICYCLE: 'Bicycle',
+  MOTORCYCLE: 'Motorcycle',
+  CAR: 'Car',
+  VAN: 'Van',
+  TRUCK: 'Van',
+};
+
+export async function GET(req: NextRequest) {
   try {
-    const fleet = Array.from(courierFleet.values());
-    return NextResponse.json({
-      success: true,
-      couriers: fleet,
-      total: fleet.length,
+    const { status, data } = await proxyToBackend({
+      path: '/api/admin/drivers',
+      method: 'GET',
+      cookie: req.headers.get('cookie'),
     });
+
+    if (status >= 400) {
+      return NextResponse.json(data, { status });
+    }
+
+    const drivers = data.drivers || [];
+    const couriers = drivers.map((d: any) => ({
+      id: d.id,
+      userId: d.userId,
+      name: d.fullName || 'Driver',
+      phone: d.phone || '',
+      vehicleType: VEHICLE_LABELS[d.driver?.vehicleType] || 'Motorcycle',
+      licensePlate: d.driver?.licensePlate,
+      status:
+        (d.activeDeliveries || 0) > 0
+          ? 'ON_DELIVERY'
+          : d.driver?.isOnline && d.isActive !== false && d.userStatus === 'ACTIVE'
+            ? 'ONLINE'
+            : 'OFFLINE',
+      currentZone: 'Addis Ababa',
+      rating: d.driver?.rating ?? 0,
+      completedToday: d.completedDeliveries ?? d.driver?.totalDeliveries ?? 0,
+      activeOrderId: undefined,
+    }));
+
+    return NextResponse.json({ success: true, couriers, total: couriers.length });
   } catch (error: any) {
     console.error('[Admin Couriers API Error]:', error);
     return NextResponse.json({ error: 'Failed to retrieve courier fleet', details: error.message }, { status: 500 });
@@ -20,37 +54,33 @@ export async function GET() {
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, status, currentZone } = body;
+    const { id, status } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'Courier ID is required' }, { status: 400 });
     }
 
-    const existing = courierFleet.get(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Courier not found' }, { status: 404 });
-    }
+    const isOnline = status !== 'OFFLINE';
+    const { status: resStatus, data } = await proxyToBackend({
+      path: `/api/admin/drivers/${id}/status`,
+      method: 'PATCH',
+      body: { isOnline },
+      cookie: req.headers.get('cookie'),
+    });
 
-    const updated = {
-      ...existing,
-      ...(status && { status }),
-      ...(currentZone && { currentZone }),
-    };
-    courierFleet.set(id, updated);
+    if (resStatus >= 400) {
+      return NextResponse.json(data, { status: resStatus });
+    }
 
     addAuditLog({
       adminName: 'Platform Administrator',
       action: 'FLEET_STATUS_UPDATE',
       targetType: 'FLEET',
       targetId: id,
-      details: `Updated courier ${updated.name}: Status=${status || updated.status}, Zone=${currentZone || updated.currentZone}`,
+      details: `Updated courier ${id}: isOnline=${isOnline}`,
     });
 
-    return NextResponse.json({
-      success: true,
-      message: 'Courier fleet status updated',
-      courier: updated,
-    });
+    return NextResponse.json({ success: true, message: 'Courier fleet status updated', driver: data.driver });
   } catch (error: any) {
     console.error('[Admin Update Courier Error]:', error);
     return NextResponse.json({ error: 'Failed to update courier', details: error.message }, { status: 500 });

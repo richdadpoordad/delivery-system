@@ -1,77 +1,57 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { orders, courierFleet } from '@/lib/admin-store';
 import { proxyToBackend } from '@/lib/backend-proxy';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
-    // 1. Fetch user stats from backend
-    let usersStats = { total: 0, customers: 0, couriers: 0, dispatchers: 0, admins: 0 };
-    try {
-      const { data } = await proxyToBackend({
-        path: '/api/auth/users',
-        method: 'GET',
-        query: 'limit=1000',
-        cookie: req.headers.get('cookie'),
-      });
-      const users = data.users || data.data || [];
-      usersStats = {
-        total: users.length,
-        customers: users.filter((u: any) => u.role === 'customer' || u.role === 'CUSTOMER').length,
-        couriers: users.filter((u: any) => u.role === 'courier' || u.role === 'COURIER' || u.role === 'DRIVER').length,
-        dispatchers: users.filter((u: any) => u.role === 'dispatcher' || u.role === 'DISPATCHER').length,
-        admins: users.filter((u: any) => u.role === 'admin' || u.role === 'ADMIN' || u.role === 'ADMINISTRATOR').length,
-      };
-    } catch (err) {
-      console.warn('[Admin Stats] Could not fetch user stats from backend:', err);
+    const cookie = req.headers.get('cookie');
+
+    const [statsRes, driversRes] = await Promise.all([
+      proxyToBackend({ path: '/api/admin/stats', method: 'GET', cookie }),
+      proxyToBackend({ path: '/api/admin/drivers', method: 'GET', cookie }),
+    ]);
+
+    if (statsRes.status >= 400) {
+      return NextResponse.json(statsRes.data, { status: statsRes.status });
     }
 
-    // 2. Order stats from in-memory store
-    const allOrders = Array.from(orders.values());
-    const pendingOrders = allOrders.filter((o) => o.status === 'PENDING').length;
-    const preparingOrders = allOrders.filter((o) => o.status === 'PREPARING').length;
-    const readyOrders = allOrders.filter((o) => o.status === 'READY').length;
-    const outForDeliveryOrders = allOrders.filter((o) => o.status === 'OUT_FOR_DELIVERY').length;
-    const deliveredOrders = allOrders.filter((o) => o.status === 'DELIVERED').length;
-    const cancelledOrders = allOrders.filter((o) => o.status === 'CANCELLED').length;
+    const s = statsRes.data || {};
+    const sc = s.statusCounts || {};
+    const activeStatuses = ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'];
+    const activeTotal = activeStatuses.reduce((sum, st) => sum + (sc[st] || 0), 0);
 
-    const totalVolumeEtb = allOrders
-      .filter((o) => o.status !== 'CANCELLED')
-      .reduce((sum, o) => sum + (o.totalEtb || 0), 0);
-
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    const todayVolumeEtb = allOrders
-      .filter((o) => o.status !== 'CANCELLED' && new Date(o.createdAt) >= todayStart)
-      .reduce((sum, o) => sum + (o.totalEtb || 0), 0);
-
-    // 3. Fleet stats from in-memory store
-    const fleet = Array.from(courierFleet.values());
-    const onlineCouriers = fleet.filter((c) => c.status === 'ONLINE' || c.status === 'ON_DELIVERY').length;
-    const onDeliveryCouriers = fleet.filter((c) => c.status === 'ON_DELIVERY').length;
+    const drivers = driversRes.status < 400 ? driversRes.data.drivers || [] : [];
+    const onlineCouriers = drivers.filter(
+      (d: any) => d.driver?.isOnline && d.isActive !== false && d.userStatus === 'ACTIVE' && (d.activeDeliveries || 0) === 0
+    ).length;
+    const onDeliveryCouriers = drivers.filter((d: any) => (d.activeDeliveries || 0) > 0).length;
 
     return NextResponse.json({
       success: true,
       stats: {
-        users: usersStats,
+        users: {
+          total: s.totalUsers || 0,
+          customers: Math.max(0, (s.totalUsers || 0) - (s.totalVendors || 0) - (s.totalDrivers || 0)),
+          couriers: s.totalDrivers || drivers.length,
+          dispatchers: 0,
+          admins: 0,
+        },
         orders: {
-          total: allOrders.length,
-          pending: pendingOrders,
-          preparing: preparingOrders,
-          ready: readyOrders,
-          outForDelivery: outForDeliveryOrders,
-          delivered: deliveredOrders,
-          cancelled: cancelledOrders,
-          activeTotal: pendingOrders + preparingOrders + readyOrders + outForDeliveryOrders,
+          total: s.totalOrders || 0,
+          pending: s.pendingOrders || sc.PENDING || 0,
+          activeTotal,
+          delivered: sc.DELIVERED || 0,
+          cancelled: sc.CANCELLED || 0,
+          deliveredToday: s.deliveredToday || 0,
         },
         revenue: {
-          totalEtb: totalVolumeEtb,
-          todayEtb: todayVolumeEtb,
+          totalEtb: s.totalRevenue || 0,
+          todayEtb: s.revenueToday || 0,
           currency: 'ETB',
         },
         fleet: {
-          totalCouriers: fleet.length || usersStats.couriers,
+          totalCouriers: drivers.length || s.totalDrivers || 0,
           onlineCouriers,
           onDeliveryCouriers,
         },

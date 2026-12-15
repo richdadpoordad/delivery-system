@@ -438,6 +438,7 @@ model Vendor {
   isOpen         Boolean  @default(true)
   isVerified     Boolean  @default(false)
   isFeatured     Boolean  @default(false)
+  commissionRate Float    @default(15) // platform commission %
   openingHours   Json? // { mon: { open: "08:00", close: "22:00" }, ... }
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -552,6 +553,9 @@ model Product {
   tags          String[] // e.g. ["spicy", "vegetarian"]
   isAvailable   Boolean  @default(true)
   isFeatured    Boolean  @default(false)
+  isModerated   Boolean  @default(true) // admin catalog moderation
+  isFlagged     Boolean  @default(false)
+  flagReason    String?
   orderCount    Int      @default(0)
   sortOrder     Int      @default(0)
   stock         Int      @default(0) // Inventory count (0 = unlimited)

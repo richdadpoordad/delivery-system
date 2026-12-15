@@ -2,6 +2,7 @@
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import PageTransition from '@/components/PageTransition';
+import AIAssistant from '@/components/dashboard/AIAssistant';
 
 export default function CustomerDashboardLayout({
   children,
@@ -12,6 +13,7 @@ export default function CustomerDashboardLayout({
     <ProtectedRoute allowedRoles={['CUSTOMER']}>
       <PageTransition>
         {children}
+        <AIAssistant />
       </PageTransition>
     </ProtectedRoute>
   );

@@ -114,6 +114,67 @@ export default function CheckoutPage() {
     const chosenPayment =
       paymentMethods.find((p) => p.id === selectedPayment)?.label || 'Telebirr';
 
+    // Try to place a real order on the backend for catalog items (with product/vendor IDs)
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const paymentEnum: Record<string, string> = {
+        Telebirr: 'TELEBIRR',
+        'CBE Birr': 'CBE_BIRR',
+        Chapa: 'CHAPA',
+        'Cash on Delivery': 'CASH_ON_DELIVERY',
+        '💳': 'CHAPA',
+      };
+
+      // Group orderable items by vendor (backend orders are per-vendor)
+      const byVendor = new Map<string, { productId: string; quantity: number }[]>();
+      for (const item of cartItems) {
+        if (!item.productId || !item.vendorId) continue;
+        const list = byVendor.get(item.vendorId) || [];
+        list.push({ productId: item.productId, quantity: item.quantity });
+        byVendor.set(item.vendorId, list);
+      }
+
+      const realOrderIds: string[] = [];
+      for (const [vendorId, items] of byVendor) {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers,
+          credentials: 'include',
+          body: JSON.stringify({
+            idempotencyKey: `web-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+            vendorId,
+            deliveryAddress: chosenAddress,
+            notes: specialInstructions || undefined,
+            items,
+            paymentMethod: paymentEnum[chosenPayment] || 'CASH_ON_DELIVERY',
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data?.data?.id) {
+          realOrderIds.push(data.data.id);
+        }
+      }
+
+      const created = placeCustomerOrder({
+        items: cartItems,
+        total,
+        deliveryAddress: chosenAddress,
+        paymentMethod: chosenPayment,
+      });
+      if (realOrderIds.length > 0) {
+        created.id = realOrderIds[0];
+      }
+      setOrderId(created.id);
+      setStep(4);
+      setIsProcessing(false);
+      return;
+    } catch {
+      // Fall back to local order record if backend is unreachable
+    }
+
     const created = placeCustomerOrder({
       items: cartItems,
       total,

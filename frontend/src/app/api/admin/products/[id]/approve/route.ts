@@ -24,3 +24,30 @@ export async function POST(
     );
   }
 }
+
+// PATCH /api/admin/products/:id/approve - Update product availability
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const body = await req.json().catch(() => ({}));
+    const { isAvailable } = body;
+
+    // Toggle availability through the moderation endpoint
+    const { status, data } = await proxyToBackend({
+      path: `/api/admin/products/${params.id}`,
+      method: 'PATCH',
+      body: { isAvailable: isAvailable !== undefined ? Boolean(isAvailable) : true },
+      cookie: req.headers.get('cookie'),
+    });
+
+    return NextResponse.json(data, { status });
+  } catch (error: any) {
+    console.error('[Admin Approve Product API Error]:', error);
+    return NextResponse.json(
+      { success: false, message: 'Failed to update product' },
+      { status: 500 }
+    );
+  }
+}

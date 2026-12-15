@@ -8,6 +8,9 @@ export interface CustomerCartItem {
   quantity: number;
   image: string;
   specialInstructions?: string;
+  /** Real catalog IDs — present when item came from the live backend catalog */
+  productId?: string;
+  vendorId?: string;
 }
 
 export interface CustomerOrder {

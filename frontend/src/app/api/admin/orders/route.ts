@@ -1,36 +1,104 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { orders, addAuditLog, type OrderRecord } from '@/lib/admin-store';
+import { proxyToBackend } from '@/lib/backend-proxy';
 
 export const dynamic = 'force-dynamic';
+
+const STATUS_MAP: Record<string, string> = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'PREPARING',
+  PREPARING: 'PREPARING',
+  READY_FOR_PICKUP: 'READY',
+  OUT_FOR_DELIVERY: 'OUT_FOR_DELIVERY',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED',
+  REFUNDED: 'CANCELLED',
+};
+
+const REVERSE_STATUS_MAP: Record<string, string> = {
+  PENDING: 'PENDING',
+  PREPARING: 'PREPARING',
+  READY: 'READY_FOR_PICKUP',
+  OUT_FOR_DELIVERY: 'OUT_FOR_DELIVERY',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED',
+};
+
+const PAYMENT_METHOD_MAP: Record<string, string> = {
+  TELEBIRR: 'Telebirr',
+  CBE_BIRR: 'CBE Birr',
+  CHAPA: 'Chapa',
+  CASH_ON_DELIVERY: 'Cash on Delivery',
+};
+
+const PAYMENT_STATUS_MAP: Record<string, string> = {
+  COMPLETED: 'PAID',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED',
+  PROCESSING: 'PENDING',
+  PENDING: 'PENDING',
+};
+
+function mapOrder(o: any) {
+  const items = Array.isArray(o.items)
+    ? o.items
+        .map((i: any) => `${i.qty || 1}x ${i.product?.name || i.productName || 'Item'}`)
+        .join(', ')
+    : '';
+  const driverUser = o.driver?.user;
+  const addressLine =
+    o.deliveryAddress ||
+    [o.address?.line1, o.address?.line2, o.address?.subCity, o.address?.city]
+      .filter(Boolean)
+      .join(', ');
+  const etaMinutes = o.estimatedDelivery
+    ? Math.max(5, Math.round((new Date(o.estimatedDelivery).getTime() - Date.now()) / 60000))
+    : 25;
+
+  return {
+    id: o.id,
+    orderNumber: `BRY-${String(o.id).replace(/-/g, '').slice(0, 6).toUpperCase()}`,
+    customerName: o.customer?.fullName || o.customer?.name || o.customer?.email || 'Customer',
+    customerPhone: o.customer?.phone || '',
+    customerEmail: o.customer?.email || '',
+    vendorName: o.vendor?.storeName || 'Vendor',
+    items,
+    totalEtb: o.total ?? 0,
+    status: STATUS_MAP[o.status] || o.status || 'PENDING',
+    rawStatus: o.status,
+    paymentMethod: PAYMENT_METHOD_MAP[o.paymentMethod] || o.paymentMethod || 'CHAPA',
+    paymentStatus: PAYMENT_STATUS_MAP[o.paymentStatus] || 'PENDING',
+    driverName: driverUser?.fullName || driverUser?.name,
+    driverPhone: driverUser?.phone,
+    deliveryAddress: addressLine || 'Addis Ababa',
+    subcity: o.address?.subCity || o.address?.city || '',
+    etaMinutes,
+    createdAt: o.placedAt || o.createdAt,
+    timeline: [{ time: 'Now', event: 'Order synced' }],
+  };
+}
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const status = searchParams.get('status') || 'ALL';
-    const search = searchParams.get('search') || '';
+    const query = searchParams.toString();
 
-    let list = Array.from(orders.values());
+    const { status, data } = await proxyToBackend({
+      path: '/api/admin/orders',
+      method: 'GET',
+      query,
+      cookie: req.headers.get('cookie'),
+    });
 
-    if (status && status !== 'ALL') {
-      list = list.filter((o) => o.status === status);
+    if (status >= 400) {
+      return NextResponse.json(data, { status });
     }
 
-    if (search) {
-      const q = search.toLowerCase();
-      list = list.filter(
-        (o) =>
-          o.orderNumber.toLowerCase().includes(q) ||
-          o.customerName.toLowerCase().includes(q) ||
-          o.vendorName.toLowerCase().includes(q)
-      );
-    }
-
-    list.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-
+    const rawOrders = data.orders || [];
     return NextResponse.json({
       success: true,
-      orders: list,
-      total: list.length,
+      orders: rawOrders.map(mapOrder),
+      total: data.pagination?.total ?? rawOrders.length,
+      pagination: data.pagination,
     });
   } catch (error: any) {
     console.error('[Admin Orders API Error]:', error);
@@ -41,100 +109,29 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, status, courierId, courierName, courierPhone, estimatedDeliveryMinutes } = body;
+    const { id, status, reason } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'Order ID is required' }, { status: 400 });
     }
 
-    const existing = orders.get(id);
-    if (!existing) {
-      return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+    if (status !== undefined) {
+      const backendStatus = REVERSE_STATUS_MAP[status] || status;
+      const res = await proxyToBackend({
+        path: `/api/admin/orders/${id}/status`,
+        method: 'PATCH',
+        body: { status: backendStatus, reason },
+        cookie: req.headers.get('cookie'),
+      });
+      if (res.status >= 400) {
+        return NextResponse.json(res.data, { status: res.status });
+      }
+      return NextResponse.json({ success: true, order: mapOrder(res.data.order || { id, status: backendStatus }) });
     }
 
-    const updates: Partial<OrderRecord> = {};
-    if (status !== undefined) updates.status = status;
-    if (courierId !== undefined) updates.courierId = courierId;
-    if (courierName !== undefined) updates.courierName = courierName;
-    if (courierPhone !== undefined) updates.courierPhone = courierPhone;
-    if (estimatedDeliveryMinutes !== undefined) updates.estimatedDeliveryMinutes = estimatedDeliveryMinutes;
-
-    const updated = { ...existing, ...updates, updatedAt: new Date() };
-    orders.set(id, updated);
-
-    addAuditLog({
-      adminName: 'Platform Administrator',
-      action: 'ORDER_STATUS_UPDATE',
-      targetType: 'ORDER',
-      targetId: id,
-      details: `Updated Order ${existing.orderNumber}: Status=${updates.status || existing.status}, Courier=${updates.courierName || existing.courierName || 'Unassigned'}`,
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: 'Order updated successfully',
-      order: updated,
-    });
+    return NextResponse.json({ error: 'No supported update fields' }, { status: 400 });
   } catch (error: any) {
     console.error('[Admin Update Order Error]:', error);
     return NextResponse.json({ error: 'Failed to update order', details: error.message }, { status: 500 });
-  }
-}
-
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const {
-      customerName,
-      customerPhone,
-      deliveryAddress,
-      vendorName,
-      items,
-      totalEtb,
-      paymentMethod,
-      courierName,
-    } = body;
-
-    if (!customerName || !customerPhone || !deliveryAddress || !vendorName || !items || !totalEtb) {
-      return NextResponse.json({ error: 'Missing required order fields' }, { status: 400 });
-    }
-
-    const orderNumber = `BRY-${9400 + orders.size + 1}`;
-    const id = `ord-${Date.now()}`;
-
-    const newOrder: OrderRecord = {
-      id,
-      orderNumber,
-      customerName,
-      customerPhone,
-      deliveryAddress,
-      vendorName,
-      items,
-      totalEtb: Number(totalEtb),
-      status: 'PENDING',
-      paymentMethod: paymentMethod || 'Cash on Delivery',
-      courierName: courierName || undefined,
-      estimatedDeliveryMinutes: 30,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    orders.set(id, newOrder);
-
-    addAuditLog({
-      adminName: 'Platform Administrator',
-      action: 'CREATE_ORDER',
-      targetType: 'ORDER',
-      targetId: id,
-      details: `Dispatched manual order ${newOrder.orderNumber} for customer ${customerName} (${totalEtb} ETB)`,
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: 'Order created successfully',
-      order: newOrder,
-    });
-  } catch (error: any) {
-    console.error('[Admin Create Order Error]:', error);
-    return NextResponse.json({ error: 'Failed to create order', details: error.message }, { status: 500 });
   }
 }

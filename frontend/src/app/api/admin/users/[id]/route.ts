@@ -14,7 +14,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       const { status: resStatus, data } = await proxyToBackend({
         path: `/api/auth/users/${id}/role`,
         method: 'PATCH',
-        body: { role: role.toLowerCase() },
+        body: { role: String(role).toUpperCase() },
         cookie: req.headers.get('cookie'),
       });
 
@@ -25,10 +25,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
     // Update status if provided
     if (status !== undefined) {
+      const isActive = status === 'ACTIVE' ? true : status === 'SUSPENDED' ? false : Boolean(status);
       const { status: resStatus, data } = await proxyToBackend({
         path: `/api/auth/users/${id}/status`,
         method: 'PATCH',
-        body: { status: status.toUpperCase() },
+        body: { isActive },
         cookie: req.headers.get('cookie'),
       });
 
@@ -52,11 +53,11 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   try {
     const { id } = params;
 
-    // Suspend the user via status update (soft delete)
+    // Deactivate the user via status update (soft delete)
     const { status: resStatus, data } = await proxyToBackend({
       path: `/api/auth/users/${id}/status`,
       method: 'PATCH',
-      body: { status: 'SUSPENDED' },
+      body: { isActive: false },
       cookie: req.headers.get('cookie'),
     });
 
