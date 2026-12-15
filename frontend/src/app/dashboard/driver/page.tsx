@@ -1,51 +1,170 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import DriverSidebar from '@/components/dashboard/DriverSidebar';
 import DriverHeader from '@/components/dashboard/DriverHeader';
-import { TrendingUp, Clock, Star, DollarSign, Package, MapPin, ChevronRight, Navigation } from 'lucide-react';
+import { TrendingUp, Clock, Star, DollarSign, Package, MapPin, ChevronRight, Navigation, CheckCircle2 } from 'lucide-react';
+
+interface DriverOrder {
+  id: string;
+  status: string;
+  total?: number;
+  deliveryFee?: number;
+  deliveryAddress?: string;
+  placedAt?: string;
+  deliveredAt?: string;
+  vendor?: { storeName?: string; address?: string };
+  customer?: { fullName?: string; name?: string; phone?: string };
+  address?: { line1?: string; subCity?: string; city?: string };
+  items?: Array<{ qty?: number; product?: { name?: string } }>;
+}
 
 export default function DriverHomePage() {
   const [isOnline, setIsOnline] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [myOrders, setMyOrders] = useState<DriverOrder[]>([]);
+  const [availableOrders, setAvailableOrders] = useState<DriverOrder[]>([]);
+  const [stats, setStats] = useState({
+    earningsToday: 0,
+    tripsCompleted: 0,
+    activeDeliveries: 0,
+    rating: 5.0,
+    totalEarnings: 0,
+  });
+  const [actionMsg, setActionMsg] = useState<string | null>(null);
 
-  const stats = {
-    earningsToday: 124.50,
-    tripsCompleted: 8,
-    activeHours: "4h 32m",
-    acceptanceRate: 96,
-    rating: 4.9,
-    totalEarnings: 2847.50,
-    weeklyTrips: 42,
+  const getHeaders = () => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+    }
+    return headers;
   };
 
-  const activeDelivery = {
-    id: "ORD-8829",
-    customer: "Sarah Johnson",
-    pickup: "Pizza Perfection",
-    dropoff: "Bole Medhanialem, Addis Ababa",
-    amount: 18.50,
-    distance: "3.2 km",
-    status: "Picked Up",
-    estimatedTime: "12 mins"
+  const loadDriverData = useCallback(async () => {
+    try {
+      const headers = getHeaders();
+      const [statsRes, ordersRes, availRes] = await Promise.allSettled([
+        fetch('/api/driver/stats', { headers, credentials: 'include' }),
+        fetch('/api/driver/orders', { headers, credentials: 'include' }),
+        fetch('/api/driver/orders/available', { headers, credentials: 'include' }),
+      ]);
+
+      if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
+        const sData = await statsRes.value.json();
+        const d = sData.data || sData;
+        setStats({
+          earningsToday: Number(d.todayEarnings || 0),
+          tripsCompleted: Number(d.totalDeliveries || 0),
+          activeDeliveries: Number(d.activeDeliveries || 0),
+          rating: Number(d.rating || 5.0),
+          totalEarnings: Number(d.totalEarnings || 0),
+        });
+        if (typeof d.isOnline === 'boolean') setIsOnline(d.isOnline);
+      }
+
+      if (ordersRes.status === 'fulfilled' && ordersRes.value.ok) {
+        const oData = await ordersRes.value.json();
+        setMyOrders(Array.isArray(oData.data) ? oData.data : []);
+      }
+
+      if (availRes.status === 'fulfilled' && availRes.value.ok) {
+        const aData = await availRes.value.json();
+        setAvailableOrders(Array.isArray(aData.data) ? aData.data : []);
+      }
+    } catch (err) {
+      console.error('Failed to load driver dashboard:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDriverData();
+  }, [loadDriverData]);
+
+  const handleToggleOnline = async () => {
+    const nextOnline = !isOnline;
+    setIsOnline(nextOnline);
+    try {
+      await fetch('/api/driver/online', {
+        method: 'PATCH',
+        headers: getHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({ isOnline: nextOnline }),
+      });
+    } catch {}
   };
 
-  const recentTrips = [
-    { id: "#7721", vendor: "Berry Burger & Cafe", time: "32 mins ago", earnings: 15.50, rating: 5, distance: "4.2 km" },
-    { id: "#7720", vendor: "Yod Abyssinia", time: "1 hour ago", earnings: 22.00, rating: 5, distance: "6.8 km" },
-    { id: "#7719", vendor: "Bole Medhanialem", time: "2 hours ago", earnings: 12.50, rating: 4, distance: "2.1 km" },
-  ];
+  const handlePickup = async (orderId: string) => {
+    try {
+      const res = await fetch(`/api/driver/orders/${orderId}/picked-up`, {
+        method: 'PATCH',
+        headers: getHeaders(),
+        credentials: 'include',
+      });
+      if (res.ok) {
+        setActionMsg('Order marked as Picked Up — Out for Delivery!');
+        await loadDriverData();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setActionMsg(err.error || 'Could not mark picked up');
+      }
+    } catch {
+      setActionMsg('Network error updating order');
+    }
+  };
 
-  const pendingRequests = 3;
+  const handleDeliver = async (orderId: string) => {
+    try {
+      const res = await fetch(`/api/driver/orders/${orderId}/delivered`, {
+        method: 'PATCH',
+        headers: getHeaders(),
+        credentials: 'include',
+      });
+      if (res.ok) {
+        setActionMsg('Order marked as Delivered!');
+        await loadDriverData();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setActionMsg(err.error || 'Could not mark delivered');
+      }
+    } catch {
+      setActionMsg('Network error updating order');
+    }
+  };
+
+  const activeOrders = myOrders.filter((o) =>
+    ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'].includes(o.status),
+  );
+  const activeDelivery = activeOrders[0] || null;
+  const recentTrips = myOrders.filter((o) => o.status === 'DELIVERED').slice(0, 5);
+  const pendingRequests = availableOrders.length + myOrders.filter((o) => o.status === 'CONFIRMED').length;
+
+  const formatDropoff = (o: DriverOrder) =>
+    o.deliveryAddress ||
+    [o.address?.line1, o.address?.subCity, o.address?.city].filter(Boolean).join(', ') ||
+    'Addis Ababa';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
       <DriverSidebar />
-      
+
       <div className="lg:pl-64">
         <DriverHeader />
-        
+
         <main className="p-4 lg:p-6 space-y-6">
+          {actionMsg && (
+            <div className="p-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold flex items-center justify-between">
+              <span>{actionMsg}</span>
+              <button onClick={() => setActionMsg(null)} className="text-white/80 hover:text-white font-bold">
+                ✕
+              </button>
+            </div>
+          )}
+
           {/* Welcome Section */}
           <div className="flex items-center justify-between">
             <div>
@@ -53,17 +172,18 @@ export default function DriverHomePage() {
                 Welcome back, Driver! 👋
               </h1>
               <p className="text-slate-600 mt-1">
-                {isOnline ? "You're online and ready for deliveries" : "Go online to start accepting orders"}
+                {isOnline ? "You're online and ready for deliveries" : 'Go online to start accepting orders'}
               </p>
             </div>
-            <div className="hidden sm:block">
-              <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-xl border border-emerald-200">
-                <div className={`w-3 h-3 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
-                <span className="text-sm font-semibold text-slate-700">
-                  {isOnline ? 'Available' : 'Offline'}
-                </span>
-              </div>
-            </div>
+            <button
+              onClick={handleToggleOnline}
+              className="flex items-center gap-2 px-4 py-2 bg-white rounded-xl border border-emerald-200 hover:bg-emerald-50 transition-colors"
+            >
+              <div className={`w-3 h-3 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
+              <span className="text-sm font-semibold text-slate-700">
+                {isOnline ? 'Online (Available)' : 'Offline'}
+              </span>
+            </button>
           </div>
 
           {/* Pending Requests Alert */}
@@ -72,8 +192,8 @@ export default function DriverHomePage() {
               <div className="bg-gradient-to-r from-pink-500 to-rose-500 rounded-2xl p-6 text-white hover:shadow-xl transition-shadow cursor-pointer">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xl font-bold">🔔 {pendingRequests} New Delivery Requests!</h3>
-                    <p className="text-pink-100 mt-1">Tap to view and accept orders</p>
+                    <h3 className="text-xl font-bold">🔔 {pendingRequests} Delivery {pendingRequests === 1 ? 'Request / Assignment' : 'Requests / Assignments'}!</h3>
+                    <p className="text-pink-100 mt-1">Tap to view assigned and available orders</p>
                   </div>
                   <ChevronRight className="w-8 h-8" />
                 </div>
@@ -82,41 +202,62 @@ export default function DriverHomePage() {
           )}
 
           {/* Active Delivery Card */}
-          {activeDelivery && (
+          {activeDelivery ? (
             <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-slate-900">🛵 Active Delivery</h3>
+                <h3 className="text-lg font-bold text-slate-900">🛵 Active Assigned Delivery</h3>
                 <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold">
-                  {activeDelivery.status}
+                  {activeDelivery.status.replace(/_/g, ' ')}
                 </span>
               </div>
-              
+
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl bg-teal-100 flex items-center justify-center shrink-0">
                     <Package className="w-6 h-6 text-teal-600" />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-slate-900">{activeDelivery.pickup}</p>
-                    <p className="text-sm text-slate-600 mt-1">Order {activeDelivery.id} • {activeDelivery.customer}</p>
+                    <p className="font-semibold text-slate-900">{activeDelivery.vendor?.storeName || 'Vendor Pickup'}</p>
+                    <p className="text-sm text-slate-600 mt-1">
+                      Order #{activeDelivery.id.slice(0, 8).toUpperCase()} • {activeDelivery.customer?.fullName || activeDelivery.customer?.name || 'Customer'}
+                    </p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
                     <MapPin className="w-6 h-6 text-emerald-600" />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-slate-900">{activeDelivery.dropoff}</p>
-                    <p className="text-sm text-slate-600 mt-1">{activeDelivery.distance} • Est. {activeDelivery.estimatedTime}</p>
+                    <p className="font-semibold text-slate-900">{formatDropoff(activeDelivery)}</p>
+                    <p className="text-sm text-slate-600 mt-1">
+                      Fee: ETB {activeDelivery.deliveryFee ?? 0} • Order Total: ETB {activeDelivery.total ?? 0}
+                    </p>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 flex gap-3">
-                <Link href="/dashboard/driver/active-delivery" className="flex-1">
-                  <button className="w-full px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
-                    View Details
+              <div className="mt-6 flex flex-wrap gap-3">
+                {activeDelivery.status !== 'OUT_FOR_DELIVERY' ? (
+                  <button
+                    onClick={() => handlePickup(activeDelivery.id)}
+                    className="flex-1 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                  >
+                    <Package className="w-5 h-5" />
+                    Confirm Pickup
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => handleDeliver(activeDelivery.id)}
+                    className="flex-1 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle2 className="w-5 h-5" />
+                    Mark Delivered
+                  </button>
+                )}
+                <Link href="/dashboard/driver/active-delivery">
+                  <button className="px-6 py-3 bg-slate-100 text-slate-800 rounded-xl font-semibold hover:bg-slate-200 transition-colors">
+                    Full Details
                   </button>
                 </Link>
                 <Link href="/dashboard/driver/map">
@@ -126,6 +267,10 @@ export default function DriverHomePage() {
                   </button>
                 </Link>
               </div>
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center text-sm text-slate-500">
+              {loading ? 'Loading assigned deliveries...' : 'No active delivery assigned right now. Orders assigned by Admin or accepted from Requests will appear here.'}
             </div>
           )}
 
@@ -137,8 +282,8 @@ export default function DriverHomePage() {
                   <DollarSign className="w-6 h-6 text-emerald-600" />
                 </div>
                 <div>
-                  <p className="text-sm text-slate-600">Today's Earnings</p>
-                  <p className="text-2xl font-bold text-emerald-600">${stats.earningsToday}</p>
+                  <p className="text-sm text-slate-600">Today&apos;s Earnings</p>
+                  <p className="text-2xl font-bold text-emerald-600">ETB {stats.earningsToday}</p>
                 </div>
               </div>
             </div>
@@ -161,8 +306,8 @@ export default function DriverHomePage() {
                   <Clock className="w-6 h-6 text-cyan-600" />
                 </div>
                 <div>
-                  <p className="text-sm text-slate-600">Active Time</p>
-                  <p className="text-2xl font-bold text-cyan-600">{stats.activeHours}</p>
+                  <p className="text-sm text-slate-600">Active Deliveries</p>
+                  <p className="text-2xl font-bold text-cyan-600">{activeOrders.length}</p>
                 </div>
               </div>
             </div>
@@ -190,28 +335,31 @@ export default function DriverHomePage() {
               </Link>
             </div>
 
-            <div className="space-y-4">
-              {recentTrips.map((trip, index) => (
-                <div key={index} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
-                      <Package className="w-5 h-5 text-emerald-600" />
+            {recentTrips.length === 0 ? (
+              <p className="text-sm text-slate-500 text-center py-4">No completed deliveries yet.</p>
+            ) : (
+              <div className="space-y-4">
+                {recentTrips.map((trip) => (
+                  <div key={trip.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
+                        <Package className="w-5 h-5 text-emerald-600" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-slate-900">{trip.vendor?.storeName || 'Vendor'}</p>
+                        <p className="text-sm text-slate-600">
+                          {formatDropoff(trip)}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-semibold text-slate-900">{trip.vendor}</p>
-                      <p className="text-sm text-slate-600">{trip.time} • {trip.distance}</p>
+                    <div className="text-right">
+                      <p className="font-bold text-emerald-600">ETB {trip.deliveryFee ?? 0}</p>
+                      <span className="text-xs text-slate-500">Delivered</span>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold text-emerald-600">${trip.earnings}</p>
-                    <div className="flex items-center gap-1 text-sm text-amber-500">
-                      <Star className="w-4 h-4 fill-current" />
-                      <span>{trip.rating}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Quick Actions */}

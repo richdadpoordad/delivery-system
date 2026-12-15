@@ -59,6 +59,7 @@ export default function VendorDashboard() {
       return;
     }
     loadDashboardData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const loadDashboardData = async () => {

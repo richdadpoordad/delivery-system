@@ -166,25 +166,40 @@ export default function RegisterPage() {
 
   /* ── Google ── */
   async function handleGoogle() {
+    setError("");
     setGLoading(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const redirectUri = `${window.location.origin}/api/auth/google-callback`;
       const res = await fetch(
-        `${API}/api/auth/google?type=register&redirect_uri=${encodeURIComponent(redirectUri)}`,
-        { credentials: "include" },
+        `/api/auth/google?type=register&redirect_uri=${encodeURIComponent(redirectUri)}`,
+        { credentials: "include", signal: controller.signal },
       );
-      const data = await res.json();
+      const raw = await res.text();
+      let data: any = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error("Server returned an unexpected response. Make sure the backend is running.");
+      }
       if (!res.ok || !data.success || !data.authUrl) {
         throw new Error(
-          data.message || "Failed to initiate Google authentication",
+          data.message || data.error || "Failed to initiate Google authentication",
         );
       }
       window.location.href = data.authUrl;
     } catch (err: any) {
-      setError(
-        err.message || "Google authentication failed. Please try again.",
-      );
+      if (err?.name === "AbortError") {
+        setError("Connection timed out while contacting the server. Please make sure the backend is running.");
+      } else {
+        setError(
+          err.message || "Google authentication failed. Please try again.",
+        );
+      }
       setGLoading(false);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -504,7 +519,7 @@ export default function RegisterPage() {
               type="button"
               onClick={handleGoogle}
               disabled={gLoading}
-              className="w-full flex items-center justify-center gap-2.5 h-11 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer"
+              className="relative z-10 w-full flex items-center justify-center gap-2.5 h-11 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer"
             >
               <GoogleIcon />
               <span>{gLoading ? "Connecting to Google…" : "Continue with Google"}</span>

@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Mail, ArrowRight, AlertCircle, CheckCircle } from 'lucide-react';
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -79,31 +79,50 @@ export default function VerifyEmailPage() {
     setError('');
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/verify-email`, {
+      const response = await fetch('/api/auth/verify-registration', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email, otp: code }),
+        body: JSON.stringify({ email: email.trim().toLowerCase(), otp: code }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Verification failed');
+        throw new Error(data.message || data.error || 'Verification failed');
+      }
+
+      const user = data.user || data.data?.user;
+      const accessToken = data.accessToken || data.data?.accessToken;
+      const refreshToken = data.refreshToken || data.data?.refreshToken;
+
+      if (accessToken) {
+        localStorage.setItem('access_token', accessToken);
+        localStorage.setItem('auth_token', accessToken);
+      }
+      if (refreshToken) {
+        localStorage.setItem('refresh_token', refreshToken);
+      }
+      if (email) {
+        localStorage.setItem('selected_email', email.trim().toLowerCase());
       }
 
       // Store user data
-      if (data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user));
-        localStorage.setItem('user_role', data.user.role?.toLowerCase() || 'pending');
+      if (user) {
+        sessionStorage.setItem('user', JSON.stringify(user));
+        localStorage.setItem('user', JSON.stringify(user));
+        localStorage.setItem('user_role', user.role?.toLowerCase() || 'pending');
       }
 
       setSuccess(true);
 
       // Redirect after success
+      const targetPath = data.redirectTo
+        ? `${data.redirectTo}${data.redirectTo.includes('?') ? '&' : '?'}email=${encodeURIComponent(email.trim().toLowerCase())}`
+        : `/select-role?email=${encodeURIComponent(email.trim().toLowerCase())}`;
       setTimeout(() => {
-        router.push(data.redirectTo || '/select-role');
-      }, 1500);
+        window.location.href = targetPath;
+      }, 1000);
 
     } catch (err: any) {
       setError(err.message || 'Invalid verification code');
@@ -121,21 +140,20 @@ export default function VerifyEmailPage() {
     setError('');
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/resend-verification`, {
+      const response = await fetch('/api/auth/resend-registration-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to resend code');
+        throw new Error(data.message || data.error || 'Failed to resend code');
       }
 
       setCountdown(60);
-      alert('Verification code resent successfully!');
     } catch (err: any) {
       setError(err.message || 'Failed to resend code');
     } finally {
@@ -266,5 +284,19 @@ export default function VerifyEmailPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 flex items-center justify-center p-6">
+          <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <VerifyEmailContent />
+    </Suspense>
   );
 }

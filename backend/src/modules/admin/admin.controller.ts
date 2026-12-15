@@ -401,14 +401,18 @@ export async function assignDriver(req: Request, res: Response) {
   try {
     const { orderId } = req.params;
     const { driverId } = req.body;
-    const adminId = req.user!.sub;
 
     if (!driverId) {
       throw new AppError(400, 'Driver ID is required');
     }
 
-    // Check driver exists and is available (accept either Driver.id or User.id)
-    const driver = await prisma.driver.findFirst({
+    const existingOrder = await prisma.order.findUnique({ where: { id: orderId } });
+    if (!existingOrder) {
+      throw new AppError(404, 'Order not found');
+    }
+
+    // Check driver exists (accept either Driver.id or User.id)
+    let driver = await prisma.driver.findFirst({
       where: {
         OR: [{ id: driverId }, { userId: driverId }],
       },
@@ -418,21 +422,47 @@ export async function assignDriver(req: Request, res: Response) {
             status: true,
             isActive: true,
             fullName: true,
+            name: true,
+            phone: true,
           },
         },
       },
     });
+
+    // Auto-create Driver profile if User exists with DRIVER role but lacks Driver row
+    if (!driver) {
+      const driverUser = await prisma.user.findUnique({
+        where: { id: driverId },
+        select: { id: true, role: true, status: true, isActive: true, fullName: true, name: true, phone: true },
+      });
+      if (driverUser && ['DRIVER', 'COURIER', 'DELIVERY_WORKER'].includes(driverUser.role)) {
+        driver = await prisma.driver.create({
+          data: {
+            userId: driverUser.id,
+            vehicleType: 'MOTORCYCLE',
+            isOnline: true,
+          },
+          include: {
+            user: {
+              select: {
+                status: true,
+                isActive: true,
+                fullName: true,
+                name: true,
+                phone: true,
+              },
+            },
+          },
+        });
+      }
+    }
 
     if (!driver) {
       throw new AppError(404, 'Driver not found');
     }
 
     if (!driver.user.isActive || driver.user.status !== 'ACTIVE') {
-      throw new AppError(400, 'Driver is not active');
-    }
-
-    if (!driver.isOnline) {
-      throw new AppError(400, 'Driver is not online');
+      throw new AppError(400, 'Driver account is not active');
     }
 
     // Check driver's current load
@@ -440,22 +470,25 @@ export async function assignDriver(req: Request, res: Response) {
       where: {
         driverId: driver.id,
         status: {
-          in: ['CONFIRMED', 'PREPARING', 'OUT_FOR_DELIVERY'],
+          in: ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'],
         },
       },
     });
 
-    if (activeDeliveries >= 3) {
+    if (activeDeliveries >= 5) {
       throw new AppError(400, 'Driver has too many active deliveries');
     }
+
+    const nextStatus =
+      existingOrder.status === 'PENDING' ? 'CONFIRMED' : existingOrder.status;
 
     // Update order
     const order = await prisma.order.update({
       where: { id: orderId },
       data: {
         driverId: driver.id,
-        status: 'CONFIRMED',
-        confirmedAt: new Date(),
+        status: nextStatus,
+        confirmedAt: existingOrder.confirmedAt || new Date(),
       },
       include: {
         customer: {
@@ -465,6 +498,18 @@ export async function assignDriver(req: Request, res: Response) {
             fullName: true,
           },
         },
+        driver: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                fullName: true,
+                name: true,
+                phone: true,
+              },
+            },
+          },
+        },
       },
     });
 
@@ -472,9 +517,9 @@ export async function assignDriver(req: Request, res: Response) {
     await prisma.orderStatusHistory.create({
       data: {
         orderId,
-        fromStatus: 'PENDING',
-        toStatus: 'CONFIRMED',
-        reason: `Driver assigned by admin: ${driver.user.fullName}`,
+        fromStatus: existingOrder.status,
+        toStatus: nextStatus,
+        reason: `Driver assigned by admin: ${driver.user.fullName || driver.user.name || 'Driver'}`,
       },
     });
 

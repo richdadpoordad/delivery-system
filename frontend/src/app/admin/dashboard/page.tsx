@@ -53,10 +53,12 @@ export default function AdminDashboard() {
       return;
     }
     loadDashboardData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   useEffect(() => {
     filterUsers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [users, searchQuery, roleFilter]);
 
   const loadDashboardData = async () => {

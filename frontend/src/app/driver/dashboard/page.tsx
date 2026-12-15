@@ -72,6 +72,7 @@ export default function DriverDashboard() {
         navigator.geolocation.clearWatch(locationWatchId);
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   useEffect(() => {
@@ -80,6 +81,7 @@ export default function DriverDashboard() {
     } else {
       stopLocationTracking();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnline, locationEnabled]);
 
   const requestLocationPermission = async () => {

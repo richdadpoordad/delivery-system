@@ -225,12 +225,13 @@ function AdminDashboardContent() {
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const [meRes, usersRes, vendorsRes, productsRes, ordersRes, aiRes] = await Promise.allSettled([
+        const [meRes, usersRes, vendorsRes, productsRes, ordersRes, couriersRes, aiRes] = await Promise.allSettled([
           fetch("/api/auth/me", { headers, credentials: "include" }),
           fetch("/api/admin/users?limit=100", { headers, credentials: "include" }),
           fetch("/api/admin/vendors", { headers, credentials: "include" }),
           fetch("/api/admin/products", { headers, credentials: "include" }),
           fetch("/api/admin/orders", { headers, credentials: "include" }),
+          fetch("/api/admin/couriers", { headers, credentials: "include" }),
           fetch("/api/admin/ai-insights", { headers, credentials: "include" }),
         ]);
 
@@ -245,7 +246,7 @@ function AdminDashboardContent() {
 
         if (usersRes.status === "fulfilled" && usersRes.value.ok) {
           const uData = await usersRes.value.json();
-          if (Array.isArray(uData.users) && uData.users.length > 0) {
+          if (Array.isArray(uData.users)) {
             const mapped: UserItem[] = uData.users.map((u: any) => ({
               id: u.id,
               name: u.name || u.email || "User",
@@ -269,7 +270,7 @@ function AdminDashboardContent() {
 
         if (vendorsRes.status === "fulfilled" && vendorsRes.value.ok) {
           const vData = await vendorsRes.value.json();
-          if (Array.isArray(vData.vendors) && vData.vendors.length > 0) {
+          if (Array.isArray(vData.vendors)) {
             setShops(
               vData.vendors.map((v: any) => ({
                 id: v.id,
@@ -290,7 +291,7 @@ function AdminDashboardContent() {
 
         if (productsRes.status === "fulfilled" && productsRes.value.ok) {
           const pData = await productsRes.value.json();
-          if (Array.isArray(pData.products) && pData.products.length > 0) {
+          if (Array.isArray(pData.products)) {
             setProducts(
               pData.products.map((p: any) => ({
                 id: p.id,
@@ -308,7 +309,7 @@ function AdminDashboardContent() {
 
         if (ordersRes.status === "fulfilled" && ordersRes.value.ok) {
           const oData = await ordersRes.value.json();
-          if (Array.isArray(oData.orders) && oData.orders.length > 0) {
+          if (Array.isArray(oData.orders)) {
             setOrders(
               oData.orders.map((o: any) => ({
                 id: o.id,
@@ -326,6 +327,26 @@ function AdminDashboardContent() {
                 deliveryAddress: o.deliveryAddress || "Addis Ababa",
                 etaMinutes: o.etaMinutes ?? 25,
                 timeline: o.timeline || [{ time: "Now", event: "Order synced" }],
+              })),
+            );
+          }
+        }
+
+        if (couriersRes.status === "fulfilled" && couriersRes.value.ok) {
+          const cData = await couriersRes.value.json();
+          if (Array.isArray(cData.couriers)) {
+            setDrivers(
+              cData.couriers.map((d: any) => ({
+                id: d.id || d.userId,
+                name: d.name || "Driver",
+                phone: d.phone || "",
+                vehicleType: d.vehicleType || "Motorcycle",
+                zone: d.currentZone || "Addis Ababa",
+                status: d.status === "ON_DELIVERY" ? "ON_DELIVERY" : d.status === "ONLINE" ? "ONLINE" : "OFFLINE",
+                activeOrder: d.activeOrderId,
+                rating: Number(d.rating || 5.0),
+                completionRate: 100,
+                batteryPct: 100,
               })),
             );
           }
@@ -355,93 +376,96 @@ function AdminDashboardContent() {
     await logoutUser();
   };
 
+  async function handleAssignDriver(orderId: string, driverId: string) {
+    const driverObj = drivers.find((d) => d.id === driverId || d.name === driverId);
+    if (!driverObj) return;
+    try {
+      const token = localStorage.getItem("access_token");
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`/api/admin/orders/${orderId}/assign-driver`, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({ driverId: driverObj.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Failed to assign driver", "error");
+        return;
+      }
+
+      const assignedName = data.order?.driver?.user?.fullName || data.order?.driver?.user?.name || driverObj.name;
+      const assignedPhone = data.order?.driver?.user?.phone || driverObj.phone;
+      const nextStatus: Order["status"] =
+        data.order?.status === "OUT_FOR_DELIVERY"
+          ? "OUT_FOR_DELIVERY"
+          : data.order?.status === "DELIVERED"
+            ? "DELIVERED"
+            : "PREPARING";
+
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === orderId
+            ? { ...o, driverName: assignedName, driverPhone: assignedPhone, status: nextStatus }
+            : o,
+        ),
+      );
+      setSelectedOrder((prev) =>
+        prev && prev.id === orderId
+          ? { ...prev, driverName: assignedName, driverPhone: assignedPhone, status: nextStatus }
+          : prev,
+      );
+      setDrivers((prev) =>
+        prev.map((d) =>
+          d.id === driverObj.id ? { ...d, status: "ON_DELIVERY", activeOrder: orderId } : d,
+        ),
+      );
+      notify(`Order assigned to driver ${assignedName} — sent to Driver Dashboard`);
+    } catch (err: any) {
+      notify(err.message || "Network error assigning driver", "error");
+    }
+  }
+
+  async function handleUpdateOrderStatus(
+    orderId: string,
+    newStatus: Order["status"],
+    extra?: Partial<Order>,
+  ) {
+    try {
+      const token = localStorage.getItem("access_token");
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({ id: orderId, status: newStatus }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Failed to update order status", "error");
+        return;
+      }
+
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status: newStatus, ...extra } : o)),
+      );
+      setSelectedOrder((prev) =>
+        prev && prev.id === orderId ? { ...prev, status: newStatus, ...extra } : prev,
+      );
+      notify(`Order marked as ${newStatus.replace(/_/g, " ")}`);
+    } catch (err: any) {
+      notify(err.message || "Network error updating order", "error");
+    }
+  }
+
   // ── Mock & Live Interactive State ──────────────────────────────────────────
 
   // 1. Orders
-  const [orders, setOrders] = useState<Order[]>([
-    {
-      id: "ord-101",
-      orderNumber: "BRY-9401",
-      customerName: "Selam Tesfaye",
-      customerPhone: "+251 911 234 567",
-      vendorName: "Habesha Kitchen & Grill (Bole)",
-      items: "2x Special Doro Wat, 1x Injera Basket, 2x Fresh Lemonade",
-      totalEtb: 1450,
-      status: "OUT_FOR_DELIVERY",
-      paymentMethod: "Telebirr",
-      paymentStatus: "PAID",
-      driverName: "Biruk Alemu",
-      driverPhone: "+251 911 000 002",
-      deliveryAddress: "Bole Medhanealem, Atlas, House 412",
-      subcity: "Bole",
-      createdAt: "18 mins ago",
-    },
-    {
-      id: "ord-102",
-      orderNumber: "BRY-9402",
-      customerName: "Abebe Bikila",
-      customerPhone: "+251 912 345 678",
-      vendorName: "Kategna Ethiopian Restaurant",
-      items: "1x Shekla Tibs, 1x Kitfo Special",
-      totalEtb: 1200,
-      status: "PREPARING",
-      paymentMethod: "Chapa",
-      paymentStatus: "PAID",
-      driverName: "Dawit Mengistu",
-      driverPhone: "+251 922 111 222",
-      deliveryAddress: "Kazanchis, Near UNECA Gate 2",
-      subcity: "Kirkos",
-      createdAt: "25 mins ago",
-    },
-    {
-      id: "ord-103",
-      orderNumber: "BRY-9403",
-      customerName: "Tigist Haile",
-      customerPhone: "+251 913 456 789",
-      vendorName: "Burger Spot Kazanchis",
-      items: "2x Berry Gourmet Beef Burger, 2x Seasoned Fries",
-      totalEtb: 980,
-      status: "PENDING",
-      paymentMethod: "Cash on Delivery",
-      paymentStatus: "PENDING",
-      deliveryAddress: "Sarbet, Canadian Embassy Area",
-      subcity: "Lideta",
-      createdAt: "8 mins ago",
-      delayedMinutes: 4,
-    },
-    {
-      id: "ord-104",
-      orderNumber: "BRY-9404",
-      customerName: "Yonas Kassa",
-      customerPhone: "+251 914 567 890",
-      vendorName: "Kaldis Coffee & Bakery",
-      items: "4x Fresh Butter Croissant, 2x Caramel Macchiato",
-      totalEtb: 520,
-      status: "DELIVERED",
-      paymentMethod: "Telebirr",
-      paymentStatus: "PAID",
-      driverName: "Ermias Tadesse",
-      driverPhone: "+251 933 444 555",
-      deliveryAddress: "Piassa, Churchhill Road",
-      subcity: "Arada",
-      createdAt: "1 hour ago",
-    },
-    {
-      id: "ord-105",
-      orderNumber: "BRY-9405",
-      customerName: "Helen Worku",
-      customerPhone: "+251 915 678 901",
-      vendorName: "Fresh Greens Bole Grocery",
-      items: "1x Organic Fruit Basket, 2x Imported Greek Yogurt",
-      totalEtb: 1850,
-      status: "CANCELLED",
-      paymentMethod: "CBE Birr",
-      paymentStatus: "REFUNDED",
-      deliveryAddress: "CMC Michael Compound",
-      subcity: "Yeka",
-      createdAt: "2 hours ago",
-    },
-  ]);
+  const [orders, setOrders] = useState<Order[]>([]);
 
   // Selected Order for detail modal
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -452,74 +476,7 @@ function AdminDashboardContent() {
   );
 
   // 2. Users State
-  const [users, setUsers] = useState<UserItem[]>([
-    {
-      id: "u1",
-      name: "Selam Tesfaye",
-      email: "selam@test.com",
-      phone: "0911234567",
-      role: "customer",
-      status: "ACTIVE",
-      ordersCount: 18,
-      totalSpentEtb: 14200,
-      joinedDate: "12 Jan 2026",
-    },
-    {
-      id: "u2",
-      name: "Habesha Kitchen (Owner)",
-      email: "habesha@food.et",
-      phone: "0911888999",
-      role: "vendor",
-      status: "ACTIVE",
-      ordersCount: 340,
-      totalSpentEtb: 384000,
-      joinedDate: "02 Feb 2026",
-    },
-    {
-      id: "u3",
-      name: "Biruk Alemu",
-      email: "biruk.driver@delivery.et",
-      phone: "0911000002",
-      role: "driver",
-      status: "ACTIVE",
-      ordersCount: 195,
-      totalSpentEtb: 0,
-      joinedDate: "15 Feb 2026",
-    },
-    {
-      id: "u4",
-      name: "Melese Muche (Super Admin)",
-      email: "melesemuche571@gmail.com",
-      phone: "0953134296",
-      role: "admin",
-      status: "ACTIVE",
-      ordersCount: 0,
-      totalSpentEtb: 0,
-      joinedDate: "01 Jan 2026",
-    },
-    {
-      id: "u5",
-      name: "Kassahun Dispatch",
-      email: "dispatch@berry.et",
-      phone: "0911555444",
-      role: "dispatcher",
-      status: "ACTIVE",
-      ordersCount: 0,
-      totalSpentEtb: 0,
-      joinedDate: "10 Feb 2026",
-    },
-    {
-      id: "u6",
-      name: "Abinet Suspect",
-      email: "fraud@baduser.com",
-      phone: "0911999888",
-      role: "customer",
-      status: "SUSPENDED",
-      ordersCount: 1,
-      totalSpentEtb: 350,
-      joinedDate: "28 Feb 2026",
-    },
-  ]);
+  const [users, setUsers] = useState<UserItem[]>([]);
   const [userRoleFilter, setUserRoleFilter] = useState<string>("ALL");
   const [userSearch, setUserSearch] = useState("");
   const [showAddStaffModal, setShowAddStaffModal] = useState(false);
@@ -532,259 +489,20 @@ function AdminDashboardContent() {
   });
 
   // 3. Approvals State
-  const [approvals, setApprovals] = useState<ApprovalRequest[]>([
-    {
-      id: "app-1",
-      applicantType: "VENDOR",
-      applicantName: "Tsehay Gonder Kitchen",
-      applicantPhone: "+251 911 345 678",
-      applicantEmail: "tsehay@gonderfood.et",
-      businessName: "Gonder Cultural Stew & Grill",
-      category: "Traditional Ethiopian",
-      taxId: "TIN-0094821",
-      submittedAt: "Today, 08:30 AM",
-      status: "PENDING",
-      documents: [
-        {
-          label: "Trade License (MINT Addis)",
-          url: "#license",
-          verified: true,
-        },
-        {
-          label: "Tax Identification Number (TIN)",
-          url: "#tin",
-          verified: true,
-        },
-        { label: "Owner National ID", url: "#id", verified: false },
-      ],
-    },
-    {
-      id: "app-2",
-      applicantType: "DRIVER",
-      applicantName: "Henok Girma",
-      applicantPhone: "+251 922 456 789",
-      applicantEmail: "henok.girma@gmail.com",
-      vehicleType: "Motorcycle (Bajaj Pulsar 150)",
-      licenseNumber: "DRV-ETB-883921",
-      submittedAt: "Yesterday, 04:15 PM",
-      status: "PENDING",
-      documents: [
-        {
-          label: "Ethiopian Driving License (Grade 2)",
-          url: "#drv-license",
-          verified: true,
-        },
-        {
-          label: "Vehicle Libre (Registration)",
-          url: "#libre",
-          verified: true,
-        },
-        { label: "Third-party Vehicle Insurance", url: "#ins", verified: true },
-      ],
-    },
-    {
-      id: "app-3",
-      applicantType: "PROFILE_CHANGE",
-      applicantName: "Yod Abyssinia Cultural",
-      applicantPhone: "+251 911 000 333",
-      applicantEmail: "manager@yodabyssinia.et",
-      businessName: "Bank Account & Payout Change to Telebirr Merchant",
-      submittedAt: "Yesterday, 11:00 AM",
-      status: "PENDING",
-      documents: [
-        { label: "Commercial Bank Confirmation", url: "#cbe", verified: true },
-      ],
-    },
-  ]);
+  const [approvals, setApprovals] = useState<ApprovalRequest[]>([]);
   const [rejectModalApp, setRejectModalApp] = useState<ApprovalRequest | null>(
     null,
   );
   const [rejectReason, setRejectReason] = useState("");
 
   // 4. Vendors & Shops State
-  const [shops, setShops] = useState<Shop[]>([
-    {
-      id: "s1",
-      name: "Habesha Kitchen & Grill",
-      category: "Traditional",
-      subcity: "Bole Medhanealem",
-      status: "OPEN",
-      commissionRate: 15,
-      rating: 4.9,
-      reviewsCount: 312,
-      totalOrders: 1420,
-      isFeatured: true,
-      phone: "+251 911 888 999",
-    },
-    {
-      id: "s2",
-      name: "Kategna Restaurant",
-      category: "Traditional",
-      subcity: "Atlas Hotel Junction",
-      status: "OPEN",
-      commissionRate: 15,
-      rating: 4.8,
-      reviewsCount: 284,
-      totalOrders: 980,
-      isFeatured: true,
-      phone: "+251 911 777 666",
-    },
-    {
-      id: "s3",
-      name: "Burger Spot Kazanchis",
-      category: "Burgers & Fast Food",
-      subcity: "Kazanchis Main Rd",
-      status: "OPEN",
-      commissionRate: 12,
-      rating: 4.7,
-      reviewsCount: 198,
-      totalOrders: 650,
-      isFeatured: false,
-      phone: "+251 912 333 444",
-    },
-    {
-      id: "s4",
-      name: "Kaldis Coffee & Bakery",
-      category: "Bakery & Coffee",
-      subcity: "Sarbet Joma",
-      status: "OPEN",
-      commissionRate: 10,
-      rating: 4.6,
-      reviewsCount: 145,
-      totalOrders: 430,
-      isFeatured: false,
-      phone: "+251 913 222 111",
-    },
-    {
-      id: "s5",
-      name: "Fresh Greens Grocery",
-      category: "Grocery",
-      subcity: "Bole Japan",
-      status: "CLOSED",
-      commissionRate: 10,
-      rating: 4.9,
-      reviewsCount: 92,
-      totalOrders: 210,
-      isFeatured: false,
-      phone: "+251 914 111 000",
-    },
-  ]);
+  const [shops, setShops] = useState<Shop[]>([]);
 
   // 5. Catalog Products State
-  const [products, setProducts] = useState<CatalogProduct[]>([
-    {
-      id: "p1",
-      name: "Special Doro Wat with Ayib",
-      vendorName: "Habesha Kitchen & Grill",
-      category: "Traditional",
-      priceEtb: 750,
-      isAvailable: true,
-      isModerated: true,
-      isFlagged: false,
-    },
-    {
-      id: "p2",
-      name: "Shekla Tibs (Sizzling Pot)",
-      vendorName: "Kategna Restaurant",
-      category: "Grill & Meat",
-      priceEtb: 680,
-      isAvailable: true,
-      isModerated: true,
-      isFlagged: false,
-    },
-    {
-      id: "p3",
-      name: "Beef Kitfo with Gomen",
-      vendorName: "Kategna Restaurant",
-      category: "Traditional",
-      priceEtb: 720,
-      isAvailable: true,
-      isModerated: true,
-      isFlagged: false,
-    },
-    {
-      id: "p4",
-      name: "Double Bacon Cheese Burger",
-      vendorName: "Burger Spot Kazanchis",
-      category: "Burgers",
-      priceEtb: 490,
-      isAvailable: true,
-      isModerated: true,
-      isFlagged: false,
-    },
-    {
-      id: "p5",
-      name: "Unverified Exotic Imported Alcohol",
-      vendorName: "Corner Mart",
-      category: "Beverages",
-      priceEtb: 2400,
-      isAvailable: false,
-      isModerated: false,
-      isFlagged: true,
-      flagReason: "Restricted beverage without excise stamp",
-    },
-  ]);
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
 
   // 6. Drivers & Fleet State
-  const [drivers, setDrivers] = useState<DriverFleetItem[]>([
-    {
-      id: "d1",
-      name: "Biruk Alemu",
-      phone: "+251 911 000 002",
-      vehicleType: "Motorcycle",
-      zone: "Bole Medhanealem",
-      status: "ON_DELIVERY",
-      activeOrder: "BRY-9401",
-      rating: 4.9,
-      completionRate: 99,
-      batteryPct: 88,
-    },
-    {
-      id: "d2",
-      name: "Dawit Mengistu",
-      phone: "+251 922 111 222",
-      vehicleType: "Motorcycle",
-      zone: "Kazanchis / Kirkos",
-      status: "ON_DELIVERY",
-      activeOrder: "BRY-9402",
-      rating: 4.8,
-      completionRate: 97,
-      batteryPct: 76,
-    },
-    {
-      id: "d3",
-      name: "Ermias Tadesse",
-      phone: "+251 933 444 555",
-      vehicleType: "Car",
-      zone: "Piassa / Arada",
-      status: "ONLINE",
-      rating: 4.9,
-      completionRate: 100,
-      batteryPct: 95,
-    },
-    {
-      id: "d4",
-      name: "Nahom Belay",
-      phone: "+251 944 555 666",
-      vehicleType: "Bicycle",
-      zone: "Sarbet / Lideta",
-      status: "ONLINE",
-      rating: 4.7,
-      completionRate: 94,
-      batteryPct: 62,
-    },
-    {
-      id: "d5",
-      name: "Kidus Fikru",
-      phone: "+251 955 666 777",
-      vehicleType: "Van",
-      zone: "CMC / Yeka",
-      status: "IDLE",
-      rating: 4.8,
-      completionRate: 96,
-      batteryPct: 81,
-    },
-  ]);
+  const [drivers, setDrivers] = useState<DriverFleetItem[]>([]);
 
   // Delivery Pricing State
   const [pricingRules, setPricingRules] = useState({
@@ -795,123 +513,33 @@ function AdminDashboardContent() {
   });
 
   // 7. Finance & Payouts State
-  const [transactions, setTransactions] = useState([
-    {
-      id: "tx-1",
-      orderNumber: "BRY-9401",
-      gateway: "Telebirr",
-      amountEtb: 1450,
-      platformFeeEtb: 217.5,
-      status: "COMPLETED",
-      date: "Today 11:32",
-    },
-    {
-      id: "tx-2",
-      orderNumber: "BRY-9402",
-      gateway: "Chapa",
-      amountEtb: 1200,
-      platformFeeEtb: 180,
-      status: "COMPLETED",
-      date: "Today 11:20",
-    },
-    {
-      id: "tx-3",
-      orderNumber: "BRY-9403",
-      gateway: "Cash on Delivery",
-      amountEtb: 980,
-      platformFeeEtb: 147,
-      status: "PENDING_COLLECTION",
-      date: "Today 11:15",
-    },
-    {
-      id: "tx-4",
-      orderNumber: "BRY-9399",
-      gateway: "CBE Birr",
-      amountEtb: 650,
-      platformFeeEtb: 97.5,
-      status: "COMPLETED",
-      date: "Today 10:45",
-    },
-    {
-      id: "tx-5",
-      orderNumber: "BRY-9390",
-      gateway: "Chapa",
-      amountEtb: 850,
-      platformFeeEtb: 0,
-      status: "REFUNDED",
-      date: "Today 09:15",
-    },
-  ]);
+  const [transactions, setTransactions] = useState<
+    Array<{
+      id: string;
+      orderNumber: string;
+      gateway: string;
+      amountEtb: number;
+      platformFeeEtb: number;
+      status: string;
+      date: string;
+    }>
+  >([]);
 
-  const [payouts, setPayouts] = useState([
-    {
-      id: "po-1",
-      recipient: "Habesha Kitchen & Grill",
-      type: "VENDOR",
-      grossSalesEtb: 42000,
-      commissionEtb: 6300,
-      netPayoutEtb: 35700,
-      account: "Telebirr 0911888999",
-      status: "READY_TO_PAY",
-    },
-    {
-      id: "po-2",
-      recipient: "Kategna Restaurant",
-      type: "VENDOR",
-      grossSalesEtb: 36000,
-      commissionEtb: 5400,
-      netPayoutEtb: 30600,
-      account: "CBE 100029384812",
-      status: "PAID",
-    },
-    {
-      id: "po-3",
-      recipient: "Biruk Alemu",
-      type: "DRIVER",
-      grossSalesEtb: 4800,
-      commissionEtb: 0,
-      netPayoutEtb: 4800,
-      account: "Telebirr 0911000002",
-      status: "READY_TO_PAY",
-    },
-  ]);
+  const [payouts, setPayouts] = useState<
+    Array<{
+      id: string;
+      recipient: string;
+      type: string;
+      grossSalesEtb: number;
+      commissionEtb: number;
+      netPayoutEtb: number;
+      account: string;
+      status: string;
+    }>
+  >([]);
 
   // 8. Promotions State
-  const [promos, setPromos] = useState<PromoCode[]>([
-    {
-      id: "pr-1",
-      code: "BERRY15",
-      discountType: "PERCENT",
-      discountValue: 15,
-      minOrderEtb: 400,
-      maxUsage: 500,
-      usedCount: 234,
-      expiresAt: "2026-12-31",
-      isActive: true,
-    },
-    {
-      id: "pr-2",
-      code: "ADDISFREE",
-      discountType: "FIXED",
-      discountValue: 75,
-      minOrderEtb: 500,
-      maxUsage: 200,
-      usedCount: 189,
-      expiresAt: "2026-11-30",
-      isActive: true,
-    },
-    {
-      id: "pr-3",
-      code: "WELCOME100",
-      discountType: "FIXED",
-      discountValue: 100,
-      minOrderEtb: 600,
-      maxUsage: 1000,
-      usedCount: 412,
-      expiresAt: "2026-12-15",
-      isActive: true,
-    },
-  ]);
+  const [promos, setPromos] = useState<PromoCode[]>([]);
   const [newPromo, setNewPromo] = useState({
     code: "",
     discountType: "PERCENT",
@@ -922,79 +550,7 @@ function AdminDashboardContent() {
   });
 
   // 9. Messages & Support Tickets
-  const [tickets, setTickets] = useState<SupportTicket[]>([
-    {
-      id: "t-1",
-      ticketNumber: "TCK-881",
-      userName: "Selam Tesfaye",
-      userRole: "Customer",
-      subject: "Injera missing from Order BRY-9390",
-      status: "OPEN",
-      priority: "HIGH",
-      createdAt: "15 mins ago",
-      lastMessage:
-        "The driver delivered the stew but the injera basket was not in the bag.",
-      messages: [
-        {
-          sender: "Selam Tesfaye",
-          text: "Hello, the driver just handed me the bag but the injera basket is missing.",
-          time: "11:15 AM",
-          isStaff: false,
-        },
-        {
-          sender: "Berry Support Bot",
-          text: "We apologize for this inconvenience! A support agent will assist you immediately.",
-          time: "11:16 AM",
-          isStaff: true,
-        },
-      ],
-    },
-    {
-      id: "t-2",
-      ticketNumber: "TCK-882",
-      userName: "Habesha Kitchen Manager",
-      userRole: "Vendor",
-      subject: "Inquiry on weekly payout settlement date",
-      status: "OPEN",
-      priority: "NORMAL",
-      createdAt: "45 mins ago",
-      lastMessage: "Can we get early settlement for Friday holiday rush?",
-      messages: [
-        {
-          sender: "Habesha Kitchen Manager",
-          text: "Hi, can our Friday balance be transferred to Telebirr merchant by 2 PM?",
-          time: "10:45 AM",
-          isStaff: false,
-        },
-      ],
-    },
-    {
-      id: "t-3",
-      ticketNumber: "TCK-880",
-      userName: "Dawit Mengistu (Driver)",
-      userRole: "Driver",
-      subject: "Customer not answering phone at Kazanchis Gate",
-      status: "IN_PROGRESS",
-      priority: "HIGH",
-      createdAt: "1 hour ago",
-      lastMessage:
-        "Customer called back and opened the gate. Delivery completed.",
-      messages: [
-        {
-          sender: "Dawit Mengistu",
-          text: "Customer phone busy for 10 mins at UNECA Gate 2.",
-          time: "10:10 AM",
-          isStaff: false,
-        },
-        {
-          sender: "Admin Operator",
-          text: "Sending SMS nudge to customer phone.",
-          time: "10:12 AM",
-          isStaff: true,
-        },
-      ],
-    },
-  ]);
+  const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(
     null,
   );
@@ -1007,63 +563,18 @@ function AdminDashboardContent() {
     target: "ALL",
     channel: "PUSH_AND_SMS",
   });
-  const [broadcastLogs, setBroadcastLogs] = useState([
-    {
-      id: "b1",
-      title: "🌧️ Rainy Afternoon Surge Notice",
-      target: "Drivers in Bole & Kazanchis",
-      sentAt: "Today 10:00 AM",
-      status: "SENT (48 Drivers)",
-    },
-    {
-      id: "b2",
-      title: "🍗 Habesha Kitchen 20% Off Weekend",
-      target: "All Customers",
-      sentAt: "Yesterday 06:00 PM",
-      status: "SENT (1,840 Users)",
-    },
-    {
-      id: "b3",
-      title: "⚙️ Scheduled System Maintenance",
-      target: "Vendors & Drivers",
-      sentAt: "03 Nov 2026",
-      status: "SENT (320 Partners)",
-    },
-  ]);
+  const [broadcastLogs, setBroadcastLogs] = useState<
+    Array<{
+      id: string;
+      title: string;
+      target: string;
+      sentAt: string;
+      status: string;
+    }>
+  >([]);
 
   // 11. Reviews & Complaints
-  const [reviews, setReviews] = useState<ReviewItem[]>([
-    {
-      id: "rev-1",
-      customerName: "Selam Tesfaye",
-      targetName: "Habesha Kitchen",
-      targetType: "VENDOR",
-      rating: 5,
-      comment: "Doro wat was steaming hot and delicious! Fast delivery.",
-      date: "Today 11:00",
-      status: "PUBLISHED",
-    },
-    {
-      id: "rev-2",
-      customerName: "Abebe Bikila",
-      targetName: "Biruk Alemu",
-      targetType: "DRIVER",
-      rating: 5,
-      comment: "Courteous and very polite driver. Followed gate instructions.",
-      date: "Yesterday 14:20",
-      status: "PUBLISHED",
-    },
-    {
-      id: "rev-3",
-      customerName: "Tigist Haile",
-      targetName: "Burger Spot Kazanchis",
-      targetType: "VENDOR",
-      rating: 2,
-      comment: "Fries were soggy and driver took 45 minutes.",
-      date: "02 Nov 2026",
-      status: "FLAGGED",
-    },
-  ]);
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
 
   // 12. Settings State
   const [platformSettings, setPlatformSettings] = useState({
@@ -1340,7 +851,7 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("orders")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <span className="text-slate-800">🛍️</span>
@@ -1357,7 +868,7 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("finance")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <span className="text-slate-800">💰</span>
@@ -1374,7 +885,7 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("delivery")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <span className="text-slate-800">🛵</span>
@@ -1391,7 +902,7 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("approvals")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <span className="text-slate-800">✅</span>
@@ -1406,7 +917,7 @@ function AdminDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("notifications")}
-                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-md p-4 shadow-sm transition-all text-left cursor-pointer"
+                className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <span className="text-slate-700">⚠️</span>
@@ -1422,7 +933,7 @@ function AdminDashboardContent() {
 
             {/* AI System Insights */}
             {aiInsights?.available && (
-              <div className="bg-white rounded-xl p-5 shadow-sm text-slate-900 border border-slate-200">
+              <div className="bg-white rounded-xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] text-slate-900 border border-slate-200">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-2">
                     <span className="text-xl">🤖</span>
@@ -1486,7 +997,7 @@ function AdminDashboardContent() {
             {/* Row 2: Live Order & Revenue Trend (8 cols) + Quick Actions & Active Alerts (4 cols) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Dual-Curve Area Trend Chart */}
-              <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+              <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <h2 className="text-sm font-bold text-slate-900">
                     Live Order &amp; Revenue Trend
@@ -1570,7 +1081,7 @@ function AdminDashboardContent() {
               </div>
 
               {/* Quick Actions & Active Alerts */}
-              <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm flex flex-col gap-3">
+              <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col gap-3">
                 <h2 className="text-sm font-bold text-slate-900 mb-1">
                   Quick Actions &amp; Active Alerts
                 </h2>
@@ -1626,7 +1137,7 @@ function AdminDashboardContent() {
             {/* Row 3: Recent Orders (7 cols) + Top Performing Vendors (5 cols) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Recent Orders List */}
-              <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+              <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-sm font-bold text-slate-900">
                     Recent Orders &amp; Driver Live Map
@@ -1676,7 +1187,7 @@ function AdminDashboardContent() {
               </div>
 
               {/* Top Performing Vendors */}
-              <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+              <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-sm font-bold text-slate-900">
                     Top Performing Vendors
@@ -1721,7 +1232,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Live Order Counter Pills */}
-            <div className="p-6 rounded-3xl bg-white border border-slate-100 shadow-xl">
+            <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <span>⚡</span> Live Orders Pipeline
@@ -1800,92 +1311,113 @@ function AdminDashboardContent() {
             {/* Quick Actions & Urgent Alerts Row */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Urgent Alerts Feed */}
-              <div className="lg:col-span-2 p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+              <div className="lg:col-span-2 p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                     <span>🚨</span> Operational Attention & Alerts
                   </h2>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200">
-                    4 Actionable
+                    {orders.filter((o) => !o.driverName && o.status !== "DELIVERED" && o.status !== "CANCELLED").length +
+                      approvals.filter((a) => a.status === "PENDING").length +
+                      tickets.filter((t) => t.status !== "CLOSED").length}{" "}
+                    Actionable
                   </span>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl">⚠️</span>
-                      <div>
-                        <div className="font-bold text-sm text-slate-900">
-                          Unassigned Order BRY-9403
+                  {orders
+                    .filter((o) => !o.driverName && o.status !== "DELIVERED" && o.status !== "CANCELLED")
+                    .slice(0, 2)
+                    .map((unassigned) => (
+                      <div
+                        key={unassigned.id}
+                        className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50/70 border border-amber-200"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-xl">⚠️</span>
+                          <div>
+                            <div className="font-bold text-sm text-slate-900">
+                              Unassigned Order {unassigned.orderNumber}
+                            </div>
+                            <div className="text-xs text-slate-500">
+                              Order at {unassigned.vendorName} waiting for driver dispatch
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-xs text-slate-500">
-                          Order at Burger Spot waiting for driver dispatch (8
-                          mins elapsed)
-                        </div>
+                        <button
+                          onClick={() => {
+                            setActiveTab("orders");
+                            setSelectedOrder(unassigned);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs"
+                        >
+                          Assign Driver
+                        </button>
                       </div>
-                    </div>
-                    <button
-                      onClick={() => {
-                        setActiveTab("orders");
-                        setSelectedOrder(
-                          orders.find((o) => o.id === "ord-103") || null,
-                        );
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs"
-                    >
-                      Assign Driver
-                    </button>
-                  </div>
+                    ))}
 
-                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-purple-50/70 border border-purple-200">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl">📝</span>
-                      <div>
-                        <div className="font-bold text-sm text-slate-900">
-                          3 Pending Partner Approvals
-                        </div>
-                        <div className="text-xs text-slate-500">
-                          2 Vendor trade licenses and 1 driver vehicle
-                          verification awaiting review
+                  {approvals.filter((a) => a.status === "PENDING").length > 0 && (
+                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-purple-50/70 border border-purple-200">
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">📝</span>
+                        <div>
+                          <div className="font-bold text-sm text-slate-900">
+                            {approvals.filter((a) => a.status === "PENDING").length} Pending Partner Approvals
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            Partner verification requests awaiting review
+                          </div>
                         </div>
                       </div>
+                      <button
+                        onClick={() => setActiveTab("approvals")}
+                        className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs"
+                      >
+                        Review Approvals
+                      </button>
                     </div>
-                    <button
-                      onClick={() => setActiveTab("approvals")}
-                      className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs"
-                    >
-                      Review Approvals
-                    </button>
-                  </div>
+                  )}
 
-                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-200">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl">💬</span>
-                      <div>
-                        <div className="font-bold text-sm text-slate-900">
-                          High Priority Customer Ticket #TCK-881
-                        </div>
-                        <div className="text-xs text-slate-500">
-                          Selam Tesfaye reported missing injera on delivery
-                          BRY-9390
+                  {tickets.filter((t) => t.status !== "CLOSED").slice(0, 1).map((t) => (
+                    <div
+                      key={t.id}
+                      className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-200"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl">💬</span>
+                        <div>
+                          <div className="font-bold text-sm text-slate-900">
+                            Customer Ticket #{t.ticketNumber}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            {t.userName}: {t.subject}
+                          </div>
                         </div>
                       </div>
+                      <button
+                        onClick={() => {
+                          setActiveTab("messages");
+                          setSelectedTicket(t);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-xs"
+                      >
+                        Open Ticket
+                      </button>
                     </div>
-                    <button
-                      onClick={() => {
-                        setActiveTab("messages");
-                        setSelectedTicket(tickets[0]);
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-xs"
-                    >
-                      Open Ticket
-                    </button>
-                  </div>
+                  ))}
+
+                  {orders.filter((o) => !o.driverName && o.status !== "DELIVERED" && o.status !== "CANCELLED").length === 0 &&
+                    approvals.filter((a) => a.status === "PENDING").length === 0 &&
+                    tickets.filter((t) => t.status !== "CLOSED").length === 0 && (
+                      <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500 font-medium">
+                        All clear! No pending operational alerts at the moment.
+                      </div>
+                    )}
                 </div>
               </div>
 
               {/* Quick Actions Panel */}
-              <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+              <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <span>⚡</span> Quick Actions
                 </h2>
@@ -2095,9 +1627,22 @@ function AdminDashboardContent() {
                                 </div>
                               </div>
                             ) : (
-                              <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
-                                Unassigned
-                              </span>
+                              <select
+                                defaultValue=""
+                                onChange={(e) => {
+                                  if (e.target.value) {
+                                    handleAssignDriver(o.id, e.target.value);
+                                  }
+                                }}
+                                className="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              >
+                                <option value="">Assign Driver...</option>
+                                {drivers.map((d) => (
+                                  <option key={d.id} value={d.id}>
+                                    {d.name} ({d.status})
+                                  </option>
+                                ))}
+                              </select>
                             )}
                           </td>
                           <td className="px-4 py-3.5 font-bold text-slate-900">
@@ -2276,44 +1821,20 @@ function AdminDashboardContent() {
                           </div>
                         </div>
                         <select
+                          defaultValue=""
                           onChange={(e) => {
-                            const newDriver = drivers.find(
-                              (d) => d.name === e.target.value,
-                            );
-                            if (newDriver) {
-                              setOrders((prev) =>
-                                prev.map((o) =>
-                                  o.id === selectedOrder.id
-                                    ? {
-                                        ...o,
-                                        driverName: newDriver.name,
-                                        driverPhone: newDriver.phone,
-                                        status: "OUT_FOR_DELIVERY",
-                                      }
-                                    : o,
-                                ),
-                              );
-                              setSelectedOrder((prev) =>
-                                prev
-                                  ? {
-                                      ...prev,
-                                      driverName: newDriver.name,
-                                      driverPhone: newDriver.phone,
-                                      status: "OUT_FOR_DELIVERY",
-                                    }
-                                  : null,
-                              );
-                              notify(
-                                `Order reassigned to driver ${newDriver.name}`,
-                              );
+                            if (e.target.value) {
+                              handleAssignDriver(selectedOrder.id, e.target.value);
                             }
                           }}
                           className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold bg-white"
                         >
-                          <option value="">Reassign Driver</option>
+                          <option value="">
+                            {selectedOrder.driverName ? "Reassign Driver" : "Assign Driver"}
+                          </option>
                           {drivers.map((d) => (
-                            <option key={d.id} value={d.name}>
-                              {d.name} ({d.zone})
+                            <option key={d.id} value={d.id}>
+                              {d.name} ({d.status} • {d.zone})
                             </option>
                           ))}
                         </select>
@@ -2327,98 +1848,40 @@ function AdminDashboardContent() {
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <button
-                          onClick={() => {
-                            setOrders((prev) =>
-                              prev.map((o) =>
-                                o.id === selectedOrder.id
-                                  ? { ...o, status: "PREPARING" }
-                                  : o,
-                              ),
-                            );
-                            setSelectedOrder((prev) =>
-                              prev ? { ...prev, status: "PREPARING" } : null,
-                            );
-                            notify("Order marked as PREPARING");
-                          }}
+                          onClick={() =>
+                            handleUpdateOrderStatus(selectedOrder.id, "PREPARING")
+                          }
                           className="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs"
                         >
                           Mark Preparing
                         </button>
                         <button
-                          onClick={() => {
-                            setOrders((prev) =>
-                              prev.map((o) =>
-                                o.id === selectedOrder.id
-                                  ? { ...o, status: "OUT_FOR_DELIVERY" }
-                                  : o,
-                              ),
-                            );
-                            setSelectedOrder((prev) =>
-                              prev
-                                ? { ...prev, status: "OUT_FOR_DELIVERY" }
-                                : null,
-                            );
-                            notify("Order marked as OUT FOR DELIVERY");
-                          }}
+                          onClick={() =>
+                            handleUpdateOrderStatus(
+                              selectedOrder.id,
+                              "OUT_FOR_DELIVERY",
+                            )
+                          }
                           className="py-2 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs"
                         >
                           Out for Delivery
                         </button>
                         <button
-                          onClick={() => {
-                            setOrders((prev) =>
-                              prev.map((o) =>
-                                o.id === selectedOrder.id
-                                  ? {
-                                      ...o,
-                                      status: "DELIVERED",
-                                      paymentStatus: "PAID",
-                                    }
-                                  : o,
-                              ),
-                            );
-                            setSelectedOrder((prev) =>
-                              prev
-                                ? {
-                                    ...prev,
-                                    status: "DELIVERED",
-                                    paymentStatus: "PAID",
-                                  }
-                                : null,
-                            );
-                            notify("Order marked as DELIVERED");
-                          }}
+                          onClick={() =>
+                            handleUpdateOrderStatus(selectedOrder.id, "DELIVERED", {
+                              paymentStatus: "PAID",
+                            })
+                          }
                           className="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs"
                         >
                           Mark Delivered
                         </button>
                         <button
-                          onClick={() => {
-                            setOrders((prev) =>
-                              prev.map((o) =>
-                                o.id === selectedOrder.id
-                                  ? {
-                                      ...o,
-                                      status: "CANCELLED",
-                                      paymentStatus: "REFUNDED",
-                                    }
-                                  : o,
-                              ),
-                            );
-                            setSelectedOrder((prev) =>
-                              prev
-                                ? {
-                                    ...prev,
-                                    status: "CANCELLED",
-                                    paymentStatus: "REFUNDED",
-                                  }
-                                : null,
-                            );
-                            notify(
-                              "Order cancelled and refund initiated",
-                              "info",
-                            );
-                          }}
+                          onClick={() =>
+                            handleUpdateOrderStatus(selectedOrder.id, "CANCELLED", {
+                              paymentStatus: "REFUNDED",
+                            })
+                          }
                           className="py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs"
                         >
                           Cancel & Refund
@@ -3114,6 +2577,11 @@ function AdminDashboardContent() {
             </div>
 
             {/* Drivers Grid */}
+            {drivers.length === 0 ? (
+              <div className="p-8 rounded-2xl bg-white border border-slate-200 text-center text-sm text-slate-500">
+                No registered drivers found yet. Drivers who register will appear here automatically.
+              </div>
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {drivers.map((d) => (
                 <div
@@ -3138,8 +2606,30 @@ function AdminDashboardContent() {
                         <div className="text-xs text-slate-400">{d.phone}</div>
                       </div>
                     </div>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                    <button
+                      onClick={async () => {
+                        const nextStatus = d.status === "OFFLINE" ? "ONLINE" : "OFFLINE";
+                        try {
+                          const token = localStorage.getItem("access_token");
+                          const headers: Record<string, string> = { "Content-Type": "application/json" };
+                          if (token) headers["Authorization"] = `Bearer ${token}`;
+                          const res = await fetch("/api/admin/couriers", {
+                            method: "PATCH",
+                            headers,
+                            credentials: "include",
+                            body: JSON.stringify({ id: d.id, status: nextStatus }),
+                          });
+                          if (res.ok) {
+                            setDrivers((prev) =>
+                              prev.map((item) =>
+                                item.id === d.id ? { ...item, status: nextStatus } : item,
+                              ),
+                            );
+                            notify(`Driver ${d.name} marked ${nextStatus}`);
+                          }
+                        } catch {}
+                      }}
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold cursor-pointer ${
                         d.status === "ON_DELIVERY"
                           ? "bg-purple-100 text-purple-800"
                           : d.status === "ONLINE"
@@ -3148,7 +2638,7 @@ function AdminDashboardContent() {
                       }`}
                     >
                       {d.status}
-                    </span>
+                    </button>
                   </div>
 
                   <div className="text-xs space-y-1.5 pt-2 border-t border-slate-100">
@@ -3172,6 +2662,7 @@ function AdminDashboardContent() {
                 </div>
               ))}
             </div>
+            )}
 
             {/* Delivery Fees & Surge Pricing Config */}
             <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
@@ -3880,7 +3371,7 @@ function AdminDashboardContent() {
         {activeTab === "analytics" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+              <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
                 <h3 className="text-base font-bold text-slate-900">
                   Top 5 Restaurants by Gross Revenue
                 </h3>
@@ -3910,7 +3401,7 @@ function AdminDashboardContent() {
                 </div>
               </div>
 
-              <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+              <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
                 <h3 className="text-base font-bold text-slate-900">
                   Addis Ababa Subcity Heatmap
                 </h3>

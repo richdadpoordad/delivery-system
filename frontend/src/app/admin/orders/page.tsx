@@ -96,6 +96,7 @@ export default function AdminOrdersPage() {
       return;
     }
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, statusFilter]);
 
   const loadData = async () => {

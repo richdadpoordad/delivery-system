@@ -192,7 +192,12 @@ export async function markPickedUp(orderId: string, driverId: string) {
   if (!order) throw new AppError(404, 'Order not found');
   if (order.driverId !== driverId) throw new AppError(403, 'Not your order');
   
-  if (order.status !== OrderStatus.READY_FOR_PICKUP && order.status !== OrderStatus.OUT_FOR_DELIVERY) {
+  if (
+    order.status !== OrderStatus.CONFIRMED &&
+    order.status !== OrderStatus.PREPARING &&
+    order.status !== OrderStatus.READY_FOR_PICKUP &&
+    order.status !== OrderStatus.OUT_FOR_DELIVERY
+  ) {
     throw new AppError(400, 'Order cannot be marked as picked up');
   }
 

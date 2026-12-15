@@ -53,6 +53,7 @@ export default function OrderDetailPage() {
     if (isAuthenticated && orderId) {
       loadOrder();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, orderId]);
 
   // Auto-verify payment if coming from Chapa
@@ -60,6 +61,7 @@ export default function OrderDetailPage() {
     if (order && order.payment?.transactionRef && order.paymentStatus === 'PENDING') {
       verifyPayment();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order]);
 
   const loadOrder = async () => {

@@ -105,7 +105,7 @@ export default function LoginPage() {
       localStorage.setItem('refresh_token', refresh);
       
       // Fetch user info and redirect
-      fetch(`${API}/api/auth/me`, {
+      fetch('/api/auth/me', {
         headers: {
           'Authorization': `Bearer ${token}`
         },
@@ -113,8 +113,8 @@ export default function LoginPage() {
       })
         .then(res => res.json())
         .then(data => {
-          if (data.success && data.data) {
-            const user = data.data;
+          const user = data.user || data.data;
+          if (data.success && user) {
             sessionStorage.setItem('user', JSON.stringify(user));
             localStorage.setItem('user', JSON.stringify(user));
             if (user.role) {
@@ -148,25 +148,40 @@ export default function LoginPage() {
 
   /* ── Google ── */
   async function handleGoogle() {
+    setError("");
     setGLoading(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const redirectUri = `${window.location.origin}/api/auth/google-callback`;
       const res = await fetch(
-        `${API}/api/auth/google?type=login&redirect_uri=${encodeURIComponent(redirectUri)}`,
-        { credentials: "include" },
+        `/api/auth/google?type=login&redirect_uri=${encodeURIComponent(redirectUri)}`,
+        { credentials: "include", signal: controller.signal },
       );
-      const data = await res.json();
+      const raw = await res.text();
+      let data: any = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error("Server returned an unexpected response. Make sure the backend is running.");
+      }
       if (!res.ok || !data.success || !data.authUrl) {
         throw new Error(
-          data.message || "Failed to initiate Google authentication",
+          data.message || data.error || "Failed to initiate Google authentication",
         );
       }
       window.location.href = data.authUrl;
     } catch (err: any) {
-      setError(
-        err.message || "Google authentication failed. Please try again.",
-      );
+      if (err?.name === "AbortError") {
+        setError("Connection timed out while contacting the server. Please make sure the backend is running.");
+      } else {
+        setError(
+          err.message || "Google authentication failed. Please try again.",
+        );
+      }
       setGLoading(false);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -413,7 +428,7 @@ export default function LoginPage() {
               type="button"
               onClick={handleGoogle}
               disabled={gLoading}
-              className="w-full flex items-center justify-center gap-2.5 h-11 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer"
+              className="relative z-10 w-full flex items-center justify-center gap-2.5 h-11 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer"
             >
               <GoogleIcon />
               <span>{gLoading ? "Connecting to Google…" : "Continue with Google"}</span>
