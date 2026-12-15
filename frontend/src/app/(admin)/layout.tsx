@@ -40,7 +40,7 @@ export default function AdminLayout({
           role="admin"
           roleBadge="Super Admin"
           userName={displayName || "Administrator"}
-          userEmail={user?.email}
+          userEmail={user?.email || undefined}
           profileHref="/dashboard/admin"
           notificationCount={8}
         />

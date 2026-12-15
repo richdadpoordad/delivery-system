@@ -37,7 +37,7 @@ export default function VendorLayout({
           role="vendor"
           roleBadge="Store Owner"
           userName={displayName || "Vendor"}
-          userEmail={user?.email}
+          userEmail={user?.email || undefined}
           profileHref="/vendor/dashboard"
           notificationCount={5}
         />

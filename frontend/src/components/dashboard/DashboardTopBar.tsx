@@ -166,16 +166,21 @@ export default function DashboardTopBar({
 
           {/* User Profile Menu */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 transition-colors cursor-pointer">
+            <div
+              className={cn(
+                "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shadow-sm",
+                `bg-gradient-to-br ${roleColors[role]}`
+              )}
+            >
+              {initials}
+            </div>
             <ProfileMenu
               initials={initials}
               name={userName}
               subtitle={userEmail || `${role.toUpperCase()} Dashboard`}
               profileHref={profileHref}
               profileLabel="View Profile"
-              avatarClassName={cn(
-                "w-7 h-7 text-xs",
-                `bg-gradient-to-br ${roleColors[role]}`
-              )}
+              compact={true}
             />
           </div>
         </div>
