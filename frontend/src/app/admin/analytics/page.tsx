@@ -46,7 +46,7 @@ export default function AdminAnalyticsPage() {
   return (
     <div className="min-h-screen bg-slate-50#070b13] text-slate-800 font-sans transition-colors duration-300">
       {/* Header */}
-      <header className="sticky top-0 z-30 w-full bg-white/95#0d1424]/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+      <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link href="/dashboard/admin" className="flex items-center gap-2.5">

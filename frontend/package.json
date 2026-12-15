@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "clean": "node scripts/clean-dev.js",
-    "dev": "node scripts/clean-dev.js && next dev -p 3001",
+    "kill-port": "node scripts/kill-port.js 3001",
+    "dev": "node scripts/kill-port.js 3001 && node scripts/clean-dev.js && next dev -p 3001",
+    "dev:clean": "node scripts/kill-port.js 3001 && node scripts/clean-dev.js && next dev -p 3001",
     "build": "next build",
     "start": "next start -p 3001",
     "lint": "tsc --noEmit && next lint",
