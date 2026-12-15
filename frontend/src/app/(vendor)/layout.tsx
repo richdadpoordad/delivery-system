@@ -1,5 +1,9 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
+import DashboardTopBar from "@/components/dashboard/DashboardTopBar";
+import { useAuthUser } from "@/lib/useAuthUser";
 import type { NavItem } from "@/types/dashboard";
 
 const navItems: NavItem[] = [
@@ -16,16 +20,30 @@ export default function VendorLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { user, displayName } = useAuthUser();
+
   return (
     <div className="flex h-screen bg-[#070b13] overflow-hidden">
       <Sidebar
         role="vendor"
         navItems={navItems}
-        userName="Firehouse Kitchen"
+        userName={displayName || "Firehouse Kitchen"}
         userRole="Vendor"
       />
       <div className="flex-1 flex flex-col overflow-hidden">
-        <div className="flex-1 overflow-y-auto">{children}</div>
+        <DashboardTopBar
+          title="Vendor Dashboard"
+          subtitle="Manage your store and orders"
+          role="vendor"
+          roleBadge="Store Owner"
+          userName={displayName || "Vendor"}
+          userEmail={user?.email}
+          profileHref="/vendor/dashboard"
+          notificationCount={5}
+        />
+        <main className="flex-1 overflow-y-auto scrollbar-modern dark">
+          {children}
+        </main>
       </div>
     </div>
   );
