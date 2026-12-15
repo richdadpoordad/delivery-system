@@ -229,7 +229,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
       {/* ── Header ── */}
-      <header className="shrink-0 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200">
+      <header className="sticky top-0 z-40 shrink-0 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7a1c44] to-[#9d174d] flex items-center justify-center text-white text-base group-hover:scale-105 transition-transform shadow-sm">
