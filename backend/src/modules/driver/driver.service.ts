@@ -1,7 +1,7 @@
 import { prisma } from '../../config/database';
 import { ensureOrderThread } from '../messages/messages.service';
 import { AppError } from '../../middlewares/errorHandler';
-import { OrderStatus } from '../../types/enums';
+import { OrderStatus, PaymentStatus } from '../../types/enums';
 
 export async function getDriverStats(driverId: string) {
   const driver = await prisma.driver.findUnique({ where: { id: driverId } });
@@ -237,36 +237,80 @@ export async function markDelivered(orderId: string, driverId: string) {
     throw new AppError(400, 'Order is not out for delivery');
   }
 
-  // Create status history
-  await prisma.orderStatusHistory.create({
-    data: {
-      orderId,
-      fromStatus: order.status,
-      toStatus: OrderStatus.DELIVERED,
-      reason: 'Order delivered successfully',
-    },
-  });
-
-  // Update driver stats
-  await prisma.driver.update({
-    where: { id: driverId },
-    data: { 
-      totalDeliveries: { increment: 1 }
-    },
-  });
-
-  return prisma.order.update({
-    where: { id: orderId },
-    data: {
-      status: OrderStatus.DELIVERED,
-      deliveredAt: new Date(),
-      paymentStatus: order.paymentMethod === 'CASH_ON_DELIVERY' ? 'COMPLETED' : order.paymentStatus,
-    },
-    include: { 
-      vendor: true, 
-      customer: { select: { id: true, name: true, fullName: true, phone: true } },
-      address: true,
-      items: { include: { product: true } }
+  return prisma.$transaction(async (tx) => {
+    const now = new Date();
+    const updated = await tx.order.updateMany({
+      where: { id: orderId, driverId, status: OrderStatus.OUT_FOR_DELIVERY },
+      data: {
+        status: OrderStatus.DELIVERED,
+        deliveredAt: now,
+        ...(order.paymentMethod === 'CASH_ON_DELIVERY'
+          ? { paymentStatus: PaymentStatus.COMPLETED }
+          : {}),
+      },
+    });
+    if (updated.count !== 1) {
+      throw new AppError(409, 'This order has already been completed or changed');
     }
+
+    if (order.paymentMethod === 'CASH_ON_DELIVERY') {
+      const paymentUpdated = await tx.payment.updateMany({
+        where: { orderId, status: PaymentStatus.PENDING },
+        data: { status: PaymentStatus.COMPLETED, paidAt: now },
+      });
+      if (paymentUpdated.count !== 1) {
+        throw new AppError(409, 'Cash payment record is not awaiting collection');
+      }
+
+      const orderItems = await tx.orderItem.findMany({
+        where: { orderId },
+        select: { productId: true, qty: true },
+      });
+      for (const item of orderItems) {
+        const product = await tx.product.findUnique({
+          where: { id: item.productId },
+          select: { stock: true, reservedStock: true },
+        });
+        if (
+          !product ||
+          ((product.stock > 0 || product.reservedStock > 0) && product.reservedStock < item.qty) ||
+          (product.stock > 0 && product.stock < item.qty)
+        ) {
+          throw new AppError(409, 'Reserved inventory is no longer available for this order');
+        }
+        await tx.product.update({
+          where: { id: item.productId },
+          data: {
+            ...(product.reservedStock > 0 ? { reservedStock: { decrement: item.qty } } : {}),
+            ...(product.stock > 0 ? { stock: { decrement: item.qty } } : {}),
+            orderCount: { increment: 1 },
+          },
+        });
+      }
+    }
+
+    await tx.orderStatusHistory.create({
+      data: {
+        orderId,
+        fromStatus: order.status,
+        toStatus: OrderStatus.DELIVERED,
+        reason: 'Order delivered successfully',
+        changedBy: order.driver?.userId,
+      },
+    });
+    await tx.driver.update({
+      where: { id: driverId },
+      data: { totalDeliveries: { increment: 1 } },
+    });
+
+    return tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      include: {
+        vendor: true,
+        customer: { select: { id: true, name: true, fullName: true, phone: true } },
+        address: true,
+        items: { include: { product: true } },
+      },
+    });
   });
 }

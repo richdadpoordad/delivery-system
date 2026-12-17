@@ -5,7 +5,7 @@
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
 import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
 import ScreenshotUpload from '@/components/checkout/ScreenshotUpload';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   applyPromoCode,
@@ -50,9 +50,14 @@ export default function CheckoutPage() {
   const [specialInstructions, setSpecialInstructions] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const [placedOrderTotal, setPlacedOrderTotal] = useState(0);
+  const [paymentProofOrders, setPaymentProofOrders] = useState<Array<{ id: string; amount: number }>>([]);
+  const [uploadedProofOrderIds, setUploadedProofOrderIds] = useState<string[]>([]);
   const [cartItems, setCartItems] = useState<CustomerCartItem[]>([]);
   const [discountPct, setDiscountPct] = useState(0);
   const [needsScreenshot, setNeedsScreenshot] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const idempotencyKeys = useRef(new Map<string, string>());
 
   useEffect(() => {
     setCartItems(getCustomerCart());
@@ -117,6 +122,7 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async () => {
     setIsProcessing(true);
+    setCheckoutError(null);
     const chosenAddress =
       addresses.find((a) => a.id === selectedAddress)?.full || getActiveDeliveryAddress();
     const chosenPayment =
@@ -149,14 +155,26 @@ export default function CheckoutPage() {
         byVendor.set(item.vendorId, list);
       }
 
-      const realOrderIds: string[] = [];
+      if (byVendor.size === 0 || cartItems.some((item) => !item.productId || !item.vendorId)) {
+        throw new Error('Your cart contains items that are no longer available. Please add them again from the catalog.');
+      }
+      if (selectedPaymentType === 'chapa' && byVendor.size > 1) {
+        throw new Error('Chapa checkout supports one vendor per payment. Please place separate orders for each vendor.');
+      }
+
+      const createdOrders: Array<{ id: string; vendorId: string; amount: number; checkoutUrl?: string }> = [];
       for (const [vendorId, items] of byVendor) {
+        let idempotencyKey = idempotencyKeys.current.get(vendorId);
+        if (!idempotencyKey) {
+          idempotencyKey = `web-${crypto.randomUUID()}`;
+          idempotencyKeys.current.set(vendorId, idempotencyKey);
+        }
         const res = await fetch('/api/orders', {
           method: 'POST',
           headers,
           credentials: 'include',
           body: JSON.stringify({
-            idempotencyKey: `web-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+            idempotencyKey,
             vendorId,
             deliveryAddress: chosenAddress,
             notes: specialInstructions || undefined,
@@ -165,45 +183,60 @@ export default function CheckoutPage() {
           }),
         });
         const data = await res.json();
-        if (res.ok && data?.data?.id) {
-          realOrderIds.push(data.data.id);
+        if (!res.ok) {
+          throw new Error(data?.message || data?.error || 'Unable to place your order. Please try again.');
         }
+        if (!data?.data?.id) throw new Error('The server did not confirm the order. Please check your order history.');
+        const amount = Number(data.data.payment?.amount);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          throw new Error('The server did not return a valid payment amount for your order.');
+        }
+        createdOrders.push({
+          id: data.data.id,
+          vendorId,
+          amount,
+          checkoutUrl: data.data.payment?.checkoutUrl || undefined,
+        });
       }
 
-      const created = placeCustomerOrder({
-        items: cartItems,
-        total,
-        deliveryAddress: chosenAddress,
-        paymentMethod: chosenPayment,
-      });
-      
-      if (realOrderIds.length > 0) {
-        created.id = realOrderIds[0];
+      for (const order of createdOrders) {
+        placeCustomerOrder({
+          id: order.id,
+          status: 'pending',
+          items: cartItems.filter((item) => item.vendorId === order.vendorId),
+          total: order.amount,
+          deliveryAddress: chosenAddress,
+          paymentMethod: chosenPayment,
+        });
       }
-      
-      setOrderId(created.id);
+
+      if (selectedPaymentType === 'chapa') {
+        const checkoutUrl = createdOrders[0]?.checkoutUrl;
+        if (!checkoutUrl) {
+          throw new Error('Chapa could not start the payment. Your order is saved; retry from your order history.');
+        }
+        idempotencyKeys.current.clear();
+        window.location.assign(checkoutUrl);
+        return;
+      }
+
+      setOrderId(createdOrders.map((order) => order.id).join(', '));
+      setPlacedOrderTotal(createdOrders.reduce((sum, order) => sum + order.amount, 0));
+      setPaymentProofOrders(createdOrders.map(({ id, amount }) => ({ id, amount })));
+      setUploadedProofOrderIds([]);
       setNeedsScreenshot(requiresScreenshot);
       
       // If manual payment, show screenshot upload; otherwise show success
       setStep(requiresScreenshot ? 4 : 5);
+      idempotencyKeys.current.clear();
       setIsProcessing(false);
       return;
     } catch (error) {
       console.error('Order placement error:', error);
-      // Fall back to local order record if backend is unreachable
+      setCheckoutError(error instanceof Error ? error.message : 'Unable to place your order. Please try again.');
+      setIsProcessing(false);
+      return;
     }
-
-    const created = placeCustomerOrder({
-      items: cartItems,
-      total,
-      deliveryAddress: chosenAddress,
-      paymentMethod: chosenPayment,
-    });
-
-    setOrderId(created.id);
-    setNeedsScreenshot(requiresScreenshot);
-    setStep(requiresScreenshot ? 4 : 5);
-    setIsProcessing(false);
   };
 
   // Step 4: Screenshot Upload (for manual payments)
@@ -220,9 +253,9 @@ export default function CheckoutPage() {
                 <CreditCard className="w-8 h-8 text-blue-600" />
               </div>
               <h1 className="text-3xl font-bold text-gray-800 mb-2">
-                Order Created Successfully!
+                Order Placed — Payment Proof Required
               </h1>
-              <p className="text-gray-600">Order ID: <span className="font-mono text-sm">{orderId.slice(0, 8)}...</span></p>
+              <p className="text-gray-600">Order ID(s): <span className="font-mono text-sm">{orderId}</span></p>
             </div>
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
@@ -234,22 +267,36 @@ export default function CheckoutPage() {
                 </div>
               </div>
             </div>
+            <p className="mb-4 text-sm text-gray-600" aria-live="polite">
+              Payment proofs uploaded: {uploadedProofOrderIds.length} of {paymentProofOrders.length}
+            </p>
 
-            <ScreenshotUpload
-              orderId={orderId}
-              amount={total}
-              paymentMethod={paymentMethodEnum as any}
-              onUploadSuccess={() => {
-                setStep(5);
-              }}
-            />
+            <div className="space-y-5">
+              {paymentProofOrders.map((order) => (
+                <ScreenshotUpload
+                  key={order.id}
+                  orderId={order.id}
+                  amount={order.amount}
+                  paymentMethod={paymentMethodEnum as any}
+                  onUploadSuccess={() => {
+                    setUploadedProofOrderIds((uploaded) => {
+                      const next = [...new Set([...uploaded, order.id])];
+                      if (paymentProofOrders.every((proofOrder) => next.includes(proofOrder.id))) {
+                        setStep(5);
+                      }
+                      return next;
+                    });
+                  }}
+                />
+              ))}
+            </div>
           </div>
 
           <button
             onClick={() => router.push('/dashboard/customer/orders')}
             className="w-full py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
           >
-            Skip for now - Upload later from Order History
+            View Order History
           </button>
         </div>
       </div>
@@ -267,7 +314,7 @@ export default function CheckoutPage() {
             </div>
             
             <h1 className="text-4xl font-bold text-gray-800 mb-3">🎉 Order Placed Successfully!</h1>
-            <p className="text-xl text-gray-600 mb-8">Your food is being prepared</p>
+            <p className="text-xl text-gray-600 mb-8">We’ll notify you when the vendor confirms your order.</p>
 
             <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-2xl p-6 mb-8">
               <div className="text-sm text-gray-600 mb-2">Order ID</div>
@@ -280,8 +327,8 @@ export default function CheckoutPage() {
                 <div className="text-2xl font-bold text-gray-800">25-35 min</div>
               </div>
               <div className="bg-gray-50 rounded-2xl p-4">
-                <div className="text-sm text-gray-600 mb-1">Total Paid</div>
-                <div className="text-2xl font-bold text-green-600">ETB {total}</div>
+                <div className="text-sm text-gray-600 mb-1">Order Total</div>
+                <div className="text-2xl font-bold text-green-600">ETB {placedOrderTotal}</div>
               </div>
             </div>
 
@@ -482,6 +529,11 @@ export default function CheckoutPage() {
                     <ArrowRight className="w-5 h-5" />
                   </button>
                 </div>
+                {checkoutError && (
+                  <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    {checkoutError}
+                  </div>
+                )}
               </>
             )}
 
