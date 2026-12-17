@@ -19,10 +19,22 @@ export async function cancelUnpaidOrders(): Promise<void> {
     await prisma.$transaction(async (tx) => {
       // Release reserved stock
       for (const item of order.items) {
-        await tx.product.update({
+        const product = await tx.product.findUnique({
           where: { id: item.productId },
-          data: { reservedStock: { decrement: item.qty } },
+          select: { stock: true, reservedStock: true },
         });
+        if (!product) {
+          throw new Error(`Product ${item.productId} is missing for order ${order.id}`);
+        }
+        if (product.stock > 0 || product.reservedStock > 0) {
+          if (product.reservedStock < item.qty) {
+            throw new Error(`Reserved stock is inconsistent for product ${item.productId}`);
+          }
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { reservedStock: { decrement: item.qty } },
+          });
+        }
       }
 
       // Cancel order
@@ -30,6 +42,7 @@ export async function cancelUnpaidOrders(): Promise<void> {
         where: { id: order.id },
         data: {
           status: OrderStatus.CANCELLED,
+          paymentStatus: PaymentStatus.FAILED,
           cancellationReason: 'Payment timeout - order expired',
           cancelledAt: new Date(),
         },

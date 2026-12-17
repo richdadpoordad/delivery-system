@@ -162,16 +162,18 @@ export function getCustomerOrders(): CustomerOrder[] {
 }
 
 export function placeCustomerOrder(input: {
+  id?: string;
+  status?: CustomerOrder["status"];
   items: CustomerCartItem[];
   total: number;
   deliveryAddress: string;
   paymentMethod: string;
 }): CustomerOrder {
   const newOrder: CustomerOrder = {
-    id: `BRY-${Math.floor(1000 + Math.random() * 9000)}`,
+    id: input.id || `BRY-${Math.floor(1000 + Math.random() * 9000)}`,
     vendor: input.items[0]?.vendor || "Berry Partner Store",
     vendorImage: input.items[0]?.image || "🛍️",
-    status: "confirmed",
+    status: input.status || "confirmed",
     items: input.items.map((i) => `${i.name} x${i.quantity}`),
     itemCount: input.items.reduce((s, i) => s + i.quantity, 0),
     total: input.total,
@@ -184,7 +186,7 @@ export function placeCustomerOrder(input: {
   };
 
   const existing = getCustomerOrders();
-  const updated = [newOrder, ...existing];
+  const updated = [newOrder, ...existing.filter((order) => order.id !== newOrder.id)];
   if (typeof window !== "undefined") {
     localStorage.setItem(ORDERS_KEY, JSON.stringify(updated));
     localStorage.setItem(CART_KEY, JSON.stringify([]));

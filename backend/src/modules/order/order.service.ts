@@ -132,8 +132,11 @@ export async function createOrder(input: CreateOrderInput) {
     const txRef = chapaService.generateTxRef(newOrder.id);
     let checkoutUrl: string | null = null;
 
-    // If payment method is CHAPA, initialize payment
-    if (input.paymentMethod === 'CHAPA' && chapaService.isConfigured()) {
+    // Chapa orders must have a checkout URL before they can be returned as payable.
+    if (input.paymentMethod === 'CHAPA') {
+      if (!chapaService.isConfigured()) {
+        throw new AppError(503, 'Chapa payments are not configured');
+      }
       try {
         const customerName = customer.fullName || customer.name || 'Customer';
         const [firstName, ...lastNameParts] = customerName.split(' ');
@@ -155,8 +158,7 @@ export async function createOrder(input: CreateOrderInput) {
           },
         });
       } catch (error: any) {
-        // If Chapa fails, we still create the order but mark payment as failed
-        console.error('Chapa initialization failed:', error.message);
+        throw new AppError(502, `Unable to initialize Chapa payment: ${error.message}`);
       }
     }
 
@@ -169,7 +171,7 @@ export async function createOrder(input: CreateOrderInput) {
         currency: 'ETB',
         transactionRef: txRef,
         checkoutUrl: checkoutUrl,
-        status: input.paymentMethod === 'CASH_ON_DELIVERY' ? 'COMPLETED' : 'PENDING',
+        status: 'PENDING',
       },
     });
 
@@ -355,11 +357,22 @@ export async function verifyPayment(txRef: string) {
         });
 
         for (const item of orderItems) {
+          const product = await tx.product.findUnique({
+            where: { id: item.productId },
+            select: { stock: true, reservedStock: true },
+          });
+          if (
+            !product ||
+            ((product.stock > 0 || product.reservedStock > 0) && product.reservedStock < item.qty) ||
+            (product.stock > 0 && product.stock < item.qty)
+          ) {
+            throw new AppError(409, 'Reserved inventory is no longer available for this order');
+          }
           await tx.product.update({
             where: { id: item.productId },
             data: {
-              reservedStock: { decrement: item.qty },
-              stock: { decrement: item.qty },
+              ...(product.reservedStock > 0 ? { reservedStock: { decrement: item.qty } } : {}),
+              ...(product.stock > 0 ? { stock: { decrement: item.qty } } : {}),
               orderCount: { increment: 1 },
             },
           });
