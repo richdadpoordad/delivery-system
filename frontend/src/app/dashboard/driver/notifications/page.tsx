@@ -1,93 +1,120 @@
 'use client';
 
-import { useState } from 'react';
+
+import { apiFetch } from '@/lib/api-fetch';
+import DriverShell from '@/components/dashboard/DriverShell';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Bell, Package, DollarSign, Star, AlertCircle, CheckCircle, Settings, Filter } from 'lucide-react';
 
-export default function DriverNotificationsPage() {
-  const [filter, setFilter] = useState('all');
+interface DriverNotification {
+  id: string;
+  type: string;
+  icon: typeof Package;
+  title: string;
+  message: string;
+  time: string;
+  read: boolean;
+  priority: 'high' | 'normal';
+}
 
-  const notifications = [
-    {
-      id: 1,
-      type: 'order',
-      icon: Package,
-      title: 'New Delivery Request',
-      message: 'You have a new delivery request from Pizza Palace',
-      time: '2 minutes ago',
-      read: false,
-      priority: 'high'
-    },
-    {
-      id: 2,
-      type: 'earnings',
-      icon: DollarSign,
-      title: 'Payout Completed',
-      message: '2,350 ETB has been transferred to your account',
-      time: '1 hour ago',
-      read: false,
-      priority: 'normal'
-    },
-    {
-      id: 3,
-      type: 'rating',
-      icon: Star,
-      title: 'New 5-Star Rating',
-      message: 'Sarah Johnson gave you 5 stars with positive feedback',
-      time: '3 hours ago',
-      read: true,
-      priority: 'normal'
-    },
-    {
-      id: 4,
-      type: 'alert',
-      icon: AlertCircle,
-      title: 'Peak Hours Alert',
-      message: 'High demand in your area. Earn 1.5x bonus for next 2 hours',
-      time: '4 hours ago',
-      read: true,
-      priority: 'high'
-    },
-    {
-      id: 5,
-      type: 'order',
-      icon: Package,
-      title: 'Delivery Completed',
-      message: 'Order #ORD-1156 has been successfully delivered',
-      time: '5 hours ago',
-      read: true,
-      priority: 'normal'
-    },
-    {
-      id: 6,
-      type: 'system',
-      icon: CheckCircle,
-      title: 'Weekly Goal Achieved',
-      message: 'Congratulations! You completed 70 deliveries this week',
-      time: 'Yesterday',
-      read: true,
-      priority: 'normal'
-    },
-    {
-      id: 7,
-      type: 'earnings',
-      icon: DollarSign,
-      title: 'Bonus Earned',
-      message: 'You earned 150 ETB bonus for completing 20 deliveries on Saturday',
-      time: 'Yesterday',
-      read: true,
-      priority: 'normal'
-    },
-    {
-      id: 8,
-      type: 'alert',
-      icon: AlertCircle,
-      title: 'Document Expiring Soon',
-      message: 'Your driver license will expire in 30 days. Please update.',
-      time: '2 days ago',
-      read: true,
-      priority: 'high'
+function mapNotification(n: any): DriverNotification {
+  const typeMap: Record<string, { type: string; icon: typeof Package; priority: 'high' | 'normal' }> = {
+    ORDER_UPDATE: { type: 'order', icon: Package, priority: 'high' },
+    PAYMENT: { type: 'earnings', icon: DollarSign, priority: 'normal' },
+    SUPPORT: { type: 'alert', icon: AlertCircle, priority: 'high' },
+    PROMOTION: { type: 'rating', icon: Star, priority: 'normal' },
+    BROADCAST: { type: 'system', icon: CheckCircle, priority: 'normal' },
+    SYSTEM: { type: 'system', icon: CheckCircle, priority: 'normal' },
+  };
+  const mapped = typeMap[n.type] || typeMap.SYSTEM!;
+  const diff = Date.now() - new Date(n.createdAt).getTime();
+  const mins = Math.floor(diff / 60000);
+  const time = mins < 1 ? 'just now' : mins < 60 ? `${mins} mins ago` : mins < 1440 ? `${Math.floor(mins / 60)} hours ago` : `${Math.floor(mins / 1440)} days ago`;
+  return {
+    id: String(n.id),
+    type: mapped.type,
+    icon: mapped.icon,
+    title: n.title,
+    message: n.body,
+    time,
+    read: Boolean(n.read),
+    priority: mapped.priority,
+  };
+}
+
+export default function DriverNotificationsPage() {
+  const router = useRouter();
+  const [filter, setFilter] = useState('all');
+  const [notifications, setNotifications] = useState<DriverNotification[]>([]);
+  const [loadingNotifications, setLoadingNotifications] = useState(true);
+  const [preferences, setPreferences] = useState(() => {
+    try {
+      return {
+        orderAlerts: true,
+        earningsAlerts: true,
+        ratingAlerts: true,
+        peakHoursAlerts: true,
+        systemUpdates: true,
+        marketing: false,
+        ...JSON.parse(localStorage.getItem('driver_settings') || '{}'),
+      };
+    } catch {
+      return {
+        orderAlerts: true,
+        earningsAlerts: true,
+        ratingAlerts: true,
+        peakHoursAlerts: true,
+        systemUpdates: true,
+        marketing: false,
+      };
     }
-  ];
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await apiFetch('/api/notifications', { credentials: 'include', cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Failed to load notifications');
+        if (!cancelled) setNotifications((data.data || []).map(mapNotification));
+      } catch {
+        if (!cancelled) setNotifications((prev) => prev.length ? prev : []);
+      } finally {
+        if (!cancelled) setLoadingNotifications(false);
+      }
+    };
+    load();
+    const t = setInterval(load, 60000);
+    return () => { cancelled = true; clearInterval(t); };
+  }, []);
+
+  const markAllRead = async () => {
+    const unread = notifications.filter((item) => !item.read);
+    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
+    await Promise.all(unread.map((item) =>
+      apiFetch(`/api/notifications/${item.id}/read`, { method: 'PATCH', credentials: 'include' }).catch(() => undefined),
+    ));
+  };
+
+  const markRead = async (id: string) => {
+    setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, read: true } : item)));
+    try {
+      await apiFetch(`/api/notifications/${id}/read`, { method: 'PATCH', credentials: 'include' });
+    } catch {
+      // keep optimistic state
+    }
+  };
+
+  const togglePreference = (key: keyof typeof preferences) => {
+    const next = { ...preferences, [key]: !preferences[key] };
+    setPreferences(next);
+    try {
+      localStorage.setItem('driver_settings', JSON.stringify(next));
+    } catch {}
+  };
 
   const filteredNotifications = notifications.filter(notif => {
     if (filter === 'all') return true;
@@ -98,8 +125,8 @@ export default function DriverNotificationsPage() {
   const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <div className="max-w-7xl mx-auto p-6">
+    <DriverShell breadcrumb="Notifications">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -107,11 +134,20 @@ export default function DriverNotificationsPage() {
             <p className="text-gray-600">{unreadCount} unread notifications</p>
           </div>
           <div className="flex space-x-3">
-            <button className="px-4 py-2 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition-all flex items-center space-x-2 shadow-md">
+            <button
+              type="button"
+              onClick={() => router.push('/dashboard/driver/settings#notifications')}
+              className="px-4 py-2 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition-all flex items-center space-x-2 shadow-md"
+            >
               <Settings className="w-5 h-5" />
               <span>Settings</span>
             </button>
-            <button className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all">
+            <button
+              type="button"
+              onClick={markAllRead}
+              disabled={unreadCount === 0}
+              className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50"
+            >
               Mark All as Read
             </button>
           </div>
@@ -146,7 +182,11 @@ export default function DriverNotificationsPage() {
 
         {/* Notifications List */}
         <div className="space-y-4">
-          {filteredNotifications.length === 0 ? (
+          {loadingNotifications ? (
+            <div className="bg-white rounded-2xl shadow-lg p-12 text-center text-sm text-gray-500">
+              Loading notifications…
+            </div>
+          ) : filteredNotifications.length === 0 ? (
             <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
               <Bell className="w-16 h-16 text-gray-300 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-gray-900 mb-2">No notifications</h3>
@@ -174,7 +214,13 @@ export default function DriverNotificationsPage() {
               return (
                 <div
                   key={notif.id}
-                  className={`bg-gradient-to-r ${bgColor} rounded-2xl shadow-lg p-6 hover:shadow-xl transition-all ${
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => markRead(notif.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') markRead(notif.id);
+                  }}
+                  className={`bg-gradient-to-r ${bgColor} rounded-2xl shadow-lg p-6 hover:shadow-xl transition-all cursor-pointer ${
                     !notif.read ? 'border-l-4 border-emerald-600' : ''
                   }`}
                 >
@@ -216,36 +262,42 @@ export default function DriverNotificationsPage() {
           </h3>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-3">
-              <label className="flex items-center justify-between p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
-                <span className="font-medium text-gray-900">New delivery requests</span>
-                <input type="checkbox" defaultChecked className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500" />
-              </label>
-              <label className="flex items-center justify-between p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
-                <span className="font-medium text-gray-900">Earnings & payouts</span>
-                <input type="checkbox" defaultChecked className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500" />
-              </label>
-              <label className="flex items-center justify-between p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
-                <span className="font-medium text-gray-900">Customer ratings</span>
-                <input type="checkbox" defaultChecked className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500" />
-              </label>
+              {[
+                { key: 'orderAlerts' as const, label: 'New delivery requests' },
+                { key: 'earningsAlerts' as const, label: 'Earnings & payouts' },
+                { key: 'ratingAlerts' as const, label: 'Customer ratings' },
+              ].map((item) => (
+                <label key={item.key} className="flex items-center justify-between p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
+                  <span className="font-medium text-gray-900">{item.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(preferences[item.key])}
+                    onChange={() => togglePreference(item.key)}
+                    className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500"
+                  />
+                </label>
+              ))}
             </div>
             <div className="space-y-3">
-              <label className="flex items-center justify-between p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
-                <span className="font-medium text-gray-900">Peak hours alerts</span>
-                <input type="checkbox" defaultChecked className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500" />
-              </label>
-              <label className="flex items-center justify-between p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
-                <span className="font-medium text-gray-900">System updates</span>
-                <input type="checkbox" defaultChecked className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500" />
-              </label>
-              <label className="flex items-center justify-between p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
-                <span className="font-medium text-gray-900">Marketing promotions</span>
-                <input type="checkbox" className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500" />
-              </label>
+              {[
+                { key: 'peakHoursAlerts' as const, label: 'Peak hours alerts' },
+                { key: 'systemUpdates' as const, label: 'System updates' },
+                { key: 'marketing' as const, label: 'Marketing promotions' },
+              ].map((item) => (
+                <label key={item.key} className="flex items-center justify-between p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
+                  <span className="font-medium text-gray-900">{item.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(preferences[item.key])}
+                    onChange={() => togglePreference(item.key)}
+                    className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500"
+                  />
+                </label>
+              ))}
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </DriverShell>
   );
 }

@@ -1,4 +1,6 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
+
 
 import { useState } from "react";
 import {
@@ -39,7 +41,7 @@ export default function VendorSidebar() {
 
   const handleLogout = () => {
     try {
-      fetch("/api/auth/logout", {
+      apiFetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
       }).catch((err) => console.error("Logout API error:", err));
@@ -74,9 +76,7 @@ export default function VendorSidebar() {
         {/* Brand Header */}
         <div className="px-5 h-16 flex items-center border-b border-slate-100 shrink-0">
           <Link href="/dashboard/vendor" className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#fdf2f8] text-[#881337] flex items-center justify-center text-xl">
-              🍇
-            </div>
+            <img loading="eager" decoding="async" fetchPriority="high" src="/images/logo.png" alt="Berry Delivery logo" className="h-9 w-9 rounded-xl object-contain bg-white" />
             <div>
               <p className="font-bold text-base text-slate-900 leading-tight">Berry Delivery</p>
               <p className="text-[11px] text-slate-500 font-medium">Vendor Dashboard</p>

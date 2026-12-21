@@ -12,7 +12,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     // Update role if provided
     if (role !== undefined) {
       const { status: resStatus, data } = await proxyToBackend({
-        path: `/api/auth/users/${id}/role`,
+        path: `/api/admin/users/${id}/role`,
         method: 'PATCH',
         body: { role: String(role).toUpperCase() },
         cookie: req.headers.get('cookie'),
@@ -27,7 +27,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (status !== undefined) {
       const isActive = status === 'ACTIVE' ? true : status === 'SUSPENDED' ? false : Boolean(status);
       const { status: resStatus, data } = await proxyToBackend({
-        path: `/api/auth/users/${id}/status`,
+        path: `/api/admin/users/${id}/status`,
         method: 'PATCH',
         body: { isActive },
         cookie: req.headers.get('cookie'),

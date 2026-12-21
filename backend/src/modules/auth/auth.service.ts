@@ -6,6 +6,8 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { Role } from '../../types/enums';
 import { EmailService } from '../../services/email.service';
+import { SessionService } from '../../services/session.service';
+import * as OtpService from '../../services/otp.service';
 import twilio from 'twilio';
 import axios from 'axios';
 import crypto from 'crypto';
@@ -61,63 +63,12 @@ interface CachedUser {
   passwordHash: string | null;
   role: Role;
   isActive: boolean;
+  isEmailVerified?: boolean;
   avatarUrl?: string | null;
   createdAt: Date;
 }
 
 const memoryUsers = new Map<string, CachedUser>();
-
-// Pre-seed default test accounts for all roles
-const seededHash = bcrypt.hashSync('Password123!', 8);
-const adminSeedHash = bcrypt.hashSync('Mele@1234', 8);
-const seedAccounts: CachedUser[] = [
-  {
-    id: 'usr-admin-1',
-    name: 'Platform Admin',
-    email: 'melesemuche70@gmail.com',
-    phone: '+251911000000',
-    passwordHash: adminSeedHash,
-    role: Role.ADMIN,
-    isActive: true,
-    createdAt: new Date(),
-  },
-  {
-    id: 'usr-dispatcher-1',
-    name: 'Addis Dispatcher',
-    email: 'dispatcher@berry.com',
-    phone: '+251911000008',
-    passwordHash: seededHash,
-    role: Role.DISPATCHER,
-    isActive: true,
-    createdAt: new Date(),
-  },
-  {
-    id: 'usr-courier-1',
-    name: 'Biruk Courier',
-    email: 'courier@berry.com',
-    phone: '+251911000002',
-    passwordHash: seededHash,
-    role: Role.COURIER,
-    isActive: true,
-    createdAt: new Date(),
-  },
-  {
-    id: 'usr-customer-1',
-    name: 'Selam Customer',
-    email: 'customer@berrydelivery.com',
-    phone: '+251911000001',
-    passwordHash: seededHash,
-    role: Role.CUSTOMER,
-    isActive: true,
-    createdAt: new Date(),
-  },
-];
-
-seedAccounts.forEach((acc) => {
-  memoryUsers.set(acc.id, acc);
-  if (acc.email) memoryUsers.set(`email:${acc.email.toLowerCase()}`, acc);
-  memoryUsers.set(`phone:${acc.phone}`, acc);
-});
 
 // ── Token helpers ────────────────────────────────────────────────────────────
 
@@ -128,10 +79,10 @@ export interface TokenUserPayload {
   name?: string | null;
 }
 
-export function generateTokenPair(user: { id: string; role: Role; email?: string | null; name?: string | null }): {
+export async function generateTokenPair(user: { id: string; role: Role; email?: string | null; name?: string | null }): Promise<{
   accessToken: string;
   refreshToken: string;
-} {
+}> {
   const payload: TokenUserPayload = {
     sub: user.id,
     role: user.role,
@@ -157,34 +108,43 @@ export function generateTokenPair(user: { id: string; role: Role; email?: string
     } as jwt.SignOptions
   );
 
-  // Persist refresh token to DB asynchronously only if the user record exists in PostgreSQL
   const decoded = jwt.decode(refreshToken) as { exp?: number; jti?: string };
   const expiresAt = decoded?.exp
     ? new Date(decoded.exp * 1000)
     : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
-  if (isDbAvailable()) {
-    withTimeout(
-      (async () => {
-        const dbUser = await prisma.user.findUnique({
-          where: { id: user.id },
-          select: { id: true },
-        });
-        if (!dbUser) return;
-        await prisma.refreshToken.create({
-          data: {
-            token: refreshToken,
-            tokenHash: decoded?.jti,
-            userId: user.id,
-            expiresAt,
-          },
-        });
-      })(),
-      5000,
-      'Failed to persist refresh token'
-    ).catch((err) => {
-      markDbUnavailable(err);
-    });
+  try {
+    const dbUser = await withTimeout(
+      prisma.user.findUnique({ where: { id: user.id }, select: { id: true } }),
+      8000,
+      'Failed to find session user',
+    );
+    if (!dbUser) {
+      // User was resolved from a fallback cache but is not in the DB.
+      // Issue tokens so login is not blocked; DB-backed revocation will apply once reconciled.
+      console.warn(`[Auth] Session user ${user.id} missing in DB during token persistence; issuing stateless session.`);
+      return { accessToken, refreshToken };
+    }
+    await withTimeout(
+      prisma.refreshToken.create({
+        data: {
+          token: refreshToken,
+          tokenHash: decoded?.jti,
+          userId: user.id,
+          expiresAt,
+        },
+      }),
+      8000,
+      'Failed to persist refresh token',
+    );
+    markDbAvailable();
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    markDbUnavailable(err);
+    // DB is slow/unavailable — issue signed tokens anyway so the user can log in.
+    // Refresh-token DB revocation is enforced when the DB is reachable.
+    console.warn(`[Auth] Refresh token DB persistence failed; issuing stateless session: ${(err as Error)?.message || err}`);
+    return { accessToken, refreshToken };
   }
 
   return { accessToken, refreshToken };
@@ -223,6 +183,7 @@ async function findUserByIdentifier(identifier: string): Promise<CachedUser | nu
           passwordHash: dbUser.passwordHash,
           role: dbUser.role as Role,
           isActive: dbUser.isActive,
+          isEmailVerified: Boolean(dbUser.isEmailVerified),
           avatarUrl: dbUser.avatarUrl,
           createdAt: dbUser.createdAt,
         };
@@ -270,35 +231,43 @@ export function normalizeEthiopianPhone(rawPhone?: string): { valid: boolean; no
     cleaned = cleaned.substring(1);
   }
 
-  // Ethiopian phone numbers: 9 digits starting with 7, 9, or 1
-  // Examples: 911234567, 711234567, 912345678, 115123456 (landline)
-  // More flexible: accept any 9-digit number
-  if (/^\d{9}$/.test(cleaned)) {
-    return { valid: true, normalized: `+251${cleaned}`, isGenerated: false };
+  // ✅ STRICT Ethiopian phone validation
+  // Must be 9 digits starting with 7, 9, or 1 (Ethiopian mobile/landline)
+  // Examples: 
+  // - Mobile: 911234567, 912345678, 913456789 (Ethio Telecom)
+  // - Mobile: 911234567, 921234567, 931234567 (Safaricom)
+  // - Landline: 112345678, 115123456
+  // - Mobile: 711234567, 721234567 (older format)
+  
+  if (!/^[79]\d{8}$/.test(cleaned) && !/^1[1-5]\d{7}$/.test(cleaned)) {
+    return { 
+      valid: false, 
+      normalized: rawPhone,
+      isGenerated: false 
+    };
   }
 
-  // Also accept 10-digit numbers with leading 0 (original format)
-  if (/^0\d{9}$/.test(rawPhone.replace(/[\s\-\(\)]/g, ''))) {
-    const withoutZero = rawPhone.replace(/[\s\-\(\)]/g, '').substring(1);
-    return { valid: true, normalized: `+251${withoutZero}`, isGenerated: false };
-  }
-
-  return { valid: false, normalized: rawPhone, isGenerated: false };
+  return { valid: true, normalized: `+251${cleaned}`, isGenerated: false };
 }
 
 // Helper function to get dashboard redirect path based on role
 function getRoleRedirectPath(role: Role): string {
   const rolePathMap: Record<string, string> = {
-    'BUYER': '/dashboard/customer',
-    'DELIVERY_WORKER': '/dashboard/driver',
-    'ADMINISTRATOR': '/dashboard/admin',
-    'FARMER': '/dashboard/vendor',
-    'PENDING': '/select-role',
+    BUYER: '/dashboard/customer',
+    CUSTOMER: '/dashboard/customer',
+    DELIVERY_WORKER: '/dashboard/driver',
+    DRIVER: '/dashboard/driver',
+    COURIER: '/dashboard/courier',
+    ADMINISTRATOR: '/dashboard/admin',
+    ADMIN: '/dashboard/admin',
+    DISPATCHER: '/dashboard/admin',
+    FARMER: '/dashboard/vendor',
+    VENDOR: '/dashboard/vendor',
+    PENDING: '/select-role',
   };
-  
-  // Use the actual enum value, not the alias
-  const roleValue = role.toString();
-  return rolePathMap[roleValue] || '/dashboard/customer';
+
+  const roleValue = String(role || '').toUpperCase();
+  return rolePathMap[roleValue] || '/select-role';
 }
 
 // ── 1. User Registration ─────────────────────────────────────────────────────
@@ -315,33 +284,76 @@ export interface RegisterInput {
 export async function register(input: RegisterInput) {
   const resolvedName = (input.fullName || input.name || '').trim();
   const { email, phone, password } = input;
-  const role = input.role || Role.CUSTOMER; // Default to CUSTOMER instead of PENDING
+  // New self-registrations must choose a role and complete profile after verification.
+  const role = Role.PENDING;
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  // Phone number is optional - validate only if provided
-  let normalizedPhone: string | undefined;
+  // Phone is optional during registration (can be completed later in profile).
+  let normalizedPhone: string;
   if (phone && phone.trim()) {
     const phoneResult = normalizeEthiopianPhone(phone);
     if (!phoneResult.valid) {
-      throw new AppError(400, 'Invalid phone number format. Please enter a valid Ethiopian phone number (e.g., 0911234567, 0711234567, +251911234567, or 911234567).');
+      throw new AppError(400, 'Invalid Ethiopian phone number. Please enter a valid number starting with 09 or 07 (e.g., 0911234567, 0712345678).');
     }
     normalizedPhone = phoneResult.normalized;
-    
-    // Check if phone already exists
-    const existingPhone = await findUserByIdentifier(normalizedPhone);
-    if (existingPhone) {
-      throw new AppError(409, 'An account with this phone number already exists.');
-    }
   } else {
-    // Generate a unique placeholder phone if not provided
-    normalizedPhone = `+251000${Date.now().toString().slice(-6)}`;
+    normalizedPhone = `nop_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
   }
-
-  // Check if email already exists - generic message for security (user enumeration prevention)
+  
+  // Email identity is decided first: "account already exists" must win over a
+  // duplicate-phone complaint, otherwise the same person re-registering sees the
+  // wrong message.
+  //
+  // Existing email: a verified account must log in; an unverified one may only
+  // receive a fresh verification code (no duplicate account is created).
   const existingUser = await findUserByIdentifier(normalizedEmail);
   if (existingUser) {
-    throw new AppError(409, 'An account with this email address already exists.');
+    if (existingUser.isEmailVerified) {
+      throw new AppError(409, 'Account already exists. Please log in.');
+    }
+
+    const issued = await OtpService.issueOtp(normalizedEmail, 'register');
+    let emailDeliveryFailed = false;
+    try {
+      await EmailService.sendRegistrationOtp(
+        normalizedEmail,
+        existingUser.name || 'there',
+        issued.code,
+      );
+    } catch (err: any) {
+      emailDeliveryFailed = true;
+      console.error('[AuthService] Registration OTP email failed (existing unverified):', err?.message || err);
+    }
+
+    return {
+      message: emailDeliveryFailed
+        ? 'Account exists but is not verified. We could not send the code email right now. Open the verification screen and tap Resend code.'
+        : 'Account already exists but the email is not verified yet. We sent a new 6-digit code.',
+      user: {
+        id: existingUser.id,
+        name: existingUser.name,
+        email: existingUser.email,
+        phone: existingUser.phone,
+        role: existingUser.role,
+        isActive: existingUser.isActive,
+        isEmailVerified: false,
+      },
+      redirectTo: `/verify-email?email=${encodeURIComponent(normalizedEmail)}`,
+      requiresVerification: true,
+      emailDeliveryFailed,
+    };
+  }
+
+  // New email - the phone still has to be unique (skip placeholder phones).
+  if (phone && phone.trim()) {
+    const existingPhone = await findUserByIdentifier(normalizedPhone);
+    if (existingPhone) {
+      throw new AppError(
+        409,
+        'This phone number is already registered. Please use a different phone number or log in to your existing account.',
+      );
+    }
   }
 
   // Hash password with strong salt rounds (security fix: 12 rounds instead of 8/10)
@@ -356,6 +368,7 @@ export async function register(input: RegisterInput) {
     passwordHash,
     role,
     isActive: true,
+    isEmailVerified: false,
     createdAt: new Date(),
   };
 
@@ -372,6 +385,9 @@ export async function register(input: RegisterInput) {
           passwordHash,
           role,
           isActive: true,
+          // Accounts are usable immediately; the Prisma default (UNVERIFIED)
+          // made sessionMiddleware reject every brand-new signup with 403.
+          status: 'ACTIVE',
           isEmailVerified: false, // Email not verified yet, but account is active
         },
       }),
@@ -379,9 +395,14 @@ export async function register(input: RegisterInput) {
       'Failed to create user in database'
     );
     createdUser.id = (dbUser as any).id;
-    console.log(`[AuthService] ✅ User registered successfully: ${createdUser.email} (${role})`);
+    console.log(`[AuthService] ✅ User registered successfully: ${createdUser.email} (${role}) with phone: ${normalizedPhone}`);
   } catch (err: any) {
-    console.warn('[AuthService] DB create failed, saved in session memory:', err.message);
+    // Check if error is duplicate phone number from database
+    if (err.code === 'P2002' && err.meta?.target?.includes('phone')) {
+      throw new AppError(409, 'This phone number is already registered. Please use a different phone number.');
+    }
+    markDbUnavailable(err);
+    throw new AppError(503, 'Could not save your account. Please try again shortly.');
   }
 
   // Cache in memory
@@ -389,22 +410,21 @@ export async function register(input: RegisterInput) {
   memoryUsers.set(`email:${normalizedEmail}`, createdUser);
   memoryUsers.set(`phone:${normalizedPhone}`, createdUser);
 
-  // OPTIONAL: Send verification email in background (non-blocking)
-  // User can still use the app immediately
+  // The account stays unusable until the emailed code is entered, so no session
+  // tokens are issued here — `verifyRegistration` does that.
+  const issued = await OtpService.issueOtp(normalizedEmail, 'register');
+  let emailDeliveryFailed = false;
   try {
-    const otp = EmailService.generateOtp();
-    EmailService.sendRegistrationOtp(normalizedEmail, createdUser.name || 'User', otp).catch(err => {
-      console.warn('[AuthService] Background OTP email failed (non-critical):', err.message);
-    });
-  } catch (err) {
-    // Email sending is optional - don't block registration
-    console.warn('[AuthService] OTP generation skipped');
+    await EmailService.sendRegistrationOtp(normalizedEmail, createdUser.name || 'there', issued.code);
+  } catch (err: any) {
+    emailDeliveryFailed = true;
+    console.error('[AuthService] Registration OTP email failed:', err?.message || err);
   }
 
-  const tokens = generateTokenPair(createdUser);
-
   return {
-    message: `Account created successfully! Welcome to Berry Delivery, ${createdUser.name}!`,
+    message: emailDeliveryFailed
+      ? 'Account created, but we could not send the verification email right now. Please tap Resend code on the verification screen.'
+      : 'Account created. Enter the 6-digit code we emailed you to activate it.',
     user: {
       id: createdUser.id,
       name: createdUser.name,
@@ -412,9 +432,11 @@ export async function register(input: RegisterInput) {
       phone: createdUser.phone,
       role: createdUser.role,
       isActive: createdUser.isActive,
+      isEmailVerified: false,
     },
-    redirectTo: getRoleRedirectPath(role),
-    ...tokens,
+    redirectTo: `/verify-email?email=${encodeURIComponent(normalizedEmail)}`,
+    requiresVerification: true,
+    emailDeliveryFailed,
   };
 }
 
@@ -424,13 +446,18 @@ export async function resendRegistrationOtp(email: string) {
   if (!user) {
     throw new AppError(404, 'No account found with this email address.');
   }
+  if (user.isEmailVerified) {
+    throw new AppError(409, 'This email is already verified. Please log in.');
+  }
 
-  const otp = EmailService.generateOtp();
-  await EmailService.sendRegistrationOtp(normalizedEmail, user.name || 'User', otp);
+  // The 60-second cooldown raises a 429 before any email leaves the server.
+  const issued = await OtpService.issueOtp(normalizedEmail, 'register');
+  await EmailService.sendRegistrationOtp(normalizedEmail, user.name || 'there', issued.code);
 
   return {
     success: true,
-    message: `A fresh 6-digit verification code from Delivery System Melese was sent to ${normalizedEmail}.`,
+    message: 'A new 6-digit verification code was sent.',
+    resendAfterSeconds: issued.resendAfterSeconds,
   };
 }
 
@@ -439,52 +466,38 @@ export async function resendRegistrationOtp(email: string) {
 export async function verifyRegistration(email: string, otp: string, chosenRole?: string) {
   const normalizedEmail = email.trim().toLowerCase();
 
-  const isValid = await EmailService.verifyOtp(normalizedEmail, otp);
-  if (!isValid) {
-    throw new AppError(400, 'Invalid or expired OTP verification code.');
-  }
-
   const user: CachedUser | null = await findUserByIdentifier(normalizedEmail);
+  if (!isDbAvailable()) {
+    throw new AppError(503, 'Account storage is unavailable. Please try again shortly.');
+  }
   if (!user) {
     throw new AppError(404, 'User account not found.');
   }
 
-  // Mark email as verified (do NOT assign role here - let selectRole handle it)
+  // Verify the email only after resolving the persisted account.
+  await OtpService.verifyOtp(normalizedEmail, 'register', otp);
+
   user.isActive = true;
-  if (isDbAvailable()) {
-    try {
-      await withTimeout(
-        (prisma.user as any).upsert({
-          where: { id: user.id },
-          update: { isActive: true, isEmailVerified: true },
-          create: {
-            id: user.id,
-            name: user.name || 'User',
-            fullName: user.name || 'User',
-            email: user.email,
-            phone: user.phone || `usr_${user.id}`,
-            passwordHash: user.passwordHash,
-            role: user.role || Role.PENDING,
-            isActive: true,
-            isEmailVerified: true,
-          },
-        }),
-        5000,
-        'Failed to update email verification status'
-      );
-      markDbAvailable();
-    } catch (err: any) {
-      markDbUnavailable(err);
-      console.warn('[AuthService] DB email verification update failed, updated in memory:', err.message);
-    }
+  user.isEmailVerified = true;
+  try {
+    await withTimeout(
+      prisma.user.update({
+        where: { id: user.id },
+        data: { isActive: true, isEmailVerified: true, status: 'ACTIVE' },
+      }),
+      5000,
+      'Failed to update email verification status',
+    );
+    markDbAvailable();
+  } catch (err) {
+    markDbUnavailable(err);
+    throw new AppError(503, 'Could not verify your account. Request a new code and try again.');
   }
 
-  const tokens = generateTokenPair(user);
+  const tokens = await generateTokenPair(user);
 
-  // Always redirect to role selection after email verification
-  // Don't auto-assign any role during verification
   return {
-    message: 'Email verified successfully! Please select your role to continue.',
+    message: 'Email verified. Your account is now active.',
     user: {
       id: user.id,
       name: user.name,
@@ -492,8 +505,9 @@ export async function verifyRegistration(email: string, otp: string, chosenRole?
       phone: user.phone,
       role: user.role,
       isActive: user.isActive,
+      isEmailVerified: true,
     },
-    redirectTo: '/select-role',
+    redirectTo: getRoleRedirectPath(user.role),
     ...tokens,
   };
 }
@@ -505,12 +519,23 @@ export interface LoginInput {
   password: string;
 }
 
-export async function login(input: LoginInput) {
-  const { identifier, password } = input;
+export async function login(input: LoginInput & { email?: string }) {
+  const identifier = (input.identifier || (input as any).email || '').trim();
+  const password = input.password;
+  if (!identifier || !password) {
+    throw new AppError(400, 'Email/phone and password are required.');
+  }
   const user = await findUserByIdentifier(identifier);
+  if (!isDbAvailable()) {
+    throw new AppError(503, 'Account storage is unavailable. Please try again shortly.');
+  }
 
-  if (!user || !user.passwordHash) {
+  if (!user) {
     throw new AppError(401, 'Invalid email/phone or password.');
+  }
+
+  if (!user.passwordHash) {
+    throw new AppError(401, 'This account does not have a password set. Please sign in with Google or use Forgot Password to set one.');
   }
 
   if (!user.isActive) {
@@ -522,7 +547,16 @@ export async function login(input: LoginInput) {
     throw new AppError(401, 'Invalid email/phone or password.');
   }
 
-  const tokens = generateTokenPair(user);
+  // Password is right, but the address was never confirmed. No session until
+  // verification (the user can request a fresh code from the verify screen).
+  if (!user.isEmailVerified) {
+    throw new AppError(
+      403,
+      'Please verify your email address before logging in. Request a new code to continue.',
+    );
+  }
+
+  const tokens = await generateTokenPair(user);
 
   return {
     user: {
@@ -549,59 +583,56 @@ export async function selectRole(identifier: string, chosenRole: string) {
   }
 
   const user: CachedUser | null = await findUserByIdentifier(identifier);
+  if (!isDbAvailable()) {
+    throw new AppError(503, 'Account storage is unavailable. Please try again shortly.');
+  }
   if (!user) {
     throw new AppError(404, 'User account not found.');
   }
-
-  // Update role in memory cache
-  user.role = normalized as Role;
-
-  // Update in DB - upsert avoids P2025 if user was created in memory
-  if (isDbAvailable()) {
-    try {
-      await withTimeout(
-        (prisma.user as any).upsert({
-          where: { id: user.id },
-          update: { role: normalized },
-          create: {
-            id: user.id,
-            name: user.name || 'User',
-            fullName: user.name || 'User',
-            email: user.email,
-            phone: user.phone || `usr_${user.id}`,
-            passwordHash: user.passwordHash,
-            role: normalized,
-            isActive: user.isActive,
-            isEmailVerified: true,
-          },
-        }),
-        5000,
-        'Failed to update user role in database'
-      );
-      // Fetch fresh user from DB to ensure role is current
-      const freshUser = await withTimeout(
-        (prisma.user as any).findUnique({
-          where: { id: user.id },
-        }),
-        5000,
-        'Failed to fetch fresh user data'
-      ) as any;
-      markDbAvailable();
-      if (freshUser) {
-        user.role = freshUser.role as Role;
-        user.name = freshUser.name;
-        user.email = freshUser.email;
-        user.phone = freshUser.phone;
-        user.isActive = freshUser.isActive;
-        user.avatarUrl = freshUser.avatarUrl;
-      }
-    } catch (err: any) {
-      markDbUnavailable(err);
-      console.warn('[AuthService] DB update/fetch failed, using memory:', err.message);
-    }
+  if (!user.isEmailVerified) {
+    throw new AppError(403, 'Verify your email before selecting an account role.');
   }
 
-  const tokens = generateTokenPair(user);
+  if (user.role !== Role.PENDING) {
+    throw new AppError(409, 'An account role has already been selected.');
+  }
+
+  try {
+    const updated = await withTimeout(
+      prisma.user.updateMany({
+        where: { id: user.id, role: Role.PENDING, isEmailVerified: true },
+        data: { role: normalized as Role },
+      }),
+      5000,
+      'Failed to update account role',
+    );
+    if (updated.count !== 1) {
+      throw new AppError(409, 'An account role has already been selected.');
+    }
+    const freshUser = await withTimeout(
+      prisma.user.findUnique({ where: { id: user.id } }),
+      5000,
+      'Failed to retrieve updated account',
+    );
+    if (!freshUser) throw new AppError(404, 'User account not found.');
+    user.role = freshUser.role as Role;
+    user.name = freshUser.name;
+    user.email = freshUser.email;
+    user.phone = freshUser.phone;
+    user.isActive = freshUser.isActive;
+    user.avatarUrl = freshUser.avatarUrl;
+    markDbAvailable();
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    markDbUnavailable(err);
+    throw new AppError(503, 'Could not save your account role. Please try again.');
+  }
+
+  memoryUsers.set(user.id, user);
+  if (user.email) memoryUsers.set(`email:${user.email.toLowerCase()}`, user);
+  memoryUsers.set(`phone:${user.phone}`, user);
+
+  const tokens = await generateTokenPair(user);
 
   // Map role to dashboard path
   const rolePathMap: Record<string, string> = {
@@ -610,7 +641,7 @@ export async function selectRole(identifier: string, chosenRole: string) {
     'COURIER': '/dashboard/courier',
     'VENDOR': '/dashboard/vendor',
   };
-  const dashboardPath = rolePathMap[normalized] || '/dashboard/customer';
+  const dashboardPath = rolePathMap[normalized] || (normalized === 'PENDING' ? '/select-role' : '/dashboard/customer');
 
   return {
     user: {
@@ -631,73 +662,83 @@ export async function selectRole(identifier: string, chosenRole: string) {
 
 export async function forgotPassword(email: string) {
   const normalizedEmail = email.trim().toLowerCase();
-  const user = await findUserByIdentifier(normalizedEmail);
+  // Identical response whether or not the address exists (no user enumeration).
+  const genericMessage = 'If this email is registered, we sent a code.';
 
+  const user = await findUserByIdentifier(normalizedEmail);
   if (!user) {
-    // Return friendly error or generic notice
-    throw new AppError(404, 'No account found with this email address.');
+    return { success: true, message: genericMessage };
   }
 
-  const otp = EmailService.generateOtp();
-  await EmailService.sendPasswordResetOtp(user.email ?? normalizedEmail, user.name ?? 'Valued Customer', otp);
+  const issued = await OtpService.issueOtp(normalizedEmail, 'reset');
+  try {
+    await EmailService.sendPasswordResetOtp(
+      user.email ?? normalizedEmail,
+      user.name ?? 'there',
+      issued.code,
+    );
+  } catch (err: any) {
+    // Delivery failed after the code was issued — surface it so the user can
+    // retry instead of waiting for an email that will never arrive.
+    console.error(`[AuthService] Reset code delivery failed: ${err?.message ?? 'unknown error'}`);
+    throw err instanceof AppError
+      ? err
+      : new AppError(502, 'We could not send the reset code right now. Please try again shortly.');
+  }
 
-  return {
-    message: `A 6-digit verification code has been sent to ${user.email ?? normalizedEmail}.`,
-    email: user.email ?? normalizedEmail,
-  };
+  return { success: true, message: genericMessage };
 }
 
 // ── 4. Verify OTP for Password Reset ─────────────────────────────────────────
 
 export async function verifyResetOtp(email: string, otp: string) {
   const normalizedEmail = email.trim().toLowerCase();
-  const isValid = await EmailService.verifyOtp(normalizedEmail, otp);
 
-  if (!isValid) {
-    throw new AppError(400, 'Invalid or expired OTP verification code.');
-  }
+  // Purpose-scoped: a registration code cannot be redeemed here.
+  await OtpService.verifyOtp(normalizedEmail, 'reset', otp);
 
   const user = await findUserByIdentifier(normalizedEmail);
   if (!user) {
-    throw new AppError(404, 'User account not found.');
+    // The code was valid, so do not reveal anything further.
+    throw new AppError(400, 'That code is incorrect or has expired. Request a new one.');
   }
 
-  // Issue a short-lived secure JWT resetToken (valid for 15 minutes)
-  const resetToken = jwt.sign(
-    {
-      sub: user.id,
-      email: user.email,
-      type: 'password_reset',
-    },
-    env.JWT_SECRET,
-    { expiresIn: '15m' }
-  );
+  // Short-lived JWT whose jti is tracked server-side so it can be consumed once.
+  const issued = await OtpService.issueResetToken(user.id, user.email ?? normalizedEmail);
 
   return {
-    resetToken,
-    email: user.email,
-    message: 'OTP verified successfully. You may now set your new password.',
+    resetToken: issued.token,
+    email: user.email ?? normalizedEmail,
+    expiresInSeconds: issued.expiresInSeconds,
+    message: 'Code verified. Choose your new password.',
   };
 }
 
 // ── 5. Reset Password using secure JWT Authentication ────────────────────────
 
 export async function resetPassword(email: string, resetToken: string, newPassword: string) {
-  let decoded: { sub: string; email: string; type: string };
+  let decoded: { sub?: string; email?: string; type?: string; jti?: string };
   try {
-    decoded = jwt.verify(resetToken, env.JWT_SECRET) as typeof decoded;
+    decoded = jwt.verify(resetToken, env.JWT_SECRET, {
+      issuer: 'berry-delivery',
+      audience: 'berry-delivery-api',
+    }) as typeof decoded;
   } catch {
-    throw new AppError(401, 'Password reset session has expired or is invalid. Please request a new OTP.');
-  }
-
-  if (decoded.type !== 'password_reset') {
-    throw new AppError(401, 'Invalid reset token type.');
+    throw new AppError(401, 'Password reset session has expired or is invalid. Please request a new code.');
   }
 
   const normalizedEmail = email.trim().toLowerCase();
-  if (decoded.email.toLowerCase() !== normalizedEmail) {
+  if (!decoded.email || decoded.email.toLowerCase() !== normalizedEmail) {
     throw new AppError(403, 'Reset token does not match the provided email address.');
   }
+
+  if (String(newPassword || '').length < 8) {
+    throw new AppError(400, 'Password must be at least 8 characters.');
+  }
+
+  // Single use: consumes the server-side record, so a replay is rejected below
+  // even while the JWT signature is still valid.
+  await OtpService.consumeResetToken(decoded);
 
   const user = await findUserByIdentifier(normalizedEmail);
   if (!user) {
@@ -705,7 +746,7 @@ export async function resetPassword(email: string, resetToken: string, newPasswo
   }
 
   // Hash new password
-  const newPasswordHash = await bcrypt.hash(newPassword, 10);
+  const newPasswordHash = await bcrypt.hash(newPassword, 12);
   user.passwordHash = newPasswordHash;
 
   // Persist to DB
@@ -728,11 +769,30 @@ export async function resetPassword(email: string, resetToken: string, newPasswo
     console.warn('[AuthService] DB update password failed, updated in memory:', err.message);
   }
 
-  // Notify user
-  await EmailService.sendPasswordChangedNotification(user.email ?? normalizedEmail, user.name ?? 'Valued Customer');
+  // Keep the in-memory cache consistent so the old password cannot be reused.
+  memoryUsers.set(user.id, user);
+  if (user.email) memoryUsers.set(`email:${user.email.toLowerCase()}`, user);
+
+  // Sign out every existing session on every device.
+  try {
+    await SessionService.terminateAllUserSessions(user.id, 'PASSWORD_RESET');
+  } catch (err: any) {
+    console.warn('[AuthService] Could not terminate sessions after reset:', err?.message);
+  }
+
+  // Notify user; a mail failure must not fail the reset itself.
+  try {
+    await EmailService.sendPasswordChangedNotification(
+      user.email ?? normalizedEmail,
+      user.name ?? 'Valued Customer',
+    );
+  } catch (err: any) {
+    console.warn('[AuthService] Password-changed notice not delivered:', err?.message);
+  }
 
   return {
-    message: 'Your password has been successfully reset. Please sign in with your new password.',
+    message: 'Your password has been reset and all sessions were signed out. Please log in.',
+    sessionsRevoked: true,
   };
 }
 
@@ -772,14 +832,14 @@ function otpRedisKey(phone: string): string {
   return `otp:${phone}`;
 }
 
-export async function sendOtp(phone: string): Promise<void> {
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  try {
-    if (redis.status === 'ready') {
-      await redis.set(otpRedisKey(phone), otp, 'EX', env.OTP_EXPIRES_IN_SECONDS);
-    }
-  } catch { }
-
+/**
+ * Deliver an SMS OTP through whichever provider is configured.
+ *
+ * Exported so flows that keep their own hashed code (for example vendor phone
+ * verification, which stores it in PostgreSQL) can reuse the same transport
+ * instead of duplicating provider logic.
+ */
+export async function sendPhoneOtpMessage(phone: string, otp: string): Promise<void> {
   if (env.NODE_ENV === 'production') {
     // Try Geez SMS first (Ethiopian local SMS)
     if (env.GEEZ_SMS_TOKEN) {
@@ -800,11 +860,24 @@ export async function sendOtp(phone: string): Promise<void> {
         to: phone,
       });
     } else {
-      console.log(`[SMS] No SMS provider configured - OTP: ${otp}`);
+      console.warn('[SMS] No SMS provider configured — code could not be delivered.');
     }
   } else {
+    // Local development only: no SMS provider is reachable, so surface the code
+    // in the backend console. Never reached when NODE_ENV=production.
     console.log(`[DEV] SMS OTP for ${phone}: ${otp}`);
   }
+}
+
+export async function sendOtp(phone: string): Promise<void> {
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  try {
+    if (redis.status === 'ready') {
+      await redis.set(otpRedisKey(phone), otp, 'EX', env.OTP_EXPIRES_IN_SECONDS);
+    }
+  } catch { }
+
+  await sendPhoneOtpMessage(phone, otp);
 }
 
 export async function verifyOtp(phone: string, otp: string) {
@@ -827,18 +900,11 @@ export async function verifyOtp(phone: string, otp: string) {
 
   let user = await findUserByIdentifier(phone);
   if (!user) {
-    user = {
-      id: `usr_${Date.now()}`,
-      phone,
-      email: null,
-      name: 'Mobile User',
-      passwordHash: null,
-      role: Role.CUSTOMER,
-      isActive: true,
-      createdAt: new Date(),
-    };
-    memoryUsers.set(user.id, user);
-    memoryUsers.set(`phone:${phone}`, user);
+    throw new AppError(404, 'No account is registered with this phone number.');
+  }
+
+  if (!isDbAvailable()) {
+    throw new AppError(503, 'Account storage is unavailable. Please try again shortly.');
   }
 
   return generateTokenPair(user);
@@ -857,45 +923,76 @@ export async function refreshTokens(token: string) {
     throw new AppError(401, 'Invalid or expired refresh token');
   }
 
-  if (isDbAvailable()) {
-    let stored: any = null;
-    try {
-      stored = await withTimeout(
-        prisma.refreshToken.findUnique({ where: { token } }),
-        2000, // Reduced from 5000ms to 2000ms
-        'Failed to find refresh token'
-      );
-      markDbAvailable();
-    } catch (err: any) {
-      markDbUnavailable(err);
-    }
+  if (!isDbAvailable()) {
+    throw new AppError(503, 'Authentication storage is unavailable. Please try again shortly.');
+  }
 
-    // Check if token is revoked or expired
-    if (stored && (stored.revokedAt || stored.expiresAt < new Date())) {
+  let stored: { id: string; userId: string; revokedAt: Date | null; expiresAt: Date } | null;
+  try {
+    stored = await withTimeout(
+      prisma.refreshToken.findUnique({
+        where: { token },
+        select: { id: true, userId: true, revokedAt: true, expiresAt: true },
+      }),
+      5000,
+      'Failed to find refresh token',
+    );
+    markDbAvailable();
+  } catch (err) {
+    markDbUnavailable(err);
+    throw new AppError(503, 'Could not refresh your session. Please try again shortly.');
+  }
+
+  if (stored) {
+    if (
+      stored.userId !== payload.sub ||
+      stored.revokedAt ||
+      stored.expiresAt <= new Date()
+    ) {
       throw new AppError(401, 'Refresh token revoked or expired');
     }
-
-    // Token rotation: revoke old token and issue new one (async, don't wait)
-    if (stored) {
-      // Fire and forget - don't block token refresh
-      prisma.refreshToken.update({
-        where: { id: stored.id },
-        data: { 
-          revokedAt: new Date(),
-          replacedBy: 'rotated'
-        }
-      }).catch(() => {
-        // Silent fail - token rotation is not critical for user experience
-      });
-    }
+  } else {
+    // Token was not found in DB. This can happen for stateless sessions issued
+    // during a transient DB outage. The JWT signature/expiry was already verified
+    // above, so allow refresh but log it for visibility.
+    console.warn(`[Auth] Refresh token for user ${payload.sub} not found in DB; allowing JWT-verified stateless refresh.`);
   }
 
   const user = await findUserByIdentifier(payload.sub);
-  if (!user) {
-    throw new AppError(404, 'User not found');
+  if (!isDbAvailable()) {
+    throw new AppError(503, 'Account storage is unavailable. Please try again shortly.');
+  }
+  if (!user || !user.isActive || !user.isEmailVerified) {
+    throw new AppError(401, 'User account is unavailable');
   }
 
-  return generateTokenPair(user);
+  if (stored) {
+    const revoked = await withTimeout(
+      prisma.refreshToken.updateMany({
+        where: { id: stored.id, revokedAt: null, expiresAt: { gt: new Date() } },
+        data: { revokedAt: new Date(), replacedBy: 'rotated' },
+      }),
+      5000,
+      'Failed to rotate refresh token',
+    );
+    if (revoked.count !== 1) {
+      throw new AppError(401, 'Refresh token has already been used.');
+    }
+  }
+
+  const tokens = await generateTokenPair(user);
+  return {
+    ...tokens,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+      isActive: user.isActive,
+      avatarUrl: user.avatarUrl,
+    },
+  };
 }
 
 export async function logout(userId: string, refreshToken?: string): Promise<void> {
@@ -992,6 +1089,59 @@ export async function getProfile(userId: string) {
     isActive: user.isActive,
     createdAt: user.createdAt,
   };
+}
+
+export async function setAccountStatus(userId: string, isActive: boolean) {
+  const user = await findUserByIdentifier(userId);
+  if (!user) throw new AppError(404, 'User not found');
+
+  user.isActive = isActive;
+  memoryUsers.set(user.id, user);
+  if (user.email) memoryUsers.set(`email:${user.email.toLowerCase()}`, user);
+  if (user.phone) memoryUsers.set(`phone:${user.phone}`, user);
+
+  if (isDbAvailable()) {
+    try {
+      await (prisma.user as any).update({
+        where: { id: userId },
+        data: { isActive },
+        select: { id: true, isActive: true },
+      });
+      markDbAvailable();
+    } catch (err: any) {
+      markDbUnavailable(err);
+    }
+  }
+
+  return { id: user.id, isActive: user.isActive };
+}
+
+export async function deleteAccount(userId: string) {
+  const user = await findUserByIdentifier(userId);
+  if (!user) throw new AppError(404, 'User not found');
+
+  user.isActive = false;
+  memoryUsers.delete(user.id);
+  if (user.email) memoryUsers.delete(`email:${user.email.toLowerCase()}`);
+  if (user.phone) memoryUsers.delete(`phone:${user.phone}`);
+
+  if (isDbAvailable()) {
+    try {
+      await prisma.$transaction([
+        prisma.refreshToken.deleteMany({ where: { userId } }),
+        prisma.session.deleteMany({ where: { userId } }),
+        prisma.user.update({
+          where: { id: userId },
+          data: { isActive: false, deletedAt: new Date() },
+        }),
+      ]);
+      markDbAvailable();
+    } catch (err: any) {
+      markDbUnavailable(err);
+    }
+  }
+
+  return { success: true, message: 'Account deleted.' };
 }
 
 export async function updateProfile(userId: string, data: { name?: string; avatarUrl?: string }) {
@@ -1115,7 +1265,7 @@ export interface GoogleAuthInput {
 }
 
 export async function handleGoogleAuth(input: GoogleAuthInput) {
-  const { code, redirectUri } = input;
+  const { code, redirectUri, type = 'login' } = input;
 
   // Exchange authorization code for access token and id token
   let accessTokenGoogle: string | undefined;
@@ -1202,11 +1352,18 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
 
   const normalizedEmail = googleEmail.trim().toLowerCase();
 
-  // Check if user already exists — support seamless "Continue with Google" for both register and login
+  // Check if user already exists
   let user = await findUserByIdentifier(normalizedEmail);
+  let isNewUser = !user;
 
-  if (!user) {
-    // Create new user with a unique placeholder phone so DB unique constraint succeeds
+  // Handle REGISTER flow
+  if (type === 'register') {
+    if (user) {
+      // User already exists - they should use login instead
+      throw new AppError(409, 'This Google account is already registered. Please use "Login with Google" instead.');
+    }
+
+    // Create new user with PENDING role for role selection
     const userId = `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const placeholderPhone = `oauth_${userId}`;
     user = {
@@ -1237,6 +1394,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
           profilePhotoUrl: user.avatarUrl,
         },
       });
+      console.log(`[AuthService] ✅ New Google user registered: ${user.email} (PENDING role)`);
     } catch (err: any) {
       console.warn('[AuthService] DB create failed for Google user, saved in memory:', err.message);
     }
@@ -1244,7 +1402,14 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
     // Cache in memory
     memoryUsers.set(user.id, user);
     memoryUsers.set(`email:${normalizedEmail}`, user);
-  } else {
+  }
+  // Handle LOGIN flow
+  else {
+    if (!user) {
+      // User doesn't exist - they should register first
+      throw new AppError(404, 'No account found with this Google account. Please use "Sign up with Google" to create an account first.');
+    }
+
     if (!user.isActive) {
       throw new AppError(403, 'Your account has been deactivated. Please contact support.');
     }
@@ -1268,9 +1433,29 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
         console.warn('[AuthService] DB update Google user failed:', err.message);
       }
     }
+    console.log(`[AuthService] ✅ Google login successful: ${user.email} (${user.role})`);
   }
 
-  const tokens = generateTokenPair(user);
+  const tokens = await generateTokenPair(user);
+
+  // Determine redirect based on role (match frontend paths: /dashboard/{role}).
+  // Compared as strings because the Role enum aliases several values to the same
+  // literal, which makes direct enum comparisons impossible to narrow.
+  const dashboardByRole: Record<string, string> = {
+    CUSTOMER: '/dashboard/customer',
+    BUYER: '/dashboard/customer',
+    VENDOR: '/dashboard/vendor',
+    DRIVER: '/dashboard/driver',
+    COURIER: '/dashboard/courier',
+    ADMIN: '/dashboard/admin',
+    ADMINISTRATOR: '/dashboard/admin',
+    DISPATCHER: '/dashboard/admin',
+  };
+  const currentRole = String(user.role).toUpperCase();
+  const needsRoleSelection = currentRole === 'PENDING';
+  const redirectTo = needsRoleSelection
+    ? '/select-role' // PENDING users must pick a role first
+    : dashboardByRole[currentRole] ?? '/select-role';
 
   return {
     user: {
@@ -1283,6 +1468,9 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
       avatarUrl: user.avatarUrl,
     },
     ...tokens,
+    redirectTo,
+    needsRoleSelection,
+    isNewUser, // Indicate if this was a new registration
   };
 }
 
@@ -1332,50 +1520,59 @@ export async function completeProfile(identifier: string, role?: string, profile
   const pData = profileData || {};
   const user = await findUserByIdentifier(identifier);
 
+  if (!isDbAvailable()) {
+    throw new AppError(503, 'Account storage is unavailable. Please try again shortly.');
+  }
   if (!user) {
     throw new AppError(404, 'User account not found.');
   }
 
-  // Determine and normalize role
-  const selectedRoleString = (role ? role.trim().toUpperCase() : (user.role as string || '').toUpperCase());
-  let normalizedRole: Role = user.role;
-  if (['CUSTOMER', 'COURIER', 'DRIVER', 'VENDOR', 'ADMIN', 'DISPATCHER'].includes(selectedRoleString)) {
-    normalizedRole = selectedRoleString as Role;
+  const selectedRoleString = String(role || user.role).trim().toUpperCase();
+  const normalizedRole = String(user.role).toUpperCase();
+  if (!['CUSTOMER', 'COURIER', 'DRIVER', 'VENDOR'].includes(normalizedRole)) {
+    throw new AppError(403, 'This account role cannot complete this profile.');
+  }
+  if (selectedRoleString !== normalizedRole) {
+    throw new AppError(403, 'Profile role must match the authenticated account role.');
+  }
+  if (!user.isEmailVerified) {
+    throw new AppError(403, 'Verify your email before completing your profile.');
   }
 
-  user.role = normalizedRole;
-  if (pData.phone) user.phone = pData.phone;
-  if (pData.fullName) user.name = pData.fullName;
+  if (pData.phone) {
+    const phoneResult = normalizeEthiopianPhone(String(pData.phone));
+    if (!phoneResult.valid) {
+      throw new AppError(400, 'Enter a valid Ethiopian phone number.');
+    }
+    pData.phone = phoneResult.normalized;
+  }
 
-  // Keep in-memory cache synchronized
-  memoryUsers.set(user.id, user);
-  if (user.email) memoryUsers.set(user.email.toLowerCase(), user);
-  if (user.phone) memoryUsers.set(user.phone, user);
+  const vehicleType = (pData.vehicleType
+    ? String(pData.vehicleType).toUpperCase()
+    : normalizedRole === 'DRIVER' || normalizedRole === 'COURIER'
+      ? 'MOTORCYCLE'
+      : undefined) as 'BICYCLE' | 'MOTORCYCLE' | 'CAR' | 'VAN' | 'TRUCK' | undefined;
+  if (
+    vehicleType &&
+    !['BICYCLE', 'MOTORCYCLE', 'CAR', 'VAN', 'TRUCK'].includes(vehicleType)
+  ) {
+    throw new AppError(400, 'Select a supported vehicle type.');
+  }
 
-  // Update user in DB only if reachable (upsert avoids P2025 Record not found)
   const updateData: any = {
-    role: normalizedRole,
     ...(pData.phone && { phone: pData.phone }),
-    ...(pData.fullName && { name: pData.fullName, fullName: pData.fullName }),
+    ...(pData.fullName && {
+      name: String(pData.fullName).trim(),
+      fullName: String(pData.fullName).trim(),
+    }),
   };
 
-  if (isDbAvailable()) {
-    try {
+  let updatedUser: any;
+  try {
       await withTimeout(
-        (prisma.user as any).upsert({
+        (prisma.user as any).update({
           where: { id: user.id },
-          update: updateData,
-          create: {
-            id: user.id,
-            name: user.name || 'User',
-            fullName: user.name || 'User',
-            email: user.email,
-            phone: user.phone || `usr_${user.id}`,
-            passwordHash: user.passwordHash,
-            role: normalizedRole,
-            isActive: user.isActive,
-            isEmailVerified: true,
-          },
+          data: updateData,
         }),
         5000,
         'Failed to update user profile'
@@ -1410,15 +1607,15 @@ export async function completeProfile(identifier: string, role?: string, profile
           (prisma.driver as any).upsert({
             where: { userId: user.id },
             update: {
-              vehicleType: pData.vehicleType || 'Car',
-              licenseNumber: pData.licenseNumber || '',
+              vehicleType,
+              ...(pData.licenseNumber ? { licenseNumber: String(pData.licenseNumber).trim() } : {}),
               vehicleMake: pData.vehicleMake || '',
               vehicleModel: pData.vehicleModel || '',
             },
             create: {
               userId: user.id,
-              vehicleType: pData.vehicleType || 'Car',
-              licenseNumber: pData.licenseNumber || '',
+              vehicleType,
+              ...(pData.licenseNumber ? { licenseNumber: String(pData.licenseNumber).trim() } : {}),
               vehicleMake: pData.vehicleMake || '',
               vehicleModel: pData.vehicleModel || '',
             },
@@ -1431,11 +1628,11 @@ export async function completeProfile(identifier: string, role?: string, profile
           (prisma.driver as any).upsert({
             where: { userId: user.id },
             update: {
-              vehicleType: pData.vehicleType || 'Motorcycle',
+              vehicleType,
             },
             create: {
               userId: user.id,
-              vehicleType: pData.vehicleType || 'Motorcycle',
+              vehicleType,
             },
           }),
           5000,
@@ -1457,10 +1654,20 @@ export async function completeProfile(identifier: string, role?: string, profile
           'Failed to create buyer profile'
         );
       }
-    } catch (err: any) {
-      markDbUnavailable(err);
-      console.warn('[AuthService] Profile creation failed:', err.message);
+    updatedUser = await withTimeout(
+      prisma.user.findUnique({ where: { id: user.id } }),
+      5000,
+      'Failed to retrieve saved profile',
+    );
+    if (!updatedUser) throw new AppError(404, 'User account not found.');
+    markDbAvailable();
+  } catch (err: any) {
+    if (err instanceof AppError) throw err;
+    if (err.code === 'P2002') {
+      throw new AppError(409, 'A phone number or license number is already in use.');
     }
+    markDbUnavailable(err);
+    throw new AppError(503, 'Could not save your profile. Please try again.');
   }
 
     const rolePathMap: Record<string, string> = {
@@ -1468,12 +1675,18 @@ export async function completeProfile(identifier: string, role?: string, profile
       DRIVER: '/dashboard/driver',
       COURIER: '/dashboard/courier',
       VENDOR: '/dashboard/vendor',
-      ADMIN: '/dashboard/admin',
-      DISPATCHER: '/dashboard/admin',
     };
-    const redirectTo = rolePathMap[selectedRoleString] || rolePathMap[normalizedRole as string] || '/dashboard/customer';
+    const redirectTo = rolePathMap[normalizedRole] || '/select-role';
 
-    const tokens = generateTokenPair(user);
+    user.role = updatedUser.role as Role;
+    user.name = updatedUser.name;
+    user.email = updatedUser.email;
+    user.phone = updatedUser.phone;
+    user.avatarUrl = updatedUser.avatarUrl;
+    memoryUsers.set(user.id, user);
+    if (user.email) memoryUsers.set(`email:${user.email.toLowerCase()}`, user);
+    memoryUsers.set(`phone:${user.phone}`, user);
+    const tokens = await generateTokenPair(user);
 
     return {
       message: 'Profile completed successfully',

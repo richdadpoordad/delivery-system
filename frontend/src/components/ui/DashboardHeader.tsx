@@ -107,7 +107,7 @@ export function DashboardHeader({
                 title={userName}
               >
                 {profileImage ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={profileImage}
                     alt={userName}
                     className="w-8 h-8 rounded-lg object-cover"

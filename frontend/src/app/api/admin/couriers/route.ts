@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { proxyToBackend } from '@/lib/backend-proxy';
-import { addAuditLog } from '@/lib/admin-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +31,8 @@ export async function GET(req: NextRequest) {
       phone: d.phone || '',
       vehicleType: VEHICLE_LABELS[d.driver?.vehicleType] || 'Motorcycle',
       licensePlate: d.driver?.licensePlate,
+      isVerified: !!d.isVerified,
+      userStatus: d.userStatus,
       status:
         (d.activeDeliveries || 0) > 0
           ? 'ON_DELIVERY'
@@ -54,10 +55,22 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, status } = body;
+    const { id, status, action, isVerified } = body as { id?: string; status?: string; action?: string; isVerified?: boolean };
 
     if (!id) {
       return NextResponse.json({ error: 'Courier ID is required' }, { status: 400 });
+    }
+
+    // Approve / reject driver verification
+    if (action === 'verify' || typeof isVerified === 'boolean') {
+      const { status: resStatus, data } = await proxyToBackend({
+        path: `/api/admin/drivers/${id}/verify`,
+        method: 'PATCH',
+        body: { isVerified: typeof isVerified === 'boolean' ? isVerified : true },
+        cookie: req.headers.get('cookie'),
+      });
+      if (resStatus >= 400) return NextResponse.json(data, { status: resStatus });
+      return NextResponse.json({ success: true, message: isVerified === false ? 'Driver rejected' : 'Driver approved', driver: data.driver });
     }
 
     const isOnline = status !== 'OFFLINE';
@@ -71,14 +84,6 @@ export async function PATCH(req: NextRequest) {
     if (resStatus >= 400) {
       return NextResponse.json(data, { status: resStatus });
     }
-
-    addAuditLog({
-      adminName: 'Platform Administrator',
-      action: 'FLEET_STATUS_UPDATE',
-      targetType: 'FLEET',
-      targetId: id,
-      details: `Updated courier ${id}: isOnline=${isOnline}`,
-    });
 
     return NextResponse.json({ success: true, message: 'Courier fleet status updated', driver: data.driver });
   } catch (error: any) {

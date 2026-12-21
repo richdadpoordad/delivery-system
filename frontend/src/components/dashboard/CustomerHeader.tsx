@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import ProfileMenu from "@/components/dashboard/ProfileMenu";
 import { getActiveDeliveryAddress, getCustomerCartCount } from "@/lib/customer-store";
+import { useUnreadCounts } from "@/lib/useUnreadCounts";
 
 interface CustomerHeaderProps {
   cartItemCount?: number;
@@ -13,15 +14,17 @@ interface CustomerHeaderProps {
 }
 
 export default function CustomerHeader({
-  cartItemCount = 2,
+  cartItemCount = 0,
   notificationCount = 0,
   searchValue,
   onSearchChange,
 }: CustomerHeaderProps) {
   const [internalSearch, setInternalSearch] = useState("");
   const [liveCartCount, setLiveCartCount] = useState(cartItemCount);
-  const [activeAddress, setActiveAddress] = useState("Bole Medhanialem, Apt 4B");
+  const [activeAddress, setActiveAddress] = useState("");
   const query = searchValue !== undefined ? searchValue : internalSearch;
+  const { notificationCount: liveNotifCount, messageCount } = useUnreadCounts();
+  const notifBadge = notificationCount > 0 ? notificationCount : liveNotifCount;
 
   useEffect(() => {
     const sync = () => {
@@ -57,7 +60,7 @@ export default function CustomerHeader({
         <span className="text-[#7a1c44]">📍</span>
         <span className="truncate">
           Deliver to:{" "}
-          <strong className="text-slate-900">{activeAddress}</strong>
+          <strong className="text-slate-900">{activeAddress || "Set delivery address"}</strong>
         </span>
         <span className="text-slate-400">▾</span>
       </Link>

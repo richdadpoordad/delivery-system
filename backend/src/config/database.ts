@@ -80,11 +80,10 @@ let lastDbFailureAt = 0;
 const DB_RETRY_COOLDOWN_MS = 30_000;
 
 export function isDbAvailable(): boolean {
-  if (dbAvailable) return true;
-  if (Date.now() - lastDbFailureAt > DB_RETRY_COOLDOWN_MS) {
-    return true; // Allow periodic re-probe after cooldown
-  }
-  return false;
+  // The previous in-memory flag could stay false after a single transient
+  // failure, causing login/refresh to return 503 even though the DB was healthy.
+  // Always attempt the real query; callers already handle database errors.
+  return true;
 }
 
 export function markDbAvailable(): void {

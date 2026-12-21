@@ -1,4 +1,6 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
+
 
 import React, { useEffect, useRef, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
@@ -48,6 +50,7 @@ export default function VendorProductsPage() {
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([]);
   const [newName, setNewName] = useState("");
   const [newDescription, setNewDescription] = useState("");
   const [newCategory, setNewCategory] = useState("");
@@ -60,7 +63,7 @@ export default function VendorProductsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/vendor/products", {
+      const res = await apiFetch("/api/vendor/products", {
         headers: authHeaders(),
         credentials: "include",
       });
@@ -76,6 +79,10 @@ export default function VendorProductsPage() {
 
   useEffect(() => {
     loadProducts();
+    apiFetch("/api/products/categories")
+      .then((r) => r.json())
+      .then((d) => setCategories(d.data || d.categories || []))
+      .catch(() => setCategories([]));
   }, []);
 
   const handleImagePick = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -102,7 +109,7 @@ export default function VendorProductsPage() {
       let imageUrl: string | undefined;
       if (newImage) {
         const dataUri = await fileToDataUri(newImage);
-        const upRes = await fetch("/api/uploads/image", {
+        const upRes = await apiFetch("/api/uploads/image", {
           method: "POST",
           headers: authHeaders(),
           credentials: "include",
@@ -116,7 +123,7 @@ export default function VendorProductsPage() {
         }
       }
 
-      const res = await fetch("/api/vendor/products", {
+      const res = await apiFetch("/api/vendor/products", {
         method: "POST",
         headers: authHeaders(),
         credentials: "include",
@@ -127,7 +134,8 @@ export default function VendorProductsPage() {
           stock: Number(newStock) || 0,
           imageUrl,
           imageUrls: imageUrl ? [imageUrl] : [],
-          tags: newCategory.trim() ? [newCategory.trim()] : [],
+          categoryId: newCategory || undefined,
+          tags: [],
           isAvailable: true,
         }),
       });
@@ -153,7 +161,7 @@ export default function VendorProductsPage() {
 
   const toggleStatus = async (p: Product) => {
     try {
-      const res = await fetch(`/api/vendor/products/${p.id}`, {
+      const res = await apiFetch(`/api/vendor/products/${p.id}`, {
         method: "PATCH",
         headers: authHeaders(),
         credentials: "include",
@@ -166,7 +174,7 @@ export default function VendorProductsPage() {
   const deleteProduct = async (id: string) => {
     if (!confirm("Delete this product permanently?")) return;
     try {
-      const res = await fetch(`/api/vendor/products/${id}`, {
+      const res = await apiFetch(`/api/vendor/products/${id}`, {
         method: "DELETE",
         headers: authHeaders(),
         credentials: "include",
@@ -224,15 +232,20 @@ export default function VendorProductsPage() {
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                Category / Section
+                Food Category
               </label>
-              <input
-                type="text"
+              <select
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
-                placeholder="e.g. Burgers, Coffee, Breakfast"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs"
-              />
+              >
+                <option value="">Uncategorized</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">
@@ -291,12 +304,12 @@ export default function VendorProductsPage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 onChange={handleImagePick}
                 className="hidden"
               />
               {newImagePreview && (
-                <img
+                <img loading="lazy" decoding="async"
                   src={newImagePreview}
                   alt="Preview"
                   className="w-14 h-14 rounded-lg object-cover border border-slate-200"
@@ -350,7 +363,7 @@ export default function VendorProductsPage() {
             >
               <div className="flex items-start gap-3">
                 {p.imageUrl ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={p.imageUrl}
                     alt={p.name}
                     className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100"

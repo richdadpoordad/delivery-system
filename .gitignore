@@ -68,3 +68,6 @@ tmp/
 *.pem
 *.key
 *.cert
+
+# Encrypted vendor identity scans (never commit)
+backend/storage/

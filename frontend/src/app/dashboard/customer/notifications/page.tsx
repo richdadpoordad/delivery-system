@@ -1,246 +1,105 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
 
-import React, { useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
-import CustomerHeader from '@/components/dashboard/CustomerHeader';
+import CustomerHeader from "@/components/dashboard/CustomerHeader";
+import { Bell, CheckCheck, RefreshCw } from "lucide-react";
 
 interface Notification {
   id: string;
-  type: "order" | "promo" | "system" | "review";
   title: string;
-  message: string;
-  time: string;
+  body: string;
   read: boolean;
-  icon: string;
-  color: string;
+  createdAt: string;
 }
 
-const notifications: Notification[] = [
-  {
-    id: "1",
-    type: "order",
-    title: "Order Delivered!",
-    message: "Your order from Yod Abyssinia has been delivered. Rate your experience!",
-    time: "2 minutes ago",
-    read: false,
-    icon: "📦",
-    color: "emerald",
-  },
-  {
-    id: "2",
-    type: "promo",
-    title: "50% Off Your Next Order!",
-    message: "Use code WELCOME50 on orders above ETB 500. Valid for 24 hours.",
-    time: "1 hour ago",
-    read: false,
-    icon: "🎁",
-    color: "purple",
-  },
-  {
-    id: "3",
-    type: "order",
-    title: "Driver Assigned",
-    message: "Ahmed is picking up your order from Kategna Restaurant.",
-    time: "2 hours ago",
-    read: true,
-    icon: "🚗",
-    color: "blue",
-  },
-  {
-    id: "4",
-    type: "review",
-    title: "How was your meal?",
-    message: "Share your experience with Pizza Hut and earn 50 reward points!",
-    time: "Yesterday",
-    read: true,
-    icon: "⭐",
-    color: "amber",
-  },
-  {
-    id: "5",
-    type: "system",
-    title: "New Vendors in Your Area!",
-    message: "15 new restaurants and shops just joined Berry Delivery. Check them out!",
-    time: "2 days ago",
-    read: true,
-    icon: "🏪",
-    color: "indigo",
-  },
-  {
-    id: "6",
-    type: "promo",
-    title: "Free Delivery Week!",
-    message: "Enjoy free delivery on all orders this week. No minimum order required!",
-    time: "3 days ago",
-    read: true,
-    icon: "🎉",
-    color: "rose",
-  },
-  {
-    id: "7",
-    type: "order",
-    title: "Order Confirmed",
-    message: "Your order #ORD-12340 has been confirmed by the vendor.",
-    time: "1 week ago",
-    read: true,
-    icon: "✅",
-    color: "emerald",
-  },
-];
-
 export default function NotificationsPage() {
-  const [filter, setFilter] = useState<"all" | "unread">("all");
-  const [notifs, setNotifs] = useState(notifications);
+  const [items, setItems] = useState<Notification[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  const filteredNotifications = notifs.filter((n) => 
-    filter === "all" ? true : !n.read
-  );
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const res = await apiFetch("/api/notifications", { credentials: "include", cache: "no-store" });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setItems(Array.isArray(d.data) ? d.data : []);
+        setLastUpdated(new Date());
+      }
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, []);
 
-  const unreadCount = notifs.filter((n) => !n.read).length;
+  useEffect(() => {
+    load(false);
+    const t = setInterval(() => load(true), 60000);
+    return () => clearInterval(t);
+  }, [load]);
 
-  const markAsRead = (id: string) => {
-    setNotifs(notifs.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  const markRead = async (id: string) => {
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    await apiFetch(`/api/notifications/${id}/read`, { method: "PATCH", credentials: "include" }).catch(() => undefined);
   };
 
-  const markAllAsRead = () => {
-    setNotifs(notifs.map((n) => ({ ...n, read: true })));
+  const markAllRead = async () => {
+    const unread = items.filter((n) => !n.read);
+    setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+    await Promise.all(unread.map((n) => apiFetch(`/api/notifications/${n.id}/read`, { method: "PATCH", credentials: "include" }).catch(() => undefined)));
   };
 
-  const deleteNotification = (id: string) => {
-    setNotifs(notifs.filter((n) => n.id !== id));
-  };
-
-  const getColorClasses = (color: string) => {
-    const colors: Record<string, string> = {
-      emerald: "from-emerald-500 to-teal-500",
-      purple: "from-purple-500 to-pink-500",
-      blue: "from-blue-500 to-cyan-500",
-      amber: "from-amber-500 to-orange-500",
-      indigo: "from-indigo-500 to-purple-500",
-      rose: "from-rose-500 to-pink-500",
-    };
-    return colors[color] || colors.indigo;
-  };
+  const unreadCount = items.filter((n) => !n.read).length;
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col">
         <CustomerHeader />
-        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
-        <div className="max-w-4xl">
-          <div className="flex items-center justify-between mb-6">
+        <main className="flex-1 p-6 max-w-[1100px] w-full mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
-              <h1 className="text-3xl font-bold text-white">🔔 Notifications</h1>
-              <p className="text-indigo-200 mt-1">
-                {unreadCount} unread notification{unreadCount !== 1 ? "s" : ""}
-              </p>
+              <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
+              <p className="text-sm text-slate-500 mt-1">Real-time updates about orders, messages, and account activity{lastUpdated ? ` • Updated ${lastUpdated.toLocaleTimeString()}` : ""}</p>
             </div>
-            {unreadCount > 0 && (
-              <button
-                onClick={markAllAsRead}
-                className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-xl font-semibold backdrop-blur-sm transition-colors"
-              >
-                Mark all as read
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-lg">{unreadCount} unread</span>
+              <button onClick={markAllRead} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"><CheckCheck size={14}/>Mark all read</button>
+              <button onClick={() => load(false)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"><RefreshCw size={14}/>Refresh</button>
+            </div>
           </div>
 
-          {/* Filter Tabs */}
-          <div className="flex gap-3 mb-6">
-            <button
-              onClick={() => setFilter("all")}
-              className={`px-6 py-3 rounded-xl font-semibold transition-all ${
-                filter === "all"
-                  ? "bg-white text-indigo-600 shadow-lg"
-                  : "bg-white/20 text-white hover:bg-white/30"
-              }`}
-            >
-              All ({notifs.length})
-            </button>
-            <button
-              onClick={() => setFilter("unread")}
-              className={`px-6 py-3 rounded-xl font-semibold transition-all ${
-                filter === "unread"
-                  ? "bg-white text-indigo-600 shadow-lg"
-                  : "bg-white/20 text-white hover:bg-white/30"
-              }`}
-            >
-              Unread ({unreadCount})
-            </button>
-          </div>
-
-          {/* Notifications List */}
-          <div className="space-y-3">
-            {filteredNotifications.length === 0 ? (
-              <div className="bg-white rounded-2xl p-12 text-center">
-                <p className="text-6xl mb-4">🔕</p>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">All caught up!</h3>
-                <p className="text-slate-600">You have no {filter === "unread" ? "unread" : ""} notifications</p>
+          <div className="mt-5 space-y-3">
+            {loading ? (
+              <div className="space-y-3">{Array.from({length:4}).map((_,i)=><div key={i} className="h-20 rounded-xl bg-white border border-slate-200 animate-pulse" />)}</div>
+            ) : items.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+                <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3"><Bell className="text-slate-400" size={20} /></div>
+                <h2 className="font-semibold">No notifications yet</h2>
+                <p className="mt-2 text-sm text-slate-500">New order, delivery, and account notifications will appear here automatically.</p>
               </div>
             ) : (
-              filteredNotifications.map((notif) => (
-                <div
-                  key={notif.id}
-                  className={`bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all ${
-                    !notif.read ? "ring-2 ring-indigo-500" : ""
-                  }`}
+              items.map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => markRead(n.id)}
+                  className={`w-full rounded-xl border p-5 text-left hover:bg-slate-50 flex items-start gap-3 transition-colors ${n.read ? "border-slate-200 bg-white" : "border-[#7a1c44]/20 bg-[#fff8fb]"}`}
                 >
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${getColorClasses(
-                        notif.color
-                      )} flex items-center justify-center text-2xl shrink-0 shadow-lg`}
-                    >
-                      {notif.icon}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-4 mb-2">
-                        <h3 className="font-bold text-slate-900">{notif.title}</h3>
-                        <span className="text-xs text-slate-500 shrink-0">{notif.time}</span>
-                      </div>
-                      <p className="text-slate-600 text-sm mb-3">{notif.message}</p>
-
-                      <div className="flex gap-2">
-                        {!notif.read && (
-                          <button
-                            onClick={() => markAsRead(notif.id)}
-                            className="px-3 py-1.5 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold hover:bg-indigo-200"
-                          >
-                            Mark as read
-                          </button>
-                        )}
-                        {notif.type === "promo" && (
-                          <button className="px-3 py-1.5 bg-emerald-100 text-emerald-700 rounded-lg text-xs font-semibold hover:bg-emerald-200">
-                            View Offer
-                          </button>
-                        )}
-                        {notif.type === "order" && (
-                          <button className="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold hover:bg-blue-200">
-                            View Order
-                          </button>
-                        )}
-                        {notif.type === "review" && (
-                          <button className="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-xs font-semibold hover:bg-amber-200">
-                            Write Review
-                          </button>
-                        )}
-                        <button
-                          onClick={() => deleteNotification(notif.id)}
-                          className="ml-auto px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold hover:bg-slate-200"
-                        >
-                          🗑️ Delete
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                  <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? "bg-slate-200" : "bg-[#7a1c44]"}`} />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm font-bold text-slate-900">{n.title}</span>
+                    <span className="block text-sm text-slate-600 mt-0.5">{n.body}</span>
+                    <span className="block text-[11px] text-slate-400 mt-1">{new Date(n.createdAt).toLocaleString()}</span>
+                  </span>
+                  {!n.read && <span className="text-[11px] font-semibold text-[#7a1c44]">New</span>}
+                </button>
               ))
             )}
           </div>
-        </div>
-      </main>
+        </main>
       </div>
     </div>
   );

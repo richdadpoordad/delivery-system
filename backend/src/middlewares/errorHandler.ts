@@ -32,8 +32,10 @@ export function errorHandler(
   }
 
   if (err instanceof AppError) {
-    // Log expected errors
-    console.warn(`[AppError] ${new Date().toISOString()} | IP: ${ip} | Status: ${err.statusCode} | ${err.message}`);
+    // Don't log expected 401 errors on /me endpoint (normal for public pages)
+    if (!(statusCode === 401 && req.originalUrl?.includes('/api/auth/me'))) {
+      console.warn(`[AppError] ${new Date().toISOString()} | IP: ${ip} | Status: ${err.statusCode} | ${err.message}`);
+    }
     
     res.status(err.statusCode).json({
       success: false,

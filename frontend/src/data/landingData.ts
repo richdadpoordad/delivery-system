@@ -60,9 +60,9 @@ export const testimonials = [
     rating: 5,
   },
   {
-    name: 'Biruk A.',
+    name: 'Melese M',
     role: 'Restaurant Vendor',
-    avatar: '/images/avatar2.jpg',
+    avatar: '/images/testimonials/my-photo.jpg',
     quote: "Since joining Berry, our online orders have grown by 60%. The vendor dashboard is super easy to use.",
     rating: 5,
   },

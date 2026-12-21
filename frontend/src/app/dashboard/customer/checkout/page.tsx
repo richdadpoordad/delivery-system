@@ -2,20 +2,21 @@
 
 
 
+
+import { apiFetch } from '@/lib/api-fetch';
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
 import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
 import ScreenshotUpload from '@/components/checkout/ScreenshotUpload';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  applyPromoCode,
   CustomerCartItem,
   getActiveDeliveryAddress,
-  getActivePromo,
   getCustomerCart,
-  placeCustomerOrder,
+  saveCustomerCart,
+  setActiveDeliveryAddress,
 } from '@/lib/customer-store';
-import { MapPin, CreditCard, Clock, ShoppingBag, Gift, ArrowRight, Check, AlertCircle } from 'lucide-react';
+import { MapPin, CreditCard, Clock, ShoppingBag, ArrowRight, Check, AlertCircle } from 'lucide-react';
 
 interface CartItem {
   id: string;
@@ -23,13 +24,6 @@ interface CartItem {
   price: number;
   quantity: number;
   image: string;
-}
-
-interface Address {
-  id: string;
-  label: string;
-  full: string;
-  phone: string;
 }
 
 interface PaymentMethod {
@@ -42,42 +36,20 @@ interface PaymentMethod {
 export default function CheckoutPage() {
   const router = useRouter();
   const [step, setStep] = useState(1); // 1: Address, 2: Payment, 3: Review, 4: Screenshot Upload, 5: Success
-  const [selectedAddress, setSelectedAddress] = useState('1');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [selectedPayment, setSelectedPayment] = useState('1');
-  const [deliveryTime, setDeliveryTime] = useState('asap');
-  const [promoCode, setPromoCode] = useState('');
-  const [promoApplied, setPromoApplied] = useState(false);
   const [specialInstructions, setSpecialInstructions] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const [orderNotice, setOrderNotice] = useState<string | null>(null);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const [cartItems, setCartItems] = useState<CustomerCartItem[]>([]);
-  const [discountPct, setDiscountPct] = useState(0);
   const [needsScreenshot, setNeedsScreenshot] = useState(false);
 
   useEffect(() => {
     setCartItems(getCustomerCart());
-    const activePromo = getActivePromo();
-    if (activePromo) {
-      setPromoCode(activePromo.code);
-      setPromoApplied(true);
-      setDiscountPct(activePromo.discountPct);
-    }
+    setDeliveryAddress(getActiveDeliveryAddress());
   }, []);
-
-  const addresses: Address[] = [
-    {
-      id: '1',
-      label: '🏠 Home',
-      full: 'Bole Road, Building 42, Apt 5B, Near Edna Mall',
-      phone: '+251 911 234 567'
-    },
-    {
-      id: '2',
-      label: '💼 Office',
-      full: 'CMC Road, 7th Floor, Office 705, Kazanchis',
-      phone: '+251 911 234 567'
-    }
-  ];
 
   const paymentMethods: PaymentMethod[] = [
     {
@@ -103,31 +75,30 @@ export default function CheckoutPage() {
   ];
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const deliveryFee = cartItems.length > 0 ? 40 : 0;
-  const discount = promoApplied ? Math.round(subtotal * (discountPct || 0.2)) : 0;
-  const total = Math.max(0, subtotal + deliveryFee - discount);
-
-  const handleApplyPromo = () => {
-    const res = applyPromoCode(promoCode);
-    if (res.valid) {
-      setPromoApplied(true);
-      setDiscountPct(res.discountPct);
-    }
-  };
+  const deliveryFee = new Set(cartItems.map((item) => item.vendorId).filter(Boolean)).size * 30;
+  const total = subtotal + deliveryFee;
 
   const handlePlaceOrder = async () => {
     setIsProcessing(true);
-    const chosenAddress =
-      addresses.find((a) => a.id === selectedAddress)?.full || getActiveDeliveryAddress();
+    setOrderError(null);
+    const chosenAddress = deliveryAddress.trim();
     const chosenPayment =
       paymentMethods.find((p) => p.id === selectedPayment)?.label || 'Chapa';
+
+    if (!chosenAddress) {
+      setOrderError('Enter a delivery address before placing your order.');
+      setIsProcessing(false);
+      setStep(1);
+      return;
+    }
 
     // Determine if manual payment needs screenshot
     const selectedPaymentType = paymentMethods.find((p) => p.id === selectedPayment)?.type;
     const manualPaymentTypes = ['telebirr', 'cbebirr'];
     const requiresScreenshot = manualPaymentTypes.includes(selectedPaymentType || '');
 
-    // Try to place a real order on the backend for catalog items (with product/vendor IDs)
+    const realOrderIds: string[] = [];
+    const completedVendorIds: string[] = [];
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -140,18 +111,26 @@ export default function CheckoutPage() {
         'Cash on Delivery': 'CASH_ON_DELIVERY',
       };
 
-      // Group orderable items by vendor (backend orders are per-vendor)
+      // The API creates one order per vendor; every cart item must be catalog-backed.
       const byVendor = new Map<string, { productId: string; quantity: number }[]>();
       for (const item of cartItems) {
-        if (!item.productId || !item.vendorId) continue;
+        if (!item.productId || !item.vendorId) {
+          throw new Error(`${item.name} is not linked to a live catalog item. Remove it and add it again from Browse Menu.`);
+        }
         const list = byVendor.get(item.vendorId) || [];
         list.push({ productId: item.productId, quantity: item.quantity });
         byVendor.set(item.vendorId, list);
       }
 
-      const realOrderIds: string[] = [];
+      if (byVendor.size === 0) {
+        throw new Error('Your cart is empty.');
+      }
+      if (byVendor.size > 1 && selectedPaymentType !== 'cash') {
+        throw new Error('Online and manual payments currently support one vendor per checkout. Remove items from other vendors or choose Cash on Delivery.');
+      }
+
       for (const [vendorId, items] of byVendor) {
-        const res = await fetch('/api/orders', {
+        const res = await apiFetch('/api/orders', {
           method: 'POST',
           headers,
           credentials: 'include',
@@ -164,46 +143,46 @@ export default function CheckoutPage() {
             paymentMethod: paymentEnum[chosenPayment] || 'CASH_ON_DELIVERY',
           }),
         });
-        const data = await res.json();
-        if (res.ok && data?.data?.id) {
-          realOrderIds.push(data.data.id);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || data.message || 'The order could not be created.');
+        }
+        if (!data?.data?.id) throw new Error('The server did not confirm the order.');
+        realOrderIds.push(data.data.id);
+        completedVendorIds.push(vendorId);
+        if (selectedPaymentType === 'chapa' && typeof data.data.paymentUrl === 'string') {
+          setActiveDeliveryAddress(chosenAddress);
+          saveCustomerCart([]);
+          setCartItems([]);
+          window.location.assign(data.data.paymentUrl);
+          return;
         }
       }
 
-      const created = placeCustomerOrder({
-        items: cartItems,
-        total,
-        deliveryAddress: chosenAddress,
-        paymentMethod: chosenPayment,
-      });
-      
-      if (realOrderIds.length > 0) {
-        created.id = realOrderIds[0];
-      }
-      
-      setOrderId(created.id);
+      setActiveDeliveryAddress(chosenAddress);
+      saveCustomerCart([]);
+      setCartItems([]);
+      setOrderId(realOrderIds.join(', '));
+      setOrderNotice(
+        selectedPaymentType === 'chapa'
+          ? 'Your order was created, but online payment is not available right now. Check its payment status in Order History.'
+          : null,
+      );
       setNeedsScreenshot(requiresScreenshot);
-      
-      // If manual payment, show screenshot upload; otherwise show success
       setStep(requiresScreenshot ? 4 : 5);
-      setIsProcessing(false);
-      return;
     } catch (error) {
       console.error('Order placement error:', error);
-      // Fall back to local order record if backend is unreachable
+      let message = error instanceof Error ? error.message : 'Order placement failed. Please try again.';
+      if (completedVendorIds.length > 0) {
+        const remainingItems = cartItems.filter((item) => !completedVendorIds.includes(item.vendorId || ''));
+        saveCustomerCart(remainingItems);
+        setCartItems(remainingItems);
+        message = `Order(s) ${realOrderIds.join(', ')} were placed; the remaining items failed: ${message}`;
+      }
+      setOrderError(message);
+    } finally {
+      setIsProcessing(false);
     }
-
-    const created = placeCustomerOrder({
-      items: cartItems,
-      total,
-      deliveryAddress: chosenAddress,
-      paymentMethod: chosenPayment,
-    });
-
-    setOrderId(created.id);
-    setNeedsScreenshot(requiresScreenshot);
-    setStep(requiresScreenshot ? 4 : 5);
-    setIsProcessing(false);
   };
 
   // Step 4: Screenshot Upload (for manual payments)
@@ -267,7 +246,12 @@ export default function CheckoutPage() {
             </div>
             
             <h1 className="text-4xl font-bold text-gray-800 mb-3">🎉 Order Placed Successfully!</h1>
-            <p className="text-xl text-gray-600 mb-8">Your food is being prepared</p>
+            <p className="text-xl text-gray-600 mb-8">Your order was created successfully.</p>
+            {orderNotice && (
+              <p role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                {orderNotice}
+              </p>
+            )}
 
             <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-2xl p-6 mb-8">
               <div className="text-sm text-gray-600 mb-2">Order ID</div>
@@ -277,17 +261,17 @@ export default function CheckoutPage() {
             <div className="grid grid-cols-2 gap-4 mb-8">
               <div className="bg-gray-50 rounded-2xl p-4">
                 <div className="text-sm text-gray-600 mb-1">Estimated Delivery</div>
-                <div className="text-2xl font-bold text-gray-800">25-35 min</div>
+                <div className="text-sm font-bold text-gray-800">See order tracking</div>
               </div>
               <div className="bg-gray-50 rounded-2xl p-4">
-                <div className="text-sm text-gray-600 mb-1">Total Paid</div>
+                <div className="text-sm text-gray-600 mb-1">Order total</div>
                 <div className="text-2xl font-bold text-green-600">ETB {total}</div>
               </div>
             </div>
 
             <div className="space-y-3">
               <button
-                onClick={() => window.location.href = '/dashboard/customer/tracking'}
+                onClick={() => window.location.href = `/dashboard/customer/tracking?id=${encodeURIComponent(orderId.split(',')[0])}`}
                 className="w-full py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
               >
                 📍 Track Your Order
@@ -309,7 +293,7 @@ export default function CheckoutPage() {
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col">
-        <CustomerHeader cartItemCount={3} notificationCount={7} />
+        <CustomerHeader cartItemCount={cartItems.reduce((sum, item) => sum + item.quantity, 0)} />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
@@ -362,67 +346,42 @@ export default function CheckoutPage() {
                 <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
                   <h2 className="text-2xl font-bold text-gray-800 mb-6">📍 Delivery Address</h2>
                   <div className="space-y-4">
-                    {addresses.map((addr) => (
-                      <div
-                        key={addr.id}
-                        onClick={() => setSelectedAddress(addr.id)}
-                        className={`p-4 border-2 rounded-2xl cursor-pointer transition-all ${
-                          selectedAddress === addr.id
-                            ? 'border-green-500 bg-green-50'
-                            : 'border-gray-200 hover:border-green-300'
-                        }`}
-                      >
-                        <div className="flex items-start gap-4">
-                          <div className={`mt-1 w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                            selectedAddress === addr.id
-                              ? 'border-green-500 bg-green-500'
-                              : 'border-gray-300'
-                          }`}>
-                            {selectedAddress === addr.id && <Check className="w-4 h-4 text-white" />}
-                          </div>
-                          <div className="flex-1">
-                            <div className="font-bold text-gray-800 mb-1">{addr.label}</div>
-                            <div className="text-gray-600 text-sm mb-2">{addr.full}</div>
-                            <div className="text-gray-500 text-sm">📞 {addr.phone}</div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                    <label htmlFor="delivery-address" className="block text-sm font-medium text-gray-700">
+                      Delivery address
+                    </label>
+                    <textarea
+                      id="delivery-address"
+                      value={deliveryAddress}
+                      onChange={(event) => setDeliveryAddress(event.target.value)}
+                      rows={3}
+                      className="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-green-500 focus:outline-none"
+                      placeholder="Enter your full delivery address"
+                      required
+                    />
                   </div>
                 </div>
 
                 <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
                   <h2 className="text-2xl font-bold text-gray-800 mb-6">⏰ Delivery Time</h2>
                   <div className="grid grid-cols-2 gap-4">
-                    <button
-                      onClick={() => setDeliveryTime('asap')}
-                      className={`p-4 rounded-2xl border-2 transition-all ${
-                        deliveryTime === 'asap'
-                          ? 'border-green-500 bg-green-50'
-                          : 'border-gray-200 hover:border-green-300'
-                      }`}
-                    >
+                    <button type="button" className="p-4 rounded-2xl border-2 border-green-500 bg-green-50">
                       <Clock className="w-6 h-6 mx-auto mb-2 text-green-600" />
                       <div className="font-bold text-gray-800">ASAP</div>
-                      <div className="text-sm text-gray-600">25-35 min</div>
-                    </button>
-                    <button
-                      onClick={() => setDeliveryTime('scheduled')}
-                      className={`p-4 rounded-2xl border-2 transition-all ${
-                        deliveryTime === 'scheduled'
-                          ? 'border-green-500 bg-green-50'
-                          : 'border-gray-200 hover:border-green-300'
-                      }`}
-                    >
-                      <Clock className="w-6 h-6 mx-auto mb-2 text-green-600" />
-                      <div className="font-bold text-gray-800">Schedule</div>
-                      <div className="text-sm text-gray-600">Pick a time</div>
+                      <div className="text-sm text-gray-600">Delivery as soon as possible</div>
                     </button>
                   </div>
                 </div>
 
                 <button
-                  onClick={() => setStep(2)}
+                  onClick={() => {
+                    if (!deliveryAddress.trim()) {
+                      setOrderError('Enter a delivery address to continue.');
+                      return;
+                    }
+                    setOrderError(null);
+                    setActiveDeliveryAddress(deliveryAddress.trim());
+                    setStep(2);
+                  }}
                   className="w-full py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2"
                 >
                   Continue to Payment
@@ -495,7 +454,7 @@ export default function CheckoutPage() {
                   <div className="space-y-4 mb-6">
                     {cartItems.map((item) => (
                       <div key={item.id} className="flex gap-4">
-                        <img src={item.image} alt={item.name} className="w-16 h-16 rounded-xl object-cover" />
+                        <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="w-16 h-16 rounded-xl object-cover" />
                         <div className="flex-1">
                           <div className="font-semibold text-gray-800">{item.name}</div>
                           <div className="text-sm text-gray-600">Qty: {item.quantity}</div>
@@ -512,7 +471,7 @@ export default function CheckoutPage() {
                       <div>
                         <div className="font-semibold text-gray-800 mb-1">Delivery Address</div>
                         <div className="text-sm text-gray-600">
-                          {addresses.find(a => a.id === selectedAddress)?.full}
+                          {deliveryAddress}
                         </div>
                       </div>
                     </div>
@@ -564,6 +523,11 @@ export default function CheckoutPage() {
                     )}
                   </button>
                 </div>
+                {orderError && (
+                  <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+                    {orderError}
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -582,52 +546,15 @@ export default function CheckoutPage() {
                   <span>Delivery Fee</span>
                   <span className="font-semibold">ETB {deliveryFee}</span>
                 </div>
-                {promoApplied && (
-                  <div className="flex justify-between text-green-600">
-                    <span>Discount</span>
-                    <span className="font-semibold">- ETB {discount}</span>
-                  </div>
-                )}
                 <div className="border-t-2 border-gray-200 pt-3 flex justify-between text-lg font-bold text-gray-800">
                   <span>Total</span>
                   <span className="text-green-600">ETB {total}</span>
                 </div>
               </div>
 
-              {!promoApplied && (
-                <div className="mb-4">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={promoCode}
-                      onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                      placeholder="Promo code"
-                      className="flex-1 px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none transition-colors"
-                    />
-                    <button
-                      onClick={handleApplyPromo}
-                      className="px-4 py-2 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-all"
-                    >
-                      Apply
-                    </button>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-2">Try: SAVE50</p>
-                </div>
-              )}
-
-              <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-                <div className="flex items-start gap-2">
-                  <Gift className="w-5 h-5 text-green-600 mt-0.5" />
-                  <div>
-                    <div className="font-semibold text-green-900 text-sm mb-1">
-                      Earn 25 Reward Points
-                    </div>
-                    <div className="text-xs text-green-700">
-                      You'll earn points with this order
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <p className="text-xs text-gray-500">
+                Delivery is ETB 30 per vendor. Final totals are confirmed by the server.
+              </p>
             </div>
           </div>
         </div>

@@ -28,16 +28,30 @@ export async function GET(request: NextRequest) {
   const state = searchParams.get('state');
   const error = searchParams.get('error');
 
+  // Extract type from state (format: type.timestamp.nonce.signature)
+  let authType = 'login';
+  if (state && typeof state === 'string') {
+    const stateParts = state.split('.');
+    if (stateParts.length >= 1) {
+      authType = stateParts[0] === 'register' ? 'register' : 'login';
+      console.log('[Google OAuth Callback] Extracted auth type from state:', authType);
+    }
+  } else {
+    console.log('[Google OAuth Callback] No valid state provided, defaulting to login');
+  }
+
   if (error) {
     const errorDescription = searchParams.get('error_description') || 'Authentication cancelled';
+    const targetPage = authType === 'register' ? '/register' : '/login';
     return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(errorDescription)}`,
+      `${origin}${targetPage}?error=${encodeURIComponent(errorDescription)}`,
     );
   }
 
   if (!code) {
+    const targetPage = authType === 'register' ? '/register' : '/login';
     return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent('Missing authorization code')}`,
+      `${origin}${targetPage}?error=${encodeURIComponent('Missing authorization code')}`,
     );
   }
 
@@ -58,10 +72,13 @@ export async function GET(request: NextRequest) {
       throw new Error(data?.message || data?.error || 'Google authentication failed');
     }
 
-    const { user, accessToken, refreshToken } = data.data || data;
+    const { user, accessToken, refreshToken, redirectTo, needsRoleSelection } = data.data || data;
     let targetUrl: string;
 
-    if (!user?.role || user.role === 'PENDING' || user.role === 'pending') {
+    console.log('[Google OAuth Callback] Success - User role:', user?.role, 'Needs role selection:', needsRoleSelection, 'Redirect to:', redirectTo);
+
+    // Use redirectTo from backend if available, otherwise fall back to role-based logic
+    if (needsRoleSelection || !user?.role || user.role === 'PENDING' || user.role === 'pending' || redirectTo === '/select-role') {
       targetUrl =
         `${origin}/select-role?` +
         `email=${encodeURIComponent(user?.email || '')}` +
@@ -69,13 +86,17 @@ export async function GET(request: NextRequest) {
         `&refresh=${encodeURIComponent(refreshToken || '')}` +
         `&from=google`;
     } else {
-      const targetPath = dashboardPath(user.role);
+      const targetPath = (redirectTo && redirectTo !== '/select-role') ? redirectTo : dashboardPath(user.role);
+      // Route through /login so the client stores tokens/user and then redirects to dashboard.
       targetUrl =
-        `${origin}${targetPath}?` +
+        `${origin}/login?` +
         `token=${encodeURIComponent(accessToken || '')}` +
         `&refresh=${encodeURIComponent(refreshToken || '')}` +
-        `&from=google`;
+        `&from=google` +
+        `&redirect=${encodeURIComponent(targetPath)}`;
     }
+
+    console.log('[Google OAuth Callback] Redirecting to:', targetUrl);
 
     const response = NextResponse.redirect(targetUrl);
     for (const cookie of setCookies) {
@@ -84,8 +105,26 @@ export async function GET(request: NextRequest) {
     return response;
   } catch (err: any) {
     console.error('[Google OAuth Callback] Error:', err);
+    const errorMessage = err.message || 'Authentication failed';
+    console.log('[Google OAuth Callback] Auth type:', authType, 'Error message:', errorMessage);
+
+    // Determine redirect target based on error message and auth type
+    let targetPage = authType === 'register' ? '/register' : '/login';
+
+    // Special handling: if trying to login but user doesn't exist, redirect to register
+    if (authType === 'login' && (errorMessage.includes('No account found') || errorMessage.includes('Please use "Sign up with Google"'))) {
+      console.log('[Google OAuth Callback] User not found during login, redirecting to register');
+      targetPage = '/register';
+    }
+    // Special handling: if trying to register but user already exists, redirect to login
+    else if (authType === 'register' && (errorMessage.includes('already registered') || errorMessage.includes('Please use "Login with Google"'))) {
+      console.log('[Google OAuth Callback] User already exists during register, redirecting to login');
+      targetPage = '/login';
+    }
+
+    console.log('[Google OAuth Callback] Redirecting to:', targetPage);
     return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(err.message || 'Authentication failed')}`,
+      `${origin}${targetPage}?error=${encodeURIComponent(errorMessage)}`,
     );
   }
 }

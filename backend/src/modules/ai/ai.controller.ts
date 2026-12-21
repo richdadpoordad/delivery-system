@@ -183,13 +183,12 @@ export async function getVendorSentiment(req: Request, res: Response, next: Next
   try {
     const vendorId = req.params.id;
     const days = parseInt(req.query.days as string) || 30;
+    const { prisma } = await import('../../config/database');
+    const vendor = await prisma.vendor.findUnique({ where: { id: vendorId }, select: { id: true } });
+    if (!vendor) return next(new AppError(404, 'Vendor not found'));
 
     const result = await SupportService.getVendorSentimentTrends(vendorId, days);
-
-    res.status(200).json({
-      success: true,
-      data: result,
-    });
+    res.status(200).json({ success: true, data: result });
   } catch (err) {
     next(err);
   }
@@ -316,18 +315,13 @@ export async function trackRecommendation(req: Request, res: Response, next: Nex
  */
 export async function getCompleteMealSuggestions(req: Request, res: Response, next: NextFunction) {
   try {
-    const { cartItems } = req.body;
-
-    if (!Array.isArray(cartItems)) {
-      return next(new AppError(400, 'cartItems must be an array of product IDs'));
+    const { cartItems } = req.body || {};
+    if (!Array.isArray(cartItems) || cartItems.length === 0) {
+      return next(new AppError(400, 'cartItems must be a non-empty array of product IDs'));
     }
 
     const suggestions = await RecommendationsService.getCompleteYourMealSuggestions(cartItems);
-
-    res.status(200).json({
-      success: true,
-      data: suggestions,
-    });
+    res.status(200).json({ success: true, data: suggestions, fallback: false });
   } catch (err) {
     next(err);
   }
@@ -343,7 +337,10 @@ export async function getCompleteMealSuggestions(req: Request, res: Response, ne
  */
 export async function predictDeliveryTime(req: Request, res: Response, next: NextFunction) {
   try {
-    const { vendorId, customerId, addressId, orderValue, itemCount } = req.body;
+    const { vendorId, customerId, addressId, orderValue, itemCount } = req.body || {};
+    if (!vendorId) {
+      return next(new AppError(400, 'vendorId is required'));
+    }
 
     const prediction = await DeliveryService.predictDeliveryTime({
       vendorId,
@@ -352,11 +349,7 @@ export async function predictDeliveryTime(req: Request, res: Response, next: Nex
       orderValue,
       itemCount,
     });
-
-    res.status(200).json({
-      success: true,
-      data: prediction,
-    });
+    res.status(200).json({ success: true, data: prediction, fallback: false });
   } catch (err) {
     next(err);
   }
@@ -369,13 +362,17 @@ export async function predictDeliveryTime(req: Request, res: Response, next: Nex
 export async function getOrderETA(req: Request, res: Response, next: NextFunction) {
   try {
     const orderId = req.params.id;
+    const userId = req.user!.sub;
+    const role = String((req.user as any)?.role || '');
+    const { prisma } = await import('../../config/database');
+    const order = await prisma.order.findUnique({ where: { id: orderId }, include: { vendor: { select: { userId: true } }, driver: { select: { userId: true } } } });
+    if (!order) return next(new AppError(404, 'Order not found'));
+    const isAdmin = ['ADMIN','ADMINISTRATOR','DISPATCHER'].includes(role);
+    const isOwner = order.customerId === userId || order.vendor?.userId === userId || order.driver?.userId === userId;
+    if (!isAdmin && !isOwner) return next(new AppError(403, 'Forbidden'));
 
     const eta = await DeliveryService.getOrderETA(orderId);
-
-    res.status(200).json({
-      success: true,
-      data: eta,
-    });
+    res.status(200).json({ success: true, data: eta });
   } catch (err) {
     next(err);
   }

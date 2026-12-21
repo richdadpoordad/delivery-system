@@ -15,6 +15,8 @@ interface CourierItem {
   rating: number;
   completedToday: number;
   activeOrderId?: string;
+  isVerified?: boolean;
+  userStatus?: string;
 }
 
 export default function AdminCouriersPage() {
@@ -75,6 +77,26 @@ export default function AdminCouriersPage() {
       }
     } catch {
       showToast("Network error updating courier", "error");
+    }
+  }
+
+  async function handleVerifyCourier(courier: CourierItem, isVerified: boolean) {
+    try {
+      const res = await fetch("/api/admin/couriers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: courier.id, action: "verify", isVerified }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setCouriers((prev) => prev.map((c) => (c.id === courier.id ? { ...c, isVerified } : c)));
+        showToast(isVerified ? `${courier.name} approved. They can now accept deliveries.` : `${courier.name} marked as not approved.`);
+        loadCouriers();
+      } else {
+        showToast(data?.error || "Failed to update verification", "error");
+      }
+    } catch {
+      showToast("Network error updating verification", "error");
     }
   }
 
@@ -236,6 +258,9 @@ export default function AdminCouriersPage() {
                         Zone
                       </th>
                       <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
+                        Verification
+                      </th>
+                      <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
                         Status
                       </th>
                       <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
@@ -286,6 +311,11 @@ export default function AdminCouriersPage() {
                           </div>
                         </td>
                         <td className="py-3 px-4">
+                          <span className={`px-2 py-1 rounded-md text-xs font-bold uppercase ${courier.isVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                            {courier.isVerified ? 'VERIFIED' : 'PENDING APPROVAL'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
                           <span
                             className={`px-2 py-1 rounded-md text-xs font-bold uppercase ${statusColors[courier.status]}`}
                           >
@@ -305,6 +335,11 @@ export default function AdminCouriersPage() {
                         </td>
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            {!courier.isVerified ? (
+                              <button onClick={() => handleVerifyCourier(courier, true)} className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors">Approve</button>
+                            ) : (
+                              <button onClick={() => handleVerifyCourier(courier, false)} className="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-amber-300 text-amber-700 hover:bg-amber-50 transition-colors">Unverify</button>
+                            )}
                             <button
                               onClick={() =>
                                 handleToggleCourierStatus(

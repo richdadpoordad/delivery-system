@@ -115,9 +115,9 @@ export default function AdminOrdersPage() {
 
   const loadOrders = async () => {
     try {
-      const url = statusFilter && statusFilter !== 'all' 
-        ? `${process.env.NEXT_PUBLIC_API_URL}/api/admin/orders?status=${statusFilter}`
-        : `${process.env.NEXT_PUBLIC_API_URL}/api/admin/orders`;
+      const url = statusFilter && statusFilter !== 'all'
+        ? `/api/admin/orders?status=${statusFilter}`
+        : `/api/admin/orders`;
       
       const response = await fetch(url, {
         credentials: 'include',
@@ -134,7 +134,7 @@ export default function AdminOrdersPage() {
 
   const loadAvailableDrivers = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/drivers/available`, {
+      const response = await fetch(`/api/admin/drivers/available`, {
         credentials: 'include',
       });
       
@@ -149,7 +149,7 @@ export default function AdminOrdersPage() {
 
   const assignDriver = async (orderId: string, driverId: string) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/orders/${orderId}/assign-driver`, {
+      const response = await fetch(`/api/admin/orders/${orderId}/assign-driver`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -175,7 +175,7 @@ export default function AdminOrdersPage() {
     if (!confirm('Are you sure you want to unassign the driver?')) return;
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/orders/${orderId}/assign-driver`, {
+      const response = await fetch(`/api/admin/orders/${orderId}/assign-driver`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -194,7 +194,7 @@ export default function AdminOrdersPage() {
     const reason = prompt('Enter reason for status change (optional):');
     
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/orders/${orderId}/status`, {
+      const response = await fetch(`/api/admin/orders/${orderId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -216,7 +216,7 @@ export default function AdminOrdersPage() {
 
   const viewTracking = async (orderId: string) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/orders/${orderId}/tracking`, {
+      const response = await fetch(`/api/admin/orders/${orderId}/tracking`, {
         credentials: 'include',
       });
       

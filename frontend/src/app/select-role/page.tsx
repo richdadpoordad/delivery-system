@@ -17,7 +17,7 @@ const roles: RoleOption[] = [
   {
     id: "customer",
     title: "Customer",
-    icon: "🛒",
+    icon: "??",
     description: "Order food from restaurants",
     benefits: [
       "Browse 1,200+ vendors",
@@ -29,7 +29,7 @@ const roles: RoleOption[] = [
   {
     id: "driver",
     title: "Driver",
-    icon: "🚗",
+    icon: "??",
     description: "Deliver orders and earn",
     benefits: ["Flexible hours", "Weekly payouts", "Top earner rewards"],
     value: "DRIVER",
@@ -37,7 +37,7 @@ const roles: RoleOption[] = [
   {
     id: "vendor",
     title: "Vendor",
-    icon: "🏪",
+    icon: "??",
     description: "Sell food to customers",
     benefits: [
       "Reach thousands of customers",
@@ -45,14 +45,6 @@ const roles: RoleOption[] = [
       "Analytics dashboard",
     ],
     value: "VENDOR",
-  },
-  {
-    id: "courier",
-    title: "Courier",
-    icon: "📦",
-    description: "Quick delivery service",
-    benefits: ["Premium rates", "Flexible scheduling", "Priority support"],
-    value: "COURIER",
   },
 ];
 
@@ -65,6 +57,42 @@ function SelectRoleContent() {
   const [email, setEmail] = useState("");
 
   useEffect(() => {
+    // Handle Google OAuth callback tokens
+    const token = searchParams.get("token");
+    const refresh = searchParams.get("refresh");
+    const from = searchParams.get("from");
+
+    if (from === 'google' && token) {
+      localStorage.setItem("access_token", token);
+      localStorage.setItem("auth_token", token);
+    }
+    if (from === 'google' && refresh) {
+      localStorage.setItem("refresh_token", refresh);
+    }
+
+    // Fetch user info if we have Google OAuth tokens
+    if (from === 'google' && token) {
+      fetch("/api/auth/me", {
+        headers: { 'Authorization': `Bearer ${token}` },
+        credentials: "include"
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          const user = data.user || data.data;
+          if (data.success && user) {
+            localStorage.setItem("user", JSON.stringify(user));
+            if (user.email) {
+              setEmail(user.email);
+              localStorage.setItem("selected_email", user.email);
+            }
+          }
+        })
+        .catch(() => {});
+
+      // Clean URL by removing OAuth parameters
+      window.history.replaceState({}, '', '/select-role');
+    }
+
     const emailParam = searchParams.get("email");
     if (emailParam) {
       setEmail(emailParam);
@@ -155,6 +183,7 @@ function SelectRoleContent() {
       const user = data.user || data.data?.user;
       const accessToken = data.accessToken || data.data?.accessToken;
       const refreshToken = data.refreshToken || data.data?.refreshToken;
+      const redirectTo = data.redirectTo || data.data?.redirectTo;
 
       if (accessToken) {
         localStorage.setItem("access_token", accessToken);
@@ -168,8 +197,13 @@ function SelectRoleContent() {
         localStorage.setItem("user", JSON.stringify(user));
       }
 
-      const profilePage = `/complete-profile/${roleValue.toLowerCase()}?email=${encodeURIComponent(resolvedEmail)}`;
-      window.location.href = profilePage;
+      // All self-serve roles complete their profile before entering the dashboard.
+      const roleSlug = roleValue.toLowerCase();
+      const targetPath =
+        roleValue === "VENDOR"
+          ? "/complete-profile/vendor"
+          : `/complete-profile/${roleSlug}`;
+      window.location.href = targetPath;
     } catch (err: any) {
       setError(err.message || "Failed to select role. Please try again.");
     } finally {
@@ -187,9 +221,7 @@ function SelectRoleContent() {
             href="/"
             className="flex items-center gap-3 group flex-shrink-0"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#7a1c44] flex items-center justify-center text-lg text-white shadow-lg group-hover:scale-105 transition-transform">
-              🍇
-            </div>
+            <img loading="eager" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
             <span className="font-bold text-lg tracking-tight text-slate-900">
               Berry <span className="text-[#7a1c44]">Delivery</span>
             </span>
@@ -217,10 +249,7 @@ function SelectRoleContent() {
             <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
               What brings you to Berry Delivery?
             </h1>
-            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-              Choose your role to unlock personalized features, exclusive
-              benefits, and the best experience.
-            </p>
+                          <p className="text-lg text-gray-400 max-w-2xl mx-auto">Choose your role to unlock personalized features. After this, you'll complete your profile information.</p>
           </div>
 
           {/* ── Error Message ── */}
@@ -245,7 +274,7 @@ function SelectRoleContent() {
           )}
 
           {/* ── Role Cards Grid ── */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {roles.map((role) => (
               <button
                 key={role.id}
@@ -358,7 +387,7 @@ function SelectRoleContent() {
                   <span>✓ Registration</span>
                   <span>✓ Email Verify</span>
                   <span>Select Role</span>
-                  <span>Dashboard</span>
+                  <span>Complete Profile</span>
                 </div>
               </div>
             </div>

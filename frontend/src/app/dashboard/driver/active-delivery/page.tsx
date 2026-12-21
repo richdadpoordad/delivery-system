@@ -1,15 +1,17 @@
 'use client';
 
+
+import { apiFetch } from '@/lib/api-fetch';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import DriverSidebar from '@/components/dashboard/DriverSidebar';
-import DriverHeader from '@/components/dashboard/DriverHeader';
+import DriverShell from '@/components/dashboard/DriverShell';
 import { Package, MapPin, Phone, Navigation, CheckCircle, AlertCircle } from 'lucide-react';
 
 export default function ActiveDeliveryPage() {
   const [activeOrder, setActiveOrder] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const getHeaders = () => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -20,9 +22,10 @@ export default function ActiveDeliveryPage() {
     return headers;
   };
 
-  const loadActiveOrder = useCallback(async () => {
+  const loadActiveOrder = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setLoading(true);
     try {
-      const res = await fetch('/api/driver/orders', {
+      const res = await apiFetch('/api/driver/orders', {
         headers: getHeaders(),
         credentials: 'include',
       });
@@ -34,6 +37,7 @@ export default function ActiveDeliveryPage() {
             ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'].includes(o.status),
           ) || null;
         setActiveOrder(current);
+        setLastUpdated(new Date());
       }
     } catch (err) {
       console.error('Failed to load active delivery:', err);
@@ -44,12 +48,14 @@ export default function ActiveDeliveryPage() {
 
   useEffect(() => {
     loadActiveOrder();
+    const t = setInterval(() => loadActiveOrder({ silent: true }), 60000);
+    return () => clearInterval(t);
   }, [loadActiveOrder]);
 
   const handleConfirmPickup = async () => {
     if (!activeOrder) return;
     try {
-      const res = await fetch(`/api/driver/orders/${activeOrder.id}/picked-up`, {
+      const res = await apiFetch(`/api/driver/orders/${activeOrder.id}/picked-up`, {
         method: 'PATCH',
         headers: getHeaders(),
         credentials: 'include',
@@ -57,7 +63,7 @@ export default function ActiveDeliveryPage() {
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setStatusMsg('Order picked up! Heading to customer.');
-        await loadActiveOrder();
+        await loadActiveOrder({ silent: true });
       } else {
         setStatusMsg(data.error || 'Could not update pickup status');
       }
@@ -69,7 +75,7 @@ export default function ActiveDeliveryPage() {
   const handleMarkDelivered = async () => {
     if (!activeOrder) return;
     try {
-      const res = await fetch(`/api/driver/orders/${activeOrder.id}/delivered`, {
+      const res = await apiFetch(`/api/driver/orders/${activeOrder.id}/delivered`, {
         method: 'PATCH',
         headers: getHeaders(),
         credentials: 'include',
@@ -77,7 +83,7 @@ export default function ActiveDeliveryPage() {
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setStatusMsg('Delivery completed!');
-        await loadActiveOrder();
+        await loadActiveOrder({ silent: true });
       } else {
         setStatusMsg(data.error || 'Could not mark delivered');
       }
@@ -96,13 +102,7 @@ export default function ActiveDeliveryPage() {
     : '';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <DriverSidebar />
-
-      <div className="lg:pl-64">
-        <DriverHeader />
-
-        <main className="p-4 lg:p-6 space-y-6">
+    <DriverShell breadcrumb="Active Delivery">
           {statusMsg && (
             <div className="p-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold flex items-center justify-between">
               <span>{statusMsg}</span>
@@ -131,20 +131,23 @@ export default function ActiveDeliveryPage() {
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div>
                   <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">
-                    Active Delivery 🛵
+                    Active Delivery
                   </h1>
                   <p className="text-slate-600 mt-1">
-                    Order BRY-{String(activeOrder.id).replace(/-/g, '').slice(0, 6).toUpperCase()}
+                    Order BRY-{String(activeOrder.id).replace(/-/g, '').slice(0, 6).toUpperCase()} ? Real-time{lastUpdated ? ` ? Updated ${lastUpdated.toLocaleTimeString()}` : ''}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="text-3xl font-bold text-emerald-600">
-                    ETB {activeOrder.deliveryFee ?? 0}
-                  </p>
-                  <p className="text-sm text-slate-600">Delivery fee</p>
+                <div className="flex items-center gap-3">
+                  <button onClick={() => loadActiveOrder({ silent: true })} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
+                  <div className="text-right">
+                    <p className="text-3xl font-bold text-emerald-600">
+                      ETB {activeOrder.deliveryFee ?? 0}
+                    </p>
+                    <p className="text-sm text-slate-600">Delivery fee</p>
+                  </div>
                 </div>
               </div>
 
@@ -256,8 +259,6 @@ export default function ActiveDeliveryPage() {
               </div>
             </>
           )}
-        </main>
-      </div>
-    </div>
+    </DriverShell>
   );
 }

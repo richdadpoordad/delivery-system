@@ -1,100 +1,117 @@
 'use client';
 
 import { useState } from 'react';
-import { Bell, Search, Menu, User, MapPin, Clock, DollarSign } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Bell, Menu, Search } from 'lucide-react';
+import ProfileMenu from '@/components/dashboard/ProfileMenu';
+import { useUnreadCounts } from '@/lib/useUnreadCounts';
+
+const pageLabels: Record<string, string> = {
+  '/dashboard/driver': 'Home',
+  '/dashboard/driver/requests': 'Requests',
+  '/dashboard/driver/active-delivery': 'Active Delivery',
+  '/dashboard/driver/map': 'Map',
+  '/dashboard/driver/earnings': 'Earnings',
+  '/dashboard/driver/payouts': 'Payouts & Cash',
+  '/dashboard/driver/history': 'History',
+  '/dashboard/driver/performance': 'Performance',
+  '/dashboard/driver/messages': 'Messages',
+  '/dashboard/driver/notifications': 'Notifications',
+  '/dashboard/driver/profile': 'Profile',
+  '/dashboard/driver/documents': 'Documents',
+  '/dashboard/driver/settings': 'Settings',
+};
 
 export default function DriverHeader() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [showSearch, setShowSearch] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const [search, setSearch] = useState('');
+  const { notificationCount, messageCount } = useUnreadCounts();
+
+  const openMobileMenu = () => {
+    window.dispatchEvent(new CustomEvent('berry:driver-toggle-menu'));
+  };
+
+  const submitSearch = (event: React.FormEvent) => {
+    event.preventDefault();
+    const term = search.trim();
+    if (!term) return;
+    router.push(`/dashboard/driver/history?search=${encodeURIComponent(term)}`);
+    setShowSearch(false);
+  };
+
+  const label = pageLabels[pathname] || 'Driver';
 
   return (
-    <header className="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 shadow-sm">
       <div className="px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
-        {/* Left: Mobile Menu + Status */}
-        <div className="flex items-center gap-4">
-          <button className="lg:hidden p-2 hover:bg-slate-100 rounded-lg">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={openMobileMenu}
+            className="lg:hidden p-2 hover:bg-slate-100 rounded-lg"
+            aria-label="Open navigation menu"
+          >
             <Menu className="w-5 h-5 text-slate-600" />
           </button>
-          
-          {/* Online/Offline Toggle */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setIsOnline(!isOnline)}
-              className={`px-4 py-2 rounded-full font-semibold text-sm transition-all ${
-                isOnline
-                  ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                  : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-                {isOnline ? 'Online' : 'Offline'}
-              </span>
-            </button>
+
+          <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-500 min-w-0">
+            <Link href="/dashboard/driver" className="hover:text-slate-900 shrink-0">
+              Dashboard
+            </Link>
+            <span>/</span>
+            <span className="font-bold text-slate-900 truncate">{label}</span>
           </div>
         </div>
 
-        {/* Center: Quick Stats (Desktop) */}
-        <div className="hidden md:flex items-center gap-6 flex-1 max-w-xl">
-          <div className="flex items-center gap-2 text-sm">
-            <MapPin className="w-4 h-4 text-teal-600" />
-            <span className="text-slate-600">3.2 km away</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Clock className="w-4 h-4 text-emerald-600" />
-            <span className="text-slate-600">4h 32m online</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <DollarSign className="w-4 h-4 text-teal-600" />
-            <span className="font-semibold text-emerald-700">$124.50 today</span>
-          </div>
-        </div>
-
-        {/* Right: Actions */}
-        <div className="flex items-center gap-2">
-          {/* Search */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => setShowSearch(!showSearch)}
+            type="button"
+            onClick={() => setShowSearch((current) => !current)}
             className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+            aria-label="Search delivery history"
           >
             <Search className="w-5 h-5 text-slate-600" />
           </button>
 
-          {/* Notifications */}
+          <Link href="/dashboard/driver/messages" className="relative p-2 hover:bg-slate-100 rounded-lg transition-colors" aria-label="Messages">
+            <span className="text-slate-600 text-base">??</span>
+            {messageCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{messageCount > 99 ? '99+' : messageCount}</span>}
+          </Link>
           <Link
             href="/dashboard/driver/notifications"
             className="relative p-2 hover:bg-slate-100 rounded-lg transition-colors"
+            aria-label="Notifications"
           >
             <Bell className="w-5 h-5 text-slate-600" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full ring-2 ring-white" />
+            {notificationCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{notificationCount > 99 ? '99+' : notificationCount}</span>}
           </Link>
 
-          {/* Profile */}
-          <Link
-            href="/dashboard/driver/profile"
-            className="flex items-center gap-2 p-1.5 hover:bg-slate-100 rounded-lg transition-colors"
-          >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-semibold text-sm">
-              <User className="w-4 h-4" />
-            </div>
-          </Link>
+          <ProfileMenu
+            subtitle="Driver"
+            subtitleClassName="text-slate-500"
+            profileHref="/dashboard/driver/profile"
+            profileLabel="Driver Profile"
+          />
         </div>
       </div>
 
-      {/* Search Bar (Expandable) */}
       {showSearch && (
-        <div className="px-4 lg:px-6 pb-4 pt-2">
+        <form onSubmit={submitSearch} className="px-4 lg:px-6 pb-4 pt-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
-              type="text"
-              placeholder="Search orders, customers, locations..."
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search delivery history by order, customer or address…"
               className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
               autoFocus
             />
           </div>
-        </div>
+        </form>
       )}
     </header>
   );

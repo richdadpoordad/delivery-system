@@ -25,3 +25,23 @@ export async function GET(req: NextRequest) {
     );
   }
 }
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => ({}));
+    const { status, data } = await proxyToBackend({
+      path: '/api/admin/products',
+      method: 'POST',
+      body,
+      cookie: req.headers.get('cookie'),
+      authorization: req.headers.get('authorization'),
+    });
+    return NextResponse.json(data, { status });
+  } catch (error: any) {
+    console.error('[Admin Create Product Error]:', error);
+    return NextResponse.json(
+      { success: false, message: 'Failed to create product' },
+      { status: 500 }
+    );
+  }
+}

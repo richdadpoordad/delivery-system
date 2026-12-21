@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fetchCurrentUser } from "@/lib/session-fetch";
 
 export interface AuthUser {
   id?: string;
@@ -58,6 +59,8 @@ export async function logoutUser(): Promise<void> {
   }
 }
 
+const AUTH_USER_CACHE_TTL_MS = 60_000;
+
 export function useAuthUser(clearOnUnauth = false) {
   // Always initialize to null for SSR/client hydration parity
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -66,26 +69,41 @@ export function useAuthUser(clearOnUnauth = false) {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    let hasFreshCache = false;
     try {
       const cached = localStorage.getItem("user");
+      const cachedAt = Number(localStorage.getItem("user_cached_at") || 0);
       if (cached) {
         setUser(JSON.parse(cached));
+        hasFreshCache = !!cachedAt && Date.now() - cachedAt < AUTH_USER_CACHE_TTL_MS;
       }
     } catch {}
 
     let active = true;
     const onProfileUpdated = (e: Event) => {
       const detail = (e as CustomEvent<AuthUser | null>).detail;
-      if (active) setUser(detail);
+      if (active) {
+        setUser(detail);
+        try { localStorage.setItem("user_cached_at", String(Date.now())); } catch {}
+      }
     };
     window.addEventListener("berry:profile-updated", onProfileUpdated);
 
-    fetch("/api/auth/me", { credentials: "include" })
+    if (hasFreshCache) {
+      setLoaded(true);
+      return () => {
+        active = false;
+        window.removeEventListener("berry:profile-updated", onProfileUpdated);
+      };
+    }
+
+    fetchCurrentUser()
       .then(async (res) => {
         if (!res.ok) {
           if (res.status === 401 && clearOnUnauth && active) {
             setUser(null);
             localStorage.removeItem("user");
+            localStorage.removeItem("user_cached_at");
           }
           return null;
         }
@@ -97,6 +115,7 @@ export function useAuthUser(clearOnUnauth = false) {
         if (me && (me.email || me.name || me.id)) {
           setUser(me);
           localStorage.setItem("user", JSON.stringify(me));
+          localStorage.setItem("user_cached_at", String(Date.now()));
         }
       })
       .catch(() => {})

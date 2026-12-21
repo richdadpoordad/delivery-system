@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SidebarProfileFooter from "@/components/dashboard/SidebarProfileFooter";
@@ -62,6 +62,16 @@ export default function DriverSidebar() {
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
+  useEffect(() => {
+    const toggle = () => setIsMobileOpen((current) => !current);
+    window.addEventListener('berry:driver-toggle-menu', toggle);
+    return () => window.removeEventListener('berry:driver-toggle-menu', toggle);
+  }, []);
+
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [pathname]);
+
   const isActive = (href: string) => pathname === href;
 
   return (
@@ -79,16 +89,14 @@ export default function DriverSidebar() {
 
       {/* Fixed Clean White Sidebar (Berry Template) */}
       <aside
-        className={`fixed left-0 top-0 bottom-0 z-40 w-64 bg-white text-slate-800 border-r border-slate-200/80 transform transition-transform duration-300 flex flex-col ${
+        className={`fixed left-0 top-0 bottom-0 z-40 w-64 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-r border-slate-200/80 dark:border-slate-700 transform transition-transform duration-300 flex flex-col ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       >
         {/* Brand Header */}
         <div className="px-5 h-16 flex items-center border-b border-slate-100 shrink-0">
           <Link href="/" className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#fdf2f8] text-[#881337] flex items-center justify-center text-xl">
-              🍇
-            </div>
+            <img loading="lazy" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-9 w-9 rounded-xl object-contain bg-white" />
             <div>
               <p className="font-bold text-base text-slate-900 leading-tight">Berry Delivery</p>
               <p className="text-[11px] text-slate-500 font-medium">Driver Portal</p>

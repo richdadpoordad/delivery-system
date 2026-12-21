@@ -4,7 +4,7 @@ import { Smartphone, QrCode, Download, Apple, Play } from "lucide-react";
 
 export default function AppDownload() {
   return (
-    <section className="py-16 bg-gradient-to-br from-[#7a1c44] to-[#9d174d]">
+    <section className="py-16 bg-gradient-to-br from-[#074868] to-[#1976d2]">
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left - Content */}
@@ -67,7 +67,7 @@ export default function AppDownload() {
               {/* Phone Frame */}
               <div className="relative w-64 h-[500px] bg-slate-900 rounded-[3rem] border-8 border-slate-800 shadow-2xl">
                 {/* Screen */}
-                <div className="absolute inset-2 bg-gradient-to-br from-[#7a1c44] to-[#9d174d] rounded-[2.5rem] overflow-hidden">
+                <div className="absolute inset-2 bg-gradient-to-br from-[#074868] to-[#1976d2] rounded-[2.5rem] overflow-hidden">
                   {/* App Preview */}
                   <div className="p-4 h-full flex flex-col">
                     <div className="flex items-center justify-between mb-4">
@@ -93,16 +93,16 @@ export default function AppDownload() {
 
             {/* Floating Elements */}
             <div className="absolute -right-8 top-8 bg-white rounded-xl p-3 shadow-lg animate-bounce">
-              <Smartphone className="w-6 h-6 text-[#7a1c44]" />
+              <Smartphone className="w-6 h-6 text-[#074868]" />
             </div>
             <div className="absolute -left-8 bottom-8 bg-white rounded-xl p-3 shadow-lg animate-pulse">
-              <Download className="w-6 h-6 text-[#7a1c44]" />
+              <Download className="w-6 h-6 text-[#074868]" />
             </div>
           </div>
         </div>
 
         {/* QR Code Section */}
-        <div className="mt-12 pt-12 border-t border-[#7a1c44]/30">
+        <div className="mt-12 pt-12 border-t border-[#074868]/30">
           <div className="flex flex-col md:flex-row items-center justify-center gap-8">
             <div className="bg-white rounded-2xl p-4 shadow-lg">
               <QrCode className="w-32 h-32 text-slate-900" />

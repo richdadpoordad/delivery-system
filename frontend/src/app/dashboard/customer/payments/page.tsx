@@ -1,542 +1,198 @@
 'use client';
 
 
+import { apiFetch } from '@/lib/api-fetch';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
+import CustomerHeader from '@/components/dashboard/CustomerHeader';
+import { CreditCard, Shield, Wallet, Smartphone, RefreshCw, CheckCircle2, Clock, XCircle } from 'lucide-react';
 
-import CustomerHeader from '@/components/dashboard/CustomerHeader';import CustomerSidebar from '@/components/dashboard/CustomerSidebar';import { useState } from 'react';
-import { CreditCard, Plus, Trash2, Check, Star, Shield, Wallet, Smartphone } from 'lucide-react';
-
-interface PaymentMethod {
+interface OrderPaymentRow {
   id: string;
-  type: 'card' | 'mobile' | 'wallet';
-  provider: string;
-  last4?: string;
-  cardholderName?: string;
-  expiryMonth?: string;
-  expiryYear?: string;
-  phoneNumber?: string;
-  isDefault: boolean;
-  addedDate: string;
+  status: string;
+  paymentStatus?: string;
+  paymentMethod?: string;
+  total?: number;
+  placedAt?: string;
+  vendor?: { storeName?: string };
+}
+
+const METHOD_LABELS: Record<string, string> = {
+  CASH_ON_DELIVERY: 'Cash on Delivery',
+  COD: 'Cash on Delivery',
+  CHAPA: 'Chapa',
+  TELEBIRR: 'Telebirr',
+  CBE_BIRR: 'CBE Birr',
+  BANK_TRANSFER: 'Bank Transfer',
+};
+
+function fmtMethod(v?: string) {
+  if (!v) return 'Unknown';
+  return METHOD_LABELS[v] || v.replace(/_/g, ' ');
+}
+
+function statusBadge(status?: string) {
+  const s = String(status || '').toUpperCase();
+  if (s === 'PAID' || s === 'COMPLETED') return { label: 'Paid', cls: 'bg-emerald-100 text-emerald-700', icon: CheckCircle2 };
+  if (s === 'PENDING' || s === 'UNPAID') return { label: 'Pending', cls: 'bg-amber-100 text-amber-700', icon: Clock };
+  if (s === 'FAILED' || s === 'CANCELLED' || s === 'REFUNDED') return { label: s === 'REFUNDED' ? 'Refunded' : 'Failed', cls: 'bg-rose-100 text-rose-700', icon: XCircle };
+  return { label: status || 'Unknown', cls: 'bg-slate-100 text-slate-700', icon: Clock };
 }
 
 export default function PaymentsPage() {
-  const [showAddCard, setShowAddCard] = useState(false);
-  const [showAddMobile, setShowAddMobile] = useState(false);
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([
-    {
-      id: '1',
-      type: 'card',
-      provider: 'Visa',
-      last4: '4242',
-      cardholderName: 'Abebe Kebede',
-      expiryMonth: '12',
-      expiryYear: '2027',
-      isDefault: true,
-      addedDate: '2026-09-15'
-    },
-    {
-      id: '2',
-      type: 'card',
-      provider: 'Mastercard',
-      last4: '8888',
-      cardholderName: 'Abebe Kebede',
-      expiryMonth: '06',
-      expiryYear: '2028',
-      isDefault: false,
-      addedDate: '2026-10-20'
-    },
-    {
-      id: '3',
-      type: 'mobile',
-      provider: 'Telebirr',
-      phoneNumber: '+251 911 234 567',
-      isDefault: false,
-      addedDate: '2026-10-01'
-    },
-    {
-      id: '4',
-      type: 'mobile',
-      provider: 'M-Pesa',
-      phoneNumber: '+251 922 345 678',
-      isDefault: false,
-      addedDate: '2026-09-25'
+  const [orders, setOrders] = useState<OrderPaymentRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const res = await apiFetch('/api/orders?limit=50', { credentials: 'include', cache: 'no-store' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json?.message || json?.error || 'Failed to load payments');
+      const list = Array.isArray(json?.data) ? json.data : Array.isArray(json?.orders) ? json.orders : [];
+      setOrders(list);
+      setLastUpdated(new Date());
+      setError(null);
+    } catch (e: any) {
+      if (!silent) setError(e.message || 'Failed to load payments');
+    } finally {
+      if (!silent) setLoading(false);
     }
-  ]);
+  }, []);
 
-  const [cardForm, setCardForm] = useState({
-    cardNumber: '',
-    cardholderName: '',
-    expiryMonth: '',
-    expiryYear: '',
-    cvv: '',
-    isDefault: false
-  });
+  useEffect(() => {
+    load(false);
+    const t = setInterval(() => load(true), 60000);
+    return () => clearInterval(t);
+  }, [load]);
 
-  const [mobileForm, setMobileForm] = useState({
-    provider: 'Telebirr',
-    phoneNumber: '',
-    isDefault: false
-  });
+  const stats = useMemo(() => {
+    const paid = orders.filter((o) => ['PAID', 'COMPLETED'].includes(String(o.paymentStatus || '').toUpperCase()));
+    const pending = orders.filter((o) => ['PENDING', 'UNPAID', ''].includes(String(o.paymentStatus || '').toUpperCase()));
+    const totalPaid = paid.reduce((s, o) => s + Number(o.total || 0), 0);
+    return { paidCount: paid.length, pendingCount: pending.length, totalPaid, total: orders.length };
+  }, [orders]);
 
-  const handleAddCard = () => {
-    if (!cardForm.cardNumber || !cardForm.cardholderName || !cardForm.expiryMonth || !cardForm.expiryYear || !cardForm.cvv) {
-      alert('Please fill all card details');
-      return;
-    }
-
-    const last4 = cardForm.cardNumber.slice(-4);
-    const provider = cardForm.cardNumber.startsWith('4') ? 'Visa' : 'Mastercard';
-
-    const newCard: PaymentMethod = {
-      id: Date.now().toString(),
-      type: 'card',
-      provider,
-      last4,
-      cardholderName: cardForm.cardholderName,
-      expiryMonth: cardForm.expiryMonth,
-      expiryYear: cardForm.expiryYear,
-      isDefault: cardForm.isDefault,
-      addedDate: new Date().toISOString().split('T')[0]
-    };
-
-    if (cardForm.isDefault) {
-      setPaymentMethods(paymentMethods.map(pm => ({ ...pm, isDefault: false })));
-    }
-
-    setPaymentMethods([...paymentMethods, newCard]);
-    setCardForm({
-      cardNumber: '',
-      cardholderName: '',
-      expiryMonth: '',
-      expiryYear: '',
-      cvv: '',
-      isDefault: false
-    });
-    setShowAddCard(false);
-  };
-
-  const handleAddMobile = () => {
-    if (!mobileForm.phoneNumber) {
-      alert('Please enter phone number');
-      return;
-    }
-
-    const newMobile: PaymentMethod = {
-      id: Date.now().toString(),
-      type: 'mobile',
-      provider: mobileForm.provider,
-      phoneNumber: mobileForm.phoneNumber,
-      isDefault: mobileForm.isDefault,
-      addedDate: new Date().toISOString().split('T')[0]
-    };
-
-    if (mobileForm.isDefault) {
-      setPaymentMethods(paymentMethods.map(pm => ({ ...pm, isDefault: false })));
-    }
-
-    setPaymentMethods([...paymentMethods, newMobile]);
-    setMobileForm({
-      provider: 'Telebirr',
-      phoneNumber: '',
-      isDefault: false
-    });
-    setShowAddMobile(false);
-  };
-
-  const deletePaymentMethod = (id: string) => {
-    const method = paymentMethods.find(pm => pm.id === id);
-    if (method?.isDefault && paymentMethods.length > 1) {
-      alert('Cannot delete default payment method. Set another method as default first.');
-      return;
-    }
-    if (confirm('Are you sure you want to remove this payment method?')) {
-      setPaymentMethods(paymentMethods.filter(pm => pm.id !== id));
-    }
-  };
-
-  const setAsDefault = (id: string) => {
-    setPaymentMethods(paymentMethods.map(pm => ({
-      ...pm,
-      isDefault: pm.id === id
-    })));
-  };
-
-  const getProviderLogo = (provider: string) => {
-    const logos: any = {
-      'Visa': '💳',
-      'Mastercard': '💳',
-      'Telebirr': '📱',
-      'M-Pesa': '💰',
-      'CBE Birr': '🏦'
-    };
-    return logos[provider] || '💳';
-  };
-
-  const getProviderColor = (provider: string) => {
-    const colors: any = {
-      'Visa': 'from-blue-600 to-blue-700',
-      'Mastercard': 'from-red-600 to-orange-600',
-      'Telebirr': 'from-orange-600 to-yellow-600',
-      'M-Pesa': 'from-green-600 to-emerald-600',
-      'CBE Birr': 'from-[#7a1c44] to-[#9d174d]'
-    };
-    return colors[provider] || 'from-gray-600 to-gray-700';
-  };
-
-  const cards = paymentMethods.filter(pm => pm.type === 'card');
-  const mobilePayments = paymentMethods.filter(pm => pm.type === 'mobile');
+  const supportedMethods = [
+    { name: 'Cash on Delivery', desc: 'Pay when your order arrives', icon: Wallet, available: true },
+    { name: 'Chapa / Telebirr', desc: 'Secure online payment via Chapa (when configured)', icon: Smartphone, available: true },
+    { name: 'Card (coming soon)', desc: 'Card payments require secure gateway tokenization', icon: CreditCard, available: false },
+  ];
 
   return (
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col">
-        <CustomerHeader cartItemCount={3} notificationCount={7} />
-        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
-      <div className="max-w-5xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
-          <div className="flex items-center justify-between">
+        <CustomerHeader />
+        <main className="flex-1 p-6 max-w-[1200px] w-full mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-2">
-                💳 Payment Methods
-              </h1>
-              <p className="text-gray-600">Manage your cards and mobile payment options</p>
+              <h1 className="text-2xl font-bold tracking-tight">Payments</h1>
+              <p className="text-sm text-slate-500 mt-1">Real-time payment activity from your orders{lastUpdated ? ` • Updated ${lastUpdated.toLocaleTimeString()}` : ''}</p>
             </div>
-            <div className="text-right">
-              <div className="text-3xl font-bold text-green-600">{paymentMethods.length}</div>
-              <div className="text-sm text-gray-500">Payment Methods</div>
+            <button onClick={() => load(false)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <RefreshCw size={14} /> Refresh
+            </button>
+          </div>
+
+          {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <p className="text-xs font-semibold text-slate-500 uppercase">Total Paid</p>
+              <p className="text-2xl font-extrabold text-slate-900 mt-2">ETB {stats.totalPaid.toLocaleString()}</p>
+              <p className="text-xs text-emerald-600 mt-1">{stats.paidCount} paid order(s)</p>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <p className="text-xs font-semibold text-slate-500 uppercase">Pending Payments</p>
+              <p className="text-2xl font-extrabold text-slate-900 mt-2">{stats.pendingCount}</p>
+              <p className="text-xs text-amber-600 mt-1">Awaiting payment/confirmation</p>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <p className="text-xs font-semibold text-slate-500 uppercase">Total Orders</p>
+              <p className="text-2xl font-extrabold text-slate-900 mt-2">{stats.total}</p>
+              <p className="text-xs text-slate-500 mt-1">Payment records from system</p>
             </div>
           </div>
-        </div>
 
-        {/* Security Notice */}
-        <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-3xl p-6">
-          <div className="flex items-start gap-4">
-            <div className="p-3 bg-green-500 rounded-xl text-white">
-              <Shield className="w-6 h-6" />
+          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div className="flex items-center gap-2 mb-4">
+              <Shield className="text-emerald-600" size={18} />
+              <h2 className="font-bold text-slate-900">Supported Payment Methods</h2>
             </div>
-            <div>
-              <h3 className="font-bold text-green-900 mb-1">🔒 Your payments are secure</h3>
-              <p className="text-sm text-green-700">
-                All payment information is encrypted and stored securely. We never share your financial data with vendors.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Add Payment Buttons */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <button
-            onClick={() => setShowAddCard(!showAddCard)}
-            className="flex items-center justify-center gap-3 p-6 bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl border border-white/20 hover:shadow-green-200/50 transition-all group"
-          >
-            <div className="p-3 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-xl text-white group-hover:scale-110 transition-transform">
-              <CreditCard className="w-6 h-6" />
-            </div>
-            <div className="text-left">
-              <div className="font-bold text-gray-800">Add Credit/Debit Card</div>
-              <div className="text-sm text-gray-600">Visa, Mastercard, Amex</div>
-            </div>
-          </button>
-
-          <button
-            onClick={() => setShowAddMobile(!showAddMobile)}
-            className="flex items-center justify-center gap-3 p-6 bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl border border-white/20 hover:shadow-green-200/50 transition-all group"
-          >
-            <div className="p-3 bg-gradient-to-r from-orange-600 to-yellow-600 rounded-xl text-white group-hover:scale-110 transition-transform">
-              <Smartphone className="w-6 h-6" />
-            </div>
-            <div className="text-left">
-              <div className="font-bold text-gray-800">Add Mobile Payment</div>
-              <div className="text-sm text-gray-600">Telebirr, M-Pesa, CBE Birr</div>
-            </div>
-          </button>
-        </div>
-
-        {/* Add Card Form */}
-        {showAddCard && (
-          <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">💳 Add Credit/Debit Card</h2>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Card Number *</label>
-                <input
-                  type="text"
-                  value={cardForm.cardNumber}
-                  onChange={(e) => setCardForm({ ...cardForm, cardNumber: e.target.value.replace(/\s/g, '') })}
-                  placeholder="1234 5678 9012 3456"
-                  maxLength={16}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Cardholder Name *</label>
-                <input
-                  type="text"
-                  value={cardForm.cardholderName}
-                  onChange={(e) => setCardForm({ ...cardForm, cardholderName: e.target.value })}
-                  placeholder="Name on card"
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none transition-colors"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Expiry Month *</label>
-                  <input
-                    type="text"
-                    value={cardForm.expiryMonth}
-                    onChange={(e) => setCardForm({ ...cardForm, expiryMonth: e.target.value })}
-                    placeholder="MM"
-                    maxLength={2}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Expiry Year *</label>
-                  <input
-                    type="text"
-                    value={cardForm.expiryYear}
-                    onChange={(e) => setCardForm({ ...cardForm, expiryYear: e.target.value })}
-                    placeholder="YYYY"
-                    maxLength={4}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">CVV *</label>
-                  <input
-                    type="password"
-                    value={cardForm.cvv}
-                    onChange={(e) => setCardForm({ ...cardForm, cvv: e.target.value })}
-                    placeholder="123"
-                    maxLength={4}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-4 bg-green-50 rounded-xl">
-                <input
-                  type="checkbox"
-                  id="defaultCard"
-                  checked={cardForm.isDefault}
-                  onChange={(e) => setCardForm({ ...cardForm, isDefault: e.target.checked })}
-                  className="w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500"
-                />
-                <label htmlFor="defaultCard" className="text-sm font-semibold text-gray-700">
-                  Set as default payment method
-                </label>
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  onClick={handleAddCard}
-                  className="flex-1 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
-                >
-                  💳 Add Card
-                </button>
-                <button
-                  onClick={() => setShowAddCard(false)}
-                  className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Add Mobile Payment Form */}
-        {showAddMobile && (
-          <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">📱 Add Mobile Payment</h2>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Provider *</label>
-                <div className="grid grid-cols-3 gap-3">
-                  {['Telebirr', 'M-Pesa', 'CBE Birr'].map((provider) => (
-                    <button
-                      key={provider}
-                      onClick={() => setMobileForm({ ...mobileForm, provider })}
-                      className={`py-3 rounded-xl font-semibold transition-all ${
-                        mobileForm.provider === provider
-                          ? `bg-gradient-to-r ${getProviderColor(provider)} text-white shadow-lg`
-                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                      }`}
-                    >
-                      {getProviderLogo(provider)} {provider}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Phone Number *</label>
-                <input
-                  type="tel"
-                  value={mobileForm.phoneNumber}
-                  onChange={(e) => setMobileForm({ ...mobileForm, phoneNumber: e.target.value })}
-                  placeholder="+251 911 234 567"
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none transition-colors"
-                />
-              </div>
-
-              <div className="flex items-center gap-3 p-4 bg-green-50 rounded-xl">
-                <input
-                  type="checkbox"
-                  id="defaultMobile"
-                  checked={mobileForm.isDefault}
-                  onChange={(e) => setMobileForm({ ...mobileForm, isDefault: e.target.checked })}
-                  className="w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500"
-                />
-                <label htmlFor="defaultMobile" className="text-sm font-semibold text-gray-700">
-                  Set as default payment method
-                </label>
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  onClick={handleAddMobile}
-                  className="flex-1 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
-                >
-                  📱 Add Mobile Payment
-                </button>
-                <button
-                  onClick={() => setShowAddMobile(false)}
-                  className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Credit/Debit Cards */}
-        {cards.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-800">💳 Credit & Debit Cards</h2>
-            {cards.map((card) => (
-              <div
-                key={card.id}
-                className={`bg-gradient-to-r ${getProviderColor(card.provider)} rounded-3xl shadow-2xl p-6 text-white relative overflow-hidden`}
-              >
-                {card.isDefault && (
-                  <div className="absolute top-4 right-4 flex items-center gap-1 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold">
-                    <Star className="w-3 h-3 fill-white" />
-                    Default
-                  </div>
-                )}
-
-                <div className="flex items-start justify-between mb-6">
-                  <div className="text-4xl">{getProviderLogo(card.provider)}</div>
-                  <div className="text-right">
-                    <div className="text-xl font-bold">{card.provider}</div>
-                  </div>
-                </div>
-
-                <div className="mb-4">
-                  <div className="text-2xl font-mono tracking-wider mb-3">
-                    •••• •••• •••• {card.last4}
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-xs opacity-80 mb-1">Cardholder</div>
-                      <div className="font-semibold">{card.cardholderName}</div>
-                    </div>
-                    <div>
-                      <div className="text-xs opacity-80 mb-1">Expires</div>
-                      <div className="font-semibold">{card.expiryMonth}/{card.expiryYear}</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex gap-2">
-                  {!card.isDefault && (
-                    <button
-                      onClick={() => setAsDefault(card.id)}
-                      className="flex-1 py-2 bg-white/20 backdrop-blur-sm hover:bg-white/30 rounded-xl font-semibold transition-all"
-                    >
-                      Set as Default
-                    </button>
-                  )}
-                  <button
-                    onClick={() => deletePaymentMethod(card.id)}
-                    className="px-4 py-2 bg-white/20 backdrop-blur-sm hover:bg-red-500 rounded-xl transition-all"
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Mobile Payments */}
-        {mobilePayments.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-800">📱 Mobile Payments</h2>
-            {mobilePayments.map((mobile) => (
-              <div
-                key={mobile.id}
-                className={`bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-6 border-2 transition-all ${
-                  mobile.isDefault ? 'border-green-500' : 'border-white/20'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className={`p-4 bg-gradient-to-r ${getProviderColor(mobile.provider)} rounded-2xl text-white text-2xl`}>
-                      {getProviderLogo(mobile.provider)}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="text-xl font-bold text-gray-800">{mobile.provider}</h3>
-                        {mobile.isDefault && (
-                          <span className="flex items-center gap-1 px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs font-semibold">
-                            <Star className="w-3 h-3 fill-green-600" />
-                            Default
-                          </span>
-                        )}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {supportedMethods.map((m) => {
+                const Icon = m.icon;
+                return (
+                  <div key={m.name} className={`rounded-xl border p-4 ${m.available ? 'border-slate-200 bg-slate-50' : 'border-dashed border-slate-200 bg-white'}`}>
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-700"><Icon size={18} /></div>
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">{m.name}</p>
+                        <p className="text-xs text-slate-500">{m.desc}</p>
                       </div>
-                      <p className="text-gray-600 font-mono">{mobile.phoneNumber}</p>
                     </div>
                   </div>
+                );
+              })}
+            </div>
+            <p className="text-xs text-slate-500 mt-4">For security, card details are not stored in this app. Online payments are processed through configured payment providers.</p>
+          </div>
 
-                  <div className="flex gap-2">
-                    {!mobile.isDefault && (
-                      <button
-                        onClick={() => setAsDefault(mobile.id)}
-                        className="px-4 py-2 bg-green-100 text-green-600 rounded-xl font-semibold hover:bg-green-200 transition-all"
-                      >
-                        Set Default
-                      </button>
-                    )}
-                    <button
-                      onClick={() => deletePaymentMethod(mobile.id)}
-                      className="p-3 hover:bg-red-100 text-red-600 rounded-xl transition-all"
-                    >
-                      <Trash2 className="w-5 h-5" />
-                    </button>
-                  </div>
-                </div>
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 className="font-bold text-slate-900">Payment History</h2>
+              <Link href="/dashboard/customer/orders" className="text-xs font-semibold text-[#7a1c44] hover:underline">View orders</Link>
+            </div>
+            {loading ? (
+              <div className="p-6 space-y-3">{Array.from({length:4}).map((_,i)=><div key={i} className="h-14 bg-slate-100 rounded-lg animate-pulse" />)}</div>
+            ) : orders.length === 0 ? (
+              <div className="p-10 text-center">
+                <p className="font-semibold text-slate-900">No payment history yet</p>
+                <p className="text-sm text-slate-500 mt-2">Your order payments will appear here in real time.</p>
+                <Link href="/dashboard/customer/browse" className="inline-block mt-4 text-sm font-semibold text-[#7a1c44] hover:underline">Browse products</Link>
               </div>
-            ))}
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
+                    <tr>
+                      <th className="text-left px-5 py-3 font-bold">Order</th>
+                      <th className="text-left px-5 py-3 font-bold">Vendor</th>
+                      <th className="text-left px-5 py-3 font-bold">Method</th>
+                      <th className="text-left px-5 py-3 font-bold">Amount</th>
+                      <th className="text-left px-5 py-3 font-bold">Status</th>
+                      <th className="text-left px-5 py-3 font-bold">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {orders.map((o) => {
+                      const badge = statusBadge(o.paymentStatus || (o.status === 'DELIVERED' ? 'PAID' : 'PENDING'));
+                      const Icon = badge.icon;
+                      return (
+                        <tr key={o.id} className="hover:bg-slate-50">
+                          <td className="px-5 py-3 font-semibold text-slate-900">#{String(o.id).slice(0, 8).toUpperCase()}</td>
+                          <td className="px-5 py-3 text-slate-700">{o.vendor?.storeName || 'Vendor'}</td>
+                          <td className="px-5 py-3 text-slate-700">{fmtMethod(o.paymentMethod)}</td>
+                          <td className="px-5 py-3 font-semibold text-slate-900">ETB {Number(o.total || 0).toLocaleString()}</td>
+                          <td className="px-5 py-3">
+                            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold ${badge.cls}`}>
+                              <Icon size={12} /> {badge.label}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3 text-slate-500">{o.placedAt ? new Date(o.placedAt).toLocaleString() : '—'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-        )}
-
-        {/* Empty State */}
-        {paymentMethods.length === 0 && (
-          <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-12 border border-white/20 text-center">
-            <div className="text-6xl mb-4">💳</div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-2">No Payment Methods</h3>
-            <p className="text-gray-600">Add a payment method to start ordering</p>
-          </div>
-        )}
-      </div>
-    </main>
+        </main>
       </div>
     </div>
   );

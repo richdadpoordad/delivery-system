@@ -1,7 +1,20 @@
 import { prisma } from '../../config/database';
 import { AppError } from '../../middlewares/errorHandler';
+import { publishRealtime } from '../../lib/realtime';
 
 const STAFF_ROLES = new Set(['ADMIN', 'ADMINISTRATOR', 'DISPATCHER']);
+
+const presenceByUser = new Map<string, number>(); // userId -> lastSeen ms
+const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+
+export function markUserPresence(userId: string) {
+  if (userId) presenceByUser.set(userId, Date.now());
+}
+
+export function isUserOnline(userId: string) {
+  const ts = presenceByUser.get(userId);
+  return !!ts && Date.now() - ts <= ONLINE_WINDOW_MS;
+}
 
 function isStaff(role: string) {
   return STAFF_ROLES.has(String(role || '').toUpperCase());
@@ -75,8 +88,7 @@ async function backfillThreads(userId: string, role: string) {
   }
 }
 
-async function assertAccess(conversationId: string, userId: string, role: string) {
-  if (isStaff(role)) return;
+async function assertAccess(conversationId: string, userId: string, _role: string) {
   const member = await prisma.conversationParticipant.findUnique({
     where: { conversationId_userId: { conversationId, userId } },
   });
@@ -112,6 +124,7 @@ function shapeConversation(
       userId: p.userId,
       name: displayName(p.user),
       role: p.user.role,
+      online: isUserOnline(p.userId),
     })),
     lastMessage: last
       ? { id: last.id, body: last.body, senderId: last.senderId, createdAt: last.createdAt }
@@ -130,10 +143,11 @@ const conversationInclude = {
 };
 
 export async function listConversations(userId: string, role: string) {
+  markUserPresence(userId);
   await backfillThreads(userId, role);
 
   const conversations = await prisma.conversation.findMany({
-    where: isStaff(role) ? {} : { participants: { some: { userId } } },
+    where: { participants: { some: { userId } } },
     include: conversationInclude,
     orderBy: { updatedAt: 'desc' },
     take: 50,
@@ -143,6 +157,7 @@ export async function listConversations(userId: string, role: string) {
 }
 
 export async function getConversation(conversationId: string, userId: string, role: string) {
+  markUserPresence(userId);
   await assertAccess(conversationId, userId, role);
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
@@ -158,18 +173,10 @@ export async function getConversation(conversationId: string, userId: string, ro
   });
   if (!conversation) throw new AppError(404, 'Conversation not found');
 
-  if (isStaff(role)) {
-    await prisma.conversationParticipant.upsert({
-      where: { conversationId_userId: { conversationId, userId } },
-      create: { conversationId, userId, lastReadAt: new Date() },
-      update: { lastReadAt: new Date() },
-    });
-  } else {
-    await prisma.conversationParticipant.update({
-      where: { conversationId_userId: { conversationId, userId } },
-      data: { lastReadAt: new Date() },
-    });
-  }
+  await prisma.conversationParticipant.update({
+    where: { conversationId_userId: { conversationId, userId } },
+    data: { lastReadAt: new Date() },
+  });
 
   return {
     id: conversation.id,
@@ -180,6 +187,7 @@ export async function getConversation(conversationId: string, userId: string, ro
       userId: p.userId,
       name: displayName(p.user),
       role: p.user.role,
+      online: isUserOnline(p.userId),
     })),
     messages: conversation.messages.map((m) => ({
       id: m.id,
@@ -194,19 +202,12 @@ export async function getConversation(conversationId: string, userId: string, ro
 }
 
 export async function sendMessage(conversationId: string, userId: string, role: string, body: string) {
+  markUserPresence(userId);
   const text = body.trim();
   if (!text) throw new AppError(400, 'Message cannot be empty');
   if (text.length > 2000) throw new AppError(400, 'Message is too long');
 
   await assertAccess(conversationId, userId, role);
-
-  if (isStaff(role)) {
-    await prisma.conversationParticipant.upsert({
-      where: { conversationId_userId: { conversationId, userId } },
-      create: { conversationId, userId },
-      update: {},
-    });
-  }
 
   const message = await prisma.chatMessage.create({
     data: { conversationId, senderId: userId, body: text },
@@ -234,6 +235,10 @@ export async function sendMessage(conversationId: string, userId: string, role: 
         data: { conversationId },
       })),
     });
+    for (const p of others) {
+      publishRealtime({ type: 'notification.new', userId: p.userId, data: { conversationId } });
+      publishRealtime({ type: 'message.new', userId: p.userId, data: { conversationId, senderId: userId, senderName } });
+    }
   }
 
   return {
@@ -289,4 +294,115 @@ export async function openSupportConversation(userId: string, role: string, subj
     }));
 
   return getConversation(conversation.id, userId, role);
+}
+
+export async function searchUsersForMessaging(query: string, viewerId: string, _role: string) {
+  markUserPresence(viewerId);
+  const q = String(query || '').trim();
+  if (q.length < 1) return [];
+
+  const users = await prisma.user.findMany({
+    where: {
+      id: { not: viewerId },
+      status: 'ACTIVE' as any,
+      OR: [
+        { fullName: { contains: q, mode: 'insensitive' } },
+        { name: { contains: q, mode: 'insensitive' } },
+        { email: { contains: q, mode: 'insensitive' } },
+        { phone: { contains: q, mode: 'insensitive' } },
+        { role: { equals: q.toUpperCase() as any } },
+      ],
+    },
+    select: { id: true, fullName: true, name: true, role: true, email: true, phone: true },
+    take: 10,
+    orderBy: { createdAt: 'desc' },
+  });
+
+  return users.map((u) => ({
+    id: u.id,
+    name: displayName(u),
+    role: u.role,
+    email: u.email,
+    online: isUserOnline(u.id),
+  }));
+}
+
+export async function openDirectConversation(targetUserId: string, viewerId: string, role: string) {
+  markUserPresence(viewerId);
+  if (!targetUserId) throw new AppError(400, 'Target user is required');
+  if (targetUserId === viewerId) throw new AppError(400, 'You cannot message yourself');
+
+  const target = await prisma.user.findUnique({ where: { id: targetUserId }, select: { id: true, fullName: true, name: true, role: true, status: true } });
+  if (!target) throw new AppError(404, 'User not found');
+
+  // Find existing DIRECT conversation with exactly these two participants
+  const existing = await prisma.conversation.findFirst({
+    where: {
+      kind: 'DIRECT',
+      AND: [
+        { participants: { some: { userId: viewerId } } },
+        { participants: { some: { userId: targetUserId } } },
+      ],
+    },
+    include: { participants: { select: { userId: true } } },
+    orderBy: { updatedAt: 'desc' },
+  });
+
+  const exact = existing && existing.participants.length === 2 ? existing : null;
+
+  const conversation = exact || await prisma.conversation.create({
+    data: {
+      kind: 'DIRECT',
+      subject: `Chat: ${displayName(target)}`,
+      participants: {
+        create: [{ userId: viewerId }, { userId: targetUserId }],
+      },
+    },
+  });
+
+  // ensure both participants exist (idempotent)
+  for (const uid of [viewerId, targetUserId]) {
+    await prisma.conversationParticipant.upsert({
+      where: { conversationId_userId: { conversationId: conversation.id, userId: uid } },
+      create: { conversationId: conversation.id, userId: uid },
+      update: {},
+    });
+  }
+
+  return getConversation(conversation.id, viewerId, role);
+}
+
+
+
+export async function listOnlineUsers(viewerId: string) {
+  markUserPresence(viewerId);
+  const ids = Array.from(presenceByUser.entries())
+    .filter(([id, ts]) => id !== viewerId && Date.now() - ts <= ONLINE_WINDOW_MS)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0, 30)
+    .map(([id]) => id);
+  if (ids.length === 0) return [];
+  const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, fullName: true, name: true, role: true } });
+  const byId = new Map(users.map(u => [u.id, u]));
+  return ids.map(id => byId.get(id)).filter(Boolean).map((u:any)=>({ id:u.id, name:displayName(u), role:u.role, online:true }));
+}
+
+
+export async function getUnreadCount(userId: string, role: string) {
+  markUserPresence(userId);
+  await backfillThreads(userId, role);
+  const conversations = await prisma.conversation.findMany({
+    where: { participants: { some: { userId } } },
+    include: {
+      participants: { where: { userId }, select: { lastReadAt: true } },
+      messages: { select: { senderId: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 20 },
+    },
+    take: 50,
+  });
+  let count = 0;
+  for (const c of conversations) {
+    const lastRead = c.participants[0]?.lastReadAt ?? new Date(0);
+    count += c.messages.filter((m) => m.senderId !== userId && m.createdAt > lastRead).length;
+  }
+  return count;
 }

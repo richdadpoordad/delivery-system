@@ -35,15 +35,22 @@ export async function initializeAIServices(): Promise<void> {
       }
 
       // Initialize AI System Monitor (after delay to not block startup)
-      setTimeout(async () => {
-        try {
-          const { systemMonitorService } = await import('./system-monitor.service');
-          systemMonitorService.startMonitoring();
-          logger.info('✅ AI System Monitor started');
-        } catch (error) {
-          logger.error({ msg: '❌ AI System Monitor failed', err: error });
-        }
-      }, 5000); // Start after 5 seconds
+      const monitorEnabled = process.env.AI_MONITOR_ENABLED
+        ? process.env.AI_MONITOR_ENABLED === 'true'
+        : process.env.NODE_ENV === 'production';
+      if (monitorEnabled) {
+        setTimeout(async () => {
+          try {
+            const { systemMonitorService } = await import('./system-monitor.service');
+            systemMonitorService.startMonitoring();
+            logger.info('AI system monitor started');
+          } catch (error) {
+            logger.error({ msg: 'AI system monitor failed to start', err: (error as any)?.message || error });
+          }
+        }, 5000); // Start after 5 seconds
+      } else {
+        logger.info('AI system monitor disabled (set AI_MONITOR_ENABLED=true to enable)');
+      }
 
       logger.info('✅ AI services initialized');
       aiServicesInitialized = true;

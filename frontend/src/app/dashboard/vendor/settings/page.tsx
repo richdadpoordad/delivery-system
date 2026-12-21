@@ -1,19 +1,76 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
 
-import React, { useState } from "react";
+
+import React, { useEffect, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
 
+interface VendorProfile {
+  storeName: string;
+  phone: string;
+  email?: string | null;
+  address?: string | null;
+  city?: string;
+  openingHours?: { open?: string; close?: string } | null;
+  isOpen: boolean;
+  avgPrepTime?: number;
+}
+
 export default function VendorSettingsPage() {
-  const [storeName, setStoreName] = useState("Berry Burger & Cafe");
-  const [phone, setPhone] = useState("+251 911 234 567");
+  const [storeName, setStoreName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
   const [openTime, setOpenTime] = useState("08:00");
   const [closeTime, setCloseTime] = useState("22:30");
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    apiFetch("/api/vendor/profile", { credentials: "include" })
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || "Failed to load settings");
+        return d.vendor as VendorProfile;
+      })
+      .then((v) => {
+        setStoreName(v.storeName || "");
+        setPhone(v.phone || "");
+        setAddress(v.address || "");
+        setOpenTime(v.openingHours?.open || "08:00");
+        setCloseTime(v.openingHours?.close || "22:30");
+      })
+      .catch((e) => setError(e.message || "Failed to load settings"));
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+    setSaving(true);
+    setSaved(false);
+    setError(null);
+    try {
+      const res = await apiFetch("/api/vendor/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          storeName,
+          phone,
+          address,
+          openingHours: { open: openTime, close: closeTime },
+        }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(d.error || "Failed to save settings");
+      }
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (e: any) {
+      setError(e.message || "Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -22,6 +79,11 @@ export default function VendorSettingsPage() {
       title="Store Settings"
       subtitle="Update your storefront profile, contact phone, and operating hours"
     >
+      {error && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl px-4 py-3">
+          {error}
+        </div>
+      )}
       <form
         onSubmit={handleSave}
         className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm max-w-2xl space-y-4"
@@ -42,6 +104,16 @@ export default function VendorSettingsPage() {
             type="text"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-slate-700 mb-1">Store Address</label>
+          <input
+            type="text"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
             className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs"
           />
         </div>
@@ -70,9 +142,10 @@ export default function VendorSettingsPage() {
         <div className="pt-2 flex items-center gap-3">
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-bold transition"
+            disabled={saving}
+            className="px-5 py-2.5 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-bold transition disabled:opacity-50"
           >
-            Save Changes
+            {saving ? "Saving…" : "Save Changes"}
           </button>
           {saved && <span className="text-xs font-semibold text-emerald-600">✓ Settings saved!</span>}
         </div>

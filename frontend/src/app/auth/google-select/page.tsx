@@ -71,6 +71,8 @@ function GoogleSelectContent() {
       : "Sign in to your Berry Delivery account";
   const emailButtonText =
     type === "register" ? "Create Account with Email" : "Sign In with Email";
+  const googleButtonText =
+    type === "register" ? "Sign up with Google" : "Login with Google";
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -126,7 +128,7 @@ function GoogleSelectContent() {
             <p className="text-sm text-gray-500 mt-2">{pageSubtitle}</p>
           </div>
 
-          {/* Continue with Google */}
+          {/* Google OAuth Button */}
           <button
             type="button"
             onClick={handleContinueGoogle}
@@ -156,7 +158,7 @@ function GoogleSelectContent() {
             ) : (
               <GoogleIcon />
             )}
-            <span>Continue with Google</span>
+            <span>{googleButtonText}</span>
           </button>
 
           {/* Divider */}

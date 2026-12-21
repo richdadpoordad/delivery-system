@@ -44,6 +44,22 @@ export const otpLimiter = rateLimit({
   },
 });
 
+/**
+ * OTP request limiter for "send me a code" endpoints – per IP.
+ * Per-address limits (60s cooldown, 5 codes/hour) are enforced in otp.service.
+ */
+export const otpRequestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 5 : 200, // generous locally so QA is possible
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many code requests from this network. Please try again in 15 minutes.',
+  },
+  skip: () => process.env.NODE_ENV === 'test',
+});
+
 /** Password reset limiter – 3 attempts / hour */
 export const resetLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -55,4 +71,26 @@ export const resetLimiter = rateLimit({
     // Always skip rate limit in development
     return process.env.NODE_ENV !== 'production';
   },
+});
+
+
+/** AI chat limiter - per user/IP */
+export const aiChatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 30 : 1000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req: any) => req.user?.sub || req.ip,
+  message: { success: false, message: 'Too many AI chat requests. Please try again later.' },
+  skip: () => process.env.NODE_ENV !== 'production',
+});
+
+/** Public AI endpoints limiter - per IP */
+export const aiPublicLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 60 : 1000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many AI requests. Please try again later.' },
+  skip: () => process.env.NODE_ENV !== 'production',
 });

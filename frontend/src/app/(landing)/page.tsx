@@ -1,24 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import nextDynamic from "next/dynamic";
 import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import Hero from "@/components/landing/Hero";
 import PopularShops from "@/components/landing/PopularShops";
-import SocialProof from "@/components/landing/SocialProof";
-import FoodTypes from "@/components/landing/FoodTypes";
-import Features from "@/components/landing/Features";
-import HowItWorks from "@/components/landing/HowItWorks";
-import PaymentMethods from "@/components/landing/PaymentMethods";
-import Testimonials from "@/components/landing/Testimonials";
-import FAQ from "@/components/landing/FAQ";
-import Contact from "@/components/landing/Contact";
-import CoverageMap from "@/components/landing/CoverageMap";
-import SpecialOffers from "@/components/landing/SpecialOffers";
-import TrustBadges from "@/components/landing/TrustBadges";
 import LiveStats from "@/components/landing/LiveStats";
 
-export const dynamic = "force-dynamic";
+const Footer = nextDynamic(() => import("@/components/layout/Footer"));
+const SocialProof = nextDynamic(() => import("@/components/landing/SocialProof"));
+const FoodTypes = nextDynamic(() => import("@/components/landing/FoodTypes"));
+const Features = nextDynamic(() => import("@/components/landing/Features"));
+const HowItWorks = nextDynamic(() => import("@/components/landing/HowItWorks"));
+const PaymentMethods = nextDynamic(() => import("@/components/landing/PaymentMethods"));
+const Testimonials = nextDynamic(() => import("@/components/landing/Testimonials"));
+const FAQ = nextDynamic(() => import("@/components/landing/FAQ"));
+const Contact = nextDynamic(() => import("@/components/landing/Contact"));
+const CoverageMap = nextDynamic(() => import("@/components/landing/CoverageMap"));
+const SpecialOffers = nextDynamic(() => import("@/components/landing/SpecialOffers"));
+const TrustBadges = nextDynamic(() => import("@/components/landing/TrustBadges"));
 
 export default function LandingPage() {
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -47,13 +47,13 @@ export default function LandingPage() {
       {/* Scroll Progress Bar */}
       <div className="fixed top-0 left-0 w-full h-1 bg-slate-200 z-[100]">
         <div
-          className="h-full bg-gradient-to-r from-[#7a1c44] to-[#9d174d] transition-all duration-150 ease-out"
+          className="h-full bg-gradient-to-r from-[#074868] to-[#1976d2] transition-all duration-150 ease-out"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
       <Navbar />
-      <main className="pt-0">
+      <main className="landing-page pt-0 bg-white">
         <Hero />
         <LiveStats />
         <PopularShops />
@@ -75,7 +75,7 @@ export default function LandingPage() {
       {showBackToTop && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-[#7a1c44] hover:bg-[#611435] text-white shadow-lg shadow-[#7a1c44]/30 flex items-center justify-center transition-all duration-300 hover:scale-110 z-50"
+          className="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-[#074868] hover:bg-[#053752] text-white shadow-lg shadow-[#074868]/30 flex items-center justify-center transition-all duration-300 hover:scale-110 z-50"
           aria-label="Back to top"
         >
           <svg

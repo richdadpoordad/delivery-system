@@ -197,7 +197,7 @@ export default function ScreenshotUpload({
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Preview
             </label>
-            <img
+            <img loading="lazy" decoding="async"
               src={screenshotUrl}
               alt="Payment screenshot preview"
               className="w-full max-w-md rounded-lg border border-gray-300"

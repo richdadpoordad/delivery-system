@@ -1,9 +1,10 @@
 'use client';
 
+
+import { apiFetch } from '@/lib/api-fetch';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import DriverSidebar from '@/components/dashboard/DriverSidebar';
-import DriverHeader from '@/components/dashboard/DriverHeader';
+import DriverShell from '@/components/dashboard/DriverShell';
 import { Package, MapPin, Navigation, X, Check } from 'lucide-react';
 
 interface DeliveryRequest {
@@ -24,6 +25,7 @@ export default function RequestsPage() {
   const [requests, setRequests] = useState<DeliveryRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const getHeaders = () => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -34,12 +36,13 @@ export default function RequestsPage() {
     return headers;
   };
 
-  const loadRequests = useCallback(async () => {
+  const loadRequests = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setLoading(true);
     try {
       const headers = getHeaders();
       const [availRes, myRes] = await Promise.allSettled([
-        fetch('/api/driver/orders/available', { headers, credentials: 'include' }),
-        fetch('/api/driver/orders', { headers, credentials: 'include' }),
+        apiFetch('/api/driver/orders/available', { headers, credentials: 'include' }),
+        apiFetch('/api/driver/orders', { headers, credentials: 'include' }),
       ]);
 
       const combined: DeliveryRequest[] = [];
@@ -93,6 +96,7 @@ export default function RequestsPage() {
       }
 
       setRequests(combined);
+      setLastUpdated(new Date());
     } catch (err) {
       console.error('Failed to load driver requests:', err);
     } finally {
@@ -102,6 +106,8 @@ export default function RequestsPage() {
 
   useEffect(() => {
     loadRequests();
+    const t = setInterval(() => loadRequests({ silent: true }), 60000);
+    return () => clearInterval(t);
   }, [loadRequests]);
 
   const handleAccept = async (reqItem: DeliveryRequest) => {
@@ -131,20 +137,19 @@ export default function RequestsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <DriverSidebar />
-
-      <div className="lg:pl-64">
-        <DriverHeader />
-
-        <main className="p-4 lg:p-6 space-y-6">
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">
-              Delivery Requests &amp; Assignments 📦
-            </h1>
-            <p className="text-slate-600 mt-1">
-              {requests.length} {requests.length === 1 ? 'order' : 'orders'} waiting for pickup
-            </p>
+    <DriverShell breadcrumb="Requests">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+              <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">
+                Delivery Requests &amp; Assignments
+              </h1>
+              <p className="text-slate-600 mt-1">
+                {requests.length} {requests.length === 1 ? 'order' : 'orders'} waiting for pickup ? Real-time{lastUpdated ? ` ? Updated ${lastUpdated.toLocaleTimeString()}` : ''}
+              </p>
+            </div>
+            <button onClick={() => loadRequests({ silent: true })} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 self-start">
+              Refresh
+            </button>
           </div>
 
           {statusMsg && (
@@ -241,8 +246,6 @@ export default function RequestsPage() {
               ))}
             </div>
           )}
-        </main>
-      </div>
-    </div>
+    </DriverShell>
   );
 }

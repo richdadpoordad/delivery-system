@@ -1,38 +1,81 @@
 'use client';
 
+
+import { apiFetch } from '@/lib/api-fetch';
+import DriverShell from '@/components/dashboard/DriverShell';
+
 import { TrendingUp, Award, Clock, Star, Target, ThumbsUp, Zap, Trophy } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function DriverPerformancePage() {
-  const metrics = {
-    rating: 4.9,
-    acceptance: 95,
-    completion: 98,
-    onTime: 94,
-    customerSatisfaction: 4.8
-  };
+  const [metrics, setMetrics] = useState({
+    rating: 0,
+    acceptance: 0,
+    completion: 0,
+    onTime: 0,
+    customerSatisfaction: 0,
+  });
+  const [totalDeliveries, setTotalDeliveries] = useState(0);
+  const [weeklyStats, setWeeklyStats] = useState<Array<{ day: string; deliveries: number; rating: number; onTime: number }>>([]);
+  const [loading, setLoading] = useState(true);
 
-  const achievements = [
-    { id: 1, title: 'Speed Demon', desc: '50 deliveries under 15 minutes', icon: Zap, earned: true },
-    { id: 2, title: '5-Star Champion', desc: '100 consecutive 5-star ratings', icon: Star, earned: true },
-    { id: 3, title: 'Early Bird', desc: 'Complete 50 morning deliveries', icon: Award, earned: true },
-    { id: 4, title: 'Weekend Warrior', desc: 'Work 20 consecutive weekends', icon: Trophy, earned: false },
-    { id: 5, title: 'Distance King', desc: 'Travel 1000 km in deliveries', icon: Target, earned: true },
-    { id: 6, title: 'Customer Favorite', desc: 'Receive 500 positive feedbacks', icon: ThumbsUp, earned: false }
-  ];
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      try {
+        const headers: Record<string, string> = {};
+        const token = localStorage.getItem('access_token');
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const [statsRes, ordersRes] = await Promise.all([
+          apiFetch('/api/driver/stats', { headers, credentials: 'include' }),
+          apiFetch('/api/driver/orders', { headers, credentials: 'include' }),
+        ]);
+        const stats = (await statsRes.json().catch(() => ({}))).data || {};
+        const orders = (await ordersRes.json().catch(() => ({}))).data || [];
+        const delivered = orders.filter((o: any) => o.status === 'DELIVERED');
+        const onTimeList = delivered.filter((o: any) =>
+          o.deliveredAt && o.estimatedDelivery && new Date(o.deliveredAt) <= new Date(o.estimatedDelivery),
+        );
+        const total = orders.length || 1;
+        const rating = Number(stats.rating || 0);
+        setMetrics({
+          rating,
+          acceptance: Math.round(((stats.totalDeliveries || delivered.length) / total) * 100),
+          completion: Math.round((delivered.length / total) * 100),
+          onTime: delivered.length ? Math.round((onTimeList.length / delivered.length) * 100) : 0,
+          customerSatisfaction: rating,
+        });
+        setTotalDeliveries(Number(stats.totalDeliveries || delivered.length));
+        const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        setWeeklyStats(names.map((day) => {
+          const list = orders.filter((o: any) => new Date(o.placedAt || o.deliveredAt).getDay() === names.indexOf(day));
+          return { day, deliveries: list.length, rating, onTime: 100 };
+        }));
+      } catch {
+        // keep empty state
+      } finally {
+        if (!cancelled) { setLoading(false); setLastUpdated(new Date()); }
+      }
+    }
+    load();
+    const t = setInterval(load, 60000);
+    return () => { cancelled = true; clearInterval(t); };
+  }, []);
 
-  const weeklyStats = [
-    { day: 'Mon', deliveries: 12, rating: 4.9, onTime: 95 },
-    { day: 'Tue', deliveries: 15, rating: 5.0, onTime: 97 },
-    { day: 'Wed', deliveries: 10, rating: 4.8, onTime: 90 },
-    { day: 'Thu', deliveries: 13, rating: 4.9, onTime: 94 },
-    { day: 'Fri', deliveries: 18, rating: 5.0, onTime: 98 },
-    { day: 'Sat', deliveries: 20, rating: 4.9, onTime: 96 },
-    { day: 'Sun', deliveries: 16, rating: 5.0, onTime: 97 }
+  const achievementDefs = [
+    { id: 1, title: 'First Delivery', desc: 'Complete your first delivery', icon: Zap, target: 1 },
+    { id: 2, title: '25 Deliveries', desc: 'Complete 25 deliveries', icon: Star, target: 25 },
+    { id: 3, title: '100 Deliveries', desc: 'Complete 100 deliveries', icon: Award, target: 100 },
+    { id: 4, title: '500 Deliveries', desc: 'Complete 500 deliveries', icon: Trophy, target: 500 },
+    { id: 5, title: '1,000 Deliveries', desc: 'Complete 1,000 deliveries', icon: Target, target: 1000 },
+    { id: 6, title: '5,000 Deliveries', desc: 'Complete 5,000 deliveries', icon: ThumbsUp, target: 5000 },
   ];
+  const achievements = achievementDefs.map((a) => ({ ...a, earned: totalDeliveries >= a.target }));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <div className="max-w-7xl mx-auto p-6">
+    <DriverShell breadcrumb="Performance">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Performance Dashboard</h1>
@@ -44,8 +87,10 @@ export default function DriverPerformancePage() {
           <div className="flex items-center justify-between">
             <div>
               <div className="text-emerald-100 text-sm mb-2">Overall Performance Score</div>
-              <div className="text-6xl font-bold mb-2">96/100</div>
-              <div className="text-emerald-100">Top 5% of all drivers</div>
+              <div className="text-6xl font-bold mb-2">{metrics.completion}/100</div>
+              <div className="text-emerald-100">
+                {loading ? 'Loading live performance…' : `${totalDeliveries} completed deliveries`}
+              </div>
             </div>
             <div className="bg-white/20 rounded-full p-6">
               <Trophy className="w-16 h-16" />
@@ -163,7 +208,9 @@ export default function DriverPerformancePage() {
         <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-gray-900">Achievements</h2>
-            <span className="text-emerald-600 font-semibold">4 of 6 earned</span>
+            <span className="text-emerald-600 font-semibold">
+              {achievements.filter((a) => a.earned).length} of {achievements.length} earned
+            </span>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
@@ -211,6 +258,6 @@ export default function DriverPerformancePage() {
           </div>
         </div>
       </div>
-    </div>
+    </DriverShell>
   );
 }

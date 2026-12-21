@@ -2,7 +2,6 @@
 import React, { useState, useRef } from "react";
 import Link from "next/link";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 /* ─────────────────────────────────────────────────────────────
    STEP TYPES
@@ -197,9 +196,10 @@ export default function ForgotPasswordPage() {
       return setError("Please enter a valid email address.");
     setLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/forgot-password`, {
+      const res = await fetch('/api/auth/forgot-password', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
       const data = await res.json();
@@ -222,9 +222,10 @@ export default function ForgotPasswordPage() {
     setResent(false);
     setLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/forgot-password`, {
+      const res = await fetch('/api/auth/forgot-password', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
       const data = await res.json();
@@ -248,9 +249,10 @@ export default function ForgotPasswordPage() {
     if (code.length < 6) return setError("Please enter all 6 digits.");
     setLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/verify-reset-otp`, {
+      const res = await fetch('/api/auth/verify-reset-otp', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ email: email.trim().toLowerCase(), otp: code }),
       });
       const data = await res.json();
@@ -288,9 +290,10 @@ export default function ForgotPasswordPage() {
       );
     setLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/reset-password`, {
+      const res = await fetch('/api/auth/reset-password', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           email: email.trim().toLowerCase(),
           resetToken,
@@ -315,15 +318,13 @@ export default function ForgotPasswordPage() {
      RENDER
   ───────────────────────────────────────────────────── */
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#fdf2f8] via-white to-[#f8f9fb]">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#fdf2f8] via-white to-[#f8f9fb] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-slate-200">
+      <header className="sticky top-0 z-50 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-[#7a1c44] flex items-center justify-center text-lg text-white group-hover:scale-105 transition-transform shadow-lg">
-              🍇
-            </div>
-            <span className="font-sans font-bold text-lg text-slate-900 tracking-tight">
+            <img loading="eager" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
+            <span className="font-sans font-bold text-lg text-slate-900 dark:text-white tracking-tight">
               Berry <span className="text-[#7a1c44]">Delivery</span>
             </span>
           </Link>
@@ -460,15 +461,12 @@ export default function ForgotPasswordPage() {
                       Check your email
                     </h1>
                     <p className="text-gray-500 text-sm max-w-xs mx-auto">
-                      We sent a 6-digit code to{" "}
-                      <span className="font-semibold text-gray-900">
-                        {email}
-                      </span>{" "}
-                      from{" "}
-                      <strong className="text-[#7a1c44]">
-                        Delivery System Melese
-                      </strong>
-                      .
+                      If this email is registered, we sent a code.
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      Check{" "}
+                      <span className="font-semibold text-gray-700">{email}</span> for a 6-digit
+                      code. It expires in 10 minutes.
                     </p>
                   </div>
 

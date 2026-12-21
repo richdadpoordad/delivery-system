@@ -49,6 +49,7 @@ export async function getDriverStats(driverId: string) {
     totalEarnings: (totalEarnings._sum.deliveryFee || 0) + (totalEarnings._sum.tip || 0),
     rating: driver.rating,
     isOnline: driver.isOnline,
+    isVerified: driver.isVerified,
   };
 }
 
@@ -122,24 +123,42 @@ function toRad(degrees: number): number {
 }
 
 export async function acceptOrder(orderId: string, driverId: string) {
-  const order = await prisma.order.findUnique({ where: { id: orderId } });
-  if (!order) throw new AppError(404, 'Order not found');
-  if (order.status !== OrderStatus.READY_FOR_PICKUP) {
-    throw new AppError(400, 'Order is not ready for pickup');
-  }
-  if (order.driverId) throw new AppError(409, 'Order already assigned to another driver');
+  const driver = await prisma.driver.findUnique({ where: { id: driverId }, select: { isVerified: true } });
+  if (!driver) throw new AppError(404, 'Driver not found');
+  if (!driver.isVerified) throw new AppError(403, 'Your driver account is pending admin approval.');
 
-  const updated = await prisma.order.update({
-    where: { id: orderId },
-    data: {
-      driverId,
-      status: OrderStatus.OUT_FOR_DELIVERY,
-      pickedUpAt: new Date(),
-    },
-    include: { vendor: true, customer: true },
+  // Atomically claim an unassigned READY_FOR_PICKUP order. The conditional
+  // updateMany prevents two workers from accepting the same order.
+  const claimed = await prisma.$transaction(async (tx) => {
+    const active = await tx.order.count({
+      where: {
+        driverId,
+        status: { in: [OrderStatus.OUT_FOR_DELIVERY, OrderStatus.READY_FOR_PICKUP] },
+      },
+    });
+    if (active > 0) throw new AppError(409, 'You already have an active delivery');
+
+    const result = await tx.order.updateMany({
+      where: { id: orderId, driverId: null, status: OrderStatus.READY_FOR_PICKUP },
+      data: {
+        driverId,
+        status: OrderStatus.OUT_FOR_DELIVERY,
+        pickedUpAt: new Date(),
+      },
+    });
+    if (result.count === 0) {
+      const current = await tx.order.findUnique({ where: { id: orderId } });
+      if (!current) throw new AppError(404, 'Order not found');
+      if (current.driverId) throw new AppError(409, 'Order already assigned to another driver');
+      throw new AppError(400, 'Order is not ready for pickup');
+    }
+    return tx.order.findUnique({
+      where: { id: orderId },
+      include: { vendor: true, customer: true },
+    });
   });
   ensureOrderThread(orderId).catch(() => undefined);
-  return updated;
+  return claimed;
 }
 
 export async function updateLocation(
@@ -178,9 +197,14 @@ export async function updateLocation(
 }
 
 export async function toggleOnlineStatus(driverId: string, isOnline: boolean) {
+  const driver = await prisma.driver.findUnique({ where: { id: driverId }, select: { isVerified: true } });
+  if (!driver) throw new AppError(404, 'Driver not found');
+  if (isOnline && !driver.isVerified) {
+    throw new AppError(403, 'Your driver account is pending admin approval. You can go online after approval.');
+  }
   return prisma.driver.update({
     where: { id: driverId },
-    data: { isOnline, lastSeenAt: new Date() },
+    data: { isOnline: !!isOnline, lastSeenAt: new Date() },
   });
 }
 

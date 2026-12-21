@@ -2,10 +2,134 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ──────────────────────────────────────────────────────────────────────────
+   Berry Delivery design tokens
+
+   Values are `r g b` channel triples so Tailwind can apply opacity modifiers
+   (e.g. `bg-berry/10`). Light is the default; `.dark` on <html> swaps them.
+   Every pairing below meets WCAG AA for its intended text size.
+   ────────────────────────────────────────────────────────────────────────── */
+
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  /* Legacy aliases so older components referencing these variables keep the
+     single new typeface instead of falling back to a second family. */
+  --font-inter: var(--font-noto);
+  --font-poppins: var(--font-noto);
+
+  /* Surfaces */
+  --surface: 248 249 251;      /* #F8F9FB page */
+  --card: 255 255 255;         /* #FFFFFF raised */
+  --sunken: 241 245 249;       /* #F1F5F9 recessed fields */
+  --line: 226 232 240;         /* #E2E8F0 */
+  --line-strong: 203 213 225;  /* #CBD5E1 */
+
+  /* Text */
+  --ink: 30 41 59;             /* #1E293B — 12.7:1 on white */
+  --ink-muted: 71 85 105;      /* #475569 — 7.5:1 on white */
+  --ink-faint: 100 116 139;    /* #64748B — 4.8:1 on white */
+
+  /* Brand */
+  --berry: 122 28 68;          /* #7A1C44 fill, white text */
+  --berry-hover: 98 22 54;     /* #621636 */
+  --berry-soft: 253 242 248;   /* #FDF2F8 */
+  --berry-ink: 122 28 68;      /* #7A1C44 links/active on light — 8.9:1 */
+
+  /* Secondary */
+  --leaf: 12 78 53;            /* #0C4E35 fill, white text */
+  --leaf-soft: 236 253 245;    /* #ECFDF5 */
+  --leaf-ink: 12 78 53;        /* #0C4E35 text — 10:1 on white */
+
+  /* Accent (offers + ratings only) */
+  --amber: 245 158 11;         /* #F59E0B */
+  --amber-soft: 255 251 235;   /* #FFFBEB */
+  --amber-ink: 146 64 14;      /* #92400E text on amber-soft — 6.9:1 */
+
+  /* Status */
+  --success: 21 128 61;        /* #15803D — 5.0:1 on white */
+  --success-soft: 240 253 244;
+  --warning: 245 158 11;       /* #F59E0B */
+  --warning-soft: 255 251 235;
+  --warning-ink: 146 64 14;
+  --danger: 185 28 28;         /* #B91C1C — 6.4:1 on white */
+  --danger-soft: 254 242 242;
+  --info: 29 78 216;           /* #1D4ED8 — 7.3:1 on white */
+  --info-soft: 239 246 255;
+
+  --foreground-rgb: 30, 41, 59;
+  --background-rgb: 248, 249, 251;
+}
+
+.dark {
+  --surface: 11 15 23;         /* #0B0F17 */
+  --card: 17 23 34;            /* #111722 */
+  --sunken: 22 29 41;          /* #161D29 */
+  --line: 38 48 65;            /* #263041 */
+  --line-strong: 55 68 90;
+
+  --ink: 230 234 242;          /* #E6EAF2 — 14:1 */
+  --ink-muted: 163 174 192;    /* #A3AEC0 — 8.2:1 */
+  --ink-faint: 133 145 163;    /* #8591A3 — 5.3:1 */
+
+  --berry: 138 32 76;          /* lifted fill so white text still passes */
+  --berry-hover: 158 41 89;
+  --berry-soft: 42 18 32;      /* #2A1220 */
+  --berry-ink: 240 167 196;    /* #F0A7C4 links/active — 9:1 on surface */
+
+  --leaf: 18 92 63;
+  --leaf-soft: 13 38 29;
+  --leaf-ink: 111 207 165;     /* #6FCFA5 — 8.6:1 */
+
+  --amber: 245 158 11;
+  --amber-soft: 46 33 10;
+  --amber-ink: 252 211 77;     /* #FCD34D */
+
+  --success: 74 222 128;       /* text on dark */
+  --success-soft: 6 46 28;
+  --warning: 245 158 11;
+  --warning-soft: 46 33 10;
+  --warning-ink: 252 211 77;
+  --danger: 248 113 113;       /* #F87171 */
+  --danger-soft: 45 17 17;
+  --info: 96 165 250;          /* #60A5FA */
+  --info-soft: 15 32 60;
+
+  --foreground-rgb: 230, 234, 242;
+  --background-rgb: 11, 15, 23;
+}
+
+/* The landing hero stays in the light visual theme, even when the rest of
+   the app is set to dark mode. */
+.hero-light {
+  --surface: 255 255 255;
+  --card: 255 255 255;
+  --sunken: 241 245 249;
+  --line: 226 232 240;
+  --line-strong: 203 213 225;
+  --ink: 30 41 59;
+  --ink-muted: 71 85 105;
+  --ink-faint: 100 116 139;
+  --berry-ink: 122 28 68;
+  --leaf-ink: 12 78 53;
+}
+
+/* Keep the public landing page in the Delivery Service navy/ocean-blue palette
+   regardless of the user's app theme. */
+.landing-page {
+  --surface: 248 250 252;
+  --card: 255 255 255;
+  --sunken: 241 245 249;
+  --line: 226 232 240;
+  --line-strong: 203 213 225;
+  --ink: 15 23 42;
+  --ink-muted: 71 85 105;
+  --ink-faint: 100 116 139;
+  --berry: 7 72 104;            /* #074868 deep navy-teal */
+  --berry-hover: 5 55 82;       /* #053752 */
+  --berry-soft: 232 244 250;    /* #E8F4FA */
+  --berry-ink: 7 72 104;        /* #074868 */
+  --leaf: 25 118 210;           /* #1976D2 ocean blue */
+  --leaf-soft: 227 242 253;     /* #E3F2FD */
+  --leaf-ink: 13 71 161;        /* #0D47A1 */
 }
 
 * {
@@ -20,10 +144,11 @@ body {
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  color: rgb(var(--ink));
+  background-color: rgb(var(--surface));
+  font-family: var(--font-noto), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+    'Noto Sans Ethiopic', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
+    'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -33,6 +158,16 @@ a {
   text-decoration: none;
 }
 
+/* Keyboard focus is always visible and uses the brand token. */
+*:focus-visible {
+  outline: 2px solid rgb(var(--berry-ink));
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: rgb(var(--berry) / 0.16);
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;
@@ -40,17 +175,17 @@ a {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: rgb(var(--sunken));
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #888;
+  background: rgb(var(--line-strong));
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: rgb(var(--ink-faint));
 }
 
 /* Hide scrollbar for horizontal scroll on mobile */
@@ -68,7 +203,7 @@ a {
   * {
     -webkit-tap-highlight-color: transparent;
   }
-  
+
   button,
   a,
   input,
@@ -125,11 +260,11 @@ a {
 
 /* Card shadows */
 .card-shadow {
-  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  @apply shadow-card;
 }
 
 .card-shadow:hover {
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  @apply shadow-lift;
 }
 
 /* Mobile menu transitions */
@@ -163,12 +298,6 @@ a {
   user-select: none;
 }
 
-/* Focus visible for accessibility */
-*:focus-visible {
-  outline: 2px solid #10b981;
-  outline-offset: 2px;
-}
-
 /* Mobile-optimized forms */
 @media (max-width: 768px) {
   input,
@@ -177,3 +306,87 @@ a {
     font-size: 16px !important; /* Prevents iOS zoom */
   }
 }
+
+/* Honour reduced-motion for every animation on the site. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* Dark mode: make the landing page follow the global theme toggle. */
+.dark .landing-page {
+  --surface: 11 15 23;
+  --card: 17 23 34;
+  --sunken: 22 29 41;
+  --line: 38 48 65;
+  --line-strong: 55 68 90;
+  --ink: 230 234 242;
+  --ink-muted: 163 174 192;
+  --ink-faint: 133 145 163;
+  --berry: 138 32 76;
+  --berry-hover: 158 41 89;
+  --berry-soft: 42 18 32;
+  --berry-ink: 240 167 196;
+  --leaf: 18 92 63;
+  --leaf-soft: 13 38 29;
+  --leaf-ink: 111 207 165;
+  --amber-soft: 46 33 10;
+  --amber-ink: 252 211 77;
+  --success-soft: 6 46 28;
+  --warning-soft: 46 33 10;
+  --danger-soft: 45 17 17;
+  --info-soft: 15 32 60;
+}
+
+.dark { color-scheme: dark; }
+
+/* Global dark-mode compatibility for common hardcoded utility classes.
+   This keeps legacy/dashboard/landing sections readable when dark mode is on. */
+.dark [class~="bg-white"] { background-color: rgb(var(--card)) !important; }
+.dark [class*="bg-white/95"],
+.dark [class*="bg-white/90"],
+.dark [class*="bg-white/80"] { background-color: rgb(var(--card) / 0.92) !important; }
+.dark [class~="bg-slate-50"],
+.dark [class*="bg-slate-50/"],
+.dark [class~="bg-slate-100"],
+.dark [class~="bg-gray-50"],
+.dark [class~="bg-gray-100"] { background-color: rgb(var(--sunken)) !important; }
+.dark [class*="bg-[#f8f9fb]"],
+.dark [class*="bg-[#F8F9FB]"],
+.dark [class*="bg-[#f6f7f8]"],
+.dark [class*="bg-[#fafafa]"],
+.dark [class*="bg-[#fbfbfc]"] { background-color: rgb(var(--surface)) !important; }
+
+.dark [class~="text-slate-900"], .dark [class~="text-gray-900"],
+.dark [class~="text-slate-800"], .dark [class~="text-gray-800"] { color: rgb(var(--ink)) !important; }
+.dark [class~="text-slate-700"], .dark [class~="text-gray-700"],
+.dark [class~="text-slate-600"], .dark [class~="text-gray-600"] { color: rgb(var(--ink-muted)) !important; }
+.dark [class~="text-slate-500"], .dark [class~="text-gray-500"],
+.dark [class~="text-slate-400"], .dark [class~="text-gray-400"] { color: rgb(var(--ink-faint)) !important; }
+
+.dark [class~="border-slate-200"], .dark [class~="border-gray-200"],
+.dark [class~="border-slate-100"], .dark [class~="border-gray-100"] { border-color: rgb(var(--line)) !important; }
+.dark [class~="border-slate-300"], .dark [class~="border-gray-300"] { border-color: rgb(var(--line-strong)) !important; }
+.dark [class*="divide-slate-100"] > :not([hidden]) ~ :not([hidden]),
+.dark [class*="divide-slate-200"] > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--line)) !important; }
+
+.dark [class~="hover:bg-slate-50"]:hover,
+.dark [class~="hover:bg-slate-100"]:hover,
+.dark [class~="hover:bg-gray-50"]:hover { background-color: rgb(var(--sunken)) !important; }
+.dark [class~="hover:bg-white"]:hover { background-color: rgb(var(--card)) !important; }
+
+.dark input, .dark select, .dark textarea {
+  background-color: rgb(var(--sunken));
+  color: rgb(var(--ink));
+  border-color: rgb(var(--line));
+}
+.dark input::placeholder, .dark textarea::placeholder { color: rgb(var(--ink-faint)); }
+
+.dark .shadow-sm, .dark .shadow, .dark .shadow-md, .dark .shadow-lg { box-shadow: 0 1px 2px rgba(0,0,0,0.35); }

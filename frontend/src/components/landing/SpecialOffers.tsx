@@ -9,7 +9,7 @@ export default function SpecialOffers() {
       title: "First Order Discount",
       description: "Get 20% off your first order",
       highlight: "USE CODE: BERRY20",
-      color: "from-[#7a1c44] to-[#9d174d]",
+      color: "from-[#074868] to-[#1976d2]",
     },
     {
       icon: <Star className="w-8 h-8" />,
@@ -61,7 +61,7 @@ export default function SpecialOffers() {
               <p className="text-slate-600 mb-4 transition-colors">
                 {offer.description}
               </p>
-              <div className="inline-block px-4 py-2 rounded-full bg-[#f8eff3] text-sm font-semibold text-[#7a1c44]">
+              <div className="inline-block px-4 py-2 rounded-full bg-[#f8eff3] text-sm font-semibold text-[#074868]">
                 {offer.highlight}
               </div>
             </div>

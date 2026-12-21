@@ -29,7 +29,12 @@ try {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Disable static exports - all routes are dynamic
+  swcMinify: true,
+  compress: true,
+  poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'recharts'],
+  },
   skipTrailingSlashRedirect: false,
   images: {
     formats: ['image/avif', 'image/webp'],

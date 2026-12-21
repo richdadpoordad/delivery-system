@@ -18,20 +18,14 @@ export default function CustomerLayout({
     }
   }, [isAuthenticated, isLoading, router]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+  return (
+    <>
+      {isLoading && (
+        <div className="fixed inset-x-0 top-0 z-[100] h-0.5 bg-emerald-100/60" aria-label="Checking session">
+          <div className="h-full w-1/3 rounded-r-full bg-emerald-500 animate-pulse" />
         </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return null;
-  }
-
-  return <>{children}</>;
+      )}
+      {!isLoading && !isAuthenticated ? null : children}
+    </>
+  );
 }

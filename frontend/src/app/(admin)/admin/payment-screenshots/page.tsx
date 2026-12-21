@@ -156,7 +156,7 @@ export default function PaymentScreenshotsPage() {
                       onClick={() => setSelectedImage(screenshot.screenshotUrl)}
                       className="relative group cursor-pointer"
                     >
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={screenshot.screenshotUrl}
                         alt="Payment screenshot"
                         className="w-full rounded-lg border-2 border-gray-300 group-hover:border-blue-500 transition-colors"
@@ -290,7 +290,7 @@ export default function PaymentScreenshotsPage() {
           className="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4"
         >
           <div className="relative max-w-5xl max-h-screen">
-            <img
+            <img loading="lazy" decoding="async"
               src={selectedImage}
               alt="Payment screenshot fullscreen"
               className="max-w-full max-h-screen object-contain"

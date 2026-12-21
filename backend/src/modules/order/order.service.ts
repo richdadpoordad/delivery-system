@@ -1,5 +1,6 @@
 import { prisma } from '../../config/database';
 import { AppError } from '../../middlewares/errorHandler';
+import { publishRealtime } from '../../lib/realtime';
 import { OrderStatus } from '../../types/enums';
 import { chapaService } from '../../services/chapa.service';
 import { env } from '../../config/env';
@@ -10,6 +11,7 @@ interface ProductRecord {
   vendorId: string;
   name: string;
   price: number;
+  discountPrice: number | null;
   isAvailable: boolean;
 }
 
@@ -60,9 +62,13 @@ export async function createOrder(input: CreateOrderInput) {
   const customer = await prisma.user.findUnique({ where: { id: input.customerId } });
   if (!customer) throw new AppError(404, 'Customer not found');
 
-  // Create order in transaction with row-level locking for stock
+  const vendor = await prisma.vendor.findUnique({ where: { id: input.vendorId } });
+  if (!vendor) throw new AppError(404, 'Vendor not found');
+  if (!vendor.isOpen) throw new AppError(400, 'This vendor is currently closed');
+
+  // Create order in transaction (NO external network calls inside the transaction).
   const order = await prisma.$transaction(async (tx) => {
-    // Lock products for update
+    // Lock/validate products
     const productIds = input.items.map((i) => i.productId);
     const products = await (tx.product as any).findMany({
       where: { id: { in: productIds } },
@@ -93,11 +99,14 @@ export async function createOrder(input: CreateOrderInput) {
     }
 
     const deliveryFee = 30;
-    const totalAmount =
-      input.items.reduce((sum, item) => {
-        const p = productMap.get(item.productId)!;
-        return sum + p.price * item.quantity;
-      }, 0) + deliveryFee;
+    const subtotal = input.items.reduce((sum, item) => {
+      const p = productMap.get(item.productId)!;
+      return sum + (p.discountPrice ?? p.price) * item.quantity;
+    }, 0);
+    if (vendor.minOrderAmount > 0 && subtotal < vendor.minOrderAmount) {
+      throw new AppError(400, `Minimum order amount is ETB ${vendor.minOrderAmount}`);
+    }
+    const totalAmount = subtotal + deliveryFee;
 
     // Create order
     const newOrder = await tx.order.create({
@@ -120,7 +129,7 @@ export async function createOrder(input: CreateOrderInput) {
               productId: item.productId,
               productName: prod?.name || 'Product',
               qty: item.quantity,
-              unitPrice: prod?.price || 0,
+              unitPrice: prod ? (prod.discountPrice ?? prod.price) : 0,
             };
           }),
         },
@@ -128,39 +137,9 @@ export async function createOrder(input: CreateOrderInput) {
       include: { items: true },
     });
 
-    // Create payment record
     const txRef = chapaService.generateTxRef(newOrder.id);
-    let checkoutUrl: string | null = null;
 
-    // If payment method is CHAPA, initialize payment
-    if (input.paymentMethod === 'CHAPA' && chapaService.isConfigured()) {
-      try {
-        const customerName = customer.fullName || customer.name || 'Customer';
-        const [firstName, ...lastNameParts] = customerName.split(' ');
-        const lastName = lastNameParts.join(' ') || firstName;
-
-        checkoutUrl = await chapaService.initializePayment({
-          amount: totalAmount,
-          currency: 'ETB',
-          email: customer.email || `${customer.phone}@berry.delivery`,
-          firstName,
-          lastName,
-          phoneNumber: customer.phone,
-          txRef,
-          callbackUrl: `${env.WEBHOOK_BASE_URL}/api/payments/chapa/webhook`,
-          returnUrl: `${env.FRONTEND_URL}/orders/${newOrder.id}`,
-          customization: {
-            title: 'Berry Delivery',
-            description: `Order #${newOrder.id.slice(0, 8)}`,
-          },
-        });
-      } catch (error: any) {
-        // If Chapa fails, we still create the order but mark payment as failed
-        console.error('Chapa initialization failed:', error.message);
-      }
-    }
-
-    // Create payment record
+    // Create payment record (checkout URL filled after transaction if needed)
     await tx.payment.create({
       data: {
         orderId: newOrder.id,
@@ -168,7 +147,7 @@ export async function createOrder(input: CreateOrderInput) {
         amount: totalAmount,
         currency: 'ETB',
         transactionRef: txRef,
-        checkoutUrl: checkoutUrl,
+        checkoutUrl: null,
         status: input.paymentMethod === 'CASH_ON_DELIVERY' ? 'COMPLETED' : 'PENDING',
       },
     });
@@ -181,8 +160,46 @@ export async function createOrder(input: CreateOrderInput) {
       },
     });
 
-    return { ...newOrder, paymentUrl: checkoutUrl };
-  });
+    return { ...newOrder, paymentUrl: null as string | null, txRef };
+  }, { maxWait: 10000, timeout: 20000 });
+
+  // Initialize Chapa outside the DB transaction (network call can be slow).
+  let checkoutUrl: string | null = null;
+  if (input.paymentMethod === 'CHAPA' && chapaService.isConfigured()) {
+    try {
+      const customerName = customer.fullName || customer.name || 'Customer';
+      const [firstName, ...lastNameParts] = customerName.split(' ');
+      const lastName = lastNameParts.join(' ') || firstName;
+
+      checkoutUrl = await chapaService.initializePayment({
+        amount: order.total,
+        currency: 'ETB',
+        email: customer.email || `${customer.phone}@berry.delivery`,
+        firstName,
+        lastName,
+        phoneNumber: customer.phone,
+        txRef: order.txRef,
+        callbackUrl: `${env.WEBHOOK_BASE_URL}/api/payments/chapa/webhook`,
+        returnUrl: `${env.FRONTEND_URL}/orders/${order.id}`,
+        customization: {
+          title: 'Berry Delivery',
+          description: `Order #${order.id.slice(0, 8)}`,
+        },
+      });
+
+      await prisma.payment.updateMany({
+        where: { orderId: order.id },
+        data: { checkoutUrl, transactionRef: order.txRef },
+      });
+    } catch (error: any) {
+      // Order is already created; mark payment as failed but don't lose the order.
+      console.error('Chapa initialization failed:', error.message);
+      await prisma.payment.updateMany({
+        where: { orderId: order.id },
+        data: { status: 'FAILED' as any, failureReason: error.message?.slice(0, 250) || 'Chapa initialization failed' },
+      }).catch(() => undefined);
+    }
+  }
 
   // Fetch complete order with payment
   const completeOrder = await prisma.order.findUnique({
@@ -190,9 +207,38 @@ export async function createOrder(input: CreateOrderInput) {
     include: { items: true, payment: true },
   });
 
-  return completeOrder;
-}
+  // Best-effort notifications (do not fail the order).
+  try {
+    await prisma.notification.createMany({
+      data: [
+        {
+          userId: vendor.userId,
+          type: 'ORDER' as any,
+          title: 'New order received',
+          body: `Order #${order.id.slice(0, 8)} was placed for ETB ${order.total}.`,
+          data: { orderId: order.id, status: 'PENDING' } as any,
+        },
+        {
+          userId: input.customerId,
+          type: 'ORDER' as any,
+          title: 'Order placed',
+          body: `Your order #${order.id.slice(0, 8)} was placed successfully.`,
+          data: { orderId: order.id, status: 'PENDING' } as any,
+        },
+      ],
+    });
+    publishRealtime({ type: 'order.new', userId: vendor.userId, data: { orderId: order.id } });
+    publishRealtime({ type: 'notification.new', userId: vendor.userId, data: { orderId: order.id } });
+    publishRealtime({ type: 'order.new', userId: input.customerId, data: { orderId: order.id } });
+    publishRealtime({ type: 'notification.new', userId: input.customerId, data: { orderId: order.id } });
+    publishRealtime({ type: 'order.new', role: 'ADMIN', data: { orderId: order.id } });
+    publishRealtime({ type: 'order.new', role: 'ADMINISTRATOR', data: { orderId: order.id } });
+  } catch (e) {
+    console.warn('[Order] notification failed:', (e as Error)?.message || e);
+  }
 
+  return completeOrder ? { ...completeOrder, paymentUrl: checkoutUrl } : { ...order, paymentUrl: checkoutUrl };
+}
 export async function getOrder(orderId: string, userId: string, role: string) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
@@ -206,7 +252,11 @@ export async function getOrder(orderId: string, userId: string, role: string) {
   return order;
 }
 
-export async function listOrders(userId: string, role: string) {
+export async function listOrders(userId: string, role: string, opts?: { page?: number; limit?: number; status?: string }) {
+  const page = Math.max(1, Number(opts?.page || 1));
+  const limit = Math.min(100, Math.max(1, Number(opts?.limit || 50)));
+  const skip = (page - 1) * limit;
+  const status = opts?.status ? String(opts.status).toUpperCase() : undefined;
   const include = {
     items: true,
     payment: true,
@@ -214,33 +264,22 @@ export async function listOrders(userId: string, role: string) {
     vendor: { select: { id: true, storeName: true, userId: true, address: true, city: true } },
     driver: { select: { id: true, user: { select: { fullName: true, name: true, phone: true } } } },
   };
+  const base = { include, orderBy: { placedAt: 'desc' as const }, skip, take: limit };
 
   if (role === 'ADMIN' || role === 'ADMINISTRATOR' || role === 'DISPATCHER') {
-    return prisma.order.findMany({ include, orderBy: { placedAt: 'desc' } });
+    return prisma.order.findMany({ ...base, where: status ? { status: status as any } : undefined });
   }
   if (role === 'VENDOR') {
     const vendor = await prisma.vendor.findUnique({ where: { userId } });
     if (!vendor) return [];
-    return prisma.order.findMany({
-      where: { vendorId: vendor.id },
-      include,
-      orderBy: { placedAt: 'desc' },
-    });
+    return prisma.order.findMany({ ...base, where: { vendorId: vendor.id, ...(status ? { status: status as any } : {}) } });
   }
   if (role === 'DRIVER' || role === 'COURIER' || role === 'DELIVERY_WORKER') {
     const driver = await prisma.driver.findUnique({ where: { userId } });
     if (!driver) return [];
-    return prisma.order.findMany({
-      where: { driverId: driver.id },
-      include,
-      orderBy: { placedAt: 'desc' },
-    });
+    return prisma.order.findMany({ ...base, where: { driverId: driver.id, ...(status ? { status: status as any } : {}) } });
   }
-  return prisma.order.findMany({
-    where: { customerId: userId },
-    include,
-    orderBy: { placedAt: 'desc' },
-  });
+  return prisma.order.findMany({ ...base, where: { customerId: userId, ...(status ? { status: status as any } : {}) } });
 }
 
 export async function updateOrderStatus(
@@ -300,8 +339,45 @@ export async function updateOrderStatus(
       },
     });
 
+    // Release reserved stock on cancellation (only if it was reserved).
+    if (status === OrderStatus.CANCELLED) {
+      const items = await tx.orderItem.findMany({ where: { orderId } });
+      for (const item of items) {
+        const product = await tx.product.findUnique({ where: { id: item.productId }, select: { stock: true, reservedStock: true } });
+        if (product && (product.stock || 0) > 0) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { reservedStock: { decrement: Math.min(item.qty, product.reservedStock || 0) } },
+          });
+        }
+      }
+    }
+
     return updatedOrder;
   });
+
+  try {
+    const statusLabel = String(status).replace(/_/g, ' ');
+    const driverUser = order.driverId ? await prisma.driver.findUnique({ where: { id: order.driverId }, select: { userId: true } }) : null;
+    const targets = Array.from(new Set([order.customerId, order.vendor.userId, driverUser?.userId].filter(Boolean))) as string[];
+    if (targets.length) {
+      await prisma.notification.createMany({
+        data: targets.map((userId) => ({
+          userId,
+          type: 'ORDER' as any,
+          title: `Order ${statusLabel.toLowerCase()}`,
+          body: `Order #${orderId.slice(0, 8)} is now ${statusLabel.toLowerCase()}.`,
+          data: { orderId, status } as any,
+        })),
+      });
+      for (const userId of targets) {
+        publishRealtime({ type: 'order.status', userId, data: { orderId, status } });
+        publishRealtime({ type: 'notification.new', userId, data: { orderId, status } });
+      }
+    }
+  } catch (e) {
+    console.warn('[Order] status notification failed:', (e as Error)?.message || e);
+  }
 
   return updated;
 }
@@ -382,4 +458,26 @@ export async function verifyPayment(txRef: string) {
 
     throw new AppError(400, error.message);
   }
+}
+
+/**
+ * Auto-cancel stale pending orders (vendor didn't respond). Safe to call repeatedly.
+ */
+export async function cancelStalePendingOrders(olderThanMinutes = 15) {
+  const cutoff = new Date(Date.now() - olderThanMinutes * 60 * 1000);
+  const stale = await prisma.order.findMany({
+    where: { status: OrderStatus.PENDING, placedAt: { lt: cutoff } },
+    select: { id: true },
+    take: 50,
+  });
+  let cancelled = 0;
+  for (const o of stale) {
+    try {
+      await updateOrderStatus(o.id, OrderStatus.CANCELLED, undefined, 'ADMIN', 'Auto-cancelled: vendor did not respond in time');
+      cancelled++;
+    } catch (e) {
+      console.warn('[Order] stale cancel failed:', o.id, (e as Error)?.message || e);
+    }
+  }
+  return { found: stale.length, cancelled };
 }

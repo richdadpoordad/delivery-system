@@ -1,343 +1,240 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
 
-import React, { useEffect, useState } from "react";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from "@/components/dashboard/CustomerHeader";
-import {
-  addToCustomerCart,
-  CustomerOrder,
-  getCustomerOrders,
-} from "@/lib/customer-store";
+import { addToCustomerCart, getCustomerCartCount } from "@/lib/customer-store";
+import { useAuthUser } from "@/lib/useAuthUser";
 
-const quickCategories = [
-  { id: "burgers", label: "Burgers", icon: "🍔" },
-  { id: "pizza", label: "Pizza", icon: "🍕" },
-  { id: "ethiopian", label: "Ethiopian & Habesha", icon: "🥘" },
-  { id: "coffee", label: "Coffee & Cafe", icon: "☕" },
-  { id: "bakery", label: "Bakery", icon: "🥐" },
-  { id: "desserts", label: "Desserts", icon: "🍰" },
-  { id: "grocery", label: "Grocery", icon: "🛒" },
-  { id: "pharmacy", label: "Pharmacy", icon: "💊" },
-];
+interface CatalogProduct {
+  id: string;
+  name: string;
+  price: number;
+  discountPrice?: number | null;
+  imageUrl?: string | null;
+  imageUrls?: string[];
+  vendorId: string;
+  vendor?: { id: string; storeName: string };
+  category?: { name: string } | null;
+}
 
-const nearbyShops = [
-  {
-    id: "1",
-    name: "Berry Burger & Cafe",
-    category: "Burgers",
-    rating: 4.8,
-    distance: "2.1 km",
-    time: "15-25 min",
-    freeDelivery: true,
-    icon: "🍔",
-  },
-  {
-    id: "2",
-    name: "Habesha Traditional Kitchen",
-    category: "Ethiopian & Habesha",
-    rating: 4.7,
-    distance: "1.4 km",
-    time: "20-30 min",
-    freeDelivery: false,
-    icon: "🥘",
-  },
-  {
-    id: "3",
-    name: "Kaldi's Coffee",
-    category: "Coffee & Cafe",
-    rating: 4.9,
-    distance: "0.8 km",
-    time: "10-15 min",
-    freeDelivery: false,
-    icon: "☕",
-  },
-  {
-    id: "4",
-    name: "Bella Pasta & Pizza",
-    category: "Pizza",
-    rating: 4.6,
-    distance: "2.5 km",
-    time: "25-35 min",
-    freeDelivery: false,
-    icon: "🍕",
-  },
-];
+interface ApiOrder {
+  id: string;
+  status: string;
+  total: number;
+  placedAt?: string;
+  vendor?: { storeName?: string };
+}
 
-const quickReorders = [
-  { id: "r1", name: "Double Berry Burger", shop: "Berry Burger & Cafe", price: 380, icon: "🍔" },
-  { id: "r2", name: "Special Tibs Combo", shop: "Habesha Kitchen", price: 490, icon: "🥘" },
-  { id: "r3", name: "Iced Vanilla Latte", shop: "Kaldi's Coffee", price: 140, icon: "🧋" },
-];
+const ORDER_STATUS: Record<string, string> = {
+  PENDING: "Pending",
+  CONFIRMED: "Confirmed",
+  PREPARING: "Preparing",
+  READY_FOR_PICKUP: "Ready for pickup",
+  OUT_FOR_DELIVERY: "On the way",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  REFUNDED: "Refunded",
+};
 
 export default function CustomerDashboardHome() {
+  const { displayName } = useAuthUser(false);
+  const firstName = (displayName || '').trim().split(/\s+/)[0] || 'Customer';
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [reorderedId, setReorderedId] = useState<string | null>(null);
-  const [activeOrder, setActiveOrder] = useState<CustomerOrder | null>(null);
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
+  const [orders, setOrders] = useState<ApiOrder[]>([]);
+  const [cartCount, setCartCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [addedId, setAddedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    const sync = () => {
-      const all = getCustomerOrders();
-      const active =
-        all.find((o) => ["pending", "confirmed", "preparing", "delivering"].includes(o.status)) ||
-        all[0] ||
-        null;
-      setActiveOrder(active);
-    };
-    sync();
-    window.addEventListener("berry:customer-store", sync);
-    return () => window.removeEventListener("berry:customer-store", sync);
+  const loadDashboard = useCallback(async () => {
+    // Stale-while-revalidate: show cached data instantly, then refresh.
+    let hadCache = false;
+    try {
+      const cached = sessionStorage.getItem('berry:customer:home:v1');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed.products)) { setProducts(parsed.products); hadCache = true; }
+        if (Array.isArray(parsed.orders)) { setOrders(parsed.orders); hadCache = true; }
+      }
+    } catch {}
+    if (!hadCache) setLoading(true);
+    setError(null);
+    try {
+      const [productsResponse, ordersResponse] = await Promise.all([
+        apiFetch("/api/catalog/products?limit=8", { credentials: "include" }),
+        apiFetch("/api/orders?limit=10", { credentials: "include" }),
+      ]);
+      const [productsJson, ordersJson] = await Promise.all([
+        productsResponse.json(),
+        ordersResponse.json(),
+      ]);
+      if (!productsResponse.ok) {
+        throw new Error(productsJson.message || "Could not load available products.");
+      }
+      if (!ordersResponse.ok) {
+        throw new Error(ordersJson.message || "Could not load your orders.");
+      }
+      const nextProducts = Array.isArray(productsJson.data) ? productsJson.data : [];
+      const nextOrders = Array.isArray(ordersJson.data) ? ordersJson.data : [];
+      setProducts(nextProducts);
+      setOrders(nextOrders);
+      try { sessionStorage.setItem('berry:customer:home:v1', JSON.stringify({ products: nextProducts, orders: nextOrders, at: Date.now() })); } catch {}
+    } catch (loadError) {
+      if (!hadCache) setError(loadError instanceof Error ? loadError.message : "Could not load dashboard data.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const filteredShops = nearbyShops.filter((shop) => {
-    const matchesSearch =
-      !searchQuery ||
-      shop.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      shop.category.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCat =
-      !selectedCategory || shop.category === selectedCategory;
-    return matchesSearch && matchesCat;
-  });
+  useEffect(() => {
+    setCartCount(getCustomerCartCount());
+    const updateCartCount = () => setCartCount(getCustomerCartCount());
+    window.addEventListener("berry:customer-store", updateCartCount);
+    loadDashboard();
+    return () => window.removeEventListener("berry:customer-store", updateCartCount);
+  }, [loadDashboard]);
 
-  const handleReorder = (item: (typeof quickReorders)[number]) => {
+  const filteredProducts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return products;
+    return products.filter((product) =>
+      `${product.name} ${product.vendor?.storeName || ""} ${product.category?.name || ""}`
+        .toLowerCase()
+        .includes(query),
+    );
+  }, [products, searchQuery]);
+
+  const activeOrder = orders.find((order) =>
+    ["PENDING", "CONFIRMED", "PREPARING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"].includes(order.status),
+  );
+
+  const addProductToCart = (product: CatalogProduct) => {
+    const vendorId = product.vendorId || product.vendor?.id;
+    if (!vendorId) {
+      setError("This catalog item is missing its vendor. It cannot be added to your cart.");
+      return;
+    }
     addToCustomerCart({
-      id: item.id,
-      name: item.name,
-      vendor: item.shop,
-      price: item.price,
-      image: item.icon,
+      id: product.id,
+      productId: product.id,
+      vendorId,
+      name: product.name,
+      vendor: product.vendor?.storeName || "Vendor",
+      price: product.discountPrice ?? product.price,
+      image: product.imageUrl || product.imageUrls?.[0] || "",
     });
-    setReorderedId(item.id);
-    setTimeout(() => setReorderedId(null), 2000);
+    setCartCount(getCustomerCartCount());
+    setAddedId(product.id);
+    window.setTimeout(() => setAddedId(null), 1500);
   };
 
   return (
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
-
       <div className="lg:pl-64 min-h-screen flex flex-col">
-        <CustomerHeader searchValue={searchQuery} onSearchChange={setSearchQuery} />
-
-        {/* Main Scrollable Content */}
-        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-5">
-          {/* Page Title */}
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Customer Home
-          </h1>
-
-          {/* Active Order Live Progress Tracker */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-slate-900">
-                <span className="text-[#7a1c44] text-base">🚚</span>
-                <span>
-                  Active Order #{activeOrder?.id || "BRY-8924"}:{" "}
-                  <span className="font-semibold text-slate-700">
-                    {activeOrder?.status === "confirmed"
-                      ? `Confirmed • Preparing at ${activeOrder.vendor}`
-                      : activeOrder?.status === "delivered"
-                        ? `Delivered from ${activeOrder.vendor}`
-                        : `On the way • ETA ${activeOrder?.eta || 14} mins (Driver: ${activeOrder?.driver || "Yonas M."} 🛵)`}
-                  </span>
-                </span>
-              </div>
-              <Link
-                href="/dashboard/customer/tracking"
-                className="px-3.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-[#7a1c44] transition"
-              >
-                Track Live Route
-              </Link>
-            </div>
-
-            {/* 4-Step Progress Bar */}
-            <div className="relative pt-2">
-              <div className="h-1 bg-slate-200 rounded-full overflow-hidden">
-                <div className="h-full w-2/3 bg-[#7a1c44] rounded-full" />
-              </div>
-              <div className="grid grid-cols-4 text-[11px] font-medium text-slate-500 mt-2">
-                <div className="text-[#7a1c44] font-semibold">● Order Confirmed</div>
-                <div className="text-center text-[#7a1c44] font-semibold">● Preparing</div>
-                <div className="text-center text-[#7a1c44] font-bold">◉ Out for Delivery</div>
-                <div className="text-right text-slate-400">○ Arrived</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Categories */}
-          <div className="space-y-2.5">
-            <h2 className="text-sm font-bold text-slate-900">Quick Categories</h2>
-            <div className="flex flex-wrap gap-2">
-              {quickCategories.map((cat) => {
-                const active = selectedCategory === cat.label;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() =>
-                      setSelectedCategory(active ? null : cat.label)
-                    }
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition ${
-                      active
-                        ? "bg-[#7a1c44] border-[#7a1c44] text-white"
-                        : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span>{cat.icon}</span>
-                    <span>{cat.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Promo Banner */}
-          <div className="rounded-xl bg-gradient-to-r from-[#fdf2f4] via-[#fce7ec] to-[#f9d8e0] border border-rose-200/70 p-5 flex flex-wrap items-center justify-between gap-4">
+        <CustomerHeader
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          cartItemCount={cartCount}
+        />
+        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
-                Berry Deals:{" "}
-                <span className="text-[#7a1c44]">25% OFF</span> on Popular Nearby Shops!
-              </h3>
-              <div className="flex items-center gap-2 mt-2 text-xs text-slate-600 font-medium">
-                <span>Use code:</span>
-                <span className="px-2.5 py-1 rounded-md bg-[#7a1c44] text-white font-bold tracking-wide">
-                  BERRY25
-                </span>
-              </div>
+              <h1 className="text-2xl font-bold tracking-tight">Customer Home</h1>
+              <p className="text-sm text-slate-500 mt-1">Live menu and order updates from Berry Delivery.</p>
             </div>
-            <Link
-              href="/dashboard/customer/offers"
-              className="px-4 py-2 rounded-lg bg-white border border-rose-200 text-xs font-bold text-[#7a1c44] hover:bg-rose-50 transition"
+            <button
+              type="button"
+              onClick={loadDashboard}
+              className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold hover:bg-slate-50"
             >
-              View All Deals →
-            </Link>
+              Refresh
+            </button>
           </div>
 
-          {/* Popular Nearby Shops */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900">
-                Popular Nearby Shops
-              </h2>
+          {error && (
+            <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+              {error}
+            </div>
+          )}
+
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold">Current order</h2>
+                {activeOrder ? (
+                  <p className="mt-1 text-sm text-slate-600">
+                    {activeOrder.vendor?.storeName || "Vendor"} · {ORDER_STATUS[activeOrder.status] || activeOrder.status}
+                  </p>
+                ) : (
+                  <p className="mt-1 text-sm text-slate-500">You have no active orders.</p>
+                )}
+              </div>
               <Link
-                href="/dashboard/customer/browse"
-                className="text-xs font-semibold text-[#7a1c44] hover:underline"
+                href={activeOrder ? `/dashboard/customer/tracking?id=${encodeURIComponent(activeOrder.id)}` : "/dashboard/customer/orders"}
+                className="text-sm font-semibold text-[#7a1c44] hover:underline"
               >
-                View All
+                {activeOrder ? "Track order" : "View order history"}
               </Link>
             </div>
+          </section>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {filteredShops.map((shop) => (
-                <Link
-                  key={shop.id}
-                  href={`/dashboard/customer/browse/${shop.id}`}
-                  className="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm hover:shadow-md transition flex items-center gap-3.5"
-                >
-                  <div className="w-14 h-14 rounded-xl bg-[#fdf2f8] flex items-center justify-center text-3xl shrink-0">
-                    {shop.icon}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <h3 className="text-xs font-bold text-slate-900 truncate">
-                        {shop.name}
-                      </h3>
-                      <span className="text-[11px] font-bold text-slate-800 shrink-0">
-                        {shop.rating} <span className="text-amber-400">★</span>
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-2">
-                      <span>📍 {shop.distance}</span>
-                      <span>⏱️ {shop.time}</span>
-                    </div>
-                    {shop.freeDelivery && (
-                      <div className="text-[11px] font-semibold text-emerald-600 mt-1">
-                        Free Delivery
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-sm font-bold">Available products</h2>
+              <Link href="/dashboard/customer/browse" className="text-sm font-semibold text-[#7a1c44] hover:underline">
+                Browse menu
+              </Link>
+            </div>
+            {loading ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                Loading live menu…
+              </div>
+            ) : filteredProducts.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                No available products found.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                {filteredProducts.map((product) => (
+                  <article key={product.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                    {product.imageUrl || product.imageUrls?.[0] ? (
+                      <img
+                        src={product.imageUrl || product.imageUrls?.[0] || ""}
+                        alt={product.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-36 w-full rounded-lg object-cover"
+                      />
+                    ) : (
+                      <div className="h-36 w-full rounded-lg bg-slate-100 flex items-center justify-center text-sm text-slate-400">
+                        No product image
                       </div>
                     )}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom Row: Quick Reorder & Favorites (8 cols) + Special Offers & Coupons (4 cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900">
-                  Quick Reorder &amp; Favorites
-                </h2>
-                <Link
-                  href="/dashboard/customer/orders"
-                  className="text-xs font-semibold text-[#7a1c44] hover:underline"
-                >
-                  View All
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {quickReorders.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-xl border border-slate-200/80 p-3 flex items-center gap-3"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-2xl shrink-0">
-                      {item.icon}
+                    <h3 className="mt-3 font-semibold">{product.name}</h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                      {product.vendor?.storeName || product.category?.name || "Local vendor"}
+                    </p>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="font-bold">ETB {product.discountPrice ?? product.price}</span>
+                      <button
+                        type="button"
+                        onClick={() => addProductToCart(product)}
+                        className="rounded-lg bg-[#7a1c44] px-3 py-2 text-xs font-semibold text-white hover:bg-[#611435]"
+                      >
+                        {addedId === product.id ? "Added" : "Add to cart"}
+                      </button>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-bold text-slate-900 truncate">
-                        {item.name}
-                      </div>
-                      <div className="text-[11px] text-slate-500 truncate">
-                        {item.shop}
-                      </div>
-                      <div className="flex items-center justify-between gap-2 mt-2">
-                        <span className="text-xs font-extrabold text-slate-900">
-                          ETB {item.price}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleReorder(item)}
-                          className="px-2.5 py-1 rounded-md bg-[#7a1c44] hover:bg-[#611435] text-white text-[11px] font-semibold transition"
-                        >
-                          {reorderedId === item.id ? "Added ✓" : "Reorder"}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                  </article>
                 ))}
               </div>
-            </div>
-
-            <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-3">
-              <h2 className="text-sm font-bold text-slate-900">
-                Today&apos;s Special Offers &amp; Coupons
-              </h2>
-
-              <Link
-                href="/dashboard/customer/offers"
-                className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 hover:border-[#7a1c44]/40 hover:bg-[#fdf2f8]/40 transition"
-              >
-                <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-800">
-                  <span className="text-[#7a1c44]">🏷️</span>
-                  <span>Get ETB 100 off your next order</span>
-                </div>
-                <span className="text-slate-400">›</span>
-              </Link>
-
-              <Link
-                href="/dashboard/customer/offers"
-                className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200/80 hover:border-[#7a1c44]/40 hover:bg-[#fdf2f8]/40 transition"
-              >
-                <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-800">
-                  <span className="text-[#7a1c44]">🚚</span>
-                  <span>Free delivery on orders over ETB 600</span>
-                </div>
-                <span className="text-slate-400">›</span>
-              </Link>
-            </div>
-          </div>
+            )}
+          </section>
         </main>
       </div>
     </div>

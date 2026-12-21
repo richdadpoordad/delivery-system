@@ -9,23 +9,27 @@ export async function GET(req: NextRequest) {
     const query = searchParams.toString();
 
     const { status, data } = await proxyToBackend({
-      path: '/api/auth/users',
+      path: '/api/admin/users',
       method: 'GET',
       query,
       cookie: req.headers.get('cookie'),
     });
 
+    if (status >= 400) {
+      return NextResponse.json(data, { status });
+    }
+
     // Adapt backend response format to admin dashboard format
-    const users = data.users || data.data || [];
+    const users = data.users || data.data?.users || [];
     const sanitizedUsers = users.map((u: any) => ({
       id: u.id,
-      name: u.name,
-      email: u.email,
-      phone: u.phone,
-      role: u.role,
-      status: u.status || 'ACTIVE',
+      name: u.name || u.fullName || u.email || 'User',
+      email: u.email || '',
+      phone: u.phone || '',
+      role: u.role || 'CUSTOMER',
+      status: u.status || (u.isActive === false ? 'SUSPENDED' : 'ACTIVE'),
       address: u.address || '',
-      ordersCount: u.ordersCount || 0,
+      ordersCount: u.ordersCount || u._count?.orders || 0,
       totalSpent: u.totalSpent || 0,
       notes: u.notes || '',
       createdAt: u.createdAt,

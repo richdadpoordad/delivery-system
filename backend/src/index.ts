@@ -1,4 +1,4 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -9,6 +9,10 @@ import { env } from './config/env';
 import { connectDB, prisma } from './config/database';
 import { connectRedis, redis } from './config/redis';
 import { errorHandler } from './middlewares/errorHandler';
+import favoritesRoutes from './modules/favorites/favorites.routes';
+import reviewsRoutes from './modules/reviews/reviews.routes';
+import walletRoutes from './modules/wallet/wallet.routes';
+import realtimeRoutes from './modules/realtime/realtime.routes';
 import { apiLimiter } from './middlewares/rateLimiter';
 import { authenticate, authorize } from './middlewares/authenticate';
 import { sessionMiddleware } from './middlewares/session';
@@ -29,22 +33,35 @@ import driverRoutes from './modules/driver/driver.routes';
 import trackingRoutes from './modules/tracking/tracking.routes';
 import uploadRoutes from './modules/upload/upload.routes';
 import vendorRoutes from './modules/vendor/vendor.routes';
+import vendorPersonalInfoRoutes from './modules/vendor/vendor-personal-info.routes';
 import messageRoutes from './modules/messages/messages.routes';
+import addressRoutes from './modules/address/address.routes';
+import notificationRoutes from './modules/notifications/notifications.routes';
 import aiRoutes from './modules/ai/ai.routes';
 import advancedAIRoutes from './modules/ai/advanced.routes';
 import { fraudCheckMiddleware } from './middlewares/fraudCheck';
 import { createOrder, getOrder, listOrders, updateOrderStatus } from './modules/order/order.controller';
+import { cancelStalePendingOrders } from './modules/order/order.service';
 import { chapaWebhook } from './modules/payment/webhook.controller';
 import { initiatePayment } from './modules/payment/payment.gateway';
 
 const app = express();
 
-// ── Security & logging ───────────────────────────────────────────────────────
-app.use(helmet());
+// â”€â”€ Security & logging â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Helmet defaults are fine; don't enforce Trusted Types CSP (it breaks third-party scripts/extensions).
+app.use(helmet({
+  contentSecurityPolicy: {
+    useDefaults: true,
+    directives: {
+      "require-trusted-types-for": null,
+      "trusted-types": null,
+    },
+  },
+}));
 app.use(createRequestLogger());
 app.use(apiMetricsMiddleware);
 
-// ── CORS Configuration (Security Fix: Only allow configured origins) ─────
+// â”€â”€ CORS Configuration (Security Fix: Only allow configured origins) â”€â”€â”€â”€â”€
 const allowedOrigins = [
   'http://localhost:3001', // Development frontend only
   'http://localhost:3000',
@@ -85,8 +102,11 @@ app.use(
 );
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
-// ── Body parsing ─────────────────────────────────────────────────────────────
+// â”€â”€ Body parsing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 app.use(cookieParser());
+// Mount vendor personal-info before the 1mb global JSON limit: the submission
+// carries two base64 Fayda ID scans, so the router sets its own 12 MB limit.
+app.use('/api/vendor/personal-info', vendorPersonalInfoRoutes);
 // Mount upload route before the 1mb global JSON limit so it can accept up to 5 MB base64 images
 app.use('/api/uploads', uploadRoutes);
 app.use(
@@ -99,23 +119,29 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true }));
 
-// ── Session tracking (optional, works alongside JWT) ─────────────────────────
+// â”€â”€ Session tracking (optional, works alongside JWT) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 app.use(sessionMiddleware);
 
-// ── Global rate limit ────────────────────────────────────────────────────────
+// â”€â”€ Global rate limit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 app.use('/api', apiLimiter);
 
-// ── Routes ───────────────────────────────────────────────────────────────────
+// â”€â”€ Routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/dispatch', dispatchRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/favorites', favoritesRoutes);
+app.use('/api/reviews', reviewsRoutes);
+app.use('/api/wallet', walletRoutes);
+app.use('/api/realtime', realtimeRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/driver', driverRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/vendor', vendorRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/addresses', addressRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use('/api/ai/advanced', advancedAIRoutes);
 app.use('/api/ai', aiRoutes);
 
@@ -152,7 +178,7 @@ app.use('/api/payments/chapa', chapaRoutes);
 import screenshotRoutes from './modules/payment/screenshot.routes';
 app.use('/api/payments', screenshotRoutes);
 
-// ── Root info & Health check ─────────────────────────────────────────────────
+// â”€â”€ Root info & Health check â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 app.get('/', (_req, res) => {
   res.json({
     name: 'Berry Delivery Backend API',
@@ -172,32 +198,38 @@ app.get('/', (_req, res) => {
   });
 });
 
+let lastHealth = { at: 0, database: 'unknown' as 'connected' | 'disconnected' | 'unknown' };
 app.get('/health', async (_req, res) => {
-  let database: 'connected' | 'disconnected' = 'disconnected';
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-    database = 'connected';
-  } catch {
-    database = 'disconnected';
+  const now = Date.now();
+  let database = lastHealth.database;
+  if (now - lastHealth.at > 10000) {
+    try {
+      await Promise.race([
+        prisma.$queryRaw`SELECT 1`,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('health db timeout')), 1500)),
+      ]);
+      database = 'connected';
+    } catch {
+      database = lastHealth.database === 'connected' ? 'connected' : 'disconnected';
+    }
+    lastHealth = { at: now, database };
   }
-  const status = database === 'connected' ? 'ok' : 'degraded';
-  res.status(status === 'ok' ? 200 : 503).json({
-    status,
+  res.status(200).json({
+    status: database === 'disconnected' ? 'degraded' : 'ok',
     database,
     redis: redis.status,
     timestamp: new Date().toISOString(),
   });
 });
 
-// Clean JSON 404 handler for unknown API routes
 app.use('/api/*', (_req, res) => {
   res.status(404).json({ success: false, message: 'API endpoint not found' });
 });
 
-// ── Error handler (must be last) ─────────────────────────────────────────────
+// â”€â”€ Error handler (must be last) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 app.use(errorHandler);
 
-// ── Start ─────────────────────────────────────────────────────────────────────
+// â”€â”€ Start â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 async function bootstrap(): Promise<void> {
   await connectDB();
   try {
@@ -212,9 +244,13 @@ async function bootstrap(): Promise<void> {
   }
   scheduleSessionCleanup();
   scheduleAIJobs();
+  // Auto-cancel stale pending orders every 5 minutes (vendor SLA).
+  setInterval(() => {
+    cancelStalePendingOrders(15).catch((e) => logger.warn('Stale order cancel job failed:', e));
+  }, 5 * 60 * 1000);
   
   app.listen(env.PORT, () => {
-    logger.info(`🚀 Berry Delivery API running on http://localhost:${env.PORT}`);
+    logger.info(`ðŸš€ Berry Delivery API running on http://localhost:${env.PORT}`);
     
     // Initialize AI services in background (non-blocking)
     import('./modules/ai/lazy-ai').then(({ initializeAIServices }) => {
@@ -229,3 +265,4 @@ bootstrap().catch((err) => {
   logger.error('Failed to start server:', err);
   process.exit(1);
 });
+

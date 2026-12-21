@@ -30,7 +30,7 @@ export default function SidebarProfileFooter({
   return (
     <div className="p-4 border-t border-slate-100 flex items-center gap-3 shrink-0">
       {avatarSrc && !imgFailed ? (
-        <img
+        <img loading="lazy" decoding="async"
           src={avatarSrc}
           alt={resolvedName}
           onError={() => setImgFailed(true)}

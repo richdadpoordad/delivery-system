@@ -6,6 +6,46 @@ const router = Router();
 
 router.use(authenticate);
 
+router.post('/presence/heartbeat', async (req, res, next) => {
+  try {
+    Messages.markUserPresence(req.user!.sub);
+    res.json({ success: true });
+  } catch (err) { next(err); }
+});
+
+router.get('/presence/online', async (req, res, next) => {
+  try {
+    const data = await Messages.listOnlineUsers(req.user!.sub);
+    res.json({ success: true, data });
+  } catch (err) { next(err); }
+});
+
+router.get('/unread-count', async (req, res, next) => {
+  try {
+    const count = await Messages.getUnreadCount(req.user!.sub, req.user!.role);
+    res.json({ success: true, data: { count } });
+  } catch (err) { next(err); }
+});
+
+router.get('/users', async (req, res, next) => {
+  try {
+    const q = String(req.query.q || '');
+    const data = await Messages.searchUsersForMessaging(q, req.user!.sub, req.user!.role);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/conversations/direct', async (req, res, next) => {
+  try {
+    const data = await Messages.openDirectConversation(String(req.body?.targetUserId || ''), req.user!.sub, req.user!.role);
+    res.status(201).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/conversations', async (req, res, next) => {
   try {
     const data = await Messages.listConversations(req.user!.sub, req.user!.role);

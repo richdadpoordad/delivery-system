@@ -1,0 +1,128 @@
+(node:19024) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/auth/login: fetch failed
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/auth/login: fetch failed
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/auth/login: fetch failed
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/auth/me: fetch failed
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/auth/me: fetch failed
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/auth/logout: fetch failed
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/auth/me: fetch failed
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/auth/me: fetch failed
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/auth/login: fetch failed
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⨯ src\app\dashboard\admin\page.tsx (890:16) @ messageCount
+ ⨯ ReferenceError: messageCount is not defined
+    at AdminDashboardContent (./src/app/dashboard/admin/page.tsx:734:45)
+digest: "3607849917"
+[0m [90m 888 |[39m             [33m>[39m[0m
+[0m [90m 889 |[39m               [33m<[39m[33mspan[39m[33m>[39m[33m?[39m[33m?[39m[33m<[39m[33m/[39m[33mspan[39m[33m>[39m[0m
+[0m[31m[1m>[22m[39m[90m 890 |[39m               {messageCount [33m>[39m [35m0[39m [33m&&[39m [33m<[39m[33mspan[39m className[33m=[39m[32m"absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center"[39m[33m>[39m{messageCount [33m>[39m [35m99[39m [33m?[39m [32m'99+'[39m [33m:[39m messageCount}[33m<[39m[33m/[39m[33mspan[39m[33m>[39m}[0m
+[0m [90m     |[39m                [31m[1m^[22m[39m[0m
+[0m [90m 891 |[39m             [33m<[39m[33m/[39m[33mbutton[39m[33m>[39m[0m
+[0m [90m 892 |[39m             {[90m/* Notification Bell */[39m}[0m
+[0m [90m 893 |[39m             [33m<[39m[33mbutton[39m[0m
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+ ⨯ ./src/app/register/page.tsx
+Error: 
+  [31mx[0m Unexpected token `div`. Expected jsx identifier
+     ,-[[36;1;4mC:\Users\user\Desktop\DELIVERY-SYSTEM\berry-delivery\frontend\src\app\register\page.tsx[0m:261:1]
+ [2m261[0m | 
+ [2m262[0m |   /* ── Layout ── */
+ [2m263[0m |   return (
+ [2m264[0m |     <div className="min-h-screen flex flex-col bg-white text-slate-900">
+     : [31;1m     ^^^[0m
+ [2m265[0m |       {/* ── Header ── */}
+ [2m266[0m |       <Navbar />
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/register/page.tsx
+ ⨯ ./src/app/register/page.tsx
+Error: 
+  [31mx[0m Unexpected token `div`. Expected jsx identifier
+     ,-[[36;1;4mC:\Users\user\Desktop\DELIVERY-SYSTEM\berry-delivery\frontend\src\app\register\page.tsx[0m:261:1]
+ [2m261[0m | 
+ [2m262[0m |   /* ── Layout ── */
+ [2m263[0m |   return (
+ [2m264[0m |     <div className="min-h-screen flex flex-col bg-white text-slate-900">
+     : [31;1m     ^^^[0m
+ [2m265[0m |       {/* ── Header ── */}
+ [2m266[0m |       <Navbar />
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/register/page.tsx
+ ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ ⨯ ./src/app/login/page.tsx
+Error: 
+  [31mx[0m Unexpected token `div`. Expected jsx identifier
+     ,-[[36;1;4mC:\Users\user\Desktop\DELIVERY-SYSTEM\berry-delivery\frontend\src\app\login\page.tsx[0m:228:1]
+ [2m228[0m |   const needsVerification = /verify your email/i.test(error);
+ [2m229[0m | 
+ [2m230[0m |   return (
+ [2m231[0m |     <div className="min-h-screen flex flex-col bg-white text-slate-900">
+     : [31;1m     ^^^[0m
+ [2m232[0m |       <Navbar />
+ [2m233[0m | 
+ [2m234[0m |       <main className="relative min-h-[calc(100svh-5rem)] flex items-center justify-center overflow-hidden bg-[#031d2d] px-4 py-10 sm:px-6 lg:px-16 xl:px-24">
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/login/page.tsx
+ ⨯ ./src/app/login/page.tsx
+Error: 
+  [31mx[0m Unexpected token `div`. Expected jsx identifier
+     ,-[[36;1;4mC:\Users\user\Desktop\DELIVERY-SYSTEM\berry-delivery\frontend\src\app\login\page.tsx[0m:228:1]
+ [2m228[0m |   const needsVerification = /verify your email/i.test(error);
+ [2m229[0m | 
+ [2m230[0m |   return (
+ [2m231[0m |     <div className="min-h-screen flex flex-col bg-white text-slate-900">
+     : [31;1m     ^^^[0m
+ [2m232[0m |       <Navbar />
+ [2m233[0m | 
+ [2m234[0m |       <main className="relative min-h-[calc(100svh-5rem)] flex items-center justify-center overflow-hidden bg-[#031d2d] px-4 py-10 sm:px-6 lg:px-16 xl:px-24">
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/login/page.tsx
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⨯ ./src/app/globals.css.webpack[javascript/auto]!=!./node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[12].use[2]!./node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[12].use[3]!./src/app/globals.css
+Error: Unexpected '/'. Escaping special characters with \ may help.
+    at Array.some (<anonymous>)
+Import trace for requested module:
+./src/app/globals.css.webpack[javascript/auto]!=!./node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[12].use[2]!./node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[12].use[3]!./src/app/globals.css
+./src/app/globals.css
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted
+[proxyToBackend] Failed to connect to backend at http://localhost:4000/api/messages/unread-count: This operation was aborted

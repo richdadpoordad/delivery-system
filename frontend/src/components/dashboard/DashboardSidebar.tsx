@@ -64,17 +64,7 @@ export default function DashboardSidebar({
         }
       >
         <Link href="/" className="flex items-center gap-3">
-          <div
-            className={
-              isBerry
-                ? "w-9 h-9 rounded-xl bg-white text-slate-800 border border-slate-200 flex items-center justify-center text-xl"
-                : isIndigo
-                  ? "w-10 h-10 rounded-full bg-white text-[#4524c6] flex items-center justify-center text-xl shadow-lg hover:scale-105 transition-transform"
-                  : "w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-xl shadow-lg hover:scale-105 transition-transform"
-            }
-          >
-            🍇
-          </div>
+          <img loading="lazy" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-9 w-9 rounded-xl object-contain bg-white" />
           <div>
             <div className={isBerry ? "font-bold text-base text-slate-900 leading-tight" : "font-bold text-lg tracking-tight"}>
               Berry Delivery

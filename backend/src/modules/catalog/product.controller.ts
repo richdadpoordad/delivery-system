@@ -34,6 +34,7 @@ export async function listProducts(req: Request, res: Response, next: NextFuncti
       orderBy: { createdAt: 'desc' },
     });
 
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
     res.json({ success: true, data: products });
   } catch (err) {
     next(err);
@@ -53,11 +54,27 @@ export async function getProduct(req: Request, res: Response, next: NextFunction
   }
 }
 
+async function ensureVendorProfile(userId: string) {
+  const existing = await prisma.vendor.findUnique({ where: { userId } });
+  if (existing) return existing;
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { name: true, fullName: true, phone: true, email: true },
+  });
+  return prisma.vendor.create({
+    data: {
+      userId,
+      storeName: user?.fullName || user?.name || 'My Store',
+      phone: user?.phone || null,
+      email: user?.email || null,
+    },
+  });
+}
+
 export async function createProduct(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    // Find the vendor record for the authenticated user
-    const vendor = await prisma.vendor.findUnique({ where: { userId: req.user!.sub } });
-    if (!vendor) throw new AppError(403, 'Vendor profile not found');
+    // Find or auto-provision the vendor record for the authenticated user
+    const vendor = await ensureVendorProfile(req.user!.sub);
 
     const product = await prisma.product.create({
       data: { ...req.body, vendorId: vendor.id },
@@ -92,9 +109,18 @@ export async function deleteProduct(req: Request, res: Response, next: NextFunct
   }
 }
 
+let categoriesCache: { at: number; data: any[] } | null = null;
+
 export async function listCategories(_req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+    if (categoriesCache && Date.now() - categoriesCache.at < 60_000) {
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      res.json({ success: true, data: categoriesCache.data });
+      return;
+    }
     const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } });
+    categoriesCache = { at: Date.now(), data: categories as any[] };
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json({ success: true, data: categories });
   } catch (err) {
     next(err);

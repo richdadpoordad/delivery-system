@@ -1,7 +1,9 @@
 'use client';
 
+
+import { apiFetch } from '@/lib/api-fetch';
 import { useEffect, useMemo, useState } from 'react';
-import { Search, Plus, Store } from 'lucide-react';
+import { Search, Plus, Store, Heart } from 'lucide-react';
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
 import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
 import { addToCustomerCart, getCustomerCartCount } from '@/lib/customer-store';
@@ -28,6 +30,17 @@ export default function BrowsePage() {
   const [category, setCategory] = useState('all');
   const [cartCount, setCartCount] = useState(0);
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [favIds, setFavIds] = useState<string[]>([]);
+
+  const favKey = () => {
+    try { const u = localStorage.getItem('user'); const id = u ? JSON.parse(u)?.id : null; return `berry:favorites:${id || 'guest'}`; } catch { return 'berry:favorites:guest'; }
+  };
+  const loadFavs = () => { try { const v = JSON.parse(localStorage.getItem(favKey()) || '[]'); setFavIds(Array.isArray(v)?v:[]);} catch { setFavIds([]);} };
+  const toggleFav = (id: string) => {
+    const next = favIds.includes(id) ? favIds.filter(x=>x!==id) : [...favIds, id];
+    setFavIds(next);
+    try { localStorage.setItem(favKey(), JSON.stringify(next)); } catch {}
+  };
 
   useEffect(() => {
     setCartCount(getCustomerCartCount());
@@ -44,7 +57,7 @@ export default function BrowsePage() {
       try {
         const params = new URLSearchParams({ limit: '60' });
         if (search.trim()) params.set('q', search.trim());
-        const res = await fetch(`/api/catalog/products?${params.toString()}`);
+        const res = await apiFetch(`/api/catalog/products?${params.toString()}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'Failed to load menu');
         if (!cancelled) setProducts(data.data || []);
@@ -59,6 +72,17 @@ export default function BrowsePage() {
       cancelled = true;
       clearTimeout(t);
     };
+  }, [search]);
+
+  // Auto-refresh browse (real-time catalog updates)
+  useEffect(() => {
+    const t = setInterval(() => {
+      apiFetch('/api/catalog/products?limit=120' + (search ? '&search=' + encodeURIComponent(search) : ''), { credentials: 'include' })
+        .then(r => r.json().then(j => ({ok:r.ok,j})))
+        .then(({ok,j}) => { if(ok) setProducts(Array.isArray(j.data)?j.data:[]); })
+        .catch(() => {});
+    }, 20000);
+    return () => clearInterval(t);
   }, [search]);
 
   const categories = useMemo(() => {
@@ -170,7 +194,7 @@ export default function BrowsePage() {
                   >
                     <div className="h-36 bg-slate-100 relative">
                       {img ? (
-                        <img src={img} alt={p.name} className="w-full h-full object-cover" />
+                        <img src={img} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-4xl">🍽️</div>
                       )}
@@ -179,6 +203,9 @@ export default function BrowsePage() {
                           SALE
                         </span>
                       )}
+                      <button onClick={() => toggleFav(p.id)} className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow" title="Save favorite">
+                        <Heart className={`w-4 h-4 ${favIds.includes(p.id) ? 'fill-rose-500 text-rose-500' : 'text-slate-500'}`} />
+                      </button>
                     </div>
                     <div className="p-3 flex-1 flex flex-col">
                       <div className="text-sm font-bold text-slate-900 line-clamp-1">{p.name}</div>

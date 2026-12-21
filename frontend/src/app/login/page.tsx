@@ -1,19 +1,17 @@
 "use client";
+
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { dashboardPath } from "@/lib/dashboard-path";
+import AuthVideoBackground from "@/components/ui/AuthVideoBackground";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 function GoogleIcon() {
   return (
-    <svg
-      className="w-5 h-5 flex-shrink-0"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
+    <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -36,18 +34,8 @@ function GoogleIcon() {
 
 function EyeIcon({ open }: { open: boolean }) {
   return open ? (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-      />
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -56,12 +44,7 @@ function EyeIcon({ open }: { open: boolean }) {
       />
     </svg>
   ) : (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -80,73 +63,70 @@ export default function LoginPage() {
   const [gLoading, setGLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Handle Google OAuth callback tokens and errors
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
-    const refresh = params.get('refresh');
-    const errorParam = params.get('error');
-    const from = params.get('from');
+    if (typeof window === "undefined") return;
 
-    // Handle error from Google OAuth
-    if (errorParam) {
-      setError(decodeURIComponent(errorParam));
-      // Clean URL
-      window.history.replaceState({}, '', '/login');
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    const refresh = params.get("refresh");
+    const errorParam = params.get("error");
+    const reasonParam = params.get("reason");
+    const from = params.get("from");
+
+    if (reasonParam === "timeout") {
+      setError("Your session timed out after 1 minute of inactivity. Please sign in again.");
+      window.history.replaceState({}, "", "/login");
       return;
     }
 
-    // Handle successful Google OAuth login
-    if (from === 'google' && token && refresh) {
-      localStorage.setItem('access_token', token);
-      localStorage.setItem('auth_token', token);
-      localStorage.setItem('refresh_token', refresh);
-      
-      // Fetch user info and redirect
-      fetch('/api/auth/me', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
-        credentials: 'include'
+    if (errorParam) {
+      setError(decodeURIComponent(errorParam));
+      window.history.replaceState({}, "", "/login");
+      return;
+    }
+
+    if (from === "google" && token && refresh) {
+      localStorage.setItem("access_token", token);
+      localStorage.setItem("auth_token", token);
+      localStorage.setItem("refresh_token", refresh);
+      localStorage.setItem("berry_last_activity", String(Date.now()));
+
+      fetch("/api/auth/me", {
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           const user = data.user || data.data;
           if (data.success && user) {
-            sessionStorage.setItem('user', JSON.stringify(user));
-            localStorage.setItem('user', JSON.stringify(user));
+            sessionStorage.setItem("user", JSON.stringify(user));
+            localStorage.setItem("user", JSON.stringify(user));
             if (user.role) {
-              localStorage.setItem('user_role', user.role.toLowerCase());
+              localStorage.setItem("user_role", user.role.toLowerCase());
             }
-            
-            // Redirect to dashboard
-            const redirectUrl = params.get('redirect');
-            if (redirectUrl && redirectUrl.startsWith('/dashboard')) {
+
+            const redirectUrl = params.get("redirect");
+            if (redirectUrl && redirectUrl.startsWith("/dashboard")) {
               window.location.href = redirectUrl;
             } else {
-              window.location.href = dashboardPath(user.role || 'customer');
+              window.location.href = dashboardPath(user.role || "customer");
             }
           }
         })
-        .catch(err => {
-          console.error('Error fetching user after Google login:', err);
-          setError('Failed to fetch user information. Please try again.');
-          // Clean params
-          window.history.replaceState({}, '', '/login');
+        .catch((err) => {
+          console.error("Error fetching user after Google login:", err);
+          setError("Failed to fetch user information. Please try again.");
+          window.history.replaceState({}, "", "/login");
         });
     }
   }, []);
 
-  // Get redirect URL from query params
   const getRedirectUrl = () => {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === "undefined") return null;
     const params = new URLSearchParams(window.location.search);
-    return params.get('redirect');
+    return params.get("redirect");
   };
 
-  /* ── Google ── */
   async function handleGoogle() {
     setError("");
     setGLoading(true);
@@ -166,18 +146,14 @@ export default function LoginPage() {
         throw new Error("Server returned an unexpected response. Make sure the backend is running.");
       }
       if (!res.ok || !data.success || !data.authUrl) {
-        throw new Error(
-          data.message || data.error || "Failed to initiate Google authentication",
-        );
+        throw new Error(data.message || data.error || "Failed to initiate Google authentication");
       }
       window.location.href = data.authUrl;
     } catch (err: any) {
       if (err?.name === "AbortError") {
         setError("Connection timed out while contacting the server. Please make sure the backend is running.");
       } else {
-        setError(
-          err.message || "Google authentication failed. Please try again.",
-        );
+        setError(err.message || "Google authentication failed. Please try again.");
       }
       setGLoading(false);
     } finally {
@@ -185,26 +161,24 @@ export default function LoginPage() {
     }
   }
 
-  /* ── Email + password ── */
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
 
     if (!email.trim()) return setError("Please enter your email address.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      return setError("Please enter a valid email address.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Please enter a valid email address.");
     if (!password) return setError("Please enter your password.");
 
     setLoading(true);
 
-    // Clear any existing session data before logging in
-    localStorage.removeItem('user');
-    localStorage.removeItem('user_role');
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('selected_email');
-    sessionStorage.removeItem('user_cache');
+    localStorage.removeItem("user");
+    localStorage.removeItem("user_role");
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("selected_email");
+    localStorage.removeItem("berry_last_activity");
+    sessionStorage.removeItem("user_cache");
     sessionStorage.clear();
 
     try {
@@ -215,11 +189,9 @@ export default function LoginPage() {
         credentials: "include",
       });
       const data = await res.json();
-      if (!res.ok)
-        throw new Error(data.message ?? "Invalid email or password.");
+      if (!res.ok) throw new Error(data.message ?? "Invalid email or password.");
 
       const user = data.user || data.data?.user;
-
       if (user) {
         sessionStorage.setItem("user", JSON.stringify(user));
         localStorage.setItem("user", JSON.stringify(user));
@@ -237,10 +209,10 @@ export default function LoginPage() {
       if (refreshToken) {
         localStorage.setItem("refresh_token", refreshToken);
       }
+      localStorage.setItem("berry_last_activity", String(Date.now()));
 
-      // Check for redirect URL or use dashboard
       const redirectUrl = getRedirectUrl();
-      if (redirectUrl && redirectUrl.startsWith('/dashboard')) {
+      if (redirectUrl && redirectUrl.startsWith("/dashboard")) {
         window.location.href = redirectUrl;
       } else {
         const userRole = user?.role || "customer";
@@ -253,111 +225,52 @@ export default function LoginPage() {
     }
   }
 
+  const needsVerification = /verify your email/i.test(error);
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
-      {/* ── Header ── */}
       <Navbar />
 
-      {/* ── Side-by-side layout ── */}
-      <main className="lg:min-h-[calc(100vh-5rem)] flex flex-col lg:flex-row">{/* adjusted from 3.5rem to 5rem for Navbar height */}
-        {/* Left — brand copy (desktop only) */}
-        <div className="hidden lg:flex w-1/2 flex-col justify-center px-12 xl:px-20 text-slate-900 bg-[#fdf2f8] border-r border-rose-100 relative overflow-hidden">
-          <div className="absolute inset-0 opacity-40 pointer-events-none">
-            <div className="absolute top-12 left-12 w-64 h-64 rounded-full bg-rose-200/50 blur-3xl" />
-            <div className="absolute bottom-12 right-12 w-72 h-72 rounded-full bg-pink-200/40 blur-3xl" />
-          </div>
-
-          <div className="relative z-10 space-y-5 max-w-lg">
-            <div className="inline-flex items-center gap-2 bg-white/90 border border-rose-200/80 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#7a1c44] shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-[#7a1c44] animate-pulse" />
-              <span>Fast &amp; Secure Login</span>
-            </div>
-
-            <div className="space-y-1">
-              <h2 className="font-sans font-black text-4xl xl:text-5xl leading-tight text-slate-900">
-                Welcome Back to
-              </h2>
-              <h2 className="font-sans font-black text-4xl xl:text-5xl leading-tight text-[#7a1c44]">
-                Berry Delivery
-              </h2>
-            </div>
-
-            <p className="text-slate-600 text-sm xl:text-base leading-relaxed font-medium">
-              Sign in to access your orders, track deliveries in real-time, and
-              discover the best restaurants in Addis Ababa.
+      <main className="relative min-h-[calc(100svh-5rem)] flex items-center justify-center overflow-hidden bg-[#031d2d] px-4 py-10 sm:px-6 lg:px-16 xl:px-24">
+        <AuthVideoBackground />
+        <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
+          <div className="w-full lg:w-1/2 text-white text-center lg:text-left px-2 lg:px-0">
+            <p className="inline-flex items-center text-xs sm:text-sm font-semibold uppercase tracking-[0.24em] text-white/85 mb-4">
+              Welcome back to
             </p>
-
-            <div className="flex items-center gap-8 pt-1">
-              {[
-                { v: "50K+", l: "Happy Users" },
-                { v: "1,200+", l: "Vendors" },
-                { v: "4.8★", l: "Rating" },
-              ].map((s) => (
-                <div key={s.l}>
-                  <p className="font-sans font-black text-xl text-slate-900">
-                    {s.v}
-                  </p>
-                  <p className="text-slate-500 text-[11px] font-semibold uppercase">
-                    {s.l}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-4 border-t border-rose-200/60">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-white/90 rounded-2xl p-3.5 border border-rose-100 shadow-sm">
-                  <p className="text-xl mb-1">🍔</p>
-                  <p className="text-xs font-bold text-slate-900">
-                    10K+ Orders Daily
-                  </p>
-                  <p className="text-[11px] text-slate-500">Across Addis Ababa</p>
-                </div>
-                <div className="bg-white/90 rounded-2xl p-3.5 border border-rose-100 shadow-sm">
-                  <p className="text-xl mb-1">⚡</p>
-                  <p className="text-xs font-bold text-slate-900">
-                    30 Min Delivery
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Real-time GPS tracking
-                  </p>
-                </div>
-              </div>
-            </div>
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight drop-shadow-lg">
+              Smart Delivery Service
+            </h2>
+            <p className="mt-4 text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#ffd7ea] drop-shadow">
+              to deliver delicious.
+            </p>
+            <p className="mt-6 max-w-xl text-sm sm:text-base text-white/80 leading-relaxed mx-auto lg:mx-0">
+              Sign in to continue ordering, tracking, and managing your Berry Delivery experience.
+            </p>
           </div>
-        </div>
 
-        {/* Right — compact login form card */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center px-4 sm:px-6 py-6 bg-[#f8f9fb]">
-          <div className="w-full max-w-[430px] bg-white rounded-3xl shadow-xl p-6 sm:p-7 border border-slate-200/80">
-            <div className="mb-5 text-center">
+          <div className="w-full max-w-[460px] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 sm:p-8 border border-white/30">
+            <div className="mb-4 text-center">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fdf2f8] border border-rose-200 mb-2">
-                <span className="w-2 h-2 rounded-full bg-[#7a1c44] animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                 <span className="text-[11px] font-bold text-[#7a1c44] uppercase tracking-wider">
-                  Secure Sign In
+                  Secure sign in
                 </span>
               </div>
-              <h1 className="font-sans font-bold text-2xl text-slate-900 tracking-tight">
-                Welcome Back 👋
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Sign in to continue to your account
-              </p>
+              <h1 className="font-sans font-bold text-2xl text-slate-900 tracking-tight">Welcome back</h1>
+              <p className="text-xs text-slate-500 mt-1">Sign in with your email and password to continue.</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+            <form onSubmit={handleSubmit} className="space-y-3" noValidate>
               <div>
-                <label
-                  htmlFor="login-email"
-                  className="block text-xs font-bold text-slate-700 mb-1"
-                >
-                  Email Address
+                <label htmlFor="login-email" className="block text-xs font-bold text-slate-700 mb-1">
+                  Email Address <span className="text-red-500 font-normal">*</span>
                 </label>
                 <input
                   id="login-email"
+                  name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="your@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoFocus
@@ -367,15 +280,12 @@ export default function LoginPage() {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label
-                    htmlFor="login-password"
-                    className="block text-xs font-bold text-slate-700"
-                  >
-                    Password
+                  <label htmlFor="login-password" className="block text-xs font-bold text-slate-700">
+                    Password <span className="text-red-500 font-normal">*</span>
                   </label>
                   <Link
                     href="/forgot-password"
-                    className="text-xs font-bold text-[#7a1c44] hover:underline underline-offset-2"
+                    className="text-[11px] font-semibold text-[#7a1c44] hover:underline underline-offset-2"
                   >
                     Forgot password?
                   </Link>
@@ -383,9 +293,9 @@ export default function LoginPage() {
                 <div className="relative">
                   <input
                     id="login-password"
+                    name="password"
                     type={showPwd ? "text" : "password"}
                     autoComplete="current-password"
-                    placeholder="•••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7a1c44] focus:border-[#7a1c44] transition-all"
@@ -403,7 +313,15 @@ export default function LoginPage() {
 
               {error && (
                 <div className="bg-red-50 border border-red-200 text-red-600 px-3.5 py-2.5 rounded-xl text-xs font-semibold">
-                  {error}
+                  <p>{error}</p>
+                  {needsVerification && email.trim() ? (
+                    <Link
+                      href={`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`}
+                      className="mt-1 inline-block font-bold underline underline-offset-2"
+                    >
+                      Enter verification code &rarr;
+                    </Link>
+                  ) : null}
                 </div>
               )}
 
@@ -412,15 +330,13 @@ export default function LoginPage() {
                 disabled={loading}
                 className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7a1c44] to-[#9d174d] hover:from-[#611435] hover:to-[#7a1c44] text-white font-bold text-sm shadow-md shadow-[#7a1c44]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
               >
-                {loading ? "Signing in…" : "Sign In →"}
+                {loading ? "Signing in..." : "Sign in"}
               </button>
             </form>
 
             <div className="relative flex items-center gap-3 my-4">
               <div className="flex-1 h-px bg-slate-200" />
-              <span className="text-xs font-medium text-slate-400 whitespace-nowrap px-1">
-                or continue with
-              </span>
+              <span className="text-xs font-medium text-slate-400 whitespace-nowrap px-1">or continue with</span>
               <div className="flex-1 h-px bg-slate-200" />
             </div>
 
@@ -431,16 +347,13 @@ export default function LoginPage() {
               className="relative z-10 w-full flex items-center justify-center gap-2.5 h-11 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer"
             >
               <GoogleIcon />
-              <span>{gLoading ? "Connecting to Google…" : "Continue with Google"}</span>
+              <span>{gLoading ? "Connecting to Google..." : "Continue with Google"}</span>
             </button>
 
-            <p className="mt-4 text-center text-xs text-slate-500">
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/register"
-                className="text-[#7a1c44] font-extrabold hover:underline underline-offset-2"
-              >
-                Create account →
+            <p className="mt-4 pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
+              New to Berry Delivery?{" "}
+              <Link href="/register" className="text-[#7a1c44] font-extrabold hover:underline underline-offset-2">
+                Create an account
               </Link>
             </p>
           </div>

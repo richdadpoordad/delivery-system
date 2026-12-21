@@ -3,21 +3,21 @@ import { cn } from "@/lib/utils";
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   hover?: boolean;
+  /** `flat` drops the shadow for cards nested inside another surface. */
+  tone?: "raised" | "flat" | "sunken";
 }
 
-export default function Card({
-  hover = false,
-  className,
-  children,
-  ...props
-}: CardProps) {
+/** Surface card: `bg-surface-card` + hairline border + soft token shadow. */
+export default function Card({ hover = false, tone = "raised", className, children, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "bg-whitewhite] rounded-2xl border border-gray-200",
-        "shadow-[0_2px_12px_rgba(0,0,0,0.06)](0,0,0,0.4)]",
+        "rounded-2xl border border-line",
+        tone === "raised" && "bg-surface-card shadow-card",
+        tone === "flat" && "bg-surface-card",
+        tone === "sunken" && "bg-surface-sunken",
         hover &&
-          "transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_32px_rgba(0,0,0,0.1)]:shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-gray-300:border-white/20 cursor-pointer",
+          "transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift",
         className,
       )}
       {...props}
@@ -27,11 +27,7 @@ export default function Card({
   );
 }
 
-export function CardBody({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+export function CardBody({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={cn("p-6", className)} {...props}>
       {children}
@@ -39,28 +35,17 @@ export function CardBody({
   );
 }
 
-export function CardHeader({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+export function CardHeader({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("px-6 pt-6 pb-0", className)} {...props}>
+    <div className={cn("px-6 pt-6", className)} {...props}>
       {children}
     </div>
   );
 }
 
-export function CardFooter({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+export function CardFooter({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn("px-6 pb-6 pt-4 border-t border-gray-100", className)}
-      {...props}
-    >
+    <div className={cn("border-t border-line px-6 pb-6 pt-4", className)} {...props}>
       {children}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 interface ProfileData {
   // Common
@@ -12,6 +12,7 @@ interface ProfileData {
 function CompleteProfileContent() {
   const params = useParams();
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   const role = (params.role as string)?.toUpperCase() || "";
   const [email, setEmail] = useState("");
@@ -36,6 +37,14 @@ function CompleteProfileContent() {
       }
     }
   }, [searchParams]);
+
+  // Vendors have a dedicated mandatory identity form; this generic page must
+  // never collect vendor details.
+  React.useEffect(() => {
+    if (role === "VENDOR") {
+      router.replace("/complete-profile/vendor");
+    }
+  }, [role, router]);
 
   const [profile, setProfile] = useState<ProfileData>({});
   const [loading, setLoading] = useState(false);

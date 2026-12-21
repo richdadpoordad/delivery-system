@@ -1,5 +1,7 @@
 'use client';
 
+
+import { apiFetch } from '@/lib/api-fetch';
 import React, { useEffect, useRef, useState } from 'react';
 
 interface Message {
@@ -43,7 +45,7 @@ export default function AIAssistant() {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
-      const res = await fetch('/api/ai/chat', {
+      const res = await apiFetch('/api/ai/chat', {
         method: 'POST',
         headers,
         credentials: 'include',

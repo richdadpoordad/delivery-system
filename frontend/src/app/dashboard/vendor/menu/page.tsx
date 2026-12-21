@@ -1,4 +1,6 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
+
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -33,7 +35,7 @@ export default function VendorMenuPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/vendor/products", {
+      const res = await apiFetch("/api/vendor/products", {
         headers: authHeaders(),
         credentials: "include",
       });

@@ -1,40 +1,130 @@
 'use client';
 
+
+import { apiFetch } from '@/lib/api-fetch';
+import DriverShell from '@/components/dashboard/DriverShell';
+
 import { useState, useEffect } from 'react';
-import { MapPin, Navigation, Phone, MessageSquare, Clock, Package } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { MapPin, Navigation, Phone, MessageSquare, Package } from 'lucide-react';
+
+interface MapOrder {
+  id: string;
+  status: string;
+  deliveryAddress?: string;
+  address?: { line1?: string; subCity?: string; city?: string };
+  customer?: { fullName?: string; name?: string; phone?: string };
+  vendor?: { storeName?: string; address?: string; latitude?: number; longitude?: number };
+  items?: unknown[];
+  deliveryFee?: number;
+  distance?: string;
+  estimatedTime?: string;
+}
 
 export default function DriverMapPage() {
-  const [currentLocation, setCurrentLocation] = useState({ lat: 9.0320, lng: 38.7469 });
-  const [heading, setHeading] = useState(45);
+  const router = useRouter();
+  const [currentLocation] = useState({ lat: 9.0320, lng: 38.7469 });
+  const [heading] = useState(0);
+  const [order, setOrder] = useState<MapOrder | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [feedback, setFeedback] = useState('');
 
-  // Simulate GPS updates
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentLocation(prev => ({
-        lat: prev.lat + (Math.random() - 0.5) * 0.001,
-        lng: prev.lng + (Math.random() - 0.5) * 0.001
-      }));
-      setHeading(prev => (prev + Math.random() * 10 - 5 + 360) % 360);
-    }, 3000);
-
-    return () => clearInterval(interval);
+    const load = async () => {
+      try {
+        const response = await apiFetch('/api/driver/orders', {
+          credentials: 'include',
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        const orders: MapOrder[] = data.data || [];
+        setOrder(
+          orders.find((item) =>
+            ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'].includes(item.status),
+          ) || null,
+        );
+      } catch {
+        setFeedback('Could not load your active delivery.');
+      } finally {
+        setLoading(false);
+        setLastUpdated(new Date());
+      }
+    };
+    void load();
+    const t = setInterval(load, 60000);
+    return () => clearInterval(t);
   }, []);
 
+  const dropoffAddress =
+    order?.deliveryAddress ||
+    [order?.address?.line1, order?.address?.subCity, order?.address?.city].filter(Boolean).join(', ') ||
+    'Delivery address unavailable';
   const activeDelivery = {
-    orderId: 'ORD-2024-1156',
-    customer: 'Sarah Johnson',
-    pickup: 'Pizza Palace',
-    pickupAddress: 'Bole, Addis Ababa',
-    delivery: '123 Main St, Apt 4B',
-    distance: '2.3 km',
-    estimatedTime: '12 min',
-    items: 3,
-    earnings: '45 ETB'
+    orderId: order?.id || 'No active order',
+    customer: order?.customer?.fullName || order?.customer?.name || 'Customer',
+    customerPhone: order?.customer?.phone || '',
+    pickup: order?.vendor?.storeName || 'Restaurant',
+    pickupAddress: order?.vendor?.address || 'Pickup address unavailable',
+    delivery: dropoffAddress,
+    distance: order?.distance || '—',
+    estimatedTime: order?.estimatedTime || '—',
+    items: order?.items?.length || 0,
+    earnings: `${order?.deliveryFee || 0} ETB`,
+  };
+
+  const openInMaps = () => {
+    if (!order) {
+      setFeedback('Accept a delivery first to open its route.');
+      return;
+    }
+    window.open(
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dropoffAddress)}`,
+      '_blank',
+      'noopener,noreferrer',
+    );
+  };
+
+  const callCustomer = () => {
+    if (!activeDelivery.customerPhone) {
+      setFeedback('No customer phone number is available for this order.');
+      return;
+    }
+    window.location.href = `tel:${activeDelivery.customerPhone}`;
+  };
+
+  const messageCustomer = () => {
+    if (!order) {
+      setFeedback('Accept a delivery first to message the customer.');
+      return;
+    }
+    router.push(`/dashboard/driver/messages?order=${order.id}`);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <div className="max-w-7xl mx-auto p-6">
+    <DriverShell breadcrumb="Map">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {feedback && (
+          <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-semibold text-amber-700">
+            {feedback}
+          </div>
+        )}
+
+        {!loading && !order && (
+          <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
+            <h2 className="text-xl font-bold text-gray-900 mb-2">No active delivery</h2>
+            <p className="text-gray-600 mb-4">Accept a request to see live navigation here.</p>
+            <Link
+              href="/dashboard/driver/requests"
+              className="inline-block rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white"
+            >
+              View Requests
+            </Link>
+          </div>
+        )}
+
         {/* Map Container */}
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
           {/* Map Header */}
@@ -92,7 +182,7 @@ export default function DriverMapPage() {
                 <MapPin className="w-6 h-6 text-white" />
               </div>
               <div className="absolute top-full mt-2 left-1/2 transform -translate-x-1/2 bg-white px-3 py-1 rounded-lg shadow-lg whitespace-nowrap text-sm font-medium">
-                Delivery Address
+                {activeDelivery.delivery}
               </div>
             </div>
 
@@ -147,17 +237,29 @@ export default function DriverMapPage() {
 
               {/* Quick Actions */}
               <div className="space-y-3">
-                <button className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3 rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center space-x-2">
+                <button
+                  type="button"
+                  onClick={openInMaps}
+                  className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3 rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center space-x-2"
+                >
                   <Navigation className="w-5 h-5" />
                   <span>Open in Maps App</span>
                 </button>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <button className="bg-emerald-100 text-emerald-700 py-3 rounded-xl font-semibold hover:bg-emerald-200 transition-all flex items-center justify-center space-x-2">
+                  <button
+                    type="button"
+                    onClick={callCustomer}
+                    className="bg-emerald-100 text-emerald-700 py-3 rounded-xl font-semibold hover:bg-emerald-200 transition-all flex items-center justify-center space-x-2"
+                  >
                     <Phone className="w-5 h-5" />
                     <span>Call</span>
                   </button>
-                  <button className="bg-teal-100 text-teal-700 py-3 rounded-xl font-semibold hover:bg-teal-200 transition-all flex items-center justify-center space-x-2">
+                  <button
+                    type="button"
+                    onClick={messageCustomer}
+                    className="bg-teal-100 text-teal-700 py-3 rounded-xl font-semibold hover:bg-teal-200 transition-all flex items-center justify-center space-x-2"
+                  >
                     <MessageSquare className="w-5 h-5" />
                     <span>Message</span>
                   </button>
@@ -188,32 +290,7 @@ export default function DriverMapPage() {
           </div>
         </div>
 
-        {/* Navigation Instructions */}
-        <div className="mt-6 bg-white rounded-2xl shadow-lg p-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
-            <Clock className="w-5 h-5 mr-2 text-emerald-600" />
-            Turn-by-Turn Navigation
-          </h2>
-          <div className="space-y-3">
-            {[
-              { instruction: 'Head north on Bole Road', distance: '500 m', time: '1 min' },
-              { instruction: 'Turn right onto Cameroon Street', distance: '1.2 km', time: '4 min' },
-              { instruction: 'Turn left at the traffic circle', distance: '600 m', time: '2 min' },
-              { instruction: 'Destination will be on your right', distance: '100 m', time: '1 min' }
-            ].map((step, index) => (
-              <div key={index} className="flex items-start space-x-4 p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl">
-                <div className="bg-emerald-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold flex-shrink-0">
-                  {index + 1}
-                </div>
-                <div className="flex-1">
-                  <div className="font-semibold text-gray-900">{step.instruction}</div>
-                  <div className="text-sm text-gray-600">{step.distance} • {step.time}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
-    </div>
+    </DriverShell>
   );
 }

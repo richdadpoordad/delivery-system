@@ -1,4 +1,6 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
+
 
 import React, { useState, useEffect, useMemo, Suspense } from "react";
 import Link from "next/link";
@@ -8,6 +10,7 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import ProfileMenu from "@/components/dashboard/ProfileMenu";
 import CrossDashboardMessages from "@/components/dashboard/CrossDashboardMessages";
 import { logoutUser } from "@/lib/useAuthUser";
+import { useUnreadCounts } from "@/lib/useUnreadCounts";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -39,13 +42,15 @@ interface Order {
   totalEtb: number;
   status:
     | "PENDING"
+    | "CONFIRMED"
     | "PREPARING"
     | "READY"
     | "OUT_FOR_DELIVERY"
     | "DELIVERED"
-    | "CANCELLED";
-  paymentMethod: "Telebirr" | "CBE Birr" | "Chapa" | "Cash on Delivery";
-  paymentStatus: "PAID" | "PENDING" | "REFUNDED" | "FAILED";
+    | "CANCELLED"
+    | "REFUNDED";
+  paymentMethod: "Telebirr" | "CBE Birr" | "Chapa" | "Cash on Delivery" | "Unknown";
+  paymentStatus: "PAID" | "PENDING" | "REFUNDED" | "FAILED" | "UNKNOWN";
   driverName?: string;
   driverPhone?: string;
   deliveryAddress: string;
@@ -117,9 +122,9 @@ interface DriverFleetItem {
   zone: string;
   status: "ONLINE" | "ON_DELIVERY" | "IDLE" | "OFFLINE";
   activeOrder?: string;
-  rating: number;
-  completionRate: number;
-  batteryPct: number;
+  rating: number | null;
+  completionRate: number | null;
+  batteryPct: number | null;
 }
 
 interface SupportTicket {
@@ -159,6 +164,7 @@ interface ReviewItem {
 }
 
 function AdminDashboardContent() {
+  const { notificationCount, messageCount } = useUnreadCounts();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -189,6 +195,21 @@ function AdminDashboardContent() {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }
+
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  // Real-time refresh for admin overview/data (every 15s; faster when approvals tab is active)
+  useEffect(() => {
+    const ms = activeTab === 'approvals' ? 30000 : 60000;
+    const t = setInterval(() => setRefreshTick((n) => n + 1), ms);
+    return () => clearInterval(t);
+  }, [activeTab]);
+
+  // Refresh immediately when entering approvals tab
+  useEffect(() => {
+    if (activeTab === 'approvals') setRefreshTick((n) => n + 1);
+  }, [activeTab]);
 
   // Sync tab with URL query parameter if present
   useEffect(() => {
@@ -226,13 +247,13 @@ function AdminDashboardContent() {
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
         const [meRes, usersRes, vendorsRes, productsRes, ordersRes, couriersRes, aiRes] = await Promise.allSettled([
-          fetch("/api/auth/me", { headers, credentials: "include" }),
-          fetch("/api/admin/users?limit=100", { headers, credentials: "include" }),
-          fetch("/api/admin/vendors", { headers, credentials: "include" }),
-          fetch("/api/admin/products", { headers, credentials: "include" }),
-          fetch("/api/admin/orders", { headers, credentials: "include" }),
-          fetch("/api/admin/couriers", { headers, credentials: "include" }),
-          fetch("/api/admin/ai-insights", { headers, credentials: "include" }),
+          apiFetch("/api/auth/me", { headers, credentials: "include" }),
+          apiFetch("/api/admin/users?limit=100", { headers, credentials: "include" }),
+          apiFetch("/api/admin/vendors", { headers, credentials: "include" }),
+          apiFetch("/api/admin/products", { headers, credentials: "include" }),
+          apiFetch("/api/admin/orders", { headers, credentials: "include" }),
+          apiFetch("/api/admin/couriers", { headers, credentials: "include" }),
+          apiFetch("/api/admin/ai-insights", { headers, credentials: "include" }),
         ]);
 
         if (meRes.status === "fulfilled" && meRes.value.ok) {
@@ -268,6 +289,7 @@ function AdminDashboardContent() {
           }
         }
 
+        let nextApprovals: any[] = [];
         if (vendorsRes.status === "fulfilled" && vendorsRes.value.ok) {
           const vData = await vendorsRes.value.json();
           if (Array.isArray(vData.vendors)) {
@@ -276,16 +298,28 @@ function AdminDashboardContent() {
                 id: v.id,
                 name: v.name,
                 category: v.category || "Food & Delivery",
-                subcity: v.subcity || v.city || "Addis Ababa",
+                subcity: v.subcity || v.city || "Location unavailable",
                 phone: v.phone || "",
                 status: v.status === "CLOSED" ? "CLOSED" : v.status === "SUSPENDED" ? "SUSPENDED" : "OPEN",
                 commissionRate: v.commissionRate ?? 15,
-                rating: v.rating ?? 4.8,
+                rating: v.rating ?? 0,
                 reviewsCount: v.reviewsCount ?? 0,
                 totalOrders: v.totalOrders ?? 0,
                 isFeatured: Boolean(v.isFeatured),
               })),
             );
+            nextApprovals = nextApprovals.concat(vData.vendors.map((v: any) => ({
+              id: v.id,
+              applicantType: "VENDOR",
+              applicantName: v.user?.name || v.storeName || v.name || "Vendor",
+              applicantPhone: v.phone || v.user?.phone || "",
+              applicantEmail: v.email || v.user?.email || "",
+              businessName: v.storeName || v.name || "Vendor",
+              category: v.category || "General",
+              submittedAt: v.createdAt ? new Date(v.createdAt).toLocaleDateString() : "Recent",
+              status: v.isVerified ? "APPROVED" : "PENDING",
+              documents: [{ label: "Vendor Account Registration", url: "#", verified: !!v.isVerified }],
+            })));
           }
         }
 
@@ -311,46 +345,81 @@ function AdminDashboardContent() {
           const oData = await ordersRes.value.json();
           if (Array.isArray(oData.orders)) {
             setOrders(
-              oData.orders.map((o: any) => ({
-                id: o.id,
-                orderNumber: o.orderNumber || o.id,
-                customerName: o.customerName || "Customer",
-                customerPhone: o.customerPhone || "",
-                vendorName: o.vendorName || "Vendor",
-                items: o.items || "",
-                totalEtb: o.totalEtb ?? 0,
-                status: o.status || "PENDING",
-                paymentMethod: o.paymentMethod || "CHAPA",
-                paymentStatus: o.paymentStatus || "PAID",
-                driverName: o.driverName,
-                createdAt: o.createdAt || "Today",
-                deliveryAddress: o.deliveryAddress || "Addis Ababa",
-                etaMinutes: o.etaMinutes ?? 25,
-                timeline: o.timeline || [{ time: "Now", event: "Order synced" }],
-              })),
+              oData.orders.map((o: any) => {
+                const paymentMethodLabels: Record<string, Order["paymentMethod"]> = {
+                  TELEBIRR: "Telebirr",
+                  CBE_BIRR: "CBE Birr",
+                  CHAPA: "Chapa",
+                  CASH_ON_DELIVERY: "Cash on Delivery",
+                };
+                const paymentStatus = o.payment?.status || o.paymentStatus;
+                return {
+                  id: o.id,
+                  orderNumber: o.orderNumber || o.id,
+                  customerName: o.customer?.fullName || o.customer?.name || "Customer information unavailable",
+                  customerPhone: o.customer?.phone || "",
+                  vendorName: o.vendor?.storeName || "Vendor information unavailable",
+                  items: Array.isArray(o.items)
+                    ? o.items.map((item: any) => `${item.qty || 1}x ${item.product?.name || item.productName || "Product"}`).join(", ")
+                    : "",
+                  totalEtb: Number(o.total ?? o.totalEtb ?? 0),
+                  status: o.status === "READY_FOR_PICKUP" ? "READY" : o.status || "PENDING",
+                  paymentMethod: paymentMethodLabels[o.paymentMethod] || "Unknown",
+                  paymentStatus: paymentStatus === "COMPLETED"
+                    ? "PAID"
+                    : ["PENDING", "REFUNDED", "FAILED"].includes(paymentStatus)
+                      ? paymentStatus
+                      : "UNKNOWN",
+                  driverName: o.driver?.user?.fullName || o.driver?.user?.name || o.driver?.fullName || o.driver?.name,
+                  driverPhone: o.driver?.user?.phone || o.driver?.phone || "",
+                  createdAt: o.placedAt ? new Date(o.placedAt).toLocaleString() : "Date unavailable",
+                  deliveryAddress: o.deliveryAddress || [o.address?.line1, o.address?.subCity, o.address?.city, o.address?.street].filter(Boolean).join(", ") || "Address unavailable",
+                  subcity: o.address?.subCity || o.address?.city || "Location unavailable",
+                };
+              }),
             );
           }
         }
 
         if (couriersRes.status === "fulfilled" && couriersRes.value.ok) {
           const cData = await couriersRes.value.json();
-          if (Array.isArray(cData.couriers)) {
+          const rawDrivers = Array.isArray(cData.drivers) ? cData.drivers : (Array.isArray(cData.couriers) ? cData.couriers : []);
+          if (rawDrivers.length > 0 || Array.isArray(cData.drivers) || Array.isArray(cData.couriers)) {
             setDrivers(
-              cData.couriers.map((d: any) => ({
-                id: d.id || d.userId,
-                name: d.name || "Driver",
+              rawDrivers.map((d: any) => ({
+                id: d.id,
+                name: d.fullName || d.name || "Driver",
                 phone: d.phone || "",
-                vehicleType: d.vehicleType || "Motorcycle",
+                vehicleType: String(d.driver?.vehicleType || d.vehicleType || "").toUpperCase() === "CAR"
+                  ? "Car"
+                  : String(d.driver?.vehicleType || d.vehicleType || "").toUpperCase() === "VAN"
+                    ? "Van"
+                    : String(d.driver?.vehicleType || d.vehicleType || "").toUpperCase() === "BICYCLE"
+                      ? "Bicycle"
+                      : "Motorcycle",
                 zone: d.currentZone || "Addis Ababa",
-                status: d.status === "ON_DELIVERY" ? "ON_DELIVERY" : d.status === "ONLINE" ? "ONLINE" : "OFFLINE",
-                activeOrder: d.activeOrderId,
-                rating: Number(d.rating || 5.0),
-                completionRate: 100,
-                batteryPct: 100,
+                status: d.status === "ON_DELIVERY" || Number(d._count?.ordersAsDriver || 0) > 0 ? "ON_DELIVERY" : (d.status === "ONLINE" ? "ONLINE" : (d.status === "OFFLINE" ? "OFFLINE" : "ONLINE")),
+                activeOrder: undefined,
+                rating: d.driver?.rating == null && d.rating == null ? null : Number(d.driver?.rating ?? d.rating),
+                completionRate: null,
+                batteryPct: null,
               })),
             );
+            nextApprovals = nextApprovals.concat(rawDrivers.map((d: any) => ({
+              id: d.id,
+              applicantType: "DRIVER",
+              applicantName: d.fullName || d.name || "Driver",
+              applicantPhone: d.phone || "",
+              applicantEmail: d.email || "",
+              vehicleType: d.driver?.vehicleType || d.vehicleType || "Motorcycle",
+              submittedAt: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : "Recent",
+              status: d.isVerified ? "APPROVED" : "PENDING",
+              documents: [{ label: "Driver Account Registration", url: "#", verified: !!d.isVerified }],
+            })));
           }
         }
+
+        setApprovals(nextApprovals as any);
 
         if (aiRes.status === "fulfilled" && aiRes.value.ok) {
           const aiData = await aiRes.value.json();
@@ -365,12 +434,13 @@ function AdminDashboardContent() {
             setPlatformSettings((prev) => ({ ...prev, ...JSON.parse(savedSettings) }));
           }
         } catch {}
+        setLastUpdated(new Date());
       } catch (err) {
         console.error("Failed to load admin data:", err);
       }
     }
     loadAdminData();
-  }, []);
+  }, [refreshTick]);
 
   const handleLogout = async () => {
     await logoutUser();
@@ -384,7 +454,7 @@ function AdminDashboardContent() {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch(`/api/admin/orders/${orderId}/assign-driver`, {
+      const res = await apiFetch(`/api/admin/orders/${orderId}/assign-driver`, {
         method: "POST",
         headers,
         credentials: "include",
@@ -438,7 +508,7 @@ function AdminDashboardContent() {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch("/api/admin/orders", {
+      const res = await apiFetch("/api/admin/orders", {
         method: "PATCH",
         headers,
         credentials: "include",
@@ -557,6 +627,7 @@ function AdminDashboardContent() {
   const [ticketReply, setTicketReply] = useState("");
 
   // 10. Notifications & Broadcasts
+  const [adminNotifications, setAdminNotifications] = useState<any[]>([]);
   const [broadcastData, setBroadcastData] = useState({
     title: "",
     message: "",
@@ -640,6 +711,71 @@ function AdminDashboardContent() {
       openTicketsCount,
     };
   }, [orders, drivers, shops, approvals, tickets]);
+
+  // Load real notifications (real-time)
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const token = localStorage.getItem('access_token');
+        const headers: Record<string, string> = {};
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const res = await apiFetch('/api/notifications', { headers, credentials: 'include', cache: 'no-store' });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok) setAdminNotifications(Array.isArray(json?.data) ? json.data : []);
+      } catch {}
+    };
+    load();
+  }, [refreshTick]);
+
+  // Derive finance/transactions from real order data (real-time)
+  useEffect(() => {
+    const delivered = orders.filter((o) => o.status === 'DELIVERED');
+    const tx = orders.map((o) => ({
+      id: o.id,
+      orderNumber: o.orderNumber || o.id.slice(0, 8),
+      gateway: o.paymentMethod || 'Unknown',
+      amountEtb: Number(o.totalEtb || 0),
+      platformFeeEtb: Math.round(Number(o.totalEtb || 0) * 0.15),
+      status: o.paymentStatus === 'PAID' ? 'PAID' : (o.status === 'DELIVERED' ? 'PENDING' : o.paymentStatus || 'PENDING'),
+      date: o.createdAt || '',
+    }));
+    setTransactions(tx.slice(0, 50));
+
+    const byVendor = new Map<string, { gross: number; count: number }>();
+    for (const o of delivered) {
+      const name = o.vendorName || 'Vendor';
+      const cur = byVendor.get(name) || { gross: 0, count: 0 };
+      cur.gross += Number(o.totalEtb || 0);
+      cur.count += 1;
+      byVendor.set(name, cur);
+    }
+    const vendorPayouts = Array.from(byVendor.entries()).map(([name, v], idx) => {
+      const commission = Math.round(v.gross * 0.15);
+      return {
+        id: `payout-v-${idx}-${name}`,
+        recipient: name,
+        type: 'VENDOR',
+        grossSalesEtb: v.gross,
+        commissionEtb: commission,
+        netPayoutEtb: v.gross - commission,
+        account: 'Settlement account (configure)',
+        status: 'READY_TO_PAY',
+      };
+    });
+    setPayouts(vendorPayouts);
+  }, [orders]);
+
+  // Persist promotions locally (no backend promo table in this build)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('berry_admin_promos');
+      if (raw) setPromos(JSON.parse(raw));
+    } catch {}
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem('berry_admin_promos', JSON.stringify(promos)); } catch {}
+  }, [promos]);
+
 
   // Sidebar navigation items
   const sidebarItems = [
@@ -818,9 +954,14 @@ function AdminDashboardContent() {
             <button
               onClick={() => setActiveTab("notifications")}
               aria-label="Notifications"
-              className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
+              className="relative w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
+              title="Notifications"
             >
-              <span>🔔</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5" />
+                <path d="M9 17a3 3 0 0 0 6 0" />
+              </svg>
+              {notificationCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{notificationCount > 99 ? '99+' : notificationCount}</span>}
             </button>
 
             {/* Admin Profile Chip with Logout */}
@@ -828,8 +969,8 @@ function AdminDashboardContent() {
               initials={(currentUser?.name || "A").charAt(0).toUpperCase()}
               name={currentUser?.name || "Administrator"}
               subtitle="Super Admin"
-              onProfileClick={() => setActiveTab("settings")}
-              profileLabel="Admin Settings"
+              profileHref="/dashboard/admin/profile"
+              profileLabel="My Profile"
             />
           </div>
         </header>
@@ -837,10 +978,26 @@ function AdminDashboardContent() {
         {/* Scrollable Main Content */}
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
           {/* Page Title */}
-          <div className="mb-5">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight capitalize">
-              {activeTab === "overview" ? "Overview" : `${activeTab} Management`}
-            </h1>
+          <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight capitalize">
+                {activeTab === "overview" ? "Overview" : `${activeTab} Management`}
+              </h1>
+              {(["overview","orders","approvals","finance","analytics","notifications","reviews","messages"].includes(activeTab)) && (
+                <p className="text-xs text-slate-500 mt-1">
+                  Real-time system data{lastUpdated ? ` ? Updated ${lastUpdated.toLocaleTimeString()}` : ""}
+                </p>
+              )}
+            </div>
+            {(["overview","orders","approvals","finance","analytics","notifications","reviews","messages","promotions","content","settings"].includes(activeTab)) && (
+              <button
+                type="button"
+                onClick={() => setRefreshTick((n) => n + 1)}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Refresh now
+              </button>
+            )}
           </div>
 
         {/* ── TAB 1: OVERVIEW (Professional White & Berry Template) ────────── */}
@@ -855,7 +1012,7 @@ function AdminDashboardContent() {
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <span className="text-slate-800">🛍️</span>
-                  <span>Today&apos;s Orders</span>
+                  <span>Total Orders</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
                   {orders.length.toLocaleString()}
@@ -2008,7 +2165,7 @@ function AdminDashboardContent() {
                                 ),
                               );
                               try {
-                                await fetch(`/api/admin/users/${u.id}`, {
+                                await apiFetch(`/api/admin/users/${u.id}`, {
                                   method: "PATCH",
                                   headers: { "Content-Type": "application/json" },
                                   credentials: "include",
@@ -2243,15 +2400,26 @@ function AdminDashboardContent() {
                   {app.status === "PENDING" && (
                     <div className="flex items-center gap-3 pt-3 border-t border-slate-100">
                       <button
-                        onClick={() => {
-                          setApprovals((prev) =>
-                            prev.map((a) =>
-                              a.id === app.id
-                                ? { ...a, status: "APPROVED" }
-                                : a,
-                            ),
-                          );
-                          notify(`Approved ${app.applicantName}`);
+                        onClick={async () => {
+                          try {
+                            let res: Response;
+                            if (app.applicantType === 'DRIVER') {
+                              res = await apiFetch('/api/admin/couriers', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ id: app.id, action: 'verify', isVerified: true }) });
+                            } else if (app.applicantType === 'VENDOR') {
+                              res = await apiFetch(`/api/admin/vendors/${app.id}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ status: 'APPROVED' }) });
+                            } else {
+                              setApprovals((prev) => prev.map((a) => a.id === app.id ? { ...a, status: 'APPROVED' } : a));
+                              notify(`Approved ${app.applicantName}`);
+                              return;
+                            }
+                            const data = await res.json().catch(() => ({}));
+                            if (!res.ok) throw new Error((data as any)?.error || (data as any)?.message || 'Failed to approve');
+                            setApprovals((prev) => prev.map((a) => a.id === app.id ? { ...a, status: 'APPROVED' } : a));
+                            notify(`Approved ${app.applicantName}. They can now work.`);
+                            setRefreshTick((n) => n + 1);
+                          } catch (e: any) {
+                            notify(e.message || 'Failed to approve', 'error');
+                          }
                         }}
                         className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all"
                       >
@@ -2295,24 +2463,28 @@ function AdminDashboardContent() {
                       Cancel
                     </button>
                     <button
-                      onClick={() => {
-                        setApprovals((prev) =>
-                          prev.map((a) =>
-                            a.id === rejectModalApp.id
-                              ? {
-                                  ...a,
-                                  status: "REJECTED",
-                                  rejectionReason: rejectReason,
-                                }
-                              : a,
-                          ),
-                        );
-                        setRejectModalApp(null);
-                        setRejectReason("");
-                        notify(
-                          "Application rejected and applicant notified",
-                          "info",
-                        );
+                      onClick={async () => {
+                        const app = rejectModalApp;
+                        if (!app) return;
+                        try {
+                          let res: Response | null = null;
+                          if (app.applicantType === 'DRIVER') {
+                            res = await apiFetch('/api/admin/couriers', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ id: app.id, action: 'verify', isVerified: false }) });
+                          } else if (app.applicantType === 'VENDOR') {
+                            res = await apiFetch(`/api/admin/vendors/${app.id}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ status: 'SUSPENDED' }) });
+                          }
+                          if (res) {
+                            const data = await res.json().catch(() => ({}));
+                            if (!res.ok) throw new Error((data as any)?.error || (data as any)?.message || 'Failed to reject');
+                          }
+                          setApprovals((prev) => prev.map((a) => a.id === app.id ? { ...a, status: 'REJECTED', rejectionReason: rejectReason } : a));
+                          setRejectModalApp(null);
+                          setRejectReason("");
+                          notify("Application rejected and applicant notified", "info");
+                          setRefreshTick((n) => n + 1);
+                        } catch (e: any) {
+                          notify(e.message || 'Failed to reject', 'error');
+                        }
                       }}
                       className="flex-1 py-2 rounded-xl bg-white text-slate-900 border border-slate-300 font-bold text-xs"
                     >
@@ -2392,7 +2564,7 @@ function AdminDashboardContent() {
                               ),
                             );
                             try {
-                              await fetch(`/api/admin/vendors/${s.id}/featured`, {
+                              await apiFetch(`/api/admin/vendors/${s.id}/featured`, {
                                 method: "PATCH",
                                 headers: { "Content-Type": "application/json" },
                                 credentials: "include",
@@ -2423,7 +2595,7 @@ function AdminDashboardContent() {
                               ),
                             );
                             try {
-                              await fetch(`/api/admin/vendors/${s.id}/status`, {
+                              await apiFetch(`/api/admin/vendors/${s.id}/status`, {
                                 method: "PATCH",
                                 headers: { "Content-Type": "application/json" },
                                 credentials: "include",
@@ -2517,7 +2689,7 @@ function AdminDashboardContent() {
                               ),
                             );
                             try {
-                              await fetch(`/api/admin/products/${p.id}/approve`, {
+                              await apiFetch(`/api/admin/products/${p.id}/approve`, {
                                 method: "PATCH",
                                 headers: { "Content-Type": "application/json" },
                                 credentials: "include",
@@ -2537,7 +2709,7 @@ function AdminDashboardContent() {
                                 prev.filter((item) => item.id !== p.id),
                               );
                               try {
-                                await fetch(`/api/admin/products/${p.id}`, {
+                                await apiFetch(`/api/admin/products/${p.id}`, {
                                   method: "DELETE",
                                   credentials: "include",
                                 });
@@ -2613,7 +2785,7 @@ function AdminDashboardContent() {
                           const token = localStorage.getItem("access_token");
                           const headers: Record<string, string> = { "Content-Type": "application/json" };
                           if (token) headers["Authorization"] = `Bearer ${token}`;
-                          const res = await fetch("/api/admin/couriers", {
+                          const res = await apiFetch("/api/admin/couriers", {
                             method: "PATCH",
                             headers,
                             credentials: "include",
@@ -2651,12 +2823,12 @@ function AdminDashboardContent() {
                         Rating & Completion:
                       </span>
                       <span className="font-bold text-amber-500">
-                        ★ {d.rating} ({d.completionRate}%)
+                        ★ {d.rating === null ? "Not rated" : d.rating} · Completion {d.completionRate === null ? "unavailable" : `${d.completionRate}%`}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Device Battery:</span>
-                      <span className="font-bold">{d.batteryPct}%</span>
+                      <span className="font-bold">{d.batteryPct === null ? "Unavailable" : `${d.batteryPct}%`}</span>
                     </div>
                   </div>
                 </div>
@@ -2767,10 +2939,10 @@ function AdminDashboardContent() {
                   Pending Vendor Settlements
                 </div>
                 <div className="text-2xl font-black text-purple-600 mt-1">
-                  ETB 35,700
+                  ETB {payouts.reduce((s,p)=>s + (p.status !== 'PAID' ? p.netPayoutEtb : 0), 0).toLocaleString()}
                 </div>
                 <div className="text-xs text-slate-500 mt-1">
-                  Ready for weekly payout disbursement
+                  Calculated from delivered orders (real-time)
                 </div>
               </div>
             </div>

@@ -1,49 +1,133 @@
 'use client';
 
-import { useState } from 'react';
-import { Settings, Bell, Lock, Globe, Moon, Smartphone, Shield, CreditCard, LogOut, User, Mail, AlertCircle } from 'lucide-react';
+
+import { apiFetch } from '@/lib/api-fetch';
+import DriverShell from '@/components/dashboard/DriverShell';
+
+import { useEffect, useState } from 'react';
+import { Settings, Bell, Lock, Globe, Moon, Smartphone, Shield, LogOut, User, Mail, AlertCircle } from 'lucide-react';
+
+const defaultSettings = {
+  orderAlerts: true,
+  messageAlerts: true,
+  earningsAlerts: true,
+  ratingAlerts: true,
+  peakHoursAlerts: true,
+  systemUpdates: true,
+  marketing: false,
+  shareLocation: true,
+  showOnlineStatus: true,
+  profileVisibility: 'public',
+  language: 'en',
+  darkMode: false,
+  soundEffects: true,
+  vibration: true,
+  autoAccept: false,
+  workRadius: '10',
+  minOrderValue: '20',
+  preferredVehicle: 'motorcycle',
+};
+
+type DriverSettings = typeof defaultSettings;
 
 export default function DriverSettingsPage() {
-  const [settings, setSettings] = useState({
-    // Notifications
-    orderAlerts: true,
-    messageAlerts: true,
-    earningsAlerts: true,
-    ratingAlerts: true,
-    peakHoursAlerts: true,
-    systemUpdates: true,
-    marketing: false,
-    
-    // Privacy
-    shareLocation: true,
-    showOnlineStatus: true,
-    profileVisibility: 'public',
-    
-    // App Settings
-    language: 'en',
-    darkMode: false,
-    soundEffects: true,
-    vibration: true,
-    autoAccept: false,
-    
-    // Work Settings
-    workRadius: '10',
-    minOrderValue: '20',
-    preferredVehicle: 'motorcycle'
+  const [settings, setSettings] = useState<DriverSettings>(() => {
+    if (typeof window === 'undefined') return defaultSettings;
+    try {
+      return { ...defaultSettings, ...JSON.parse(localStorage.getItem('driver_settings') || '{}') };
+    } catch {
+      return defaultSettings;
+    }
   });
+  const [feedback, setFeedback] = useState('');
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [busy, setBusy] = useState(false);
 
-  const handleToggle = (key: string) => {
-    setSettings(prev => ({ ...prev, [key]: !prev[key as keyof typeof prev] }));
+  useEffect(() => {
+    try {
+      localStorage.setItem('driver_settings', JSON.stringify(settings));
+    } catch {}
+  }, [settings]);
+
+  const handleToggle = (key: keyof DriverSettings) => {
+    setSettings((prev) => ({ ...prev, [key]: !prev[key] } as DriverSettings));
+  };
+
+  const changePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setFeedback('');
+    if (passwords.newPassword.length < 8) {
+      setFeedback('New password must be at least 8 characters.');
+      return;
+    }
+    if (passwords.newPassword !== passwords.confirmPassword) {
+      setFeedback('New passwords do not match.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await apiFetch('/api/auth/change-password', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: passwords.currentPassword,
+          newPassword: passwords.newPassword,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || 'Could not change your password.');
+      setFeedback('Password changed successfully.');
+      setShowPasswordForm(false);
+      setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (error: any) {
+      setFeedback(error?.message || 'Could not change your password.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAccountAction = async (action: 'deactivate' | 'delete') => {
+    const confirmed = window.confirm(
+      action === 'deactivate'
+        ? 'Deactivate your account? You can sign in again after contacting support.'
+        : 'Permanently delete your account? This cannot be undone.',
+    );
+    if (!confirmed) return;
+    setBusy(true);
+    setFeedback('');
+    try {
+      const response = await apiFetch('/api/auth/account', {
+        method: action === 'deactivate' ? 'PATCH' : 'DELETE',
+        credentials: 'include',
+        headers: action === 'deactivate' ? { 'Content-Type': 'application/json' } : undefined,
+        body: action === 'deactivate' ? JSON.stringify({ isActive: false }) : undefined,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || 'Could not update your account.');
+      localStorage.clear();
+      window.location.href = '/login';
+    } catch (error: any) {
+      setFeedback(error?.message || 'Could not update your account.');
+      setBusy(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <div className="max-w-7xl mx-auto p-6">
+    <DriverShell breadcrumb="Settings">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Settings</h1>
           <p className="text-gray-600">Manage your preferences and account settings</p>
         </div>
+
+        {feedback && (
+          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-700">
+            {feedback}
+          </div>
+        )}
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Settings Navigation */}
@@ -55,7 +139,6 @@ export default function DriverSettingsPage() {
                   { icon: Shield, label: 'Privacy & Security', id: 'privacy' },
                   { icon: Smartphone, label: 'App Settings', id: 'app' },
                   { icon: User, label: 'Work Preferences', id: 'work' },
-                  { icon: CreditCard, label: 'Payment Methods', id: 'payment' },
                   { icon: Globe, label: 'Language & Region', id: 'language' }
                 ].map((item) => {
                   const Icon = item.icon;
@@ -106,7 +189,7 @@ export default function DriverSettingsPage() {
                     <input
                       type="checkbox"
                       checked={settings[item.key as keyof typeof settings] as boolean}
-                      onChange={() => handleToggle(item.key)}
+                      onChange={() => handleToggle(item.key as keyof DriverSettings)}
                       className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 ml-4"
                     />
                   </label>
@@ -166,10 +249,50 @@ export default function DriverSettingsPage() {
                   </select>
                 </div>
 
-                <button className="w-full p-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPasswordForm((current) => !current)}
+                  className="w-full p-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center space-x-2"
+                >
                   <Lock className="w-5 h-5" />
-                  <span>Change Password</span>
+                  <span>{showPasswordForm ? 'Cancel Password Change' : 'Change Password'}</span>
                 </button>
+
+                {showPasswordForm && (
+                  <form onSubmit={changePassword} className="space-y-3 rounded-xl border border-emerald-200 bg-white p-4">
+                    <input
+                      type="password"
+                      placeholder="Current password"
+                      value={passwords.currentPassword}
+                      onChange={(e) => setPasswords({ ...passwords, currentPassword: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500"
+                      required
+                    />
+                    <input
+                      type="password"
+                      placeholder="New password (8+ characters)"
+                      value={passwords.newPassword}
+                      onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500"
+                      required
+                    />
+                    <input
+                      type="password"
+                      placeholder="Confirm new password"
+                      value={passwords.confirmPassword}
+                      onChange={(e) => setPasswords({ ...passwords, confirmPassword: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                      {busy ? 'Changing…' : 'Update Password'}
+                    </button>
+                  </form>
+                )}
               </div>
             </div>
 
@@ -333,10 +456,20 @@ export default function DriverSettingsPage() {
               </div>
 
               <div className="space-y-3">
-                <button className="w-full p-4 bg-white border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all">
+                <button
+                  type="button"
+                  onClick={() => handleAccountAction('deactivate')}
+                  disabled={busy}
+                  className="w-full p-4 bg-white border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all disabled:opacity-60"
+                >
                   Deactivate Account
                 </button>
-                <button className="w-full p-4 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-all flex items-center justify-center space-x-2">
+                <button
+                  type="button"
+                  onClick={() => handleAccountAction('delete')}
+                  disabled={busy}
+                  className="w-full p-4 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-all flex items-center justify-center space-x-2 disabled:opacity-60"
+                >
                   <LogOut className="w-5 h-5" />
                   <span>Delete Account Permanently</span>
                 </button>
@@ -345,6 +478,6 @@ export default function DriverSettingsPage() {
           </div>
         </div>
       </div>
-    </div>
+    </DriverShell>
   );
 }

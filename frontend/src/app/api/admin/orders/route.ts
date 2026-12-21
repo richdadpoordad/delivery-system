@@ -3,77 +3,62 @@ import { proxyToBackend } from '@/lib/backend-proxy';
 
 export const dynamic = 'force-dynamic';
 
-const STATUS_MAP: Record<string, string> = {
-  PENDING: 'PENDING',
-  CONFIRMED: 'PREPARING',
-  PREPARING: 'PREPARING',
-  READY_FOR_PICKUP: 'READY',
-  OUT_FOR_DELIVERY: 'OUT_FOR_DELIVERY',
-  DELIVERED: 'DELIVERED',
-  CANCELLED: 'CANCELLED',
-  REFUNDED: 'CANCELLED',
-};
-
 const REVERSE_STATUS_MAP: Record<string, string> = {
   PENDING: 'PENDING',
   PREPARING: 'PREPARING',
   READY: 'READY_FOR_PICKUP',
+  READY_FOR_PICKUP: 'READY_FOR_PICKUP',
   OUT_FOR_DELIVERY: 'OUT_FOR_DELIVERY',
   DELIVERED: 'DELIVERED',
   CANCELLED: 'CANCELLED',
 };
 
-const PAYMENT_METHOD_MAP: Record<string, string> = {
-  TELEBIRR: 'Telebirr',
-  CBE_BIRR: 'CBE Birr',
-  CHAPA: 'Chapa',
-  CASH_ON_DELIVERY: 'Cash on Delivery',
-};
-
-const PAYMENT_STATUS_MAP: Record<string, string> = {
-  COMPLETED: 'PAID',
-  FAILED: 'FAILED',
-  REFUNDED: 'REFUNDED',
-  PROCESSING: 'PENDING',
-  PENDING: 'PENDING',
-};
-
 function mapOrder(o: any) {
-  const items = Array.isArray(o.items)
-    ? o.items
-        .map((i: any) => `${i.qty || 1}x ${i.product?.name || i.productName || 'Item'}`)
-        .join(', ')
-    : '';
+  const customerName = o.customer?.fullName || o.customer?.name || o.customer?.email || 'Customer';
   const driverUser = o.driver?.user;
   const addressLine =
     o.deliveryAddress ||
     [o.address?.line1, o.address?.line2, o.address?.subCity, o.address?.city]
       .filter(Boolean)
       .join(', ');
-  const etaMinutes = o.estimatedDelivery
-    ? Math.max(5, Math.round((new Date(o.estimatedDelivery).getTime() - Date.now()) / 60000))
-    : 25;
 
   return {
     id: o.id,
-    orderNumber: `BRY-${String(o.id).replace(/-/g, '').slice(0, 6).toUpperCase()}`,
-    customerName: o.customer?.fullName || o.customer?.name || o.customer?.email || 'Customer',
-    customerPhone: o.customer?.phone || '',
-    customerEmail: o.customer?.email || '',
-    vendorName: o.vendor?.storeName || 'Vendor',
-    items,
-    totalEtb: o.total ?? 0,
-    status: STATUS_MAP[o.status] || o.status || 'PENDING',
-    rawStatus: o.status,
-    paymentMethod: PAYMENT_METHOD_MAP[o.paymentMethod] || o.paymentMethod || 'CHAPA',
-    paymentStatus: PAYMENT_STATUS_MAP[o.paymentStatus] || 'PENDING',
-    driverName: driverUser?.fullName || driverUser?.name,
-    driverPhone: driverUser?.phone,
-    deliveryAddress: addressLine || 'Addis Ababa',
-    subcity: o.address?.subCity || o.address?.city || '',
-    etaMinutes,
-    createdAt: o.placedAt || o.createdAt,
-    timeline: [{ time: 'Now', event: 'Order synced' }],
+    trackingCode: String(o.id).replace(/-/g, '').slice(0, 8).toUpperCase(),
+    status: o.status || 'PENDING',
+    total: o.total ?? 0,
+    placedAt: o.placedAt || o.createdAt,
+    confirmedAt: o.confirmedAt,
+    deliveredAt: o.deliveredAt,
+    customer: {
+      name: customerName,
+      fullName: customerName,
+      phone: o.customer?.phone || '',
+      email: o.customer?.email || '',
+    },
+    vendor: { storeName: o.vendor?.storeName || 'Vendor' },
+    driver: driverUser
+      ? {
+          id: o.driver.id,
+          fullName: driverUser.fullName || driverUser.name || 'Driver',
+          phone: driverUser.phone || '',
+        }
+      : undefined,
+    driverId: o.driverId || o.driver?.id,
+    address: {
+      street: addressLine || 'Address unavailable',
+      city: o.address?.city || 'Addis Ababa',
+      latitude: o.address?.latitude,
+      longitude: o.address?.longitude,
+    },
+    items: Array.isArray(o.items)
+      ? o.items.map((i: any) => ({
+          id: i.id,
+          quantity: i.qty || 1,
+          price: i.unitPrice ?? i.price ?? 0,
+          product: { name: i.productName || i.product?.name || 'Item' },
+        }))
+      : [],
   };
 }
 

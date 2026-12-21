@@ -3,6 +3,7 @@ import React, { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import AuthVideoBackground from "@/components/ui/AuthVideoBackground";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -239,7 +240,6 @@ export default function RegisterPage() {
           email: form.email,
           phone: form.phone,
           password: form.password,
-          role: "CUSTOMER", // Default role for direct registration
         }),
       });
 
@@ -266,80 +266,28 @@ export default function RegisterPage() {
       <Navbar />
 
       {/* ── Side-by-side layout ── */}
-      <main className="lg:min-h-[calc(100vh-5rem)] flex flex-col lg:flex-row">{/* adjusted from 3.5rem to 5rem for Navbar height */}
-        {/* Left — brand copy (desktop only) */}
-        <div className="hidden lg:flex w-1/2 flex-col justify-center px-12 xl:px-20 text-slate-900 bg-[#fdf2f8] border-r border-rose-100 relative overflow-hidden">
-          <div className="absolute inset-0 opacity-40 pointer-events-none">
-            <div className="absolute top-12 left-12 w-64 h-64 rounded-full bg-rose-200/50 blur-3xl" />
-            <div className="absolute bottom-12 right-12 w-72 h-72 rounded-full bg-pink-200/40 blur-3xl" />
-          </div>
-
-          <div className="relative z-10 space-y-5 max-w-lg">
-            <div className="inline-flex items-center gap-2 bg-white/90 border border-rose-200/80 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#7a1c44] shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-[#7a1c44] animate-pulse" />
-              <span>Join 50K+ Happy Users</span>
-            </div>
-
-            <div className="space-y-1">
-              <h2 className="font-sans font-black text-4xl xl:text-5xl leading-tight text-slate-900">
-                Create Your Free
-              </h2>
-              <h2 className="font-sans font-black text-4xl xl:text-5xl leading-tight text-[#7a1c44]">
-                Account Today
-              </h2>
-            </div>
-
-            <p className="text-slate-600 text-sm xl:text-base leading-relaxed font-medium">
-              Order from 1,200+ restaurants in Addis Ababa. Get real-time
-              tracking, Telebirr, CBE &amp; Chapa payments, and fast delivery.
+      <main className="relative min-h-[calc(100svh-5rem)] flex items-center justify-center overflow-hidden bg-[#031d2d] px-4 py-10 sm:px-6 lg:px-16 xl:px-24">
+        <AuthVideoBackground />
+        <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
+          <div className="w-full lg:w-1/2 text-white text-center lg:text-left px-2 lg:px-0">
+            <p className="inline-flex items-center text-xs sm:text-sm font-semibold uppercase tracking-[0.24em] text-white/85 mb-4">
+              create account
             </p>
-
-            <div className="flex items-center gap-8 pt-1">
-              {[
-                { v: "50K+", l: "Users" },
-                { v: "1,200+", l: "Vendors" },
-                { v: "4.8★", l: "Rating" },
-              ].map((s) => (
-                <div key={s.l}>
-                  <p className="font-sans font-black text-xl text-slate-900">
-                    {s.v}
-                  </p>
-                  <p className="text-slate-500 text-[11px] font-semibold uppercase">
-                    {s.l}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-4 border-t border-rose-200/60">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-white/90 rounded-2xl p-3.5 border border-rose-100 shadow-sm">
-                  <p className="text-xl mb-1">🎉</p>
-                  <p className="text-xs font-bold text-slate-900">
-                    Join for Free
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Exclusive member deals
-                  </p>
-                </div>
-                <div className="bg-white/90 rounded-2xl p-3.5 border border-rose-100 shadow-sm">
-                  <p className="text-xl mb-1">💰</p>
-                  <p className="text-xs font-bold text-slate-900">
-                    Multiple Payments
-                  </p>
-                  <p className="text-[11px] text-slate-500">Telebirr, CBE, Chapa</p>
-                </div>
-              </div>
-            </div>
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight drop-shadow-lg">
+              Smart Delivery Service
+            </h2>
+            <p className="mt-4 text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#ffd7ea] drop-shadow">
+              delivered fast.
+            </p>
+            <p className="mt-6 max-w-xl text-sm sm:text-base text-white/80 leading-relaxed mx-auto lg:mx-0">
+              Join Berry Delivery for fast ordering, trusted vendors, and reliable delivery.
+            </p>
           </div>
-        </div>
 
-        {/* Right — compact side-by-side form card */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center px-4 sm:px-6 py-4 bg-[#f8f9fb]">
-          <div className="w-full max-w-[520px] bg-white rounded-3xl shadow-xl p-6 sm:p-7 border border-slate-200/80">
+          <div className="w-full max-w-[520px] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 sm:p-8 border border-white/30">
             <div className="mb-4 text-center">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fdf2f8] border border-rose-200 mb-2">
-                <span className="w-2 h-2 rounded-full bg-[#7a1c44] animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                 <span className="text-[11px] font-bold text-[#7a1c44] uppercase tracking-wider">
                   Step 1 of 4 · Registration
                 </span>
@@ -368,7 +316,6 @@ export default function RegisterPage() {
                     name="fullName"
                     type="text"
                     autoComplete="name"
-                    placeholder="Selam Tesfaye"
                     value={form.fullName}
                     onChange={handleChange}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7a1c44] focus:border-[#7a1c44] transition-all"
@@ -388,7 +335,6 @@ export default function RegisterPage() {
                     name="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="your@email.com"
                     value={form.email}
                     onChange={handleChange}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7a1c44] focus:border-[#7a1c44] transition-all"
@@ -413,7 +359,6 @@ export default function RegisterPage() {
                       name="phone"
                       type="tel"
                       inputMode="numeric"
-                      placeholder="911 xxx xxxx (optional)"
                       value={form.phone}
                       onChange={handleChange}
                       className="flex-1 min-w-0 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 bg-transparent focus:outline-none"
@@ -435,7 +380,6 @@ export default function RegisterPage() {
                       name="password"
                       type={showPwd ? "text" : "password"}
                       autoComplete="new-password"
-                      placeholder="Min 8 characters"
                       value={form.password}
                       onChange={handleChange}
                       className="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7a1c44] focus:border-[#7a1c44] transition-all"
@@ -506,7 +450,7 @@ export default function RegisterPage() {
               </button>
             </form>
 
-            {/* Divider & Continue with Google */}
+            {/* Divider & Sign up with Google */}
             <div className="relative flex items-center gap-3 my-3.5">
               <div className="flex-1 h-px bg-slate-200" />
               <span className="text-xs font-medium text-slate-400 whitespace-nowrap px-1">
@@ -522,7 +466,7 @@ export default function RegisterPage() {
               className="relative z-10 w-full flex items-center justify-center gap-2.5 h-11 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer"
             >
               <GoogleIcon />
-              <span>{gLoading ? "Connecting to Google…" : "Continue with Google"}</span>
+              <span>{gLoading ? "Connecting to Google…" : "Sign up with Google"}</span>
             </button>
 
             {/* Compact Progress & Footer */}

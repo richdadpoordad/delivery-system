@@ -96,11 +96,19 @@ export async function getAllUsers(req: Request, res: Response) {
         status: true,
         isActive: true,
         createdAt: true,
+        _count: {
+          select: { orders: true },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
 
-    res.json({ users });
+    const mapped = users.map((u: any) => ({
+      ...u,
+      ordersCount: u._count?.orders || 0,
+    }));
+
+    res.json({ users: mapped });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({ error: error.message });
   }
@@ -175,6 +183,36 @@ export async function deleteUser(req: Request, res: Response) {
     });
 
     res.json({ success: true, message: 'User deleted successfully' });
+  } catch (error: any) {
+    res.status(error.statusCode || 500).json({ error: error.message });
+  }
+}
+
+/**
+ * Get the full order history for one customer (admin view).
+ */
+export async function getUserOrders(req: Request, res: Response) {
+  try {
+    const { userId } = req.params;
+
+    const orders = await prisma.order.findMany({
+      where: { customerId: userId },
+      include: {
+        vendor: { select: { storeName: true } },
+        items: { include: { product: { select: { name: true } } } },
+        payment: true,
+        address: true,
+        driver: {
+          select: {
+            id: true,
+            user: { select: { fullName: true, name: true, phone: true } },
+          },
+        },
+      },
+      orderBy: { placedAt: 'desc' },
+    });
+
+    res.json({ success: true, orders });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({ error: error.message });
   }
@@ -465,62 +503,59 @@ export async function assignDriver(req: Request, res: Response) {
       throw new AppError(400, 'Driver account is not active');
     }
 
-    // Check driver's current load
-    const activeDeliveries = await prisma.order.count({
-      where: {
-        driverId: driver.id,
-        status: {
-          in: ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'],
-        },
-      },
-    });
-
-    if (activeDeliveries >= 5) {
-      throw new AppError(400, 'Driver has too many active deliveries');
-    }
-
     const nextStatus =
       existingOrder.status === 'PENDING' ? 'CONFIRMED' : existingOrder.status;
 
-    // Update order
-    const order = await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        driverId: driver.id,
-        status: nextStatus,
-        confirmedAt: existingOrder.confirmedAt || new Date(),
-      },
-      include: {
-        customer: {
-          select: {
-            name: true,
-            email: true,
-            fullName: true,
+    // Atomic assignment: load check, conditional claim and history all in one
+    // transaction. Two concurrent admins cannot both claim the same order.
+    const order = await prisma.$transaction(async (tx) => {
+      const activeDeliveries = await tx.order.count({
+        where: {
+          driverId: driver.id,
+          status: {
+            in: ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'],
           },
         },
-        driver: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                fullName: true,
-                name: true,
-                phone: true,
-              },
+      });
+      if (activeDeliveries >= 5) {
+        throw new AppError(400, 'Driver has too many active deliveries');
+      }
+
+      const claimed = await tx.order.updateMany({
+        where: {
+          id: orderId,
+          OR: [{ driverId: null }, { driverId: driver.id }],
+        },
+        data: {
+          driverId: driver.id,
+          status: nextStatus,
+          confirmedAt: existingOrder.confirmedAt || new Date(),
+        },
+      });
+      if (claimed.count === 0) {
+        throw new AppError(409, 'Order is already assigned to another driver');
+      }
+
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId,
+          fromStatus: existingOrder.status,
+          toStatus: nextStatus,
+          reason: `Driver assigned by admin: ${driver.user.fullName || driver.user.name || 'Driver'}`,
+        },
+      });
+
+      return tx.order.findUnique({
+        where: { id: orderId },
+        include: {
+          customer: { select: { name: true, email: true, fullName: true } },
+          driver: {
+            include: {
+              user: { select: { id: true, fullName: true, name: true, phone: true } },
             },
           },
         },
-      },
-    });
-
-    // Create status history
-    await prisma.orderStatusHistory.create({
-      data: {
-        orderId,
-        fromStatus: existingOrder.status,
-        toStatus: nextStatus,
-        reason: `Driver assigned by admin: ${driver.user.fullName || driver.user.name || 'Driver'}`,
-      },
+      });
     });
 
     const { ensureOrderThread } = await import('../messages/messages.service');
@@ -879,22 +914,82 @@ export async function getAdminProducts(req: Request, res: Response) {
     res.json({
       products: products.map((p) => ({
         id: p.id,
+        vendorId: p.vendorId,
+        categoryId: p.categoryId,
         name: p.name,
         description: p.description,
-        vendorId: p.vendorId,
-        vendorName: p.vendor?.storeName || 'Vendor',
-        category: p.category?.name || 'Menu',
-        priceEtb: p.discountPrice ?? p.price,
         price: p.price,
+        discountPrice: p.discountPrice,
+        imageUrl: p.imageUrl,
+        imageUrls: p.imageUrls || [],
+        tags: p.tags || [],
         isAvailable: p.isAvailable,
         isFeatured: p.isFeatured,
         isModerated: p.isModerated,
         isFlagged: p.isFlagged,
         flagReason: p.flagReason,
-        imageUrl: p.imageUrl,
+        orderCount: p.orderCount,
+        sortOrder: p.sortOrder,
+        stock: p.stock,
+        reservedStock: p.reservedStock,
         createdAt: p.createdAt,
+        updatedAt: p.updatedAt,
+        vendor: p.vendor
+          ? { id: p.vendor.id, storeName: p.vendor.storeName }
+          : undefined,
+        category: p.category
+          ? { id: p.category.id, name: p.category.name }
+          : undefined,
       })),
     });
+  } catch (error: any) {
+    res.status(error.statusCode || 500).json({ error: error.message });
+  }
+}
+
+/**
+ * Admin-created product for any vendor.
+ */
+export async function createAdminProduct(req: Request, res: Response) {
+  try {
+    const {
+      vendorId,
+      name,
+      description,
+      price,
+      discountPrice,
+      categoryId,
+      stock,
+      imageUrl,
+      tags,
+      isAvailable,
+    } = req.body;
+
+    if (!vendorId || !name || price === undefined) {
+      throw new AppError(400, 'Vendor, product name and price are required');
+    }
+
+    const vendor = await prisma.vendor.findUnique({ where: { id: vendorId } });
+    if (!vendor) throw new AppError(404, 'Vendor not found');
+
+    const product = await prisma.product.create({
+      data: {
+        vendorId,
+        name: String(name).trim(),
+        description: description ? String(description).trim() : null,
+        price: Number(price),
+        discountPrice: discountPrice ? Number(discountPrice) : null,
+        categoryId: categoryId || null,
+        stock: stock ? Number(stock) : 0,
+        imageUrl: imageUrl || null,
+        imageUrls: imageUrl ? [imageUrl] : [],
+        tags: tags || [],
+        isAvailable: isAvailable !== false,
+      },
+      include: { vendor: { select: { id: true, storeName: true } }, category: true },
+    });
+
+    res.status(201).json({ success: true, product });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({ error: error.message });
   }
@@ -996,6 +1091,93 @@ export async function updateDriverOnlineStatus(req: Request, res: Response) {
       where: { id: driver.id },
       data: { isOnline: Boolean(isOnline), lastSeenAt: new Date() },
     });
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.user!.sub,
+        action: 'COURIER_STATUS_UPDATE',
+        resource: `Driver:${driver.id}`,
+        payload: { isOnline: Boolean(isOnline) } as any,
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      },
+    });
+    res.json({ success: true, driver: updated });
+  } catch (error: any) {
+    res.status(error.statusCode || 500).json({ error: error.message });
+  }
+}
+
+/**
+ * Real admin/system audit trail from the database.
+ */
+export async function getAuditLogs(req: Request, res: Response) {
+  try {
+    const limit = Math.min(200, Math.max(1, parseInt(String(req.query.limit || '50'), 10)));
+    const logs = await prisma.auditLog.findMany({
+      include: { actor: { select: { id: true, name: true, fullName: true, email: true } } },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+    res.json({
+      success: true,
+      logs: logs.map((log) => ({
+        id: log.id,
+        adminName: log.actor?.fullName || log.actor?.name || log.actor?.email || 'System',
+        action: log.action,
+        targetType: log.resource.split(':')[0] || 'SYSTEM',
+        targetId: log.resource.split(':')[1] || '',
+        details: log.payload ? JSON.stringify(log.payload) : log.action,
+        ipAddress: log.ipAddress || undefined,
+        severity: log.severity,
+        createdAt: log.createdAt,
+      })),
+    });
+  } catch (error: any) {
+    res.status(error.statusCode || 500).json({ error: error.message });
+  }
+}
+
+/**
+ * Approve or reject a delivery worker/driver account.
+ */
+export async function verifyDriver(req: Request, res: Response) {
+  try {
+    const { driverId } = req.params;
+    const isVerified = req.body?.isVerified !== false;
+    const driver = await prisma.driver.findUnique({ where: { id: driverId }, select: { id: true, userId: true, isVerified: true } });
+    if (!driver) throw new AppError(404, 'Driver not found');
+
+    const updated = await prisma.driver.update({
+      where: { id: driverId },
+      data: { isVerified },
+      include: { user: { select: { id: true, fullName: true, name: true, email: true, phone: true } } },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.user!.sub,
+        action: isVerified ? 'DRIVER_APPROVED' : 'DRIVER_REJECTED',
+        resource: `Driver:${driver.id}`,
+        payload: { isVerified, userId: driver.userId } as any,
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      },
+    }).catch(() => undefined);
+
+    try {
+      await prisma.notification.create({
+        data: {
+          userId: driver.userId,
+          type: 'SYSTEM' as any,
+          title: isVerified ? 'Driver account approved' : 'Driver account not approved',
+          body: isVerified
+            ? 'Your delivery account has been approved. You can now go online and accept deliveries.'
+            : 'Your delivery account was not approved. Please contact support or update your documents.',
+          data: { driverId: driver.id, isVerified } as any,
+        },
+      });
+    } catch {}
+
     res.json({ success: true, driver: updated });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({ error: error.message });

@@ -1,51 +1,103 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
 
-import React from "react";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import VendorShell from "@/components/dashboard/VendorShell";
 
-const customers = [
-  { id: "c1", name: "Bethelhem Tesfaye", orders: 14, spent: "ETB 6,420", lastOrder: "Today", rating: 5 },
-  { id: "c2", name: "Dawit Mekonnen", orders: 9, spent: "ETB 4,180", lastOrder: "Yesterday", rating: 4.8 },
-  { id: "c3", name: "Sara Kebede", orders: 6, spent: "ETB 2,950", lastOrder: "3 days ago", rating: 4.9 },
-  { id: "c4", name: "Abebe Bikila", orders: 4, spent: "ETB 1,890", lastOrder: "Last week", rating: 4.7 },
-];
+interface VendorCustomer {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  ordersCount: number;
+  totalSpent: number;
+  lastOrderAt: string;
+}
+
+function relativeTime(value?: string) {
+  if (!value) return "recently";
+  const diff = Date.now() - new Date(value).getTime();
+  const days = Math.floor(diff / 86400000);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 7) return `${days} days ago`;
+  return new Date(value).toLocaleDateString();
+}
 
 export default function VendorCustomersPage() {
+  const [customers, setCustomers] = useState<VendorCustomer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
+  const load = async (silent=false) => {
+    if (!silent) setLoading(true);
+    try {
+      const r = await apiFetch("/api/vendor/customers", { credentials: "include", cache: "no-store" });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Failed to load customers");
+      setCustomers(d.customers || []);
+      setLastUpdated(new Date());
+      setError(null);
+    } catch (e: any) {
+      if (!silent) setError(e.message || "Failed to load customers");
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(false); const t = setInterval(() => load(true), 60000); return () => clearInterval(t); }, []);
+
   return (
     <VendorShell
       breadcrumb="Customers"
       title="Customers & Reviews"
-      subtitle="View repeat customers, order history, and message them directly"
+      subtitle={`View repeat customers and order history (real-time)${lastUpdated ? ` ? Updated ${lastUpdated.toLocaleTimeString()}` : ''}`}
     >
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
-        {customers.map((c) => (
-          <div key={c.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#fdf2f8] text-[#7a1c44] font-bold text-xs flex items-center justify-center">
-                {c.name.split(" ").map((w) => w[0]).join("")}
-              </div>
-              <div>
-                <div className="text-sm font-bold text-slate-900">{c.name}</div>
-                <div className="text-xs text-slate-500">
-                  {c.orders} orders • Last ordered {c.lastOrder}
+      {error && (
+        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl px-4 py-3">
+          {error}
+        </div>
+      )}
+      {loading ? (
+        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+          Loading customers…
+        </div>
+      ) : customers.length === 0 ? (
+        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+          No customers have ordered from your store yet.
+        </div>
+      ) : (
+        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
+          {customers.map((c) => (
+            <div key={c.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-[#fdf2f8] text-[#7a1c44] font-bold text-xs flex items-center justify-center">
+                  {c.name.split(" ").map((w) => w[0]).join("")}
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-slate-900">{c.name}</div>
+                  <div className="text-xs text-slate-500">
+                    {c.ordersCount} orders • Last ordered {relativeTime(c.lastOrderAt)}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-4 text-xs">
-              <span className="font-bold text-slate-900">{c.spent}</span>
-              <span className="font-semibold text-amber-600">{c.rating} ★</span>
-              <Link
-                href="/dashboard/vendor/messages"
-                className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold text-[#7a1c44]"
-              >
-                Message
-              </Link>
+              <div className="flex items-center gap-4 text-xs">
+                <span className="font-bold text-slate-900">ETB {c.totalSpent.toLocaleString()}</span>
+                <Link
+                  href="/dashboard/vendor/messages"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold text-[#7a1c44]"
+                >
+                  Message
+                </Link>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </VendorShell>
   );
 }

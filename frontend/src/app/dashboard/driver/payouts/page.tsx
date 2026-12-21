@@ -1,28 +1,133 @@
 'use client';
 
-import { useState } from 'react';
+
+import { apiFetch } from '@/lib/api-fetch';
+import DriverShell from '@/components/dashboard/DriverShell';
+
+import { useEffect, useState } from 'react';
 import { Wallet, CreditCard, Building, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 
+interface PaymentMethod {
+  id: string;
+  name: string;
+  icon: typeof Building;
+  account: string;
+  verified: boolean;
+}
+
+interface PayoutRecord {
+  id: string;
+  date: string;
+  amount: number;
+  status: string;
+  method: string;
+}
+
+const PAYOUT_METHODS: PaymentMethod[] = [
+  { id: 'TELEBIRR', name: 'Telebirr', icon: Wallet, account: 'Mobile money', verified: true },
+  { id: 'CBE_BIRR', name: 'CBE Birr', icon: Building, account: 'Bank transfer', verified: true },
+  { id: 'CHAPA', name: 'Chapa', icon: CreditCard, account: 'Card / mobile money', verified: true },
+];
+
+function authHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  try {
+    const token = localStorage.getItem('access_token');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+  } catch {}
+  return headers;
+}
+
 export default function DriverPayoutsPage() {
-  const [selectedMethod, setSelectedMethod] = useState('bank');
+  const [selectedMethod, setSelectedMethod] = useState('TELEBIRR');
+  const [balance, setBalance] = useState(0);
+  const [paymentMethods] = useState<PaymentMethod[]>(PAYOUT_METHODS);
+  const [payoutHistory, setPayoutHistory] = useState<PayoutRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showRequest, setShowRequest] = useState(false);
+  const [showAddMethod, setShowAddMethod] = useState(false);
+  const [amount, setAmount] = useState('');
+  const [newMethod, setNewMethod] = useState({ name: 'Bank Transfer', account: '' });
+  const [feedback, setFeedback] = useState('');
 
-  const paymentMethods = [
-    { id: 'bank', name: 'Bank Transfer', icon: Building, account: '**** 1234', verified: true },
-    { id: 'mobile', name: 'Mobile Money', icon: Wallet, account: '+251 *** **45', verified: true },
-    { id: 'card', name: 'Debit Card', icon: CreditCard, account: '**** 5678', verified: false }
-  ];
+  const loadData = async () => {
+    try {
+      const [statsRes, payoutsRes] = await Promise.all([
+        apiFetch('/api/driver/stats', { headers: authHeaders(), credentials: 'include' }),
+        apiFetch('/api/driver/payouts', { headers: authHeaders(), credentials: 'include' }),
+      ]);
+      const statsData = await statsRes.json().catch(() => ({}));
+      const payoutsData = await payoutsRes.json().catch(() => ({}));
+      const totalEarnings = Number(statsData.data?.totalEarnings || 0);
+      const payouts = (payoutsData.data || []).map((p: any) => ({
+        id: String(p.id),
+        date: new Date(p.requestedAt).toISOString().slice(0, 10),
+        amount: Number(p.amount),
+        status: String(p.status).toLowerCase(),
+        method: String(p.method).replace(/_/g, ' '),
+      }));
+      const paid = payouts
+        .filter((p: PayoutRecord) => ['completed', 'paid'].includes(p.status))
+        .reduce((sum: number, p: PayoutRecord) => sum + p.amount, 0);
+      setBalance(Math.max(0, totalEarnings - paid));
+      setPayoutHistory(payouts);
+    } catch {
+      setFeedback('Failed to load payout data.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const payoutHistory = [
-    { id: 'PAY-001', date: '2024-11-01', amount: 2350, status: 'completed', method: 'Bank Transfer' },
-    { id: 'PAY-002', date: '2024-10-25', amount: 2180, status: 'completed', method: 'Mobile Money' },
-    { id: 'PAY-003', date: '2024-10-18', amount: 2420, status: 'completed', method: 'Bank Transfer' },
-    { id: 'PAY-004', date: '2024-10-11', amount: 1980, status: 'processing', method: 'Bank Transfer' },
-    { id: 'PAY-005', date: '2024-10-04', amount: 2250, status: 'completed', method: 'Mobile Money' }
-  ];
+  useEffect(() => {
+    loadData();
+    const t = setInterval(loadData, 20000);
+    return () => clearInterval(t);
+  }, []);
+
+  const requestPayout = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value < 500) {
+      setFeedback('Minimum payout is 500 ETB.');
+      return;
+    }
+    if (value > balance) {
+      setFeedback('Amount exceeds your available balance.');
+      return;
+    }
+    try {
+      const res = await apiFetch('/api/driver/payouts', {
+        method: 'POST',
+        headers: authHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({ amount: value, method: selectedMethod }),
+      });
+      if (!res.ok) throw new Error('Payout request failed');
+      setAmount('');
+      setShowRequest(false);
+      setFeedback(`Payout request for ${value} ETB submitted.`);
+      await loadData();
+    } catch (e: any) {
+      setFeedback(e.message || 'Payout request failed');
+    }
+  };
+
+  const addPaymentMethod = (event: React.FormEvent) => {
+    event.preventDefault();
+    setFeedback('Payout methods are configured by the platform. Contact support to change your payout account.');
+    setShowAddMethod(false);
+    setNewMethod({ name: 'Bank Transfer', account: '' });
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <div className="max-w-7xl mx-auto p-6">
+    <DriverShell breadcrumb="Payouts & Cash">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {feedback && (
+          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-700">
+            {feedback}
+          </div>
+        )}
+
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Payouts</h1>
@@ -34,13 +139,40 @@ export default function DriverPayoutsPage() {
           <div className="flex items-center justify-between">
             <div>
               <div className="text-emerald-100 text-sm mb-2">Available Balance</div>
-              <div className="text-5xl font-bold mb-4">2,850 ETB</div>
-              <div className="text-emerald-100 text-sm">Last payout: Nov 1, 2024</div>
+              <div className="text-5xl font-bold mb-4">{balance.toLocaleString()} ETB</div>
+              <div className="text-emerald-100 text-sm">
+                Last payout: {payoutHistory[0] ? new Date(payoutHistory[0].date).toLocaleDateString() : 'None yet'}
+              </div>
             </div>
-            <button className="bg-white text-emerald-600 px-8 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all">
-              Request Payout
+            <button
+              type="button"
+              onClick={() => setShowRequest((current) => !current)}
+              className="bg-white text-emerald-600 px-8 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all"
+            >
+              {showRequest ? 'Cancel Request' : 'Request Payout'}
             </button>
           </div>
+
+          {showRequest && (
+            <form onSubmit={requestPayout} className="mt-6 rounded-xl bg-white/15 p-5 flex flex-col sm:flex-row gap-3">
+              <input
+                type="number"
+                min="500"
+                max={balance}
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                placeholder="Amount in ETB (minimum 500)"
+                className="flex-1 px-4 py-3 rounded-xl text-slate-900 font-semibold"
+                required
+              />
+              <button
+                type="submit"
+                className="px-6 py-3 bg-white text-emerald-700 rounded-xl font-bold hover:shadow-lg"
+              >
+                Submit Request
+              </button>
+            </form>
+          )}
         </div>
 
         {/* Payout Schedule */}
@@ -86,10 +218,41 @@ export default function DriverPayoutsPage() {
         <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-gray-900">Payment Methods</h2>
-            <button className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all">
-              + Add Method
+            <button
+              type="button"
+              onClick={() => setShowAddMethod((current) => !current)}
+              className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all"
+            >
+              {showAddMethod ? 'Cancel' : '+ Add Method'}
             </button>
           </div>
+
+          {showAddMethod && (
+            <form onSubmit={addPaymentMethod} className="mb-6 grid sm:grid-cols-3 gap-3">
+              <select
+                value={newMethod.name}
+                onChange={(event) => setNewMethod({ ...newMethod, name: event.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-xl"
+              >
+                <option>Bank Transfer</option>
+                <option>Mobile Money</option>
+                <option>Debit Card</option>
+              </select>
+              <input
+                value={newMethod.account}
+                onChange={(event) => setNewMethod({ ...newMethod, account: event.target.value })}
+                placeholder="Account or phone number"
+                className="px-4 py-3 border border-gray-300 rounded-xl"
+                required
+              />
+              <button
+                type="submit"
+                className="px-4 py-3 bg-emerald-600 text-white rounded-xl font-semibold"
+              >
+                Save Method
+              </button>
+            </form>
+          )}
 
           <div className="grid md:grid-cols-3 gap-6">
             {paymentMethods.map((method) => {
@@ -190,6 +353,6 @@ export default function DriverPayoutsPage() {
           </div>
         </div>
       </div>
-    </div>
+    </DriverShell>
   );
 }

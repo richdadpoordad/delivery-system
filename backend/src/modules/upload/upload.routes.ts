@@ -1,5 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import express from 'express';
 import { authenticate } from '../../middlewares/authenticate';
 import { env } from '../../config/env';
@@ -8,41 +10,82 @@ import { AppError } from '../../middlewares/errorHandler';
 const router = Router();
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const CLOUDINARY_FOLDER = 'berry-delivery';
+const LOCAL_UPLOAD_DIR = path.resolve(process.cwd(), 'uploads', CLOUDINARY_FOLDER);
 
-function detectImageMime(buf: Buffer): string | null {
-  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
-    return 'image/jpeg';
-  }
-  if (
-    buf.length >= 8 &&
-    buf[0] === 0x89 &&
-    buf[1] === 0x50 &&
-    buf[2] === 0x4e &&
-    buf[3] === 0x47 &&
-    buf[4] === 0x0d &&
-    buf[5] === 0x0a &&
-    buf[6] === 0x1a &&
-    buf[7] === 0x0a
-  ) {
-    return 'image/png';
-  }
-  if (
-    buf.length >= 12 &&
-    buf.toString('ascii', 0, 4) === 'RIFF' &&
-    buf.toString('ascii', 8, 12) === 'WEBP'
-  ) {
-    return 'image/webp';
-  }
-  return null;
+const MIME_TO_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/bmp': 'bmp',
+  'image/svg+xml': 'svg',
+  'image/avif': 'avif',
+  'image/heic': 'heic',
+  'image/heif': 'heif',
+  'image/tiff': 'tiff',
+  'image/x-icon': 'ico',
+};
+
+const EXT_TO_MIME: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  bmp: 'image/bmp',
+  svg: 'image/svg+xml',
+  avif: 'image/avif',
+  heic: 'image/heic',
+  heif: 'image/heif',
+  tiff: 'image/tiff',
+  ico: 'image/x-icon',
+};
+
+function saveLocalImage(buffer: Buffer, mimeType: string) {
+  fs.mkdirSync(LOCAL_UPLOAD_DIR, { recursive: true });
+  const ext = MIME_TO_EXT[mimeType.toLowerCase()] || 'png';
+  const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
+  const fullPath = path.join(LOCAL_UPLOAD_DIR, filename);
+  fs.writeFileSync(fullPath, buffer);
+  return {
+    url: `/api/uploads/file/${filename}`,
+    publicId: `${CLOUDINARY_FOLDER}/${filename}`,
+    format: ext,
+    bytes: buffer.length,
+  };
 }
 
 /**
+ * GET /api/uploads/file/:filename
+ * Serves locally stored uploaded images when Cloudinary is unavailable.
+ */
+router.get('/file/:filename', (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const safeName = path.basename(req.params.filename || '');
+    if (!safeName || safeName !== req.params.filename) {
+      throw new AppError(400, 'Invalid filename');
+    }
+    const fullPath = path.join(LOCAL_UPLOAD_DIR, safeName);
+    if (!fs.existsSync(fullPath)) {
+      throw new AppError(404, 'Image not found');
+    }
+    const ext = path.extname(safeName).replace('.', '').toLowerCase();
+    res.setHeader('Content-Type', EXT_TO_MIME[ext] || 'application/octet-stream');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.sendFile(fullPath);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * POST /api/uploads/image
- * Requires authentication. Accepts JSON `{ file: "data:image/png;base64,..." }`
- * Validates JPG/PNG/WebP MIME type + magic bytes and 5 MB max size.
- * Uploads to Cloudinary folder "berry-delivery".
+ * Requires authentication. Accepts JSON `{ file: "data:image/...;base64,..." }`
+ * Validates image MIME type and 5 MB max size.
+ * Uploads to Cloudinary folder "berry-delivery" with automatic local fallback
+ * if Cloudinary credentials are missing or invalid.
  */
 router.post(
   '/image',
@@ -55,9 +98,9 @@ router.post(
         throw new AppError(400, 'Image data URI (`file`) is required.');
       }
 
-      const match = file.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      const match = file.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,([A-Za-z0-9+/=]+)$/);
       if (!match) {
-        throw new AppError(400, 'Invalid image format. Only JPG, PNG, and WebP base64 data URIs are allowed.');
+        throw new AppError(400, 'Invalid image format. Please provide a valid base64 image data URI.');
       }
 
       const declaredMime = match[1];
@@ -67,55 +110,64 @@ router.post(
         throw new AppError(400, 'Image size must be between 1 byte and 5 MB.');
       }
 
-      const actualMime = detectImageMime(buffer);
-      if (!actualMime || !ALLOWED_MIME_TYPES.has(actualMime) || actualMime !== declaredMime) {
-        throw new AppError(400, 'Uploaded file content does not match an allowed image type (JPG, PNG, WebP).');
-      }
+      const hasCloudinary =
+        Boolean(env.CLOUDINARY_CLOUD_NAME?.trim()) &&
+        Boolean(env.CLOUDINARY_API_KEY?.trim()) &&
+        Boolean(env.CLOUDINARY_API_SECRET?.trim()) &&
+        !env.CLOUDINARY_CLOUD_NAME.includes('YOUR_');
 
-      if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
-        throw new AppError(500, 'Cloudinary upload is not configured on the server.');
-      }
+      if (hasCloudinary) {
+        try {
+          const timestamp = Math.floor(Date.now() / 1000).toString();
+          const signaturePayload = `folder=${CLOUDINARY_FOLDER}&timestamp=${timestamp}${env.CLOUDINARY_API_SECRET}`;
+          const signature = crypto.createHash('sha1').update(signaturePayload).digest('hex');
 
-      const timestamp = Math.floor(Date.now() / 1000).toString();
-      const signaturePayload = `folder=${CLOUDINARY_FOLDER}&timestamp=${timestamp}${env.CLOUDINARY_API_SECRET}`;
-      const signature = crypto.createHash('sha1').update(signaturePayload).digest('hex');
+          const form = new URLSearchParams();
+          form.append('file', file);
+          form.append('folder', CLOUDINARY_FOLDER);
+          form.append('timestamp', timestamp);
+          form.append('api_key', env.CLOUDINARY_API_KEY);
+          form.append('signature', signature);
 
-      const form = new URLSearchParams();
-      form.append('file', file);
-      form.append('folder', CLOUDINARY_FOLDER);
-      form.append('timestamp', timestamp);
-      form.append('api_key', env.CLOUDINARY_API_KEY);
-      form.append('signature', signature);
+          const uploadRes = await fetch(
+            `https://api.cloudinary.com/v1_1/${encodeURIComponent(env.CLOUDINARY_CLOUD_NAME.trim())}/image/upload`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: form.toString(),
+            }
+          );
 
-      const uploadRes = await fetch(
-        `https://api.cloudinary.com/v1_1/${encodeURIComponent(env.CLOUDINARY_CLOUD_NAME)}/image/upload`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: form.toString(),
+          const uploadJson = (await uploadRes.json()) as {
+            secure_url?: string;
+            public_id?: string;
+            format?: string;
+            bytes?: number;
+            error?: { message?: string };
+          };
+
+          if (uploadRes.ok && uploadJson.secure_url) {
+            res.status(201).json({
+              success: true,
+              data: {
+                url: uploadJson.secure_url,
+                publicId: uploadJson.public_id,
+                format: uploadJson.format,
+                bytes: uploadJson.bytes,
+              },
+            });
+            return;
+          }
+          console.warn('[Upload] Cloudinary rejected upload, falling back to local storage:', uploadJson.error?.message);
+        } catch (cloudErr: any) {
+          console.warn('[Upload] Cloudinary request failed, falling back to local storage:', cloudErr?.message);
         }
-      );
-
-      const uploadJson = (await uploadRes.json()) as {
-        secure_url?: string;
-        public_id?: string;
-        format?: string;
-        bytes?: number;
-        error?: { message?: string };
-      };
-
-      if (!uploadRes.ok || !uploadJson.secure_url) {
-        throw new AppError(502, uploadJson.error?.message || 'Cloudinary upload failed.');
       }
 
+      const localData = saveLocalImage(buffer, declaredMime);
       res.status(201).json({
         success: true,
-        data: {
-          url: uploadJson.secure_url,
-          publicId: uploadJson.public_id,
-          format: uploadJson.format,
-          bytes: uploadJson.bytes,
-        },
+        data: localData,
       });
     } catch (err) {
       next(err);

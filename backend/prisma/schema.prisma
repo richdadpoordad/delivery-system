@@ -47,6 +47,19 @@ enum Role {
   PENDING
 }
 
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  UNDISCLOSED
+}
+
+/// Lifecycle of the mandatory vendor personal-information record.
+enum VendorInfoStatus {
+  DRAFT
+  SUBMITTED
+}
+
 enum Language {
   ENGLISH
   AMHARIC
@@ -206,6 +219,7 @@ model User {
   // Profile extensions
   vendor Vendor?
   driver Driver?
+  vendorPersonalInfo VendorPersonalInfo?
 
   // Activity
   orders         Order[]         @relation("CustomerOrders")
@@ -237,6 +251,64 @@ model User {
   @@index([isActive])
   @@index([phone])
   @@map("users")
+}
+
+/// Mandatory identity record a user must submit when registering as a VENDOR.
+/// Contains PII: the national ID number is stored AES-256-GCM encrypted and the
+/// ID scan images live encrypted on private disk, never in object storage.
+model VendorPersonalInfo {
+  id              String           @id @default(uuid())
+  userId          String           @unique @map("user_id")
+  status          VendorInfoStatus @default(DRAFT)
+
+  // 1. Names
+  firstName       String           @map("first_name")
+  fatherName      String           @map("father_name")
+  grandfatherName String           @map("grandfather_name")
+
+  // 2. Profile photo (Cloudinary, non-sensitive)
+  profilePhotoUrl String           @map("profile_photo_url")
+
+  // 3. Optional gender
+  gender          Gender?
+
+  // 4. Date of birth — service enforces 18+
+  dateOfBirth     DateTime         @map("date_of_birth") @db.Date
+
+  // 5. Contact — phone and email must be OTP-verified before submit
+  phone           String           @unique
+  phoneVerifiedAt DateTime?        @map("phone_verified_at")
+  alternativePhone String?         @map("alternative_phone")
+  email           String
+  emailVerifiedAt DateTime?        @map("email_verified_at")
+
+  // 6. Home address
+  region          String
+  city            String
+  subCity         String           @map("sub_city")
+  woreda          String
+  houseNumber     String           @map("house_number")
+
+  // 7. Fayda national ID — number encrypted, hash for uniqueness, last 4 for masking
+  nationalIdEncrypted  String      @map("national_id_encrypted") @db.Text
+  nationalIdHash       String      @unique @map("national_id_hash")
+  nationalIdLast4      String      @map("national_id_last4")
+  nationalIdFrontPath  String      @map("national_id_front_path")
+  nationalIdBackPath   String      @map("national_id_back_path")
+
+  // 8. Emergency contact
+  emergencyContactName         String @map("emergency_contact_name")
+  emergencyContactPhone        String @map("emergency_contact_phone")
+  emergencyContactRelationship String @map("emergency_contact_relationship")
+
+  submittedAt     DateTime?        @map("submitted_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("vendor_personal_info")
 }
 
 /// Farmer role profile extension
@@ -487,9 +559,30 @@ model Driver {
   deliveries Order[]            @relation("DriverDeliveries")
   tracking   DeliveryTracking[]
   payouts    Payout[]           @relation("DriverPayouts")
+  documents  DriverDocument[]
 
   @@index([isOnline, isVerified])
   @@map("drivers")
+}
+
+model DriverDocument {
+  id         String    @id @default(uuid())
+  driverId   String
+  name       String
+  type       String
+  status     String    @default("pending")
+  uploadDate DateTime  @default(now())
+  expiryDate DateTime?
+  fileSize   String?
+  required   Boolean   @default(false)
+  dataUrl    String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  driver Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([driverId])
+  @@map("driver_documents")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

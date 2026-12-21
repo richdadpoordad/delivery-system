@@ -6,6 +6,7 @@
  */
 
 import { Request, Response } from 'express';
+import { publishRealtime } from '../../lib/realtime';
 import { systemMonitorService } from './system-monitor.service';
 import { errorRecoveryService } from './error-recovery.service';
 import { fraudDetectionService } from './fraud-detection.service';

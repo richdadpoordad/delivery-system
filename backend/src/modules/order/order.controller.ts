@@ -43,8 +43,11 @@ export async function getOrder(req: Request, res: Response, next: NextFunction):
 
 export async function listOrders(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const orders = await OrderService.listOrders(req.user!.sub, req.user!.role);
-    res.json({ success: true, data: orders });
+    const page = req.query.page ? parseInt(String(req.query.page), 10) : undefined;
+    const limit = req.query.limit ? parseInt(String(req.query.limit), 10) : undefined;
+    const status = req.query.status ? String(req.query.status) : undefined;
+    const orders = await OrderService.listOrders(req.user!.sub, req.user!.role, { page, limit, status });
+    res.json({ success: true, data: orders, meta: { page: page || 1, limit: limit || 50 } });
   } catch (err) {
     next(err);
   }

@@ -1,4 +1,6 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
+
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -18,7 +20,7 @@ export default function LogoutButton({ className, children }: LogoutButtonProps)
     setLoading(true);
     try {
       // Call backend logout endpoint
-      await fetch("/api/auth/logout", {
+      await apiFetch("/api/auth/logout", {
         method: "POST",
         credentials: 'include',
       });

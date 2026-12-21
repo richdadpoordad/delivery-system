@@ -1,104 +1,107 @@
 'use client';
 
-import { useState } from 'react';
+
+import { apiFetch } from '@/lib/api-fetch';
+import DriverShell from '@/components/dashboard/DriverShell';
+
+import { useEffect, useState } from 'react';
 import { Package, MapPin, Clock, DollarSign, Star, Calendar, Filter, Search } from 'lucide-react';
 
 export default function DriverHistoryPage() {
   const [filter, setFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(6);
 
-  const deliveryHistory = [
-    {
-      id: 'ORD-1156',
-      date: '2024-11-04',
-      time: '2:45 PM',
-      customer: 'Sarah Johnson',
-      restaurant: 'Pizza Palace',
-      pickup: 'Bole, Addis Ababa',
-      delivery: '123 Main St, Apt 4B',
-      distance: '3.2 km',
-      duration: '18 min',
-      earnings: 40,
-      tip: 5,
-      rating: 5,
-      status: 'completed'
-    },
-    {
-      id: 'ORD-1155',
-      date: '2024-11-04',
-      time: '2:15 PM',
-      customer: 'Michael Chen',
-      restaurant: 'Burger Joint',
-      pickup: 'Kirkos, Addis Ababa',
-      delivery: '456 Oak Avenue',
-      distance: '1.8 km',
-      duration: '12 min',
-      earnings: 25,
-      tip: 3,
-      rating: 5,
-      status: 'completed'
-    },
-    {
-      id: 'ORD-1154',
-      date: '2024-11-04',
-      time: '1:50 PM',
-      customer: 'Emily Davis',
-      restaurant: 'Sushi House',
-      pickup: 'Bole, Addis Ababa',
-      delivery: '789 Pine Road',
-      distance: '4.5 km',
-      duration: '25 min',
-      earnings: 45,
-      tip: 8,
-      rating: 5,
-      status: 'completed'
-    },
-    {
-      id: 'ORD-1153',
-      date: '2024-11-04',
-      time: '1:20 PM',
-      customer: 'James Wilson',
-      restaurant: 'Pasta Paradise',
-      pickup: 'Lideta, Addis Ababa',
-      delivery: '321 Elm Street',
-      distance: '2.1 km',
-      duration: '15 min',
-      earnings: 30,
-      tip: 4,
-      rating: 4,
-      status: 'completed'
-    },
-    {
-      id: 'ORD-1152',
-      date: '2024-11-03',
-      time: '7:30 PM',
-      customer: 'Lisa Anderson',
-      restaurant: 'Thai Garden',
-      pickup: 'Bole, Addis Ababa',
-      delivery: '555 Maple Drive',
-      distance: '5.2 km',
-      duration: '28 min',
-      earnings: 50,
-      tip: 10,
-      rating: 5,
-      status: 'completed'
-    },
-    {
-      id: 'ORD-1151',
-      date: '2024-11-03',
-      time: '6:45 PM',
-      customer: 'David Brown',
-      restaurant: 'Mexican Fiesta',
-      pickup: 'Kirkos, Addis Ababa',
-      delivery: '888 Cedar Lane',
-      distance: '3.8 km',
-      duration: '20 min',
-      earnings: 42,
-      tip: 6,
-      rating: 5,
-      status: 'completed'
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search).get('search');
+    if (query) setSearchQuery(query);
+  }, []);
+
+  useEffect(() => {
+    setVisibleCount(6);
+  }, [filter, searchQuery]);
+
+  interface DeliveryRow {
+    id: string;
+    date: string;
+    time: string;
+    customer: string;
+    restaurant: string;
+    pickup: string;
+    delivery: string;
+    distance: string;
+    duration: string;
+    earnings: number;
+    tip: number;
+    rating: string;
+    status: string;
+  }
+
+  const [deliveryHistory, setDeliveryHistory] = useState<DeliveryRow[]>([]);
+  const [summary, setSummary] = useState({ total: 0, avgMinutes: 0, rating: 0, earned: 0 });
+  const [loading, setLoading] = useState(true);
+
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      try {
+        const headers: Record<string, string> = {};
+        const token = localStorage.getItem('access_token');
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const [ordersRes, statsRes] = await Promise.all([
+          apiFetch('/api/driver/orders', { headers, credentials: 'include' }),
+          apiFetch('/api/driver/stats', { headers, credentials: 'include' }),
+        ]);
+        const orders = (await ordersRes.json().catch(() => ({}))).data || [];
+        const statsData = (await statsRes.json().catch(() => ({}))).data || {};
+        const rows: DeliveryRow[] = orders.map((o: any) => {
+          const at = o.deliveredAt || o.placedAt;
+          const date = at ? new Date(at).toISOString().slice(0, 10) : '';
+          const time = at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+          const addr = o.address;
+          const pickup = addr ? [addr.line1, addr.subCity, addr.city].filter(Boolean).join(', ') : (o.vendor?.address || 'Pickup unavailable');
+          const delivered = o.deliveryAddress || 'Delivery unavailable';
+          const minutes = o.placedAt && o.deliveredAt
+            ? Math.round((new Date(o.deliveredAt).getTime() - new Date(o.placedAt).getTime()) / 60000)
+            : null;
+          return {
+            id: String(o.id),
+            date,
+            time,
+            customer: o.customer?.fullName || o.customer?.name || 'Customer',
+            restaurant: o.vendor?.storeName || 'Vendor',
+            pickup,
+            delivery: delivered,
+            distance: '—',
+            duration: minutes === null ? '—' : `${minutes} min`,
+            earnings: Number(o.deliveryFee || 0),
+            tip: Number(o.tip || 0),
+            rating: '—',
+            status: o.status === 'DELIVERED' ? 'completed' : o.status === 'CANCELLED' ? 'cancelled' : o.status.toLowerCase(),
+          };
+        });
+        const delivered = rows.filter((r) => r.status === 'completed');
+        const durations = delivered
+          .map((r) => parseInt(r.duration))
+          .filter((n) => Number.isFinite(n));
+        setSummary({
+          total: statsData.totalDeliveries ?? delivered.length,
+          avgMinutes: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0,
+          rating: Number(statsData.rating || 0),
+          earned: delivered.reduce((sum, r) => sum + r.earnings + r.tip, 0),
+        });
+        if (!cancelled) setDeliveryHistory(rows);
+      } catch {
+        if (!cancelled) setDeliveryHistory([]);
+      } finally {
+        if (!cancelled) { setLoading(false); setLastUpdated(new Date()); }
+      }
     }
-  ];
+    load();
+    const t = setInterval(load, 60000);
+    return () => { cancelled = true; clearInterval(t); };
+  }, []);
 
   const filteredHistory = deliveryHistory.filter(delivery => {
     const matchesSearch = delivery.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -110,8 +113,8 @@ export default function DriverHistoryPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <div className="max-w-7xl mx-auto p-6">
+    <DriverShell breadcrumb="History">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Delivery History</h1>
@@ -126,7 +129,7 @@ export default function DriverHistoryPage() {
                 <Package className="w-6 h-6 text-emerald-600" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">1,248</div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{summary.total.toLocaleString()}</div>
             <div className="text-gray-600 text-sm">Total Deliveries</div>
           </div>
 
@@ -136,7 +139,7 @@ export default function DriverHistoryPage() {
                 <Clock className="w-6 h-6 text-teal-600" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">18 min</div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{summary.avgMinutes ? `${summary.avgMinutes} min` : '—'}</div>
             <div className="text-gray-600 text-sm">Avg Delivery Time</div>
           </div>
 
@@ -146,7 +149,7 @@ export default function DriverHistoryPage() {
                 <Star className="w-6 h-6 text-cyan-600" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">4.9</div>
+            <div className="text-3xl font-bold text-gray-900 mb-1">{summary.rating || '—'}</div>
             <div className="text-gray-600 text-sm">Average Rating</div>
           </div>
 
@@ -156,7 +159,7 @@ export default function DriverHistoryPage() {
                 <DollarSign className="w-6 h-6" />
               </div>
             </div>
-            <div className="text-3xl font-bold mb-1">45,600 ETB</div>
+            <div className="text-3xl font-bold mb-1">{summary.earned.toLocaleString()} ETB</div>
             <div className="text-emerald-100 text-sm">Total Earned</div>
           </div>
         </div>
@@ -197,7 +200,17 @@ export default function DriverHistoryPage() {
 
         {/* History List */}
         <div className="space-y-4">
-          {filteredHistory.map((delivery) => (
+          {loading && (
+            <div className="bg-white rounded-2xl shadow-lg p-12 text-center text-sm text-gray-500">
+              Loading delivery history…
+            </div>
+          )}
+          {!loading && filteredHistory.length === 0 && (
+            <div className="bg-white rounded-2xl shadow-lg p-12 text-center text-sm text-gray-500">
+              No deliveries match your filters.
+            </div>
+          )}
+          {filteredHistory.slice(0, visibleCount).map((delivery) => (
             <div key={delivery.id} className="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-all">
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
                 {/* Left Section */}
@@ -285,14 +298,22 @@ export default function DriverHistoryPage() {
         </div>
 
         {/* Load More */}
-        {filteredHistory.length >= 6 && (
+        {visibleCount < filteredHistory.length ? (
           <div className="text-center mt-8">
-            <button className="px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((count) => count + 6)}
+              className="px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
+            >
               Load More
             </button>
           </div>
+        ) : (
+          filteredHistory.length > 6 && (
+            <p className="text-center text-sm text-gray-500 mt-8">You have reached the end of your history.</p>
+          )
         )}
       </div>
-    </div>
+    </DriverShell>
   );
 }

@@ -1,5 +1,9 @@
 import { PrismaClient, Role } from '@prisma/client';
 import bcryptjs from 'bcryptjs';
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const prisma = new PrismaClient();
 
@@ -9,8 +13,13 @@ async function main() {
   try {
     console.log('👑 Creating admin user...');
 
-    // Admin password from .env (ADMIN_EMAIL env variable shows melesemuche70@gmail.com)
-    const adminPasswordHash = await bcryptjs.hash('Mele@1234', 12);
+    // Credentials come from the environment. The fallback is dev-only.
+    const adminEmail = process.env.ADMIN_EMAIL || 'melesemuche70@gmail.com';
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (!adminPassword && process.env.NODE_ENV === 'production') {
+      throw new Error('ADMIN_PASSWORD must be set in production');
+    }
+    const adminPasswordHash = await bcryptjs.hash(adminPassword || 'Mele@1234', 12);
 
     // Clear existing data in correct order (respect foreign keys)
     console.log('🧹 Cleaning existing demo data...');
@@ -35,7 +44,7 @@ async function main() {
       id: 'usr_admin_001',
       name: 'System Administrator',
       fullName: 'System Administrator',
-      email: 'melesemuche70@gmail.com',
+      email: adminEmail,
       phone: '+251911234567',
       passwordHash: adminPasswordHash,
       role: Role.ADMIN,

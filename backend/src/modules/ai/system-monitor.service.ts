@@ -1,8 +1,8 @@
-/**
- * ════════════════════════════════════════════════════════════════════════════
+﻿/**
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
  * AI SYSTEM MONITOR SERVICE
  * Self-healing system monitoring and automatic issue resolution
- * ════════════════════════════════════════════════════════════════════════════
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
  */
 
 import os from 'os';
@@ -39,13 +39,14 @@ interface Alert {
 export class SystemMonitorService {
   private static instance: SystemMonitorService;
   private monitoringInterval: NodeJS.Timeout | null = null;
-  private readonly CHECK_INTERVAL = 60000; // 1 minute
+  private readonly CHECK_INTERVAL = Number(process.env.AI_MONITOR_INTERVAL_MS || 60000); // default 1 minute
   private readonly TREND_ANALYSIS_INTERVAL = 15 * 60 * 1000; // 15 minutes
   private readonly MAX_API_METRICS = 2000;
   private apiMetrics: ApiRequestMetric[] = [];
   private lastTrendAnalysisAt = 0;
   private lastCpuUsage: NodeJS.CpuUsage | null = null;
   private lastCpuCheckAt = 0;
+  private isRunning = false;
 
   // Thresholds
   private readonly THRESHOLDS = {
@@ -74,7 +75,7 @@ export class SystemMonitorService {
       return;
     }
 
-    logger.info('🤖 AI System Monitor started');
+    logger.info('ðŸ¤– AI System Monitor started');
     
     // Run initial check
     this.performHealthCheck();
@@ -92,7 +93,7 @@ export class SystemMonitorService {
     if (this.monitoringInterval) {
       clearInterval(this.monitoringInterval);
       this.monitoringInterval = null;
-      logger.info('🛑 AI System Monitor stopped');
+      logger.info('ðŸ›‘ AI System Monitor stopped');
     }
   }
 
@@ -122,6 +123,8 @@ export class SystemMonitorService {
    * Perform comprehensive health check
    */
   private async performHealthCheck() {
+    if (this.isRunning) return;
+    this.isRunning = true;
     try {
       // Check API latency
       await this.checkAPILatency();
@@ -356,7 +359,7 @@ export class SystemMonitorService {
         // Trigger garbage collection if available
         if (global.gc) {
           global.gc();
-          logger.info('🧹 Triggered garbage collection');
+          logger.info('ðŸ§¹ Triggered garbage collection');
         }
       }
     } catch (error) {
@@ -419,7 +422,7 @@ export class SystemMonitorService {
                 },
               });
 
-              logger.warn(`⚠️ Predicted issue: ${pred.issue} (${pred.confidence}% confidence)`);
+              logger.warn(`âš ï¸ Predicted issue: ${pred.issue} (${pred.confidence}% confidence)`);
             }
           }
         }
@@ -436,7 +439,7 @@ export class SystemMonitorService {
    */
   private async attemptLatencyOptimization() {
     try {
-      logger.info('🔧 Attempting latency optimization...');
+      logger.info('ðŸ”§ Attempting latency optimization...');
 
       // Clear expired cache entries
       await prisma.aiAnalyticsCache.deleteMany({
@@ -446,7 +449,7 @@ export class SystemMonitorService {
       });
 
       // Log optimization attempt
-      logger.info('✅ Cache cleanup completed');
+      logger.info('âœ… Cache cleanup completed');
     } catch (error) {
       logger.error({ err: error }, 'Latency optimization failed:');
     }
@@ -457,11 +460,11 @@ export class SystemMonitorService {
    */
   private async attemptQueryOptimization() {
     try {
-      logger.info('🔧 Analyzing slow queries for optimization...');
+      logger.info('ðŸ”§ Analyzing slow queries for optimization...');
 
       // This would integrate with actual query logs in production
       // For now, just log the attempt
-      logger.info('📊 Query optimization suggestions generated');
+      logger.info('ðŸ“Š Query optimization suggestions generated');
     } catch (error) {
       logger.error({ err: error }, 'Query optimization failed:');
     }
@@ -521,7 +524,7 @@ export class SystemMonitorService {
         },
       });
 
-      logger.warn(`🚨 Alert created: ${alert.title}`);
+      logger.warn(`ðŸš¨ Alert created: ${alert.title}`);
 
       // Attempt auto-resolution
       await this.attemptAutoResolution(newAlert.id, alert.type);
@@ -536,7 +539,7 @@ export class SystemMonitorService {
    */
   private async attemptAutoResolution(alertId: string, alertType: string) {
     try {
-      logger.info(`🤖 Attempting auto-resolution for ${alertType}...`);
+      logger.info(`ðŸ¤– Attempting auto-resolution for ${alertType}...`);
 
       let resolutionAction = '';
       let resolutionResult = '';
@@ -583,7 +586,7 @@ export class SystemMonitorService {
         },
       });
 
-      logger.info(`${success ? '✅' : '❌'} Auto-resolution ${success ? 'successful' : 'failed'}: ${resolutionResult}`);
+      logger.info(`${success ? 'âœ…' : 'âŒ'} Auto-resolution ${success ? 'successful' : 'failed'}: ${resolutionResult}`);
 
     } catch (error) {
       logger.error({ err: error }, 'Auto-resolution failed:');
@@ -686,3 +689,4 @@ export class SystemMonitorService {
 }
 
 export const systemMonitorService = SystemMonitorService.getInstance();
+

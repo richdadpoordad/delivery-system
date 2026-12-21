@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { dashboardPath, isPendingRole } from '@/lib/dashboard-path';
 
 const COOKIE_NAME = 'access_token';
+const REFRESH_COOKIE_NAME = 'refresh_token';
 
 /**
  * SECURITY NOTE: JWT validation on Edge runtime
@@ -68,6 +69,7 @@ export async function middleware(req: NextRequest) {
   const payload = await verifyJwtEdge(token);
   const normalizedRole = (payload?.role || '').toLowerCase();
   const hasAuth = Boolean(payload);
+  const hasRefreshCookie = Boolean(req.cookies.get(REFRESH_COOKIE_NAME)?.value);
 
   // LANDING PAGE: ALWAYS show landing page, never redirect
   if (pathname === '/') {
@@ -79,12 +81,22 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // PROFILE COMPLETION — must stay reachable AFTER a role is chosen. The vendor
+  // personal-information form lives here, so redirecting a roled user straight
+  // to their dashboard would skip a mandatory step.
+  if (pathname.startsWith('/complete-profile')) {
+    const hasEmailParam = req.nextUrl.searchParams.has('email');
+    if (hasAuth || hasEmailParam) {
+      return NextResponse.next();
+    }
+    return NextResponse.redirect(new URL('/login', req.url));
+  }
+
   // ONBOARDING PAGES
   if (
     pathname === '/verify-email' ||
     pathname === '/select-role' ||
-    pathname === '/setup-profile' ||
-    pathname.startsWith('/complete-profile')
+    pathname === '/setup-profile'
   ) {
     const hasEmailParam = req.nextUrl.searchParams.has('email');
     // Allow access to onboarding pages with email param even without auth
@@ -105,6 +117,7 @@ export async function middleware(req: NextRequest) {
   // DASHBOARD PAGES - Require authentication
   if (pathname.startsWith('/dashboard')) {
     if (!hasAuth) {
+      if (hasRefreshCookie) return NextResponse.next();
       // No valid cookie - redirect to login with return URL
       const loginUrl = new URL('/login', req.url);
       loginUrl.searchParams.set('redirect', pathname);
@@ -127,12 +140,42 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(new URL(dashboardPath(normalizedRole), req.url));
     }
 
+    // Vendors must finish the mandatory personal-information record first.
+    // Enforced here rather than only in the client shell so a direct URL cannot
+    // bypass it.
+    if (pathname === '/dashboard/vendor' || pathname.startsWith('/dashboard/vendor/')) {
+      const apiBase = (
+        process.env.BACKEND_URL ||
+        process.env.NEXT_PUBLIC_BACKEND_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        'http://localhost:4000'
+      ).replace(/\/$/, '');
+
+      try {
+        const statusRes = await fetch(`${apiBase}/api/vendor/personal-info/status`, {
+          headers: { cookie: req.headers.get('cookie') || '' },
+          cache: 'no-store',
+        });
+
+        if (statusRes.ok) {
+          const payload = await statusRes.json();
+          const infoStatus = payload?.data?.status;
+          if (infoStatus === 'NOT_SUBMITTED' || infoStatus === 'DRAFT') {
+            return NextResponse.redirect(new URL('/complete-profile/vendor', req.url));
+          }
+        }
+      } catch {
+        // If the check cannot run, let the page decide rather than blocking.
+      }
+    }
+
     return NextResponse.next();
   }
 
   // ADMIN & LEGACY PROTECTED PAGES
   if (pathname.startsWith('/admin') || pathname.startsWith('/users')) {
     if (!hasAuth) {
+      if (hasRefreshCookie) return NextResponse.next();
       const loginUrl = new URL('/login', req.url);
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);
@@ -155,6 +198,7 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/products')
   ) {
     if (!hasAuth) {
+      if (hasRefreshCookie) return NextResponse.next();
       const loginUrl = new URL('/login', req.url);
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);

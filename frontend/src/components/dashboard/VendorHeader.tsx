@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { Bell, Search, Menu, User, TrendingUp, Package, DollarSign, Clock } from 'lucide-react';
 import Link from 'next/link';
+import { useUnreadCounts } from '@/lib/useUnreadCounts';
 
 export default function VendorHeader() {
   const [showSearch, setShowSearch] = useState(false);
   const [isOpen, setIsOpen] = useState(true);
+  const { notificationCount, messageCount } = useUnreadCounts();
 
   const stats = {
     ordersToday: 24,
@@ -74,23 +76,30 @@ export default function VendorHeader() {
             <Search className="w-5 h-5 text-slate-600" />
           </button>
 
+          <Link href="/dashboard/vendor/messages" className="relative p-2 hover:bg-slate-100 rounded-lg transition-colors" title="Messages">
+            <span className="text-slate-600 text-base">??</span>
+            {messageCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{messageCount > 99 ? '99+' : messageCount}</span>}
+          </Link>
           {/* Notifications */}
           <Link
             href="/dashboard/vendor/notifications"
             className="relative p-2 hover:bg-slate-100 rounded-lg transition-colors"
+            title="Notifications"
           >
             <Bell className="w-5 h-5 text-slate-600" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full ring-2 ring-white" />
+            {notificationCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{notificationCount > 99 ? '99+' : notificationCount}</span>}
           </Link>
 
           {/* Profile */}
           <Link
-            href="/dashboard/vendor/settings"
+            href="/dashboard/vendor/profile"
             className="flex items-center gap-2 p-1.5 hover:bg-slate-100 rounded-lg transition-colors"
+            title="My Profile"
           >
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-semibold text-sm">
               <User className="w-4 h-4" />
             </div>
+            <span className="hidden sm:block text-sm font-medium text-slate-700">Profile</span>
           </Link>
         </div>
       </div>

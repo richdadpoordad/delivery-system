@@ -1,447 +1,210 @@
-'use client';
+"use client";
+import { apiFetch } from '@/lib/api-fetch';
 
 
-
-import CustomerHeader from '@/components/dashboard/CustomerHeader';import CustomerSidebar from '@/components/dashboard/CustomerSidebar';import { useState } from 'react';
-import { MapPin, Home, Briefcase, Plus, Edit, Trash2, Check, Star } from 'lucide-react';
+import { useCallback, useEffect, useState } from "react";
+import { MapPin, Home, Briefcase, Plus, Edit2, Trash2, Star, X, Save } from "lucide-react";
+import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
+import CustomerHeader from "@/components/dashboard/CustomerHeader";
 
 interface Address {
   id: string;
   label: string;
-  type: 'home' | 'work' | 'other';
-  street: string;
-  area: string;
+  line1: string;
+  line2?: string | null;
   city: string;
-  landmark?: string;
-  phone: string;
+  subCity?: string | null;
+  woreda?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   isDefault: boolean;
-  coordinates: { lat: number; lng: number };
 }
 
+const emptyForm = { label: "Home", line1: "", line2: "", city: "Addis Ababa", subCity: "", woreda: "", isDefault: false };
+
 export default function AddressesPage() {
-  const [showAddForm, setShowAddForm] = useState(false);
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [addresses, setAddresses] = useState<Address[]>([
-    {
-      id: '1',
-      label: 'Home',
-      type: 'home',
-      street: 'Bole Road, Building 42, Apt 5B',
-      area: 'Bole',
-      city: 'Addis Ababa',
-      landmark: 'Near Edna Mall',
-      phone: '+251 911 234 567',
-      isDefault: true,
-      coordinates: { lat: 9.0054, lng: 38.7636 }
-    },
-    {
-      id: '2',
-      label: 'Office',
-      type: 'work',
-      street: 'CMC Road, 7th Floor, Office 705',
-      area: 'Kazanchis',
-      city: 'Addis Ababa',
-      landmark: 'Above Commercial Bank',
-      phone: '+251 911 234 567',
-      isDefault: false,
-      coordinates: { lat: 9.0320, lng: 38.7469 }
-    },
-    {
-      id: '3',
-      label: "Mom's Place",
-      type: 'other',
-      street: 'Sarbet, House No. 123',
-      area: 'Sarbet',
-      city: 'Addis Ababa',
-      phone: '+251 911 345 678',
-      isDefault: false,
-      coordinates: { lat: 9.0192, lng: 38.7525 }
+  const [saving, setSaving] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [formData, setFormData] = useState(emptyForm);
+
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const res = await apiFetch("/api/addresses", { credentials: "include", cache: "no-store" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json?.error || json?.message || "Failed to load addresses");
+      setAddresses(Array.isArray(json?.data) ? json.data : []);
+      setLastUpdated(new Date());
+      setError(null);
+    } catch (e: any) {
+      if (!silent) setError(e.message || "Failed to load addresses");
+    } finally {
+      if (!silent) setLoading(false);
     }
-  ]);
+  }, []);
 
-  const [formData, setFormData] = useState<Partial<Address>>({
-    label: '',
-    type: 'home',
-    street: '',
-    area: '',
-    city: 'Addis Ababa',
-    landmark: '',
-    phone: '',
-    isDefault: false
-  });
+  useEffect(() => {
+    load(false);
+    const t = setInterval(() => load(true), 60000);
+    return () => clearInterval(t);
+  }, [load]);
 
-  const handleInputChange = (field: string, value: any) => {
-    setFormData({ ...formData, [field]: value });
+  const openAdd = () => { setEditingId(null); setFormData(emptyForm); setShowModal(true); };
+  const openEdit = (a: Address) => {
+    setEditingId(a.id);
+    setFormData({ label: a.label || "Home", line1: a.line1 || "", line2: a.line2 || "", city: a.city || "Addis Ababa", subCity: a.subCity || "", woreda: a.woreda || "", isDefault: !!a.isDefault });
+    setShowModal(true);
   };
 
-  const handleSubmit = () => {
-    if (!formData.label || !formData.street || !formData.area || !formData.phone) {
-      alert('Please fill all required fields');
-      return;
-    }
-
-    if (editingId) {
-      // Update existing
-      setAddresses(addresses.map(addr =>
-        addr.id === editingId ? { ...addr, ...formData } as Address : addr
-      ));
-      setEditingId(null);
-    } else {
-      // Add new
-      const newAddress: Address = {
-        id: Date.now().toString(),
-        ...formData,
-        coordinates: { lat: 9.0054 + Math.random() * 0.1, lng: 38.7636 + Math.random() * 0.1 }
-      } as Address;
-      setAddresses([...addresses, newAddress]);
-    }
-
-    // Reset form
-    setFormData({
-      label: '',
-      type: 'home',
-      street: '',
-      area: '',
-      city: 'Addis Ababa',
-      landmark: '',
-      phone: '',
-      isDefault: false
-    });
-    setShowAddForm(false);
+  const save = async () => {
+    if (!formData.line1.trim()) { setError("Address line 1 is required"); return; }
+    setSaving(true); setError(null);
+    try {
+      const url = editingId ? `/api/addresses/${editingId}` : "/api/addresses";
+      const method = editingId ? "PATCH" : "POST";
+      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(formData) });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json?.error || json?.message || "Failed to save address");
+      setShowModal(false); setEditingId(null); setFormData(emptyForm);
+      await load(true);
+    } catch (e: any) { setError(e.message || "Failed to save address"); }
+    finally { setSaving(false); }
   };
 
-  const handleEdit = (address: Address) => {
-    setFormData(address);
-    setEditingId(address.id);
-    setShowAddForm(true);
+  const remove = async (id: string) => {
+    if (!confirm("Delete this address?")) return;
+    try {
+      const res = await apiFetch(`/api/addresses/${id}`, { method: "DELETE", credentials: "include" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json?.error || json?.message || "Failed to delete address");
+      await load(true);
+    } catch (e: any) { setError(e.message || "Failed to delete address"); }
   };
 
-  const handleDelete = (id: string) => {
-    if (addresses.find(a => a.id === id)?.isDefault) {
-      alert('Cannot delete default address. Set another address as default first.');
-      return;
-    }
-    if (confirm('Are you sure you want to delete this address?')) {
-      setAddresses(addresses.filter(a => a.id !== id));
-    }
+  const setDefault = async (id: string) => {
+    try {
+      const res = await apiFetch(`/api/addresses/${id}/default`, { method: "PATCH", credentials: "include" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json?.error || json?.message || "Failed to set default");
+      await load(true);
+    } catch (e: any) { setError(e.message || "Failed to set default"); }
   };
 
-  const setAsDefault = (id: string) => {
-    setAddresses(addresses.map(addr => ({
-      ...addr,
-      isDefault: addr.id === id
-    })));
-  };
-
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'home': return <Home className="w-5 h-5" />;
-      case 'work': return <Briefcase className="w-5 h-5" />;
-      default: return <MapPin className="w-5 h-5" />;
-    }
-  };
-
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case 'home': return 'from-blue-600 to-cyan-600';
-      case 'work': return 'from-[#7a1c44] to-[#9d174d]';
-      default: return 'from-green-600 to-emerald-600';
-    }
+  const iconFor = (label: string) => {
+    const l = label.toLowerCase();
+    if (l.includes("work") || l.includes("office")) return <Briefcase size={20} />;
+    return <Home size={20} />;
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col">
-        <CustomerHeader cartItemCount={3} notificationCount={7} />
-        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
-      <div className="max-w-5xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
-          <div className="flex items-center justify-between">
+        <CustomerHeader />
+        <main className="flex-1 p-6 max-w-[1100px] w-full mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">
-                📍 My Addresses
-              </h1>
-              <p className="text-gray-600">Manage your delivery locations</p>
+              <h1 className="text-2xl font-bold tracking-tight">My Addresses</h1>
+              <p className="mt-1 text-sm text-slate-500">Real-time saved delivery addresses.{lastUpdated ? ` Updated ${lastUpdated.toLocaleTimeString()}` : ""}</p>
             </div>
-            <button
-              onClick={() => {
-                setShowAddForm(true);
-                setEditingId(null);
-                setFormData({
-                  label: '',
-                  type: 'home',
-                  street: '',
-                  area: '',
-                  city: 'Addis Ababa',
-                  landmark: '',
-                  phone: '',
-                  isDefault: false
-                });
-              }}
-              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
-            >
-              <Plus className="w-5 h-5" />
-              Add New Address
-            </button>
-          </div>
-        </div>
-
-        {/* Add/Edit Form */}
-        {showAddForm && (
-          <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">
-              {editingId ? '✏️ Edit Address' : '➕ Add New Address'}
-            </h2>
-
-            <div className="space-y-4">
-              {/* Label */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Address Label *
-                </label>
-                <input
-                  type="text"
-                  value={formData.label}
-                  onChange={(e) => handleInputChange('label', e.target.value)}
-                  placeholder="e.g., Home, Office, Mom's Place"
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors"
-                />
-              </div>
-
-              {/* Type */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Address Type *
-                </label>
-                <div className="flex gap-3">
-                  {['home', 'work', 'other'].map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => handleInputChange('type', type)}
-                      className={`flex-1 py-3 rounded-xl font-semibold transition-all ${
-                        formData.type === type
-                          ? `bg-gradient-to-r ${getTypeColor(type)} text-white shadow-lg`
-                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                      }`}
-                    >
-                      <div className="flex items-center justify-center gap-2">
-                        {getTypeIcon(type)}
-                        {type.charAt(0).toUpperCase() + type.slice(1)}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Street */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Street Address *
-                </label>
-                <input
-                  type="text"
-                  value={formData.street}
-                  onChange={(e) => handleInputChange('street', e.target.value)}
-                  placeholder="Building name, floor, apartment"
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors"
-                />
-              </div>
-
-              {/* Area & City */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Area/Neighborhood *
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.area}
-                    onChange={(e) => handleInputChange('area', e.target.value)}
-                    placeholder="e.g., Bole, Kazanchis"
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    City *
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.city}
-                    onChange={(e) => handleInputChange('city', e.target.value)}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors"
-                  />
-                </div>
-              </div>
-
-              {/* Landmark */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Landmark (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={formData.landmark}
-                  onChange={(e) => handleInputChange('landmark', e.target.value)}
-                  placeholder="e.g., Near Edna Mall, Behind Friendship Hotel"
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors"
-                />
-              </div>
-
-              {/* Phone */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Phone Number *
-                </label>
-                <input
-                  type="tel"
-                  value={formData.phone}
-                  onChange={(e) => handleInputChange('phone', e.target.value)}
-                  placeholder="+251 911 234 567"
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors"
-                />
-              </div>
-
-              {/* Default Checkbox */}
-              <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-xl">
-                <input
-                  type="checkbox"
-                  id="defaultAddress"
-                  checked={formData.isDefault}
-                  onChange={(e) => handleInputChange('isDefault', e.target.checked)}
-                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                />
-                <label htmlFor="defaultAddress" className="text-sm font-semibold text-gray-700">
-                  Set as default delivery address
-                </label>
-              </div>
-
-              {/* Buttons */}
-              <div className="flex gap-3 pt-4">
-                <button
-                  onClick={handleSubmit}
-                  className="flex-1 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
-                >
-                  {editingId ? '💾 Update Address' : '➕ Add Address'}
-                </button>
-                <button
-                  onClick={() => {
-                    setShowAddForm(false);
-                    setEditingId(null);
-                  }}
-                  className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
-                >
-                  Cancel
-                </button>
-              </div>
+            <div className="flex gap-2">
+              <button onClick={() => load(false)} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
+              <button onClick={openAdd} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-sm font-semibold"><Plus size={16}/>Add Address</button>
             </div>
           </div>
-        )}
 
-        {/* Addresses List */}
-        <div className="space-y-4">
-          {addresses.length === 0 ? (
-            <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-12 border border-white/20 text-center">
-              <div className="text-6xl mb-4">📍</div>
-              <h3 className="text-2xl font-bold text-gray-800 mb-2">No Addresses Yet</h3>
-              <p className="text-gray-600 mb-6">Add your first delivery address to get started</p>
-              <button
-                onClick={() => setShowAddForm(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
-              >
-                <Plus className="w-5 h-5" />
-                Add Address
-              </button>
+          {error && <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
+
+          {loading ? (
+            <div className="space-y-3">{Array.from({length:3}).map((_,i)=><div key={i} className="h-28 rounded-xl bg-white border border-slate-200 animate-pulse"/>)}</div>
+          ) : addresses.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+              <MapPin className="mx-auto text-slate-300 mb-3" size={40} />
+              <h2 className="font-semibold">No saved addresses</h2>
+              <p className="mt-2 text-sm text-slate-500">Add your delivery address to make checkout faster.</p>
+              <button onClick={openAdd} className="mt-4 px-4 py-2 rounded-lg bg-[#7a1c44] text-white text-sm font-semibold">Add Address</button>
             </div>
           ) : (
-            addresses.map((address) => (
-              <div
-                key={address.id}
-                className={`bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-6 border-2 transition-all hover:shadow-blue-200/50 ${
-                  address.isDefault ? 'border-blue-500' : 'border-white/20'
-                }`}
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex gap-4 flex-1">
-                    {/* Icon */}
-                    <div className={`p-4 bg-gradient-to-r ${getTypeColor(address.type)} rounded-2xl text-white`}>
-                      {getTypeIcon(address.type)}
-                    </div>
-
-                    {/* Address Details */}
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-xl font-bold text-gray-800">{address.label}</h3>
-                        {address.isDefault && (
-                          <span className="flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-xs font-semibold">
-                            <Star className="w-3 h-3 fill-blue-600" />
-                            Default
-                          </span>
-                        )}
-                        <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold capitalize">
-                          {address.type}
-                        </span>
-                      </div>
-
-                      <div className="space-y-1 text-gray-600">
-                        <p className="font-medium text-gray-800">{address.street}</p>
-                        <p>{address.area}, {address.city}</p>
-                        {address.landmark && (
-                          <p className="text-sm">
-                            <MapPin className="w-3 h-3 inline mr-1" />
-                            {address.landmark}
-                          </p>
-                        )}
-                        <p className="text-sm">📞 {address.phone}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {addresses.map((a) => (
+                <div key={a.id} className={`rounded-xl border bg-white p-5 shadow-sm ${a.isDefault ? "border-[#7a1c44]" : "border-slate-200"}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <div className={`p-3 rounded-xl ${a.isDefault ? "bg-[#7a1c44] text-white" : "bg-slate-100 text-slate-700"}`}>{iconFor(a.label)}</div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold text-slate-900">{a.label || "Address"}</h3>
+                          {a.isDefault && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold"><Star size={10}/>Default</span>}
+                        </div>
+                        <p className="text-sm text-slate-700 mt-1">{a.line1}{a.line2 ? `, ${a.line2}` : ""}</p>
+                        <p className="text-xs text-slate-500 mt-1">{[a.subCity, a.woreda ? `Woreda ${a.woreda}` : null, a.city].filter(Boolean).join(", ")}</p>
                       </div>
                     </div>
                   </div>
-
-                  {/* Action Buttons */}
-                  <div className="flex gap-2">
-                    {!address.isDefault && (
-                      <button
-                        onClick={() => setAsDefault(address.id)}
-                        className="p-3 hover:bg-blue-100 text-blue-600 rounded-xl transition-all"
-                        title="Set as default"
-                      >
-                        <Star className="w-5 h-5" />
-                      </button>
-                    )}
-                    <button
-                      onClick={() => handleEdit(address)}
-                      className="p-3 hover:bg-gray-100 text-gray-600 rounded-xl transition-all"
-                    >
-                      <Edit className="w-5 h-5" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(address.id)}
-                      className="p-3 hover:bg-red-100 text-red-600 rounded-xl transition-all"
-                    >
-                      <Trash2 className="w-5 h-5" />
-                    </button>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {!a.isDefault && <button onClick={() => setDefault(a.id)} className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Set default</button>}
+                    <button onClick={() => openEdit(a)} className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold inline-flex items-center gap-1"><Edit2 size={13}/>Edit</button>
+                    <button onClick={() => remove(a.id)} className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold inline-flex items-center gap-1"><Trash2 size={13}/>Delete</button>
                   </div>
                 </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Map Placeholder */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-6 border border-white/20">
-          <h3 className="text-xl font-bold text-gray-800 mb-4">📍 Delivery Locations Map</h3>
-          <div className="aspect-video bg-gradient-to-br from-blue-100 to-cyan-100 rounded-2xl flex items-center justify-center">
-            <div className="text-center">
-              <MapPin className="w-16 h-16 text-blue-600 mx-auto mb-3" />
-              <p className="text-gray-600 font-semibold">Interactive Map Coming Soon</p>
-              <p className="text-sm text-gray-500 mt-1">View all your addresses on a map</p>
+              ))}
             </div>
-          </div>
-        </div>
-      </div>
-    </main>
+          )}
+
+          {showModal && (
+            <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-bold text-slate-900">{editingId ? "Edit Address" : "Add Address"}</h2>
+                  <button onClick={() => setShowModal(false)} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><X size={18}/></button>
+                </div>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Label</label>
+                    <select value={formData.label} onChange={(e) => setFormData({ ...formData, label: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm">
+                      <option>Home</option><option>Work</option><option>Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Address line 1 *</label>
+                    <input value={formData.line1} onChange={(e) => setFormData({ ...formData, line1: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" placeholder="Street, building, area" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Address line 2</label>
+                    <input value={formData.line2} onChange={(e) => setFormData({ ...formData, line2: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" placeholder="Apartment, landmark (optional)" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Sub-city</label>
+                      <input value={formData.subCity} onChange={(e) => setFormData({ ...formData, subCity: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" placeholder="Bole" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Woreda</label>
+                      <input value={formData.woreda} onChange={(e) => setFormData({ ...formData, woreda: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" placeholder="03" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">City</label>
+                    <input value={formData.city} onChange={(e) => setFormData({ ...formData, city: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+                  </div>
+                  <label className="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={formData.isDefault} onChange={(e) => setFormData({ ...formData, isDefault: e.target.checked })} />
+                    Set as default address
+                  </label>
+                </div>
+                <div className="mt-5 flex justify-end gap-2">
+                  <button onClick={() => setShowModal(false)} className="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
+                  <button onClick={save} disabled={saving} className="px-4 py-2 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-sm font-semibold disabled:opacity-60 inline-flex items-center gap-2"><Save size={15}/>{saving ? "Saving..." : "Save Address"}</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
       </div>
     </div>
   );

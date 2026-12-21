@@ -1,45 +1,147 @@
 "use client";
 
+
+import { apiFetch } from '@/lib/api-fetch';
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  CrossChannel,
-  DashboardRole,
-  getChannelsForRole,
-  markChannelRead,
-  sendChannelMessage,
-} from "@/lib/messaging-store";
-import { useAuthUser } from "@/lib/useAuthUser";
+
+interface ChatMessage {
+  id: string;
+  text: string;
+  senderName: string;
+  senderRole: string;
+  time: string;
+  mine: boolean;
+}
+
+interface ChatChannel {
+  id: string;
+  title: string;
+  subtitle: string;
+  avatar: string;
+  orderRef: string;
+  unread: number;
+  participants: Array<{ userId: string; name: string; role: string; online?: boolean }>;
+  messages: ChatMessage[];
+}
+
+interface UserResult {
+  id: string;
+  name: string;
+  role: string;
+  email?: string;
+  online?: boolean;
+}
 
 interface CrossDashboardMessagesProps {
-  role: DashboardRole;
+  role: string;
   quickReplies?: string[];
 }
 
-export default function CrossDashboardMessages({
-  role,
-  quickReplies = [],
-}: CrossDashboardMessagesProps) {
-  const { displayName } = useAuthUser(false);
-  const [channels, setChannels] = useState<CrossChannel[]>([]);
-  const [activeId, setActiveId] = useState<string>("");
+function mapMessage(m: any): ChatMessage {
+  return {
+    id: m.id,
+    text: m.body,
+    senderName: m.senderName || "Member",
+    senderRole: m.senderRole || "",
+    time: m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "",
+    mine: Boolean(m.mine),
+  };
+}
+
+export default function CrossDashboardMessages({ role, quickReplies = [] }: CrossDashboardMessagesProps) {
+  const [channels, setChannels] = useState<ChatChannel[]>([]);
+  const [activeId, setActiveId] = useState("");
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [userQuery, setUserQuery] = useState("");
+  const [userResults, setUserResults] = useState<UserResult[]>([]);
+  const [searchingUsers, setSearchingUsers] = useState(false);
+  const [showUserSearch, setShowUserSearch] = useState(false);
+  const [onlineUsers, setOnlineUsers] = useState<UserResult[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const sync = () => {
-      const list = getChannelsForRole(role);
+  const loadConversations = async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setLoading(true);
+    try {
+      const res = await apiFetch("/api/messages/conversations", { credentials: "include", cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || data.error || "Failed to load conversations");
+      const list: ChatChannel[] = (data.data || []).map((c: any) => {
+        const title = c.subject || c.orderId || "Conversation";
+        return {
+          id: c.id,
+          title,
+          subtitle: c.kind || "CHAT",
+          avatar: title.slice(0, 2).toUpperCase(),
+          orderRef: c.orderId ? `#${String(c.orderId).slice(0, 8)}` : "",
+          unread: Number(c.unread || 0),
+          participants: Array.isArray(c.participants) ? c.participants : [],
+          messages: c.lastMessage ? [mapMessage(c.lastMessage)] : [],
+        };
+      });
       setChannels(list);
       setActiveId((prev) => (prev && list.some((c) => c.id === prev) ? prev : list[0]?.id || ""));
-    };
-    sync();
-    window.addEventListener("berry:messages-updated", sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener("berry:messages-updated", sync);
-      window.removeEventListener("storage", sync);
-    };
+      setLastUpdated(new Date());
+      setError(null);
+    } catch (e: any) {
+      if (!opts?.silent) setError(e.message || "Failed to load conversations");
+    } finally {
+      if (!opts?.silent) setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadConversations();
+    const t = setInterval(() => loadConversations({ silent: true }), 60000);
+    const onRt = (e: any) => { const type = e?.detail?.type; if (type==='message.new' || type==='notification.new' || type==='connected') loadConversations({ silent: true }); };
+    window.addEventListener('berry:realtime', onRt as any);
+    return () => { clearInterval(t); window.removeEventListener('berry:realtime', onRt as any); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
+
+  useEffect(() => {
+    const beat = async () => { try { await apiFetch('/api/messages/presence/heartbeat', { method: 'POST', credentials: 'include' }); } catch {} };
+    const loadOnline = async () => {
+      try { const r = await apiFetch('/api/messages/presence/online', { credentials: 'include', cache: 'no-store' }); const d = await r.json().catch(()=>({})); if (r.ok) setOnlineUsers(Array.isArray(d.data)?d.data:[]); } catch {}
+    };
+    beat(); loadOnline();
+    const t = setInterval(() => { beat(); loadOnline(); }, 20000);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    if (!activeId) return;
+    let cancelled = false;
+    apiFetch(`/api/messages/conversations/${activeId}`, { credentials: "include", cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled || !d?.data?.messages) return;
+        const messages = d.data.messages.map(mapMessage);
+        const participants = Array.isArray(d.data.participants) ? d.data.participants : [];
+        setChannels((prev) => prev.map((c) => (c.id === activeId ? { ...c, messages, unread: 0, participants } : c)));
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [activeId, lastUpdated]);
+
+  useEffect(() => {
+    const q = userQuery.trim();
+    if (!showUserSearch || q.length < 1) { setUserResults([]); return; }
+    const t = setTimeout(async () => {
+      setSearchingUsers(true);
+      try {
+        const res = await apiFetch(`/api/messages/users?q=${encodeURIComponent(q)}`, { credentials: "include", cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) setUserResults(Array.isArray(data.data) ? data.data : []);
+      } finally {
+        setSearchingUsers(false);
+      }
+    }, 250);
+    return () => clearTimeout(t);
+  }, [userQuery, showUserSearch]);
 
   const activeChannel = useMemo(
     () => channels.find((c) => c.id === activeId) || channels[0] || null,
@@ -51,194 +153,218 @@ export default function CrossDashboardMessages({
   }, [activeChannel?.messages.length]);
 
   const filteredChannels = channels.filter((ch) => {
-    const title = (ch.titleByRole[role] || "").toLowerCase();
-    const sub = (ch.subtitleByRole[role] || "").toLowerCase();
-    const ref = ch.orderRef.toLowerCase();
     const q = search.trim().toLowerCase();
-    return !q || title.includes(q) || sub.includes(q) || ref.includes(q);
+    if (!q) return true;
+    const participantText = (ch.participants || []).map((p) => `${p.name} ${p.role}`).join(" ").toLowerCase();
+    return ch.title.toLowerCase().includes(q) || ch.subtitle.toLowerCase().includes(q) || ch.orderRef.toLowerCase().includes(q) || participantText.includes(q);
   });
 
   const handleSelectChannel = (id: string) => {
     setActiveId(id);
-    markChannelRead(id, role);
+    setChannels((prev) => prev.map((c) => (c.id === id ? { ...c, unread: 0 } : c)));
   };
 
-  const handleSend = (textToSend?: string) => {
+  const handleStartDirect = async (targetUserId: string) => {
+    try {
+      const res = await apiFetch('/api/messages/conversations/direct', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ targetUserId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || data.error || 'Failed to start conversation');
+      const conv = data.data;
+      await loadConversations({ silent: true });
+      if (conv?.id) setActiveId(conv.id);
+      setShowUserSearch(false);
+      setUserQuery('');
+      setUserResults([]);
+    } catch (e: any) {
+      setError(e.message || 'Failed to start conversation');
+    }
+  };
+
+  const handleSend = async (textToSend?: string) => {
     const text = (textToSend ?? draft).trim();
     if (!text || !activeChannel) return;
-    const senderLabel = displayName || role.charAt(0).toUpperCase() + role.slice(1);
-    sendChannelMessage(activeChannel.id, role, senderLabel, text);
-    if (!textToSend) setDraft("");
+    try {
+      const res = await apiFetch(`/api/messages/conversations/${activeChannel.id}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ body: text }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || data.error || "Failed to send message");
+      const sent = mapMessage(data.data);
+      setChannels((prev) => prev.map((c) => (c.id === activeChannel.id ? { ...c, messages: [...c.messages, sent] } : c)));
+      if (!textToSend) setDraft("");
+    } catch (e: any) {
+      setError(e.message || "Failed to send message");
+    }
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
-      {/* Thread List */}
-      <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200/80 flex flex-col">
-        <div className="p-3.5 border-b border-slate-100">
+    <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
+      {error && (
+        <div className="lg:col-span-12 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs px-4 py-2 flex items-center justify-between gap-2">
+          <span>{error}</span>
+          <button onClick={() => setError(null)} className="font-semibold">Dismiss</button>
+        </div>
+      )}
+
+      <div className="lg:col-span-4 border-r border-slate-200 bg-white min-h-[320px]">
+        <div className="p-4 border-b border-slate-200 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-sm font-bold text-slate-900">Messages</p>
+              <p className="text-[11px] text-slate-500">Real-time • private conversations{lastUpdated ? ` • ${lastUpdated.toLocaleTimeString()}` : ""}</p>
+            </div>
+            <button onClick={() => setShowUserSearch((v) => !v)} className="px-2.5 py-1.5 rounded-lg bg-[#7a1c44] text-white text-[11px] font-semibold">
+              {showUserSearch ? 'Close' : 'New Message'}
+            </button>
+          </div>
+
+          {showUserSearch && (
+            <div className="relative">
+              <input
+                value={userQuery}
+                onChange={(e) => setUserQuery(e.target.value)}
+                placeholder="Search name, email, phone, or role (admin/vendor/driver)..."
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-slate-50"
+              />
+              {(searchingUsers || userResults.length > 0 || userQuery.trim().length > 0) && (
+                <div className="absolute z-20 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-56 overflow-y-auto">
+                  {searchingUsers && <div className="px-3 py-2 text-xs text-slate-500">Searching...</div>}
+                  {!searchingUsers && userResults.length === 0 && userQuery.trim().length > 0 && (
+                    <div className="px-3 py-2 text-xs text-slate-500">No users found.</div>
+                  )}
+                  {userResults.map((u) => (
+                    <button key={u.id} onClick={() => handleStartDirect(u.id)} className="w-full text-left px-3 py-2 hover:bg-slate-50 border-b border-slate-100 last:border-b-0">
+                      <div className="text-xs font-semibold text-slate-900">{u.name}</div>
+                      <div className="text-[11px] text-slate-500">{u.role}{u.email ? ` • ${u.email}` : ''}</div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search conversations or order #..."
-            className="w-full px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#7a1c44]"
+            className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-slate-50"
           />
+          <div>
+            <p className="text-[11px] font-semibold text-slate-600 mb-2">Online now</p>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {onlineUsers.length === 0 ? (
+                <span className="text-[11px] text-slate-400">No other users online</span>
+              ) : onlineUsers.map((u) => (
+                <button key={u.id} onClick={() => handleStartDirect(u.id)} className="shrink-0 flex items-center gap-2 px-2 py-1.5 rounded-full bg-emerald-50 border border-emerald-100 hover:bg-emerald-100">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="text-[11px] font-medium text-slate-800 max-w-[120px] truncate">{u.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="flex-1 divide-y divide-slate-100 overflow-y-auto">
-          {filteredChannels.map((ch) => {
-            const title = ch.titleByRole[role] || ch.orderRef;
-            const badgeRole = ch.subtitleByRole[role] || "Chat";
-            const avatar = ch.avatarByRole[role] || "CH";
-            const unread = ch.unreadFor[role] || 0;
-            const last = ch.messages[ch.messages.length - 1];
-            const isSelected = ch.id === activeChannel?.id;
 
-            return (
+        <div className="divide-y divide-slate-100 max-h-[500px] overflow-y-auto">
+          {loading ? (
+            <div className="p-6 text-center text-xs text-slate-500">Loading conversations…</div>
+          ) : filteredChannels.length === 0 ? (
+            <div className="p-6 text-center text-xs text-slate-500">No conversations yet. Use “New Message” to start one.</div>
+          ) : (
+            filteredChannels.map((ch) => (
               <button
                 key={ch.id}
                 type="button"
                 onClick={() => handleSelectChannel(ch.id)}
-                className={`w-full text-left p-4 flex items-start gap-3 transition cursor-pointer ${
-                  isSelected ? "bg-[#f8eff3]" : "hover:bg-slate-50"
-                }`}
+                className={`w-full p-3.5 text-left hover:bg-slate-50 transition-colors ${activeId === ch.id ? "bg-slate-100" : ""}`}
               >
-                <div className="w-10 h-10 rounded-full bg-[#7a1c44] text-white font-bold text-xs flex items-center justify-center shrink-0">
-                  {avatar}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-900 truncate">
-                      {title}
-                    </span>
-                    <span className="text-[10px] text-slate-400 shrink-0">
-                      {last?.time || ""}
-                    </span>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0">
+                      {ch.avatar}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-slate-900 truncate">{ch.title}</div>
+                      <div className="text-[11px] text-slate-500 truncate">{ch.subtitle}{ch.orderRef ? ` • ${ch.orderRef}` : ""}</div>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">
-                      {badgeRole}
-                    </span>
-                    <span className="text-[11px] text-[#7a1c44] font-medium">
-                      {ch.orderRef}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 truncate mt-1">
-                    {last?.text || "No messages yet"}
-                  </p>
+                  {ch.unread > 0 && <span className="min-w-5 h-5 px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{ch.unread}</span>}
                 </div>
-                {unread > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                    {unread}
-                  </span>
-                )}
               </button>
-            );
-          })}
+            ))
+          )}
         </div>
       </div>
 
-      {/* Active Conversation */}
-      <div className="lg:col-span-8 flex flex-col">
-        {activeChannel ? (
-          <>
-            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#7a1c44] text-white font-bold text-xs flex items-center justify-center">
-                  {activeChannel.avatarByRole[role] || "CH"}
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-slate-900">
-                    {activeChannel.titleByRole[role]}
-                  </div>
-                  <div className="text-[11px] text-slate-500">
-                    {activeChannel.subtitleByRole[role]} • {activeChannel.orderRef} • Real-time Sync
-                  </div>
+      <div className="lg:col-span-8 flex flex-col min-h-[320px]">
+        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-semibold text-slate-900">{activeChannel?.title || "Select a conversation"}</p>
+            <p className="text-[11px] text-slate-500 flex items-center gap-2 flex-wrap">
+              {activeChannel?.participants?.length
+                ? activeChannel.participants.map((p: any) => (
+                    <span key={p.userId} className="inline-flex items-center gap-1">
+                      <span className={`w-1.5 h-1.5 rounded-full ${p.online ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                      {p.name} ({p.role}){p.online ? ' ? online' : ''}
+                    </span>
+                  ))
+                : "Private chat"}
+            </p>
+          </div>
+          <button onClick={() => loadConversations({ silent: true })} className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700">Refresh</button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#eef2f7]">
+          {!activeChannel ? (
+            <div className="h-full flex items-center justify-center text-sm text-slate-500">No conversation selected.</div>
+          ) : activeChannel.messages.length === 0 ? (
+            <div className="h-full flex items-center justify-center text-sm text-slate-500">No messages yet. Say hello.</div>
+          ) : (
+            activeChannel.messages.map((m) => (
+              <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[80%] rounded-xl px-3 py-2 ${m.mine ? "bg-[#7a1c44] text-white" : "bg-slate-100 text-slate-800"}`}>
+                  {!m.mine && <div className="text-[10px] font-semibold opacity-80 mb-0.5">{m.senderName} {m.senderRole ? `(${m.senderRole})` : ""}</div>}
+                  <div className="text-sm whitespace-pre-wrap break-words">{m.text}</div>
+                  <div className={`text-[10px] mt-1 text-right ${m.mine ? "text-white/70" : "text-slate-500"}`}>{m.time}{m.mine ? ' ??' : ''}</div>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                Live Connected
-              </span>
-            </div>
+            ))
+          )}
+          <div ref={bottomRef} />
+        </div>
 
-            <div className="flex-1 p-5 space-y-3 overflow-y-auto bg-[#f8f9fb]/60 max-h-[380px]">
-              {activeChannel.messages.map((m) => {
-                const isMe = m.senderRole === role;
-                return (
-                  <div
-                    key={m.id}
-                    className={`flex ${isMe ? "justify-end" : "justify-start"}`}
-                  >
-                    <div
-                      className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-xs shadow-sm ${
-                        isMe
-                          ? "bg-[#7a1c44] text-white rounded-br-sm"
-                          : "bg-white border border-slate-200/80 text-slate-800 rounded-bl-sm"
-                      }`}
-                    >
-                      {!isMe && (
-                        <p className="text-[10px] font-bold text-[#7a1c44] mb-0.5">
-                          {m.senderName} ({m.senderRole})
-                        </p>
-                      )}
-                      <p className="leading-relaxed">{m.text}</p>
-                      <p
-                        className={`text-[10px] mt-1 ${
-                          isMe ? "text-rose-200" : "text-slate-400"
-                        }`}
-                      >
-                        {m.time}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-              <div ref={bottomRef} />
-            </div>
-
-            <div className="p-4 border-t border-slate-100 bg-white space-y-2.5">
-              {quickReplies.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {quickReplies.map((qr) => (
-                    <button
-                      key={qr}
-                      type="button"
-                      onClick={() => handleSend(qr)}
-                      className="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-[#f8eff3] border border-slate-200/80 text-[11px] font-medium text-slate-600 hover:text-[#7a1c44] transition cursor-pointer"
-                    >
-                      {qr}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSend();
-                }}
-                className="flex items-center gap-2"
-              >
-                <input
-                  type="text"
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Type a message..."
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#7a1c44]"
-                />
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-semibold shadow-sm transition cursor-pointer"
-                >
-                  Send
+        <div className="border-t border-slate-200 p-3 bg-slate-50">
+          {quickReplies.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-2">
+              {quickReplies.map((q) => (
+                <button key={q} onClick={() => handleSend(q)} className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] text-slate-700 hover:bg-slate-100">
+                  {q}
                 </button>
-              </form>
+              ))}
             </div>
-          </>
-        ) : (
-          <div className="flex-1 flex items-center justify-center text-sm text-slate-500">
-            Select a conversation to start messaging.
+          )}
+          <div className="flex items-center gap-2">
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
+              placeholder={activeChannel ? "Type a message..." : "Select a conversation first"}
+              disabled={!activeChannel}
+              className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white disabled:bg-slate-100"
+            />
+            <button onClick={() => handleSend()} disabled={!activeChannel || !draft.trim()} className="px-4 py-2 rounded-lg bg-[#7a1c44] text-white text-sm font-semibold disabled:opacity-50">
+              Send
+            </button>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

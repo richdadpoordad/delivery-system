@@ -6,6 +6,7 @@
 import { aiConfig } from '../../../config/ai';
 import { OpenAIProvider } from './openai.provider';
 import { AnthropicProvider } from './anthropic.provider';
+import { ResilientAIProvider } from './resilient';
 import type { AIProvider } from './provider.interface';
 import { AppError } from '../../../middlewares/errorHandler';
 
@@ -20,7 +21,7 @@ export function getAIProvider(): AIProvider {
     if (!openai.isAvailable()) {
       throw new AppError(503, 'OpenAI API key not configured');
     }
-    return openai;
+    return new ResilientAIProvider(openai, aiConfig.limits.timeout);
   }
 
   if (provider === 'anthropic') {
@@ -28,7 +29,7 @@ export function getAIProvider(): AIProvider {
     if (!anthropic.isAvailable()) {
       throw new AppError(503, 'Anthropic API key not configured');
     }
-    return anthropic;
+    return new ResilientAIProvider(anthropic, aiConfig.limits.timeout);
   }
 
   throw new AppError(500, `Unknown AI provider: ${provider}`);
@@ -42,7 +43,7 @@ export function getEmbeddingProvider(): AIProvider {
   if (!openai.isAvailable()) {
     throw new AppError(503, 'OpenAI API key required for embeddings');
   }
-  return openai;
+  return new ResilientAIProvider(openai, aiConfig.limits.timeout);
 }
 
 export * from './provider.interface';

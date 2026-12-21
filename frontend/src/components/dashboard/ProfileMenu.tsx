@@ -77,7 +77,7 @@ export default function ProfileMenu({
         className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-xl hover:bg-slate-50 transition cursor-pointer"
       >
         {avatarSrc && !imgFailed ? (
-          <img
+          <img loading="lazy" decoding="async"
             src={avatarSrc}
             alt={resolvedName}
             onError={() => setImgFailed(true)}
@@ -115,7 +115,7 @@ export default function ProfileMenu({
         >
           <div className="px-4 py-2.5 border-b border-slate-100 flex items-center gap-2.5">
             {avatarSrc && !imgFailed ? (
-              <img
+              <img loading="lazy" decoding="async"
                 src={avatarSrc}
                 alt={resolvedName}
                 onError={() => setImgFailed(true)}

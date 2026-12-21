@@ -7,14 +7,24 @@ import { AppError } from '../../middlewares/errorHandler';
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const result = await AuthService.register(req.body);
-    setAuthCookies(res, result.accessToken, result.refreshToken);
+    // Registration no longer signs the user in: the account is only usable
+    // after the emailed code is verified, so tokens may be absent here.
+    const issued = result as { accessToken?: string; refreshToken?: string };
+    if (issued.accessToken && issued.refreshToken) {
+      setAuthCookies(res, issued.accessToken, issued.refreshToken);
+    }
+
     res.status(201).json({
       success: true,
-      message: 'Account created successfully',
+      message: result.message,
+      requiresVerification: (result as { requiresVerification?: boolean }).requiresVerification ?? true,
+      redirectTo: (result as { redirectTo?: string }).redirectTo,
       data: {
         user: result.user,
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
+        redirectTo: (result as { redirectTo?: string }).redirectTo,
+        ...(issued.accessToken
+          ? { accessToken: issued.accessToken, refreshToken: issued.refreshToken }
+          : {}),
       },
     });
   } catch (err) {
@@ -89,10 +99,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
 
 export async function selectRole(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const identifier = req.user?.sub || req.body.email || req.body.userId;
-    if (!identifier) {
-      throw new AppError(400, 'User identification missing. Please provide your email or log in again.');
-    }
+    const identifier = req.user!.sub;
     const { role } = req.body;
     const result = await AuthService.selectRole(identifier, role);
     setAuthCookies(res, result.accessToken, result.refreshToken);
@@ -123,9 +130,10 @@ export async function forgotPassword(req: Request, res: Response, next: NextFunc
   try {
     const { email } = req.body as { email: string };
     const result = await AuthService.forgotPassword(email);
+    // Always 200 with the same body, whether or not the address exists.
     res.status(200).json({
       success: true,
-      ...result,
+      message: result.message,
     });
   } catch (err) {
     next(err);
@@ -153,6 +161,8 @@ export async function resetPassword(req: Request, res: Response, next: NextFunct
       newPassword: string;
     };
     const result = await AuthService.resetPassword(email, resetToken, newPassword);
+    // Every existing session was revoked server-side; drop the caller's cookies too.
+    clearAuthCookies(res);
     res.status(200).json({
       success: true,
       ...result,
@@ -205,7 +215,7 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
     }
     const tokens = await AuthService.refreshTokens(refreshToken);
     setAuthCookies(res, tokens.accessToken, tokens.refreshToken);
-    res.status(200).json({ success: true, data: { user: (tokens as any).user } });
+    res.status(200).json({ success: true, data: { user: tokens.user } });
   } catch (err) {
     next(err);
   }
@@ -257,6 +267,26 @@ export async function updateProfile(req: Request, res: Response, next: NextFunct
     const userId = req.user!.sub;
     const profile = await AuthService.updateProfile(userId, req.body);
     res.status(200).json({ success: true, data: profile });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function setOwnAccountStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.sub;
+    const user = await AuthService.setAccountStatus(userId, Boolean(req.body.isActive));
+    res.status(200).json({ success: true, data: user });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteOwnAccount(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.sub;
+    const result = await AuthService.deleteAccount(userId);
+    res.status(200).json(result);
   } catch (err) {
     next(err);
   }
@@ -449,10 +479,7 @@ export async function googleCallback(req: Request, res: Response, next: NextFunc
 
 export async function completeProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const identifier = req.user?.sub || req.body.email || req.body.userId;
-    if (!identifier) {
-      throw new AppError(400, 'User identification missing. Please provide your email or log in again.');
-    }
+    const identifier = req.user!.sub;
     const { role, profileData } = req.body;
     const result = await AuthService.completeProfile(identifier, role, profileData);
     setAuthCookies(res, result.accessToken, result.refreshToken);

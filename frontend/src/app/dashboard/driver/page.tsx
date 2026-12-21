@@ -1,10 +1,12 @@
 'use client';
 
+
+import { apiFetch } from '@/lib/api-fetch';
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import DriverSidebar from '@/components/dashboard/DriverSidebar';
-import DriverHeader from '@/components/dashboard/DriverHeader';
+import DriverShell from '@/components/dashboard/DriverShell';
 import { TrendingUp, Clock, Star, DollarSign, Package, MapPin, ChevronRight, Navigation, CheckCircle2 } from 'lucide-react';
+import { useAuthUser } from '@/lib/useAuthUser';
 
 interface DriverOrder {
   id: string;
@@ -21,7 +23,7 @@ interface DriverOrder {
 }
 
 export default function DriverHomePage() {
-  const [isOnline, setIsOnline] = useState(true);
+  const { displayName } = useAuthUser(false);
   const [loading, setLoading] = useState(true);
   const [myOrders, setMyOrders] = useState<DriverOrder[]>([]);
   const [availableOrders, setAvailableOrders] = useState<DriverOrder[]>([]);
@@ -29,10 +31,12 @@ export default function DriverHomePage() {
     earningsToday: 0,
     tripsCompleted: 0,
     activeDeliveries: 0,
-    rating: 5.0,
+    rating: 0,
     totalEarnings: 0,
+    isVerified: false,
   });
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const getHeaders = () => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -43,13 +47,14 @@ export default function DriverHomePage() {
     return headers;
   };
 
-  const loadDriverData = useCallback(async () => {
+  const loadDriverData = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setLoading(true);
     try {
       const headers = getHeaders();
       const [statsRes, ordersRes, availRes] = await Promise.allSettled([
-        fetch('/api/driver/stats', { headers, credentials: 'include' }),
-        fetch('/api/driver/orders', { headers, credentials: 'include' }),
-        fetch('/api/driver/orders/available', { headers, credentials: 'include' }),
+        apiFetch('/api/driver/stats', { headers, credentials: 'include' }),
+        apiFetch('/api/driver/orders', { headers, credentials: 'include' }),
+        apiFetch('/api/driver/orders/available', { headers, credentials: 'include' }),
       ]);
 
       if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
@@ -59,10 +64,10 @@ export default function DriverHomePage() {
           earningsToday: Number(d.todayEarnings || 0),
           tripsCompleted: Number(d.totalDeliveries || 0),
           activeDeliveries: Number(d.activeDeliveries || 0),
-          rating: Number(d.rating || 5.0),
+          rating: Number(d.rating ?? 0),
           totalEarnings: Number(d.totalEarnings || 0),
+          isVerified: !!d.isVerified,
         });
-        if (typeof d.isOnline === 'boolean') setIsOnline(d.isOnline);
       }
 
       if (ordersRes.status === 'fulfilled' && ordersRes.value.ok) {
@@ -74,6 +79,7 @@ export default function DriverHomePage() {
         const aData = await availRes.value.json();
         setAvailableOrders(Array.isArray(aData.data) ? aData.data : []);
       }
+      setLastUpdated(new Date());
     } catch (err) {
       console.error('Failed to load driver dashboard:', err);
     } finally {
@@ -83,24 +89,14 @@ export default function DriverHomePage() {
 
   useEffect(() => {
     loadDriverData();
+    const t = setInterval(() => loadDriverData({ silent: true }), 60000);
+    return () => clearInterval(t);
   }, [loadDriverData]);
 
-  const handleToggleOnline = async () => {
-    const nextOnline = !isOnline;
-    setIsOnline(nextOnline);
-    try {
-      await fetch('/api/driver/online', {
-        method: 'PATCH',
-        headers: getHeaders(),
-        credentials: 'include',
-        body: JSON.stringify({ isOnline: nextOnline }),
-      });
-    } catch {}
-  };
-
   const handlePickup = async (orderId: string) => {
+    if (!stats.isVerified) { setActionMsg('Your account is pending admin approval.'); return; }
     try {
-      const res = await fetch(`/api/driver/orders/${orderId}/picked-up`, {
+      const res = await apiFetch(`/api/driver/orders/${orderId}/picked-up`, {
         method: 'PATCH',
         headers: getHeaders(),
         credentials: 'include',
@@ -118,8 +114,9 @@ export default function DriverHomePage() {
   };
 
   const handleDeliver = async (orderId: string) => {
+    if (!stats.isVerified) { setActionMsg('Your account is pending admin approval.'); return; }
     try {
-      const res = await fetch(`/api/driver/orders/${orderId}/delivered`, {
+      const res = await apiFetch(`/api/driver/orders/${orderId}/delivered`, {
         method: 'PATCH',
         headers: getHeaders(),
         credentials: 'include',
@@ -146,16 +143,16 @@ export default function DriverHomePage() {
   const formatDropoff = (o: DriverOrder) =>
     o.deliveryAddress ||
     [o.address?.line1, o.address?.subCity, o.address?.city].filter(Boolean).join(', ') ||
-    'Addis Ababa';
+    'Address unavailable';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <DriverSidebar />
-
-      <div className="lg:pl-64">
-        <DriverHeader />
-
-        <main className="p-4 lg:p-6 space-y-6">
+    <DriverShell breadcrumb="Home">
+          {!loading && !stats.isVerified && (
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+              <p className="text-sm font-bold">Pending admin approval</p>
+              <p className="text-xs mt-1 text-amber-800">Your delivery account is registered but not verified yet. You can view your dashboard, but you cannot go online or accept deliveries until an admin approves your account.</p>
+            </div>
+          )}
           {actionMsg && (
             <div className="p-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold flex items-center justify-between">
               <span>{actionMsg}</span>
@@ -169,20 +166,17 @@ export default function DriverHomePage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">
-                Welcome back, Driver! 👋
+                Welcome back, {displayName || 'Driver'}!
               </h1>
               <p className="text-slate-600 mt-1">
-                {isOnline ? "You're online and ready for deliveries" : 'Go online to start accepting orders'}
+                Real-time delivery dashboard{lastUpdated ? ` ? Updated ${lastUpdated.toLocaleTimeString()}` : ''}
               </p>
             </div>
-            <button
-              onClick={handleToggleOnline}
-              className="flex items-center gap-2 px-4 py-2 bg-white rounded-xl border border-emerald-200 hover:bg-emerald-50 transition-colors"
-            >
-              <div className={`w-3 h-3 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
-              <span className="text-sm font-semibold text-slate-700">
-                {isOnline ? 'Online (Available)' : 'Offline'}
-              </span>
+          </div>
+
+          <div className="flex items-center justify-end">
+            <button onClick={() => loadDriverData({ silent: true })} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              Refresh{lastUpdated ? ` ? ${lastUpdated.toLocaleTimeString()}` : ''}
             </button>
           </div>
 
@@ -319,7 +313,7 @@ export default function DriverHomePage() {
                 </div>
                 <div>
                   <p className="text-sm text-slate-600">Your Rating</p>
-                  <p className="text-2xl font-bold text-amber-600">{stats.rating} ★</p>
+                  <p className="text-2xl font-bold text-amber-600">{stats.rating > 0 ? `${stats.rating} ★` : 'Not rated'}</p>
                 </div>
               </div>
             </div>
@@ -394,8 +388,6 @@ export default function DriverHomePage() {
               </div>
             </Link>
           </div>
-        </main>
-      </div>
-    </div>
+    </DriverShell>
   );
 }

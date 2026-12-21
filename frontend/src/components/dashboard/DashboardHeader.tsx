@@ -64,7 +64,7 @@ export default function DashboardHeader({
         {userName && (
           <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 hover:bg-gray-700 transition-colors cursor-pointer">
             {userAvatar ? (
-              <img
+              <img loading="lazy" decoding="async"
                 src={userAvatar}
                 alt={userName}
                 className="w-8 h-8 rounded-full"

@@ -1,8 +1,13 @@
 'use client';
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import PageTransition from '@/components/PageTransition';
-import AIAssistant from '@/components/dashboard/AIAssistant';
+import dynamic from 'next/dynamic';
+
+// Lazy load AIAssistant only when needed
+const AIAssistant = dynamic(() => import('@/components/dashboard/AIAssistant'), {
+  ssr: false,
+  loading: () => null,
+});
 
 export default function CustomerDashboardLayout({
   children,
@@ -11,10 +16,8 @@ export default function CustomerDashboardLayout({
 }) {
   return (
     <ProtectedRoute allowedRoles={['CUSTOMER']}>
-      <PageTransition>
-        {children}
-        <AIAssistant />
-      </PageTransition>
+      {children}
+      <AIAssistant />
     </ProtectedRoute>
   );
 }

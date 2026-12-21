@@ -57,6 +57,17 @@ export default function AdminProductsPage() {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [showFlagModal, setShowFlagModal] = useState(false);
   const [flagReason, setFlagReason] = useState("");
+  const [showAddProduct, setShowAddProduct] = useState(false);
+  const [savingProduct, setSavingProduct] = useState(false);
+  const [allVendors, setAllVendors] = useState<Array<{ id: string; storeName: string }>>([]);
+  const [newProduct, setNewProduct] = useState({
+    vendorId: "",
+    name: "",
+    description: "",
+    price: "",
+    categoryId: "",
+    stock: "0",
+  });
 
   function showToast(text: string, type: "success" | "error" = "success") {
     setToastMessage({ text, type });
@@ -86,6 +97,17 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     loadProducts();
+    fetch("/api/admin/vendors", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : Promise.resolve({})))
+      .then((d) =>
+        setAllVendors(
+          (d.vendors || d.data || []).map((v: any) => ({
+            id: v.id,
+            storeName: v.storeName || v.name || v.email || 'Vendor',
+          })),
+        ),
+      )
+      .catch(() => setAllVendors([]));
   }, [loadProducts]);
 
   const filteredProducts = useMemo(() => {
@@ -235,6 +257,44 @@ export default function AdminProductsPage() {
     }
   }
 
+  async function handleCreateProduct(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newProduct.vendorId || !newProduct.name.trim() || !newProduct.price) {
+      showToast("Vendor, name and price are required", "error");
+      return;
+    }
+    setSavingProduct(true);
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          vendorId: newProduct.vendorId,
+          name: newProduct.name.trim(),
+          description: newProduct.description.trim() || undefined,
+          price: Number(newProduct.price),
+          categoryId: newProduct.categoryId || undefined,
+          stock: Number(newProduct.stock) || 0,
+          isAvailable: true,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || data.message || "Failed to create product", "error");
+        return;
+      }
+      showToast(`${newProduct.name} created successfully`);
+      setShowAddProduct(false);
+      setNewProduct({ vendorId: "", name: "", description: "", price: "", categoryId: "", stock: "0" });
+      await loadProducts();
+    } catch {
+      showToast("Network error creating product", "error");
+    } finally {
+      setSavingProduct(false);
+    }
+  }
+
   function openDetailsModal(product: ProductItem) {
     setSelectedProduct(product);
     setShowDetailsModal(true);
@@ -305,6 +365,13 @@ export default function AdminProductsPage() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={() => setShowAddProduct(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs shadow-md transition-all"
+            >
+              <span>➕</span>
+              <span>Add Product</span>
+            </button>
             <button
               onClick={loadProducts}
               disabled={refreshing}
@@ -557,7 +624,7 @@ export default function AdminProductsPage() {
                           <div className="flex items-center gap-3">
                             <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
                               {product.imageUrl || product.imageUrls[0] ? (
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={product.imageUrl || product.imageUrls[0]}
                                   alt={product.name}
                                   className="w-full h-full object-cover"
@@ -737,7 +804,7 @@ export default function AdminProductsPage() {
               <div className="flex items-start gap-6">
                 <div className="w-48 h-48 rounded-2xl bg-slate-100 flex items-center justify-center overflow-hidden flex-shrink-0">
                   {selectedProduct.imageUrl || selectedProduct.imageUrls[0] ? (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={selectedProduct.imageUrl || selectedProduct.imageUrls[0]}
                       alt={selectedProduct.name}
                       className="w-full h-full object-cover"
@@ -922,6 +989,109 @@ export default function AdminProductsPage() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Product Modal */}
+      {showAddProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-900">Add Product</h3>
+              <button
+                onClick={() => setShowAddProduct(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={handleCreateProduct} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Vendor *</label>
+                <select
+                  value={newProduct.vendorId}
+                  onChange={(e) => setNewProduct({ ...newProduct, vendorId: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm"
+                  required
+                >
+                  <option value="">Select a vendor</option>
+                  {(allVendors.length ? allVendors : vendors).map((v: any) => (
+                    <option key={v.id} value={v.id}>{v.storeName}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Product Name *</label>
+                <input
+                  value={newProduct.name}
+                  onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm"
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Price (ETB) *</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={newProduct.price}
+                    onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Stock</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={newProduct.stock}
+                    onChange={(e) => setNewProduct({ ...newProduct, stock: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Category</label>
+                <select
+                  value={newProduct.categoryId}
+                  onChange={(e) => setNewProduct({ ...newProduct, categoryId: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm"
+                >
+                  <option value="">Uncategorized</option>
+                  {categories.map((c: any) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Description</label>
+                <textarea
+                  rows={2}
+                  value={newProduct.description}
+                  onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm"
+                />
+              </div>
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddProduct(false)}
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingProduct}
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold disabled:opacity-50"
+                >
+                  {savingProduct ? "Saving…" : "Create Product"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

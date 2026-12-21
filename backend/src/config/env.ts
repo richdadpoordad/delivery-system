@@ -20,6 +20,28 @@ function requireEnv(key: string): string {
   return value;
 }
 
+/** Parse a JWT-style duration (e.g. "30s", "5m", "24h", "7d") into seconds. */
+function durationToSeconds(value: string): number | null {
+  const match = /^(\d+)\s*([smhd])$/i.exec(value.trim());
+  if (!match) return null;
+  const amount = parseInt(match[1], 10);
+  const unit = match[2].toLowerCase();
+  const multiplier = unit === 's' ? 1 : unit === 'm' ? 60 : unit === 'h' ? 3600 : 86400;
+  return amount * multiplier;
+}
+
+/**
+ * Never let an access token expire in a minute or two. A short-lived token
+ * causes the browser to be logged out while the tab is still open, because the
+ * client refresh cycle cannot keep up. Enforce a sane minimum lifetime.
+ */
+function safeTokenTtl(value: string | undefined, fallback: string, minSeconds: number): string {
+  const candidate = (value || fallback).trim();
+  const seconds = durationToSeconds(candidate);
+  if (seconds === null) return candidate;
+  return seconds < minSeconds ? fallback : candidate;
+}
+
 export const env = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   PORT: parseInt(process.env.PORT ?? '4000', 10),
@@ -28,9 +50,11 @@ export const env = {
   REDIS_URL: process.env.REDIS_URL ?? 'redis://localhost:6379',
 
   JWT_SECRET: requireEnv('JWT_SECRET'),
-  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? '7d',
+  // Enforce at least a 24h access token and a 7d refresh token. Short TTLs are
+  // ignored so an open tab is never dumped back to /login after idle time.
+  JWT_EXPIRES_IN: safeTokenTtl(process.env.JWT_EXPIRES_IN, '24h', 24 * 3600),
   REFRESH_TOKEN_SECRET: requireEnv('REFRESH_TOKEN_SECRET'),
-  REFRESH_TOKEN_EXPIRES_IN: process.env.REFRESH_TOKEN_EXPIRES_IN ?? '30d',
+  REFRESH_TOKEN_EXPIRES_IN: safeTokenTtl(process.env.REFRESH_TOKEN_EXPIRES_IN, '30d', 7 * 86400),
 
   // Twilio SMS (optional - for international SMS)
   TWILIO_ACCOUNT_SID: process.env.TWILIO_ACCOUNT_SID ?? '',
@@ -42,19 +66,28 @@ export const env = {
   GEEZ_SMS_SENDER_ID: process.env.GEEZ_SMS_SENDER_ID ?? 'BerryDelivery',
   ETHIO_TELECOM_SMS_API_KEY: process.env.ETHIO_TELECOM_SMS_API_KEY ?? '',
 
-  OTP_EXPIRES_IN_SECONDS: parseInt(process.env.OTP_EXPIRES_IN_SECONDS ?? '300', 10),
+  OTP_EXPIRES_IN_SECONDS: parseInt(process.env.OTP_EXPIRES_IN_SECONDS ?? '600', 10),
+  OTP_SECRET: process.env.OTP_SECRET ?? '',
+
+  // ── PII at-rest protection (vendor Fayda data) ─────────────────────────────
+  // 64 hex chars = 32 bytes AES-256-GCM key. Never logged, never returned by an API.
+  PII_ENCRYPTION_KEY: process.env.PII_ENCRYPTION_KEY ?? '',
+  // Private directory for encrypted ID scans. Relative paths resolve from backend/.
+  PII_STORAGE_DIR: process.env.PII_STORAGE_DIR ?? 'storage/pii',
 
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? '',
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ?? '',
 
-  // Email Configuration (support HTTPS APIs + SMTP)
+  // Email Configuration - Brevo (Primary, free) & Resend (Fallback)
   BREVO_API_KEY: process.env.BREVO_API_KEY ?? '',
+  BREVO_FROM_EMAIL: process.env.BREVO_FROM_EMAIL ?? '',
+  BREVO_FROM_NAME: process.env.BREVO_FROM_NAME ?? 'Delivery System',
+  BREVO_SMTP_SERVER: process.env.BREVO_SMTP_SERVER ?? 'smtp-relay.brevo.com',
+  BREVO_SMTP_PORT: parseInt(process.env.BREVO_SMTP_PORT ?? '587', 10),
+  BREVO_SMTP_USER: process.env.BREVO_SMTP_USER ?? '',
+  BREVO_SMTP_KEY: process.env.BREVO_SMTP_KEY ?? '',
   RESEND_API_KEY: process.env.RESEND_API_KEY ?? '',
-  EMAIL_HOST: process.env.EMAIL_HOST ?? process.env.BREVO_SMTP_SERVER ?? '',
-  EMAIL_PORT: process.env.EMAIL_PORT ?? process.env.BREVO_SMTP_PORT ?? '587',
-  EMAIL_USER: process.env.EMAIL_USER ?? process.env.BREVO_USER ?? '',
-  EMAIL_PASSWORD: process.env.EMAIL_PASSWORD ?? process.env.BREVO_SMTP_KEY ?? '',
-  EMAIL_FROM: process.env.EMAIL_FROM ?? process.env.BREVO_SENDER_NAME ?? 'Berry Delivery <noreply@berrydelivery.com>',
+  EMAIL_FROM: process.env.EMAIL_FROM ?? 'Berry Delivery <onboarding@resend.dev>',
 
   CHAPA_SECRET_KEY: process.env.CHAPA_SECRET_KEY ?? '',
   CHAPA_WEBHOOK_SECRET: process.env.CHAPA_WEBHOOK_SECRET ?? '',

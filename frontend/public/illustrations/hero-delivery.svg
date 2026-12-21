@@ -1,0 +1,468 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 960" width="1120" height="960" fill="none">
+  <!-- Definitions for repeated elements or patterns -->
+  <defs>
+    <clipPath id="discClip">
+      <ellipse cx="600" cy="560" rx="420" ry="290"/>
+    </clipPath>
+  </defs>
+
+  <!-- BACKGROUND MAP DISC & ENVIRONMENT BASE -->
+  <g id="map-disc-group">
+    <!-- Cast shadow beneath disc -->
+    <ellipse cx="600" cy="580" rx="430" ry="290" fill="#E2E8F0" opacity="0.6"/>
+    <!-- Main circular/oval ground disc in light slate tint & white -->
+    <ellipse cx="600" cy="560" rx="420" ry="290" fill="#F8F9FB" stroke="#1E293B" stroke-width="2.5"/>
+    
+    <!-- Clipped decorative map road lines inside the disc -->
+    <g clip-path="url(#discClip)">
+      <!-- Main curving avenue -->
+      <path d="M 160 520 C 350 500, 620 590, 1040 540" fill="none" stroke="#E2E8F0" stroke-width="24"/>
+      <path d="M 160 520 C 350 500, 620 590, 1040 540" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="14 12"/>
+      
+      <!-- Crossing avenue -->
+      <path d="M 460 270 C 520 420, 610 660, 720 850" fill="none" stroke="#E2E8F0" stroke-width="18"/>
+      <path d="M 460 270 C 520 420, 610 660, 720 850" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="12 10"/>
+      
+      <!-- Secondary road grid lines -->
+      <path d="M 280 380 L 880 720" stroke="#E2E8F0" stroke-width="6"/>
+      <path d="M 680 340 L 980 480" stroke="#E2E8F0" stroke-width="6"/>
+      <path d="M 220 620 L 520 780" stroke="#E2E8F0" stroke-width="6"/>
+      <circle cx="565" cy="545" r="50" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="5"/>
+      <circle cx="565" cy="545" r="28" fill="#F8F9FB"/>
+    </g>
+  </g>
+
+  <!-- BACKGROUND: ENTOTO HILLS & ADDIS ABABA CITY SILHOUETTES -->
+  <g id="city-and-hills">
+    <!-- Entoto Hills in leaf green & leaf light -->
+    <!-- Far hill silhouette -->
+    <path d="M 260 480 C 330 380, 480 360, 580 410 C 660 370, 780 350, 920 430 L 920 480 Z" fill="#ECFDF5" stroke="#1E293B" stroke-width="2"/>
+    <!-- Near soft ridge in leaf green tone -->
+    <path d="M 290 480 C 380 400, 490 390, 560 435 C 640 405, 750 395, 870 480 Z" fill="#0C4E35" opacity="0.12"/>
+    <path d="M 290 480 C 380 400, 490 390, 560 435 C 640 405, 750 395, 870 480" fill="none" stroke="#0C4E35" stroke-width="2" stroke-dasharray="6 6"/>
+
+    <!-- Addis Ababa Flat-roofed City Blocks Silhouettes (Right & Center-Right) -->
+    <!-- Building 1 (Far Right) -->
+    <rect x="830" y="360" width="75" height="120" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+    <rect x="842" y="375" width="16" height="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="872" y="375" width="16" height="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="842" y="410" width="16" height="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="872" y="410" width="16" height="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="842" y="445" width="16" height="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="872" y="445" width="16" height="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+
+    <!-- Building 2 (Tall central block) -->
+    <rect x="740" y="300" width="95" height="180" fill="#F8F9FB" stroke="#1E293B" stroke-width="2"/>
+    <!-- Hard-edge shadow side -->
+    <rect x="805" y="300" width="30" height="180" fill="#E2E8F0"/>
+    <!-- Flat roof antenna/parapet detail -->
+    <line x1="755" y1="300" x2="755" y2="280" stroke="#1E293B" stroke-width="2"/>
+    <circle cx="755" cy="277" r="3" fill="#F59E0B" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="780" y="292" width="28" height="8" fill="#475569" stroke="#1E293B" stroke-width="1.5"/>
+    <!-- Windows -->
+    <rect x="755" y="320" width="18" height="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="755" y="360" width="18" height="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="755" y="400" width="18" height="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="755" y="440" width="18" height="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="815" y="320" width="14" height="24" fill="#475569" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="815" y="360" width="14" height="24" fill="#475569" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="815" y="400" width="14" height="24" fill="#475569" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="815" y="440" width="14" height="24" fill="#475569" stroke="#1E293B" stroke-width="1.5"/>
+
+    <!-- Building 3 (Terraced Mid Block) -->
+    <rect x="660" y="350" width="85" height="130" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+    <rect x="675" y="370" width="20" height="20" fill="#ECFDF5" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="708" y="370" width="20" height="20" fill="#ECFDF5" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="675" y="405" width="20" height="20" fill="#ECFDF5" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="708" y="405" width="20" height="20" fill="#ECFDF5" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="675" y="440" width="20" height="20" fill="#ECFDF5" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="708" y="440" width="20" height="20" fill="#ECFDF5" stroke="#1E293B" stroke-width="1.5"/>
+
+    <!-- Building 4 (Stepped Left Block) -->
+    <polygon points="560,390 665,390 665,480 560,480" fill="#F8F9FB" stroke="#1E293B" stroke-width="2"/>
+    <rect x="580" y="415" width="24" height="16" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="618" y="415" width="24" height="16" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="580" y="445" width="24" height="16" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+    <rect x="618" y="445" width="24" height="16" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+
+    <!-- Stylized eucalyptus / acacia trees (Entoto flora reference) -->
+    <g id="foliage-accents">
+      <!-- Tree 1 -->
+      <line x1="645" y1="480" x2="645" y2="445" stroke="#1E293B" stroke-width="2"/>
+      <ellipse cx="645" cy="435" rx="14" ry="20" fill="#0C4E35" stroke="#1E293B" stroke-width="2"/>
+      <ellipse cx="641" cy="430" rx="9" ry="14" fill="#0C4E35"/>
+      <ellipse cx="641" cy="430" rx="5" ry="8" fill="#ECFDF5" opacity="0.3"/>
+
+      <!-- Tree 2 -->
+      <line x1="820" y1="480" x2="820" y2="450" stroke="#1E293B" stroke-width="2"/>
+      <circle cx="820" cy="442" r="16" fill="#0C4E35" stroke="#1E293B" stroke-width="2"/>
+      <circle cx="817" cy="439" r="6" fill="#ECFDF5" opacity="0.3"/>
+
+      <!-- Tree 3 -->
+      <line x1="910" y1="480" x2="910" y2="455" stroke="#1E293B" stroke-width="2"/>
+      <ellipse cx="910" cy="445" rx="12" ry="18" fill="#0C4E35" stroke="#1E293B" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- DOTTED ROUTE & LOCATION PIN -->
+  <g id="delivery-route-and-pin">
+    <!-- Dotted Route curving from city origin (Building 2) to scooter -->
+    <path d="M 760 270 C 730 190, 600 230, 520 280 C 420 340, 360 440, 380 540 C 390 590, 430 630, 480 645" 
+          fill="none" stroke="#7A1C44" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>
+
+    <!-- Small waypoint pulses -->
+    <circle cx="520" cy="280" r="4.5" fill="#FDF2F8" stroke="#7A1C44" stroke-width="2"/>
+    <circle cx="380" cy="540" r="4.5" fill="#FDF2F8" stroke="#7A1C44" stroke-width="2"/>
+
+    <!-- Origin Location Pin floating over city -->
+    <g transform="translate(760, 240)">
+      <!-- Drop shadow of pin -->
+      <ellipse cx="0" cy="26" rx="8" ry="3.5" fill="#1E293B" opacity="0.25"/>
+      <!-- Pin body -->
+      <path d="M 0 24 C -14 6, -18 -4, -18 -16 C -18 -26, -10 -34, 0 -34 C 10 -34, 18 -26, 18 -16 C 18 -4, 14 6, 0 24 Z" 
+            fill="#7A1C44" stroke="#1E293B" stroke-width="2"/>
+      <!-- Pin inner core shadow -->
+      <path d="M 0 24 C 7 15, 18 -2, 18 -16 C 18 -26, 10 -34, 0 -34 L 0 24 Z" fill="#621636"/>
+      <!-- Inner hole -->
+      <circle cx="0" cy="-16" r="7.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <!-- Amber highlight dot inside pin -->
+      <circle cx="0" cy="-16" r="3.5" fill="#F59E0B"/>
+    </g>
+  </g>
+
+  <!-- STACKED FOOD PARCELS & TAKEAWAY COFFEE (BESIDE & BEHIND SCOOTER) -->
+  <g id="food-packages-stack">
+    <!-- Ground shadow for parcel stack -->
+    <ellipse cx="795" cy="710" rx="90" ry="22" fill="#1E293B" opacity="0.12"/>
+    
+    <!-- Base large grocery/kraft box -->
+    <!-- Box Body -->
+    <g id="box-bottom">
+      <rect x="720" y="620" width="130" height="85" rx="6" fill="#F8F9FB" stroke="#1E293B" stroke-width="2"/>
+      <!-- Side shadow block for isometric feel -->
+      <path d="M 815 620 L 850 620 L 850 705 L 815 705 Z" fill="#E2E8F0"/>
+      <line x1="815" y1="620" x2="815" y2="705" stroke="#1E293B" stroke-width="2"/>
+      
+      <!-- Sealing tape strip across box -->
+      <rect x="770" y="620" width="18" height="85" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.5"/>
+      <!-- Amber label badge -->
+      <rect x="735" y="645" width="26" height="32" rx="3" fill="#F59E0B" stroke="#1E293B" stroke-width="1.5"/>
+      <line x1="740" y1="653" x2="755" y2="653" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="740" y1="660" x2="752" y2="660" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="740" y1="667" x2="748" y2="667" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round"/>
+
+      <!-- Clean parcel handle slots -->
+      <rect x="825" y="650" width="14" height="6" rx="3" fill="#475569" stroke="#1E293B" stroke-width="1.5"/>
+    </g>
+
+    <!-- Medium box stacked on top -->
+    <g id="box-top">
+      <rect x="745" y="555" width="95" height="65" rx="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <!-- Side hard-edge shadow -->
+      <rect x="815" y="555" width="25" height="65" rx="0" fill="#E2E8F0"/>
+      <line x1="815" y1="555" x2="815" y2="620" stroke="#1E293B" stroke-width="2"/>
+      
+      <!-- Horizontal kraft ribbon / band in berry tint -->
+      <rect x="745" y="582" width="95" height="12" fill="#FDF2F8" stroke="#1E293B" stroke-width="1.5"/>
+      
+      <!-- Amber accent tag/label hanging -->
+      <polygon points="760,568 778,568 778,588 769,582 760,588" fill="#F59E0B" stroke="#1E293B" stroke-width="1.5"/>
+    </g>
+
+    <!-- Takeaway food / Coffee cup standing on the stacked box -->
+    <g id="takeaway-cup">
+      <!-- Cup shadow -->
+      <ellipse cx="810" cy="556" rx="14" ry="4" fill="#1E293B" opacity="0.2"/>
+      <!-- Cup Body -->
+      <polygon points="798,515 822,515 818,554 802,554" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <!-- Sleeve band in leaf green -->
+      <polygon points="799.5,528 820.5,528 819,544 801,544" fill="#0C4E35" stroke="#1E293B" stroke-width="1.5"/>
+      <!-- Lid in slate ink -->
+      <rect x="796" y="510" width="28" height="6" rx="2" fill="#F8F9FB" stroke="#1E293B" stroke-width="2"/>
+      <rect x="803" y="507" width="14" height="4" rx="1.5" fill="#475569" stroke="#1E293B" stroke-width="1.5"/>
+      <!-- Small amber dot accent on sleeve -->
+      <circle cx="810" cy="536" r="3" fill="#F59E0B"/>
+    </g>
+
+    <!-- Slender fresh grocery / paper tote bag tucked behind stack -->
+    <g id="grocery-bag">
+      <rect x="840" y="590" width="55" height="95" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <path d="M 855 590 C 855 572, 880 572, 880 590" fill="none" stroke="#1E293B" stroke-width="2"/>
+      <line x1="840" y1="602" x2="895" y2="602" stroke="#1E293B" stroke-width="1.5"/>
+      <!-- Fresh leek / herb tops poking out in leaf green -->
+      <path d="M 862 585 C 860 560, 850 550, 842 548 C 848 558, 855 570, 860 585" fill="#0C4E35" stroke="#1E293B" stroke-width="1.5"/>
+      <path d="M 868 584 C 872 555, 882 546, 892 545 C 885 558, 878 572, 873 585" fill="#0C4E35" stroke="#1E293B" stroke-width="1.5"/>
+      <path d="M 865 583 C 865 550, 870 540, 867 535 C 863 545, 863 560, 864 583" fill="#ECFDF5" stroke="#1E293B" stroke-width="1.5"/>
+    </g>
+  </g>
+
+  <!-- MAIN CHARACTER & SCOOTER (CENTER-LEFT FOREGROUND) -->
+  <g id="courier-and-scooter">
+    <!-- Ground Cast Shadows under scooter wheels -->
+    <g id="scooter-shadows">
+      <!-- Back wheel shadow -->
+      <ellipse cx="640" cy="775" rx="58" ry="18" fill="#1E293B" opacity="0.18"/>
+      <!-- Front wheel shadow -->
+      <ellipse cx="405" cy="775" rx="58" ry="18" fill="#1E293B" opacity="0.18"/>
+      <!-- Central chassis shadow connecting them -->
+      <polygon points="405,775 640,775 620,784 425,784" fill="#1E293B" opacity="0.14"/>
+    </g>
+
+    <!-- BACK WHEEL -->
+    <g id="wheel-rear">
+      <!-- Outer Tire -->
+      <circle cx="640" cy="725" r="48" fill="#1E293B" stroke="#1E293B" stroke-width="2"/>
+      <!-- Inner Rim (Light slate) -->
+      <circle cx="640" cy="725" r="28" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>
+      <!-- Hub -->
+      <circle cx="640" cy="725" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <circle cx="640" cy="725" r="6" fill="#1E293B"/>
+    </g>
+
+    <!-- REAR MUDGUARD & SUSPENSION -->
+    <path d="M 590 710 C 590 670, 625 650, 675 655 L 685 680 C 645 675, 620 690, 615 725 Z" 
+          fill="#621636" stroke="#1E293B" stroke-width="2"/>
+
+    <!-- DELIVERY BACKPACK (Mounted on rider's back) -->
+    <!-- Positioned behind rider's torso and scooter seat -->
+    <g id="delivery-backpack">
+      <!-- Backpack Main Box shape in Berry Red -->
+      <!-- Shadow/side facet -->
+      <polygon points="635,420 660,395 660,530 635,565" fill="#621636" stroke="#1E293B" stroke-width="2"/>
+      <!-- Front/Side main facet -->
+      <rect x="545" y="420" width="90" height="145" rx="10" fill="#7A1C44" stroke="#1E293B" stroke-width="2"/>
+      
+      <!-- Backpack Top Flap -->
+      <path d="M 545 435 L 635 435 L 635 420 C 635 414, 629 410, 623 410 L 557 410 C 551 410, 545 414, 545 420 Z" 
+            fill="#621636" stroke="#1E293B" stroke-width="2"/>
+      <!-- Top handle -->
+      <path d="M 575 410 C 575 398, 605 398, 605 410" fill="none" stroke="#1E293B" stroke-width="2.5"/>
+
+      <!-- Leaf-green harness strap crossing the backpack side -->
+      <line x1="545" y1="465" x2="635" y2="465" stroke="#0C4E35" stroke-width="9"/>
+      <line x1="545" y1="465" x2="635" y2="465" stroke="#1E293B" stroke-width="2"/>
+
+      <!-- Front zip pocket / horizontal stitch -->
+      <rect x="555" y="490" width="70" height="60" rx="6" fill="#621636" stroke="#1E293B" stroke-width="1.5"/>
+      <line x1="565" y1="500" x2="615" y2="500" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 3"/>
+      
+      <!-- Amber accent tag/loop on backpack -->
+      <rect x="585" y="525" width="12" height="16" rx="2" fill="#F59E0B" stroke="#1E293B" stroke-width="1.5"/>
+      <!-- Reflective silver/white strip -->
+      <line x1="555" y1="542" x2="625" y2="542" stroke="#FFFFFF" stroke-width="2"/>
+    </g>
+
+    <!-- SCOOTER CHASSIS & SEAT -->
+    <g id="scooter-body">
+      <!-- Rear Cowling / Motor Cover -->
+      <path d="M 530 670 C 530 625, 570 605, 650 615 C 675 620, 685 645, 685 680 C 670 705, 640 715, 560 710 Z" 
+            fill="#7A1C44" stroke="#1E293B" stroke-width="2"/>
+      <!-- Cowling hard shadow -->
+      <path d="M 580 710 C 640 715, 670 705, 685 680 C 685 690, 670 710, 630 714 Z" fill="#621636"/>
+      <!-- Tail vent slashes -->
+      <line x1="630" y1="645" x2="655" y2="645" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+      <line x1="625" y1="655" x2="655" y2="655" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+      <line x1="620" y1="665" x2="650" y2="665" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- Scooter Seat Cushion (Slate ink & muted) -->
+      <path d="M 515 600 C 515 588, 540 580, 595 580 C 645 580, 655 595, 655 612 L 525 612 Z" 
+            fill="#1E293B" stroke="#1E293B" stroke-width="2"/>
+      <!-- Cushion highlight seam -->
+      <path d="M 530 592 Q 585 585 640 592" fill="none" stroke="#475569" stroke-width="1.5"/>
+
+      <!-- Floorboard deck connecting front and back -->
+      <path d="M 445 695 L 565 695 C 570 695, 575 700, 575 706 L 570 720 L 440 720 Z" 
+            fill="#475569" stroke="#1E293B" stroke-width="2"/>
+      <!-- Rubber deck grip strips -->
+      <line x1="465" y1="705" x2="550" y2="705" stroke="#1E293B" stroke-width="2"/>
+      <line x1="465" y1="712" x2="550" y2="712" stroke="#1E293B" stroke-width="2"/>
+
+      <!-- Front Apron / Legshield (Curving forward facing left) -->
+      <path d="M 445 700 L 440 615 C 438 575, 415 530, 410 495 C 410 488, 416 482, 424 482 L 445 482 C 455 520, 470 585, 475 700 Z" 
+            fill="#7A1C44" stroke="#1E293B" stroke-width="2"/>
+      <!-- Inner apron shadow -->
+      <path d="M 445 700 L 440 615 C 438 575, 425 540, 420 505 L 435 505 C 445 545, 460 610, 465 700 Z" fill="#621636"/>
+
+      <!-- Amber front reflector badge on apron -->
+      <polygon points="415,560 422,555 422,572 415,575" fill="#F59E0B" stroke="#1E293B" stroke-width="1.5"/>
+    </g>
+
+    <!-- RIDER - LEGS & LOWER BODY -->
+    <g id="courier-lower-body">
+      <!-- Courier Right Leg (Far side) -->
+      <path d="M 505 570 L 490 640 L 450 670" fill="none" stroke="#1E293B" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 505 570 L 490 640 L 450 670" fill="none" stroke="#475569" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Courier Left Leg (Near side, bent comfortably on scooter deck) -->
+      <!-- Thigh -->
+      <path d="M 535 565 C 535 565, 510 625, 485 645 C 475 655, 460 660, 445 660" 
+            fill="none" stroke="#1E293B" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 535 565 C 535 565, 510 625, 485 645 C 475 655, 460 660, 445 660" 
+            fill="none" stroke="#475569" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Lower leg to foot resting on deck -->
+      <path d="M 485 640 L 480 705" stroke="#1E293B" stroke-width="22" stroke-linecap="round"/>
+      <path d="M 485 640 L 480 705" stroke="#475569" stroke-width="18" stroke-linecap="round"/>
+
+      <!-- Courier Shoes (Berry & White sole sneakers) -->
+      <g id="shoes">
+        <!-- Far foot sneak -->
+        <rect x="425" y="665" width="35" height="15" rx="5" fill="#7A1C44" stroke="#1E293B" stroke-width="1.5"/>
+        <rect x="423" y="676" width="39" height="5" rx="2.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+        <!-- Near foot sneaker -->
+        <path d="M 465 695 L 498 695 C 504 695, 508 701, 505 707 L 498 718 L 458 718 C 455 712, 458 702, 465 695 Z" 
+              fill="#7A1C44" stroke="#1E293B" stroke-width="2"/>
+        <!-- White rubber sole -->
+        <rect x="455" y="715" width="48" height="6" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+        <!-- White shoe toe cap accent -->
+        <path d="M 458 715 C 458 705, 470 702, 475 715 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+      </g>
+    </g>
+
+    <!-- RIDER - TORSO & JACKET -->
+    <g id="courier-torso">
+      <!-- Berry-Red Delivery Jacket -->
+      <path d="M 545 440 C 530 435, 480 445, 475 490 C 470 535, 490 580, 540 580 C 555 580, 560 550, 560 510 C 560 460, 555 442, 545 440 Z" 
+            fill="#7A1C44" stroke="#1E293B" stroke-width="2"/>
+      <!-- Jacket side shadow -->
+      <path d="M 535 445 C 550 470, 552 525, 540 580 C 552 575, 558 545, 558 510 C 558 465, 550 445, 535 445 Z" fill="#621636"/>
+
+      <!-- Jacket collar -->
+      <polygon points="480,448 495,432 515,448 495,455" fill="#621636" stroke="#1E293B" stroke-width="2"/>
+
+      <!-- Leaf-green backpack strap across chest -->
+      <path d="M 495 440 C 505 470, 520 505, 530 540" fill="none" stroke="#0C4E35" stroke-width="10" stroke-linecap="round"/>
+      <path d="M 495 440 C 505 470, 520 505, 530 540" fill="none" stroke="#1E293B" stroke-width="2"/>
+      <!-- Chest strap clip (Amber accent) -->
+      <rect x="502" y="480" width="12" height="8" rx="2" fill="#F59E0B" stroke="#1E293B" stroke-width="1.5"/>
+
+      <!-- Jacket zipper line -->
+      <path d="M 488 455 L 498 565" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="4 2"/>
+    </g>
+
+    <!-- FRONT FORK & FRONT WHEEL -->
+    <g id="wheel-front">
+      <!-- Front Wheel Mudguard -->
+      <path d="M 370 710 C 370 660, 410 650, 445 665 L 440 690 C 415 675, 395 685, 390 715 Z" 
+            fill="#7A1C44" stroke="#1E293B" stroke-width="2"/>
+      <!-- Front Fork Stem in slate ink -->
+      <line x1="420" y1="520" x2="405" y2="725" stroke="#1E293B" stroke-width="8"/>
+      <line x1="420" y1="520" x2="405" y2="725" stroke="#475569" stroke-width="4"/>
+
+      <!-- Outer Tire -->
+      <circle cx="405" cy="725" r="48" fill="#1E293B" stroke="#1E293B" stroke-width="2"/>
+      <!-- Inner Rim (Light slate) -->
+      <circle cx="405" cy="725" r="28" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>
+      <!-- Hub -->
+      <circle cx="405" cy="725" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <circle cx="405" cy="725" r="6" fill="#1E293B"/>
+    </g>
+
+    <!-- SCOOTER HANDLEBARS & HEADLIGHT -->
+    <g id="scooter-front-head">
+      <!-- Steering column -->
+      <line x1="418" y1="500" x2="408" y2="445" stroke="#1E293B" stroke-width="7"/>
+
+      <!-- Front Headlight Housing (Berry Red) -->
+      <path d="M 390 440 C 390 425, 420 425, 426 440 L 420 455 L 396 455 Z" 
+            fill="#7A1C44" stroke="#1E293B" stroke-width="2"/>
+      <!-- Large Round Headlamp -->
+      <ellipse cx="390" cy="442" rx="7" ry="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <ellipse cx="388" cy="442" rx="3.5" ry="7" fill="#FDF2F8"/>
+
+      <!-- Handlebar grips -->
+      <line x1="395" y1="435" x2="375" y2="430" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+      <line x1="420" y1="435" x2="442" y2="433" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- Rearview Mirrors -->
+      <!-- Left Mirror (foreground) -->
+      <path d="M 396 430 L 388 402" stroke="#1E293B" stroke-width="2"/>
+      <ellipse cx="386" cy="398" rx="7" ry="9" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <!-- Right Mirror (background) -->
+      <path d="M 422 430 L 430 405" stroke="#1E293B" stroke-width="2"/>
+      <ellipse cx="432" cy="401" rx="6" ry="8" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>
+    </g>
+
+    <!-- RIDER - ARMS & HANDS -->
+    <g id="courier-arms">
+      <!-- Right Arm (Far side holding handlebar) -->
+      <path d="M 505 455 L 450 455 L 435 442" fill="none" stroke="#621636" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="435" cy="442" r="7" fill="#475569" stroke="#1E293B" stroke-width="1.5"/>
+
+      <!-- Left Arm (Near side reaching toward left grip with ease) -->
+      <path d="M 515 455 C 500 480, 455 470, 405 445" fill="none" stroke="#1E293B" stroke-width="20" stroke-linecap="round"/>
+      <path d="M 515 455 C 500 480, 455 470, 405 445" fill="none" stroke="#7A1C44" stroke-width="16" stroke-linecap="round"/>
+      <!-- Sleeve cuff in dark berry -->
+      <ellipse cx="415" cy="450" rx="7" ry="9" fill="#621636" stroke="#1E293B" stroke-width="1.5"/>
+      <!-- Gloved Hand / Hand holding throttle -->
+      <circle cx="395" cy="438" r="8.5" fill="#475569" stroke="#1E293B" stroke-width="2"/>
+      <rect x="390" y="433" width="7" height="10" rx="3.5" fill="#1E293B"/>
+    </g>
+
+    <!-- RIDER - HEAD, FACE & BERRY HELMET -->
+    <g id="courier-head">
+      <!-- Neck -->
+      <rect x="480" y="415" width="18" height="24" rx="4" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>
+
+      <!-- Head / Face silhouette facing left/forward -->
+      <path d="M 462 405 C 462 390, 472 375, 495 375 C 510 375, 520 388, 520 405 C 520 422, 508 432, 492 432 C 475 432, 462 422, 462 405 Z" 
+            fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+
+      <!-- Cheerful Face Features -->
+      <!-- Jaw & ear -->
+      <ellipse cx="500" cy="408" rx="4" ry="6" fill="#FDF2F8" stroke="#1E293B" stroke-width="1.5"/>
+      <!-- Smiling eye -->
+      <path d="M 474 398 C 475 394, 481 394, 483 398" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+      <!-- Eyebrow -->
+      <path d="M 473 392 C 476 389, 481 390, 484 392" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- Cheerful smile -->
+      <path d="M 468 412 C 473 420, 484 419, 488 413" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+      <!-- Rosy cheek blush in berry light -->
+      <ellipse cx="482" cy="408" rx="5" ry="3.5" fill="#FDF2F8"/>
+
+      <!-- Berry-Red Delivery Helmet -->
+      <!-- Main helmet dome -->
+      <path d="M 458 395 C 455 350, 485 330, 522 334 C 540 336, 545 365, 538 395 C 532 398, 520 400, 515 396 C 500 378, 480 378, 465 396 Z" 
+            fill="#7A1C44" stroke="#1E293B" stroke-width="2"/>
+      <!-- Helmet hard-edge shadow facet (rear) -->
+      <path d="M 505 333 C 532 335, 542 360, 538 395 C 530 398, 520 398, 515 396 C 510 380, 508 350, 505 333 Z" fill="#621636"/>
+      
+      <!-- Helmet peak / small front visor -->
+      <path d="M 458 395 C 450 393, 446 388, 448 385 C 458 383, 468 388, 474 394 Z" 
+            fill="#621636" stroke="#1E293B" stroke-width="2"/>
+      <!-- Helmet accent racing line in leaf green -->
+      <path d="M 465 372 C 485 355, 510 355, 530 368" fill="none" stroke="#0C4E35" stroke-width="4.5"/>
+      <path d="M 465 372 C 485 355, 510 355, 530 368" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+      <!-- Helmet chin strap -->
+      <path d="M 470 398 L 478 424 L 495 424" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- DYNAMIC SPEED & FLOATING ACCENT ELEMENTS -->
+  <g id="motion-and-ambient-accents">
+    <!-- Ground speed / breeze dashes near wheels -->
+    <line x1="300" y1="740" x2="350" y2="740" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+    <line x1="280" y1="755" x2="330" y2="755" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="335" y1="770" x2="375" y2="770" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+    <line x1="695" y1="745" x2="725" y2="745" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Gentle modern speed trails behind helmet and backpack -->
+    <path d="M 645 440 L 675 440" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M 655 460 L 695 460" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M 640 480 L 670 480" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Crisp Figma-style sparkling/floating accent crosses & dots -->
+    <!-- Accent 1 (Top Left) -->
+    <path d="M 330 350 L 330 364 M 323 357 L 337 357" stroke="#0C4E35" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="360" cy="330" r="3" fill="#F59E0B"/>
+
+    <!-- Accent 2 (Near pin) -->
+    <circle cx="715" cy="225" r="3" fill="#7A1C44"/>
+    <path d="M 830 250 L 830 262 M 824 256 L 836 256" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Accent 3 (Above packages) -->
+    <circle cx="910" cy="515" r="4" fill="#FDF2F8" stroke="#7A1C44" stroke-width="1.5"/>
+    <circle cx="730" cy="520" r="2.5" fill="#0C4E35"/>
+    <path d="M 890 670 L 890 680 M 885 675 L 895 675" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

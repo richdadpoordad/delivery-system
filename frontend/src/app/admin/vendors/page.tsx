@@ -427,7 +427,7 @@ export default function AdminVendorsPage() {
                   {/* Vendor Header */}
                   <div className="relative h-32 bg-gradient-to-br from-purple-500 to-pink-500">
                     {vendor.coverUrl ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={vendor.coverUrl}
                         alt={vendor.storeName}
                         className="w-full h-full object-cover"
@@ -458,7 +458,7 @@ export default function AdminVendorsPage() {
                     <div className="flex items-start gap-3 -mt-10">
                       <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-2xl flex-shrink-0">
                         {vendor.logoUrl ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={vendor.logoUrl}
                             alt={vendor.storeName}
                             className="w-full h-full object-cover rounded-xl"
@@ -590,7 +590,7 @@ export default function AdminVendorsPage() {
               <div className="relative">
                 <div className="h-40 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 overflow-hidden">
                   {selectedVendor.coverUrl && (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={selectedVendor.coverUrl}
                       alt={selectedVendor.storeName}
                       className="w-full h-full object-cover"
@@ -600,7 +600,7 @@ export default function AdminVendorsPage() {
                 <div className="absolute -bottom-8 left-6">
                   <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-3xl">
                     {selectedVendor.logoUrl ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={selectedVendor.logoUrl}
                         alt={selectedVendor.storeName}
                         className="w-full h-full object-cover rounded-xl"

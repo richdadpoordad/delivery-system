@@ -1,4 +1,6 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
+
 
 import React, { useEffect, useState } from "react";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
@@ -129,7 +131,7 @@ export default function CourierDashboardPage() {
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const res = await fetch("/api/auth/me", {
+        const res = await apiFetch("/api/auth/me", {
           headers,
           credentials: "include",
         });

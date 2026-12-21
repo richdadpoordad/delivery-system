@@ -6,65 +6,18 @@ import { useRouter } from "next/navigation";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from "@/components/dashboard/CustomerHeader";
 import {
-  applyPromoCode,
   CustomerCartItem,
-  getActivePromo,
   getCustomerCart,
   saveCustomerCart,
 } from "@/lib/customer-store";
 
-interface CartItem {
-  id: string;
-  name: string;
-  vendor: string;
-  price: number;
-  quantity: number;
-  image: string;
-  specialInstructions?: string;
-}
-
-const initialCart: CartItem[] = [
-  {
-    id: "1",
-    name: "Tibs with Injera",
-    vendor: "Yod Abyssinia",
-    price: 350,
-    quantity: 2,
-    image: "🍖",
-  },
-  {
-    id: "2",
-    name: "Vegetarian Combo",
-    vendor: "Yod Abyssinia",
-    price: 250,
-    quantity: 1,
-    image: "🥗",
-  },
-  {
-    id: "3",
-    name: "Fresh Mango Juice",
-    vendor: "Yod Abyssinia",
-    price: 80,
-    quantity: 2,
-    image: "🥤",
-  },
-];
-
 export default function CartPage() {
   const router = useRouter();
   const [cartItems, setCartItems] = useState<CustomerCartItem[]>([]);
-  const [promoCode, setPromoCode] = useState("");
-  const [discount, setDiscount] = useState(0);
-  const [promoMsg, setPromoMsg] = useState<{ text: string; ok: boolean } | null>(null);
 
   useEffect(() => {
     const sync = () => {
       setCartItems(getCustomerCart());
-      const activePromo = getActivePromo();
-      if (activePromo) {
-        setPromoCode(activePromo.code);
-        setDiscount(activePromo.discountPct);
-      }
     };
     sync();
     window.addEventListener("berry:customer-store", sync);
@@ -87,20 +40,12 @@ export default function CartPage() {
     saveCustomerCart(updated);
   };
 
-  const applyPromo = () => {
-    const res = applyPromoCode(promoCode);
-    setDiscount(res.discountPct);
-    setPromoMsg({ text: res.message, ok: res.valid });
-  };
-
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const deliveryFee = cartItems.length > 0 ? 40 : 0;
-  const discountAmount = subtotal * discount;
-  const total = subtotal + deliveryFee - discountAmount;
+  const deliveryFee = new Set(cartItems.map((item) => item.vendorId).filter(Boolean)).size * 30;
+  const total = subtotal + deliveryFee;
 
   const handleCheckout = () => {
     if (cartItems.length === 0) {
-      setPromoMsg({ text: "Your cart is empty. Add items before checking out.", ok: false });
       return;
     }
     router.push("/dashboard/customer/checkout");
@@ -139,8 +84,10 @@ export default function CartPage() {
                       🏪
                     </div>
                     <div>
-                      <h2 className="font-bold text-slate-900">Yod Abyssinia</h2>
-                      <p className="text-sm text-slate-600">⏱️ 20-30 min • 💵 ETB 100 delivery</p>
+                      <h2 className="font-bold text-slate-900">
+                        {Array.from(new Set(cartItems.map((item) => item.vendor).filter(Boolean))).join(", ") || "Local vendors"}
+                      </h2>
+                      <p className="text-sm text-slate-600">💵 ETB {deliveryFee} delivery</p>
                     </div>
                   </div>
                 </div>
@@ -214,37 +161,9 @@ export default function CartPage() {
                       <span>Delivery Fee</span>
                       <span className="font-semibold">ETB {deliveryFee}</span>
                     </div>
-                    {discount > 0 && (
-                      <div className="flex justify-between text-emerald-600">
-                        <span>Discount (50%)</span>
-                        <span className="font-semibold">-ETB {discountAmount.toFixed(0)}</span>
-                      </div>
-                    )}
                     <div className="border-t border-slate-200 pt-3 flex justify-between text-lg font-bold text-slate-900">
                       <span>Total</span>
                       <span className="text-indigo-600">ETB {total.toFixed(0)}</span>
-                    </div>
-                  </div>
-
-                  {/* Promo Code */}
-                  <div className="mb-6">
-                    <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                      Have a promo code?
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={promoCode}
-                        onChange={(e) => setPromoCode(e.target.value)}
-                        placeholder="Enter code"
-                        className="flex-1 px-4 py-2 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none uppercase"
-                      />
-                      <button
-                        onClick={applyPromo}
-                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-colors"
-                      >
-                        Apply
-                      </button>
                     </div>
                   </div>
 
@@ -256,10 +175,9 @@ export default function CartPage() {
                     Proceed to Checkout
                   </button>
 
-                  {/* Info */}
-                  <div className="mt-4 p-3 bg-emerald-50 rounded-lg">
-                    <p className="text-xs text-emerald-700 text-center">
-                      ✓ Free cancellation within 2 minutes
+                  <div className="mt-4 p-3 bg-slate-50 rounded-lg">
+                    <p className="text-xs text-slate-600 text-center">
+                      Delivery is ETB 30 per vendor. Final totals are confirmed by the server.
                     </p>
                   </div>
                 </div>

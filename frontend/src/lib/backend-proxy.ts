@@ -46,13 +46,40 @@ export async function proxyToBackend(opts: ProxyOptions) {
   }
 
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
     const fetchOpts: RequestInit = {
       method: opts.method,
       headers,
+      signal: controller.signal,
       ...(opts.body && opts.method !== 'GET' ? { body: JSON.stringify(opts.body) } : {}),
     };
 
-    const backendRes = await fetch(url, fetchOpts);
+    let backendRes: Response;
+    const tryFetch = async (target: string) => {
+      const doFetch = async () => {
+        try { return await fetch(target, fetchOpts); }
+        catch (err) { await new Promise((r) => setTimeout(r, 700)); return await fetch(target, fetchOpts); }
+      };
+      let r = await doFetch();
+      if ([502, 503, 504].includes(r.status)) {
+        await new Promise((res) => setTimeout(res, 700));
+        r = await doFetch();
+      }
+      return r;
+    };
+    try {
+      backendRes = await tryFetch(url);
+    } catch (firstErr: any) {
+      if (url.includes('://localhost:')) {
+        const ipv4Url = url.replace('://localhost:', '://127.0.0.1:');
+        backendRes = await tryFetch(ipv4Url);
+      } else {
+        throw firstErr;
+      }
+    } finally {
+      clearTimeout(timeoutId);
+    }
     const data = await backendRes.json().catch(() => ({
       success: false,
       message: 'Invalid backend response format',

@@ -2,24 +2,29 @@ import { Router } from 'express';
 import { authenticate, authorize } from '../../middlewares/authenticate';
 import { Role } from '../../types/enums';
 import * as AdminController from './admin.controller';
+import * as VendorPersonalInfoController from '../vendor/vendor-personal-info.controller';
 
 const router = Router();
 
-// All admin routes require authentication and admin role
+// All admin routes require authentication and admin role.
+// Both the Prisma enum value (ADMIN) and the legacy alias (ADMINISTRATOR) map
+// to the same permission level, so both are accepted here.
 router.use(authenticate);
-router.use(authorize(Role.ADMIN));
+router.use(authorize(Role.ADMIN, 'ADMIN', 'ADMINISTRATOR'));
 
 // ══════════════════════════════════════════════════════════════════════════════
 // DASHBOARD STATS
 // ══════════════════════════════════════════════════════════════════════════════
 
 router.get('/stats', AdminController.getAdminStats);
+router.get('/audit-logs', AdminController.getAuditLogs);
 
 // ══════════════════════════════════════════════════════════════════════════════
 // USERS MANAGEMENT
 // ══════════════════════════════════════════════════════════════════════════════
 
 router.get('/users', AdminController.getAllUsers);
+router.get('/users/:userId/orders', AdminController.getUserOrders);
 router.patch('/users/:userId/role', AdminController.updateUserRole);
 router.patch('/users/:userId/status', AdminController.updateUserStatus);
 router.delete('/users/:userId', AdminController.deleteUser);
@@ -41,6 +46,7 @@ router.patch('/orders/:orderId/status', AdminController.forceUpdateStatus);
 router.get('/drivers', AdminController.getAdminDrivers);
 router.get('/drivers/available', AdminController.getAvailableDrivers);
 router.patch('/drivers/:driverId/status', AdminController.updateDriverOnlineStatus);
+router.patch('/drivers/:driverId/verify', AdminController.verifyDriver);
 
 // ══════════════════════════════════════════════════════════════════════════════
 // VENDORS MANAGEMENT
@@ -52,10 +58,16 @@ router.patch('/vendors/:vendorId/status', AdminController.updateVendorStatus);
 router.patch('/vendors/:vendorId/featured', AdminController.updateVendorFeatured);
 router.patch('/vendors/:vendorId/commission', AdminController.updateVendorCommission);
 
+// Vendor identity records (Fayda). Restricted to administrators; the ID number
+// is only ever returned masked, and scans are decrypted per request.
+router.get('/vendors/:userId/personal-info', VendorPersonalInfoController.getForAdmin);
+router.get('/vendors/:userId/personal-info/id/:side', VendorPersonalInfoController.getIdDocumentForAdmin);
+
 // ══════════════════════════════════════════════════════════════════════════════
 // CATALOG / PRODUCTS MANAGEMENT
 // ══════════════════════════════════════════════════════════════════════════════
 
+router.post('/products', AdminController.createAdminProduct);
 router.get('/products', AdminController.getAdminProducts);
 router.get('/products/:productId', AdminController.getAdminProduct);
 router.patch('/products/:productId', AdminController.updateAdminProduct);

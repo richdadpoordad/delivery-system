@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Mail, ArrowRight, AlertCircle, CheckCircle } from 'lucide-react';
+import Link from 'next/link';
 
 function VerifyEmailContent() {
   const router = useRouter();
@@ -116,10 +117,13 @@ function VerifyEmailContent() {
 
       setSuccess(true);
 
-      // Redirect after success
-      const targetPath = data.redirectTo
-        ? `${data.redirectTo}${data.redirectTo.includes('?') ? '&' : '?'}email=${encodeURIComponent(email.trim().toLowerCase())}`
-        : `/select-role?email=${encodeURIComponent(email.trim().toLowerCase())}`;
+      // Redirect after success. Only onboarding screens need the email carried
+      // in the URL; dashboard routes must stay clean.
+      const redirectTo: string = data.redirectTo || '/select-role';
+      const needsEmailParam = !redirectTo.startsWith('/dashboard');
+      const targetPath = needsEmailParam
+        ? `${redirectTo}${redirectTo.includes('?') ? '&' : '?'}email=${encodeURIComponent(email.trim().toLowerCase())}`
+        : redirectTo;
       setTimeout(() => {
         window.location.href = targetPath;
       }, 1000);
@@ -164,6 +168,12 @@ function VerifyEmailContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 flex items-center justify-center p-6">
       <div className="max-w-md w-full">
+        <div className="text-center mb-6">
+          <Link href="/" className="inline-flex items-center gap-3">
+            <img loading="eager" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-10 w-auto rounded-lg object-contain" />
+            <span className="font-sans font-bold text-lg text-slate-900 tracking-tight">Berry <span className="text-[#7a1c44]">Delivery</span></span>
+          </Link>
+        </div>
         <div className="bg-white rounded-3xl shadow-2xl p-8">
           {/* Header */}
           <div className="text-center mb-8">

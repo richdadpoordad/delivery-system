@@ -1,80 +1,24 @@
 "use client";
+import { apiFetch } from '@/lib/api-fetch';
 
-import React, { useEffect, useState } from "react";
+
+import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from "@/components/dashboard/CustomerHeader";
-import { CustomerOrder, getCustomerOrders } from "@/lib/customer-store";
+import { CustomerOrder } from "@/lib/customer-store";
 
-interface Order {
-  id: string;
-  vendor: string;
-  vendorImage: string;
-  status: "pending" | "confirmed" | "preparing" | "delivering" | "delivered" | "cancelled";
-  items: string[];
-  itemCount: number;
-  total: number;
-  date: string;
-  time: string;
-  deliveryAddress: string;
-  driver?: string;
-  eta?: number;
-}
-
-const orders: Order[] = [
-  {
-    id: "ORD-12345",
-    vendor: "Yod Abyssinia",
-    vendorImage: "🏪",
-    status: "delivering",
-    items: ["Tibs with Injera", "Vegetarian Combo", "Fresh Juice"],
-    itemCount: 3,
-    total: 850,
-    date: "Today",
-    time: "10:35 AM",
-    deliveryAddress: "Bole, Addis Ababa",
-    driver: "Ahmed Hassan",
-    eta: 8,
-  },
-  {
-    id: "ORD-12344",
-    vendor: "Kategna Restaurant",
-    vendorImage: "🏪",
-    status: "delivered",
-    items: ["Fasting Combo", "Avocado Juice"],
-    itemCount: 2,
-    total: 450,
-    date: "Yesterday",
-    time: "2:15 PM",
-    deliveryAddress: "Bole, Addis Ababa",
-    driver: "Biruk Tesfaye",
-  },
-  {
-    id: "ORD-12343",
-    vendor: "Pizza Hut",
-    vendorImage: "🏪",
-    status: "delivered",
-    items: ["Large Pepperoni Pizza"],
-    itemCount: 1,
-    total: 320,
-    date: "Jan 2, 2026",
-    time: "7:30 PM",
-    deliveryAddress: "Bole, Addis Ababa",
-    driver: "Samuel Wube",
-  },
-  {
-    id: "ORD-12342",
-    vendor: "Tomoca Coffee",
-    vendorImage: "🏪",
-    status: "cancelled",
-    items: ["Macchiato", "Croissant"],
-    itemCount: 2,
-    total: 120,
-    date: "Jan 1, 2026",
-    time: "9:00 AM",
-    deliveryAddress: "Bole, Addis Ababa",
-  },
-];
+const STATUS_TO_UI: Record<string, CustomerOrder["status"]> = {
+  PENDING: "pending",
+  CONFIRMED: "confirmed",
+  PREPARING: "preparing",
+  READY_FOR_PICKUP: "preparing",
+  OUT_FOR_DELIVERY: "delivering",
+  DELIVERED: "delivered",
+  CANCELLED: "cancelled",
+  REFUNDED: "cancelled",
+};
 
 const statusConfig = {
   pending: { label: "Order Placed", color: "slate", icon: "🕐" },
@@ -83,18 +27,73 @@ const statusConfig = {
   delivering: { label: "On the Way", color: "indigo", icon: "🚗" },
   delivered: { label: "Delivered", color: "emerald", icon: "📦" },
   cancelled: { label: "Cancelled", color: "rose", icon: "❌" },
+  unknown: { label: "Status unavailable", color: "slate", icon: "❔" },
 };
 
 export default function OrdersPage() {
+  const router = useRouter();
+  const openOrderChat = async (orderId: string) => {
+    try {
+      await apiFetch('/api/messages/orders/' + orderId, { method: 'POST', credentials: 'include' });
+    } catch {}
+    router.push('/dashboard/customer/messages');
+  };
   const [filter, setFilter] = useState<"all" | "active" | "past">("all");
   const [ordersList, setOrdersList] = useState<CustomerOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadOrders = useCallback(async () => {
+    setError(null);
+    try {
+      const headers: Record<string, string> = {};
+      if (typeof window !== "undefined") {
+        const token = localStorage.getItem("access_token");
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+      }
+      const res = await apiFetch("/api/orders", { headers, credentials: "include" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.message || json.error || "Failed to fetch your orders.");
+      const raw = Array.isArray(json.data) ? json.data : Array.isArray(json.orders) ? json.orders : [];
+      const mapped: CustomerOrder[] = raw.map((o: any) => {
+          const dateValue = o.placedAt || o.createdAt;
+          const dt = dateValue ? new Date(dateValue) : null;
+          return {
+            id: o.id,
+            vendor: o.vendor?.storeName || "Vendor information unavailable",
+            vendorImage: "🏪",
+            status: STATUS_TO_UI[o.status] || "unknown",
+            items: Array.isArray(o.items)
+              ? o.items.map((i: any) => `${i.qty || 1}x ${i.product?.name || "Item"}`)
+              : [],
+            itemCount: Array.isArray(o.items) ? o.items.length : 0,
+            total: Number(o.total || 0),
+            date: dt && !Number.isNaN(dt.getTime())
+              ? dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+              : "Date unavailable",
+            time: dt && !Number.isNaN(dt.getTime())
+              ? dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              : "Time unavailable",
+            deliveryAddress:
+              o.deliveryAddress ||
+              [o.address?.line1, o.address?.subCity, o.address?.city].filter(Boolean).join(", ") ||
+              "Address unavailable",
+            driver: o.driver?.user?.fullName || o.driver?.user?.name,
+          };
+        });
+      setOrdersList(mapped);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch your orders.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const sync = () => setOrdersList(getCustomerOrders());
-    sync();
-    window.addEventListener("berry:customer-store", sync);
-    return () => window.removeEventListener("berry:customer-store", sync);
-  }, []);
+    loadOrders();
+    const t = setInterval(loadOrders, 15000);
+    return () => clearInterval(t);
+  }, [loadOrders]);
 
   const filteredOrders = ordersList.filter((order) => {
     if (filter === "all") return true;
@@ -103,7 +102,7 @@ export default function OrdersPage() {
     return true;
   });
 
-  const activeCount = orders.filter((o) =>
+  const activeCount = ordersList.filter((o) =>
     ["pending", "confirmed", "preparing", "delivering"].includes(o.status)
   ).length;
 
@@ -126,14 +125,14 @@ export default function OrdersPage() {
                   : "bg-white/20 text-white hover:bg-white/30"
               }`}
             >
-              All Orders ({orders.length})
+              All Orders ({ordersList.length})
             </button>
             <button
               onClick={() => setFilter("active")}
               className={`px-6 py-3 rounded-xl font-semibold transition-all ${
                 filter === "active"
-                  ? "bg-white text-indigo-600 shadow-lg"
-                  : "bg-white/20 text-white hover:bg-white/30"
+                  ? "bg-white text-[#7a1c44] shadow-sm border border-slate-200"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
               Active ({activeCount})
@@ -142,13 +141,24 @@ export default function OrdersPage() {
               onClick={() => setFilter("past")}
               className={`px-6 py-3 rounded-xl font-semibold transition-all ${
                 filter === "past"
-                  ? "bg-white text-indigo-600 shadow-lg"
-                  : "bg-white/20 text-white hover:bg-white/30"
+                  ? "bg-white text-[#7a1c44] shadow-sm border border-slate-200"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
               Past Orders
             </button>
           </div>
+
+          {loading ? (
+            <div className="bg-white rounded-2xl p-10 text-center text-slate-500 border border-slate-200">
+              Loading your orders...
+            </div>
+          ) : null}
+          {error && (
+            <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+              {error}
+            </div>
+          )}
 
           {/* Orders List */}
           <div className="space-y-4">
@@ -195,12 +205,12 @@ export default function OrdersPage() {
                           <p className="text-sm font-semibold text-indigo-900">Driver: {order.driver}</p>
                           <p className="text-xs text-indigo-700 mt-1">ETA: {order.eta} minutes</p>
                         </div>
-                        <Link
+                        {order.status === "delivering" && (<Link
                           href="/dashboard/customer/tracking"
                           className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700"
                         >
                           📍 Track
-                        </Link>
+                        </Link>)}
                       </div>
                     </div>
                   )}
@@ -230,14 +240,9 @@ export default function OrdersPage() {
                         </>
                       )}
 
-                      {order.status === "delivering" && (
+                      {(["pending","confirmed","preparing","ready","delivering","delivered"].includes(order.status)) && (
                         <>
-                          <Link
-                            href="/dashboard/customer/messages"
-                            className="px-4 py-2 bg-[#7a1c44] hover:bg-[#611435] text-white rounded-lg font-semibold transition-colors"
-                          >
-                            💬 Chat
-                          </Link>
+                          <button onClick={() => openOrderChat(order.id)} className="px-4 py-2 bg-[#7a1c44] hover:bg-[#611435] text-white rounded-lg font-semibold transition-colors">Message Vendor</button>
                           <Link
                             href="/dashboard/customer/tracking"
                             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors"
