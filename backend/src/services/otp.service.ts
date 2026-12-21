@@ -325,11 +325,7 @@ export async function consumeResetToken(payload: {
     (await readJson<ResetTokenRecord>(key)) ?? memoryResetTokens.get(key) ?? null;
 
   if (!stored) {
-    // The in-process store is lost on restart and Redis may be unavailable.
-    // The JWT was already signature/expiry-verified by the caller, so allow the
-    // reset instead of trapping the user in a loop.
-    console.warn('[OTP] Reset token record missing (store restart/expiry); allowing JWT-verified reset.');
-    return;
+    throw new AppError(401, 'This password reset link has expired or was already used. Please request a new code.');
   }
 
   if (stored.email !== normalizeEmail(payload.email || '')) {
