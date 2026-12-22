@@ -12,7 +12,7 @@
     "lint": "npx prisma@5.22.0 generate && tsc --noEmit",
     "test": "node --test tests/*.test.js",
     "test:ai": "ts-node src/modules/ai/test-advanced-features.ts",
-    "build": "npx prisma@5.22.0 generate && npx tsc",
+    "build": "npx prisma@5.22.0 generate && tsc",
     "start": "node dist/index.js",
     "seed": "ts-node prisma/seed.ts",
     "db:generate": "npx prisma@5.22.0 generate",
