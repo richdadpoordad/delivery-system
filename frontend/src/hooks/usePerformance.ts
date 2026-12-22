@@ -26,8 +26,8 @@ export function usePerformance() {
       }
 
       // Send to analytics in production
-      if (process.env.NODE_ENV === 'production' && typeof window.gtag !== 'undefined') {
-        window.gtag('event', 'web_vitals', {
+      if (process.env.NODE_ENV === 'production' && typeof (window as any).gtag !== 'undefined') {
+        (window as any).gtag('event', 'web_vitals', {
           name,
           value: Math.round(value),
           event_category: 'Web Vitals',

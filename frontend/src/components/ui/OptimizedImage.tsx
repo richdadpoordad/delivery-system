@@ -66,7 +66,7 @@ export default function OptimizedImage({
       {loading && (
         <div className="absolute inset-0 bg-slate-200 animate-pulse" />
       )}
-      <Image {...imageProps as any} />
+      <Image {...imageProps as any} alt={alt} />
     </div>
   );
 }
