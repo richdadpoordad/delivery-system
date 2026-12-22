@@ -14,6 +14,20 @@ const fontStack = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Ethi
 export const metadata = {
   title: "Berry Delivery - Fast Delivery in Ethiopia",
   description: "Order food, groceries, and everyday essentials from hundreds of local vendors in Ethiopia",
+  manifest: '/manifest.json',
+  themeColor: '#7a1c44',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Berry Delivery',
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: {
+    icon: '/favicon.ico',
+    apple: '/icon-192.png',
+  },
 };
 
 // Next.js 14 expects viewport settings in their own export, not inside metadata.
@@ -32,6 +46,18 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* DNS Prefetch for external resources */}
+        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+        <link rel="dns-prefetch" href="https://pixabay.com" />
+        <link rel="preconnect" href={process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'} />
+        
+        {/* PWA Meta Tags */}
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="Berry Delivery" />
+        
+        {/* Theme Detection Script */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -43,6 +69,26 @@ export default function RootLayout({
                   document.documentElement.classList.remove('dark');
                 }
               } catch (_) {}
+            `,
+          }}
+        />
+        
+        {/* Service Worker Registration */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                  navigator.serviceWorker.register('/sw.js').then(
+                    function(registration) {
+                      console.log('SW registered:', registration.scope);
+                    },
+                    function(err) {
+                      console.log('SW registration failed:', err);
+                    }
+                  );
+                });
+              }
             `,
           }}
         />

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import SidebarProfileFooter from "@/components/dashboard/SidebarProfileFooter";
 
 interface NavItem {
@@ -53,6 +53,9 @@ const navItems: NavItem[] = [
 
 export default function CustomerSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [pendingHref, setPendingHref] = React.useState<string | null>(null);
+  React.useEffect(() => { setPendingHref(null); }, [pathname]);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const isActive = (href: string) => pathname === href;
@@ -90,16 +93,12 @@ export default function CustomerSidebar() {
         {/* Navigation - Optimized with prefetch and instant feedback */}
         <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
           {navItems.map((item) => {
-            const active = isActive(item.href);
+            const active = (pendingHref ?? pathname) === item.href || ((pendingHref ?? pathname).startsWith(item.href + '/')); 
             return (
-              <Link
-                key={item.id}
-                href={item.href}
-                prefetch={true}
-                onClick={() => setIsMobileOpen(false)}
+              <Link key={item.id} href={item.href} prefetch onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} onClick={() => { setPendingHref(item.href); setIsMobileOpen(false); }}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all relative cursor-pointer active:scale-[0.98] ${
                   active
-                    ? "bg-[#f8eff3] text-[#7a1c44] font-semibold before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[#7a1c44]"
+                    ? "bg-slate-100 text-black font-semibold before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[#7a1c44]"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                 }`}
               >

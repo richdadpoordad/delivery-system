@@ -45,7 +45,7 @@ async function sendGeezSms(phone: string, message: string): Promise<boolean> {
 }
 
 // Helper function to wrap Prisma queries with timeout protection
-async function withTimeout<T>(promise: Promise<T>, timeoutMs = 8000, errorMessage = 'Database operation timeout'): Promise<T> {
+async function withTimeout<T>(promise: Promise<T>, timeoutMs = 12000, errorMessage = 'Database operation timeout'): Promise<T> {
   return Promise.race([
     promise,
     new Promise<T>((_, reject) =>
@@ -114,17 +114,6 @@ export async function generateTokenPair(user: { id: string; role: Role; email?: 
     : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
   try {
-    const dbUser = await withTimeout(
-      prisma.user.findUnique({ where: { id: user.id }, select: { id: true } }),
-      8000,
-      'Failed to find session user',
-    );
-    if (!dbUser) {
-      // User was resolved from a fallback cache but is not in the DB.
-      // Issue tokens so login is not blocked; DB-backed revocation will apply once reconciled.
-      console.warn(`[Auth] Session user ${user.id} missing in DB during token persistence; issuing stateless session.`);
-      return { accessToken, refreshToken };
-    }
     await withTimeout(
       prisma.refreshToken.create({
         data: {
@@ -134,15 +123,19 @@ export async function generateTokenPair(user: { id: string; role: Role; email?: 
           expiresAt,
         },
       }),
-      8000,
+      5000,
       'Failed to persist refresh token',
     );
     markDbAvailable();
-  } catch (err) {
+  } catch (err: any) {
     if (err instanceof AppError) throw err;
+    // P2003 = user not in DB (fallback-cache user) - issue stateless session.
+    if (err?.code === 'P2003') {
+      console.warn(`[Auth] Session user ${user.id} missing in DB; issuing stateless session.`);
+      return { accessToken, refreshToken };
+    }
     markDbUnavailable(err);
-    // DB is slow/unavailable — issue signed tokens anyway so the user can log in.
-    // Refresh-token DB revocation is enforced when the DB is reachable.
+    // DB is slow/unavailable - issue signed tokens anyway so the user can log in.
     console.warn(`[Auth] Refresh token DB persistence failed; issuing stateless session: ${(err as Error)?.message || err}`);
     return { accessToken, refreshToken };
   }
@@ -158,18 +151,20 @@ async function findUserByIdentifier(identifier: string): Promise<CachedUser | nu
   // 1. Try DB first with timeout & circuit-breaker protection
   if (isDbAvailable()) {
     try {
+      const isEmail = cleanId.includes('@');
+      const isPhone = cleanId.startsWith('+') || /^[0-9]/.test(cleanId);
+      const where = isEmail
+        ? { email: { equals: cleanId, mode: 'insensitive' as const } }
+        : isPhone
+          ? { phone: cleanId }
+          : { id: cleanId };
       const dbUser = await Promise.race([
         (prisma.user as any).findFirst({
-          where: {
-            OR: [
-              { email: { equals: cleanId, mode: 'insensitive' } },
-              { phone: cleanId },
-              { id: cleanId },
-            ],
-          },
+          where,
+          select: { id: true, phone: true, email: true, name: true, passwordHash: true, role: true, isActive: true, isEmailVerified: true, avatarUrl: true, createdAt: true },
         }),
         new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Database query timeout')), 5000)
+          setTimeout(() => reject(new Error('Database query timeout')), 8000)
         ),
       ]) as any;
 

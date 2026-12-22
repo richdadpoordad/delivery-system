@@ -1,41 +1,15 @@
-import { cn } from '@/lib/utils';
+﻿import React from "react";
 
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-md bg-slate-200/80', className)} aria-hidden="true" />;
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <div aria-hidden="true" className={`skeleton-shimmer rounded-lg bg-slate-200/60 ${className}`} />;
 }
 
-export function ProductCardSkeleton() {
+export function SkeletonText({ lines = 3, className = "" }: { lines?: number; className?: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
-      <Skeleton className="h-36 w-full rounded-none" />
-      <div className="p-3 space-y-2">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/2" />
-        <div className="flex items-center justify-between pt-2">
-          <Skeleton className="h-4 w-16" />
-          <Skeleton className="h-8 w-8 rounded-full" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function StatCardSkeleton() {
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
-      <Skeleton className="h-3 w-24" />
-      <Skeleton className="h-7 w-20" />
-      <Skeleton className="h-3 w-32" />
-    </div>
-  );
-}
-
-export function TableRowSkeleton({ cols = 5 }: { cols?: number }) {
-  return (
-    <tr>
-      {Array.from({ length: cols }).map((_, i) => (
-        <td key={i} className="px-4 py-3"><Skeleton className="h-4 w-full" /></td>
+    <div className={`space-y-2 ${className}`} aria-hidden="true">
+      {Array.from({ length: lines }).map((_, i) => (
+        <Skeleton key={i} className={`h-3 ${i === lines - 1 ? "w-2/3" : "w-full"}`} />
       ))}
-    </tr>
+    </div>
   );
 }

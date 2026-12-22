@@ -390,3 +390,18 @@ a {
 .dark input::placeholder, .dark textarea::placeholder { color: rgb(var(--ink-faint)); }
 
 .dark .shadow-sm, .dark .shadow, .dark .shadow-md, .dark .shadow-lg { box-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+
+@layer utilities {
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.24) 37%, rgba(148,163,184,0.12) 63%);
+    background-size: 400% 100%;
+    animation: berry-shimmer 1.2s ease-in-out infinite;
+  }
+  .fade-in-fast { animation: berry-fade-in 180ms ease-out both; }
+  @keyframes berry-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  @keyframes berry-fade-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer { animation: none; background: rgba(148,163,184,0.16); }
+    .fade-in-fast { animation: none; }
+  }
+}

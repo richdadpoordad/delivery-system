@@ -6,15 +6,19 @@ import { useLoading } from "@/context/LoadingContext";
 export default function GlobalLoader() {
   const { isLoading, message } = useLoading();
   const [mounted, setMounted] = useState(false);
+  const [show, setShow] = useState(false);
 
+  useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (!isLoading) { setShow(false); return; }
+    const t = setTimeout(() => setShow(true), 200); // avoid flicker
+    return () => clearTimeout(t);
+  }, [isLoading]);
 
-  if (!mounted || !isLoading) return null;
+  if (!mounted || !show) return null;
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-slate-950/80 via-slate-900/60 to-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[9999]">
+    <div className="fixed inset-0 bg-gradient-to-br from-slate-950/80 via-slate-900/60 to-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[9999] fade-in-fast" role="status" aria-live="polite">
       {/* Animated Loading Container */}
       <div className="flex flex-col items-center gap-6">
         {/* Main Spinner */}

@@ -4,6 +4,7 @@
 import { apiFetch } from '@/lib/api-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Mail, Phone, Shield, User, Calendar, Save, Loader2 } from 'lucide-react';
+import AsyncButton from '@/components/ui/AsyncButton';
 
 type Profile = {
   id: string;
@@ -201,10 +202,9 @@ export default function ProfileSettingsPage({ accent = '#7a1c44' }: { accent?: s
             </div>
           </div>
           <div className="flex justify-end">
-            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: accent }}>
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              {saving ? 'Saving...' : 'Save changes'}
-            </button>
+            <AsyncButton type="submit" loading={saving} loadingText="Saving..." className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold" style={{ backgroundColor: accent }}>
+              <Save className="w-4 h-4" /> Save changes
+            </AsyncButton>
           </div>
         </form>
       </div>

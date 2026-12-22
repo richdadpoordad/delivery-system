@@ -206,16 +206,17 @@ app.get('/health', async (_req, res) => {
     try {
       await Promise.race([
         prisma.$queryRaw`SELECT 1`,
-        new Promise((_, reject) => setTimeout(() => reject(new Error('health db timeout')), 1500)),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('health db timeout')), 4000)),
       ]);
       database = 'connected';
     } catch {
-      database = lastHealth.database === 'connected' ? 'connected' : 'disconnected';
+      // keep last known connected state on transient timeout
+      database = lastHealth.database === 'connected' ? 'connected' : 'unknown';
     }
     lastHealth = { at: now, database };
   }
   res.status(200).json({
-    status: database === 'disconnected' ? 'degraded' : 'ok',
+    status: database === 'connected' ? 'ok' : 'degraded',
     database,
     redis: redis.status,
     timestamp: new Date().toISOString(),
