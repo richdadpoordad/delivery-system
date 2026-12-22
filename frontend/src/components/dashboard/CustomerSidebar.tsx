@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import SidebarProfileFooter from "@/components/dashboard/SidebarProfileFooter";
 
 interface NavItem {
@@ -53,20 +53,9 @@ const navItems: NavItem[] = [
 
 export default function CustomerSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [isNavigating, setIsNavigating] = useState(false);
 
   const isActive = (href: string) => pathname === href;
-
-  // Instant navigation with loading state
-  const handleNavigation = (href: string) => {
-    setIsMobileOpen(false);
-    setIsNavigating(true);
-    router.push(href);
-    // Reset after a short delay
-    setTimeout(() => setIsNavigating(false), 300);
-  };
 
   return (
     <>
@@ -107,10 +96,7 @@ export default function CustomerSidebar() {
                 key={item.id}
                 href={item.href}
                 prefetch={true}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavigation(item.href);
-                }}
+                onClick={() => setIsMobileOpen(false)}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all relative cursor-pointer active:scale-[0.98] ${
                   active
                     ? "bg-[#f8eff3] text-[#7a1c44] font-semibold before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[#7a1c44]"
@@ -145,11 +131,6 @@ export default function CustomerSidebar() {
           className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
           onClick={() => setIsMobileOpen(false)}
         />
-      )}
-      
-      {/* Loading Indicator - Instant feedback */}
-      {isNavigating && (
-        <div className="fixed top-0 left-0 right-0 h-0.5 bg-[#7a1c44] z-50 animate-pulse" />
       )}
     </>
   );

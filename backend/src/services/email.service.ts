@@ -154,9 +154,14 @@ async function sendEmailWithResend(to: string, subject: string, html: string): P
 async function sendEmailWithFallback(to: string, subject: string, html: string): Promise<void> {
   // Brevo first: it is the configured provider and needs no domain for the
   // verified sender. Resend is only a backup.
+  const hasBrevo = Boolean(env.BREVO_API_KEY?.trim() && env.BREVO_FROM_EMAIL?.trim());
+  const hasResend = Boolean(env.RESEND_API_KEY?.trim());
   if (await sendEmailWithBrevo(to, subject, html)) return;
   if (await sendEmailWithResend(to, subject, html)) return;
 
+  if (!hasBrevo && !hasResend) {
+    throw new AppError(503, 'Email service is not configured. Set BREVO_API_KEY/BREVO_FROM_EMAIL (or RESEND_API_KEY) on the backend.');
+  }
   throw new AppError(502, 'We could not send the email right now. Please try again shortly.');
 }
 

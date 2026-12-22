@@ -217,26 +217,26 @@ model User {
   administrator  Administrator?
 
   // Profile extensions
-  vendor Vendor?
-  driver Driver?
+  vendor             Vendor?
+  driver             Driver?
   vendorPersonalInfo VendorPersonalInfo?
 
   // Activity
-  orders         Order[]         @relation("CustomerOrders")
-  addresses      Address[]
-  cartItems      CartItem[]
-  reviews        Review[]
-  wallet         Wallet?
-  rewardPoints   RewardPoint?
-  promoUsages    PromoUsage[]
-  notifications  Notification[]
-  supportTickets SupportTicket[]
+  orders                  Order[]                   @relation("CustomerOrders")
+  addresses               Address[]
+  cartItems               CartItem[]
+  reviews                 Review[]
+  wallet                  Wallet?
+  rewardPoints            RewardPoint?
+  promoUsages             PromoUsage[]
+  notifications           Notification[]
+  supportTickets          SupportTicket[]
   conversationMemberships ConversationParticipant[]
-  sentChatMessages        ChatMessage[]            @relation("ChatSender")
-  auditLogs      AuditLog[]      @relation("AuditActor")
-  broadcasts     Broadcast[]     @relation("BroadcastSender")
-  payouts        Payout[]        @relation("RecipientPayouts")
-  favorites      Favorite[]
+  sentChatMessages        ChatMessage[]             @relation("ChatSender")
+  auditLogs               AuditLog[]                @relation("AuditActor")
+  broadcasts              Broadcast[]               @relation("BroadcastSender")
+  payouts                 Payout[]                  @relation("RecipientPayouts")
+  favorites               Favorite[]
 
   // AI Relations
   aiChatConversations AiChatConversation[]
@@ -257,53 +257,53 @@ model User {
 /// Contains PII: the national ID number is stored AES-256-GCM encrypted and the
 /// ID scan images live encrypted on private disk, never in object storage.
 model VendorPersonalInfo {
-  id              String           @id @default(uuid())
-  userId          String           @unique @map("user_id")
-  status          VendorInfoStatus @default(DRAFT)
+  id     String           @id @default(uuid())
+  userId String           @unique @map("user_id")
+  status VendorInfoStatus @default(DRAFT)
 
   // 1. Names
-  firstName       String           @map("first_name")
-  fatherName      String           @map("father_name")
-  grandfatherName String           @map("grandfather_name")
+  firstName       String @map("first_name")
+  fatherName      String @map("father_name")
+  grandfatherName String @map("grandfather_name")
 
   // 2. Profile photo (Cloudinary, non-sensitive)
-  profilePhotoUrl String           @map("profile_photo_url")
+  profilePhotoUrl String @map("profile_photo_url")
 
   // 3. Optional gender
-  gender          Gender?
+  gender Gender?
 
   // 4. Date of birth — service enforces 18+
-  dateOfBirth     DateTime         @map("date_of_birth") @db.Date
+  dateOfBirth DateTime @map("date_of_birth") @db.Date
 
   // 5. Contact — phone and email must be OTP-verified before submit
-  phone           String           @unique
-  phoneVerifiedAt DateTime?        @map("phone_verified_at")
-  alternativePhone String?         @map("alternative_phone")
-  email           String
-  emailVerifiedAt DateTime?        @map("email_verified_at")
+  phone            String    @unique
+  phoneVerifiedAt  DateTime? @map("phone_verified_at")
+  alternativePhone String?   @map("alternative_phone")
+  email            String
+  emailVerifiedAt  DateTime? @map("email_verified_at")
 
   // 6. Home address
-  region          String
-  city            String
-  subCity         String           @map("sub_city")
-  woreda          String
-  houseNumber     String           @map("house_number")
+  region      String
+  city        String
+  subCity     String @map("sub_city")
+  woreda      String
+  houseNumber String @map("house_number")
 
   // 7. Fayda national ID — number encrypted, hash for uniqueness, last 4 for masking
-  nationalIdEncrypted  String      @map("national_id_encrypted") @db.Text
-  nationalIdHash       String      @unique @map("national_id_hash")
-  nationalIdLast4      String      @map("national_id_last4")
-  nationalIdFrontPath  String      @map("national_id_front_path")
-  nationalIdBackPath   String      @map("national_id_back_path")
+  nationalIdEncrypted String @map("national_id_encrypted") @db.Text
+  nationalIdHash      String @unique @map("national_id_hash")
+  nationalIdLast4     String @map("national_id_last4")
+  nationalIdFrontPath String @map("national_id_front_path")
+  nationalIdBackPath  String @map("national_id_back_path")
 
   // 8. Emergency contact
   emergencyContactName         String @map("emergency_contact_name")
   emergencyContactPhone        String @map("emergency_contact_phone")
   emergencyContactRelationship String @map("emergency_contact_relationship")
 
-  submittedAt     DateTime?        @map("submitted_at")
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
+  submittedAt DateTime? @map("submitted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -747,19 +747,19 @@ model Order {
   cancelledAt DateTime?
   updatedAt   DateTime  @updatedAt
 
-  customer       User                 @relation("CustomerOrders", fields: [customerId], references: [id])
-  vendor         Vendor               @relation("VendorOrders", fields: [vendorId], references: [id])
-  driver         Driver?              @relation("DriverDeliveries", fields: [driverId], references: [id])
-  address        Address?             @relation(fields: [addressId], references: [id])
-  items          OrderItem[]
-  payment        Payment?
-  tracking       DeliveryTracking[]
-  review         Review?
-  promoUsage     PromoUsage?
-  supportTickets SupportTicket[]
-  statusHistory  OrderStatusHistory[]
-  conversation   Conversation?
-  fraudDetections AiFraudDetection[]  @relation("OrderFraudDetections")
+  customer        User                 @relation("CustomerOrders", fields: [customerId], references: [id])
+  vendor          Vendor               @relation("VendorOrders", fields: [vendorId], references: [id])
+  driver          Driver?              @relation("DriverDeliveries", fields: [driverId], references: [id])
+  address         Address?             @relation(fields: [addressId], references: [id])
+  items           OrderItem[]
+  payment         Payment?
+  tracking        DeliveryTracking[]
+  review          Review?
+  promoUsage      PromoUsage?
+  supportTickets  SupportTicket[]
+  statusHistory   OrderStatusHistory[]
+  conversation    Conversation?
+  fraudDetections AiFraudDetection[]   @relation("OrderFraudDetections")
 
   @@index([customerId, status])
   @@index([vendorId, status])
@@ -821,7 +821,7 @@ model Payment {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  order              Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order              Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
   paymentScreenshots PaymentScreenshot[]
 
   @@index([status])
@@ -1124,7 +1124,7 @@ model Conversation {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  order        Order?                     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order        Order?                    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   participants ConversationParticipant[]
   messages     ChatMessage[]
 
@@ -1185,22 +1185,22 @@ model AiSystemMonitor {
 
 /// AI System Alerts - Automated alerts for system issues
 model AiSystemAlert {
-  id                        String    @id @default(uuid())
-  alertType                 String    @map("alert_type") // PERFORMANCE_DEGRADATION, HIGH_ERROR_RATE, SYSTEM_DOWN, SECURITY_THREAT
-  severity                  String // WARNING, CRITICAL, EMERGENCY
-  title                     String
-  description               String
-  source                    String // Which service/component triggered alert
-  metricData                Json?    @map("metric_data")
-  status                    String    @default("ACTIVE") // ACTIVE, ACKNOWLEDGED, RESOLVED, AUTO_RESOLVED
-  autoResolutionAttempted   Boolean   @default(false) @map("auto_resolution_attempted")
-  resolutionAction          String?   @map("resolution_action")
-  resolutionResult          String?   @map("resolution_result")
-  acknowledgedAt            DateTime? @map("acknowledged_at")
-  acknowledgedBy            String?   @map("acknowledged_by")
-  resolvedAt                DateTime? @map("resolved_at")
-  createdAt                 DateTime  @default(now()) @map("created_at")
-  updatedAt                 DateTime  @updatedAt @map("updated_at")
+  id                      String    @id @default(uuid())
+  alertType               String    @map("alert_type") // PERFORMANCE_DEGRADATION, HIGH_ERROR_RATE, SYSTEM_DOWN, SECURITY_THREAT
+  severity                String // WARNING, CRITICAL, EMERGENCY
+  title                   String
+  description             String
+  source                  String // Which service/component triggered alert
+  metricData              Json?     @map("metric_data")
+  status                  String    @default("ACTIVE") // ACTIVE, ACKNOWLEDGED, RESOLVED, AUTO_RESOLVED
+  autoResolutionAttempted Boolean   @default(false) @map("auto_resolution_attempted")
+  resolutionAction        String?   @map("resolution_action")
+  resolutionResult        String?   @map("resolution_result")
+  acknowledgedAt          DateTime? @map("acknowledged_at")
+  acknowledgedBy          String?   @map("acknowledged_by")
+  resolvedAt              DateTime? @map("resolved_at")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
 
   @@index([status])
   @@index([severity])
@@ -1261,17 +1261,17 @@ model AiFraudDetection {
 
 /// AI Predictive Alerts - Predict and prevent issues before they occur
 model AiPredictiveAlert {
-  id                    String    @id @default(uuid())
-  predictionType        String    @map("prediction_type") // SERVICE_FAILURE, HIGH_LOAD, STORAGE_FULL, API_LIMIT
-  predictedIssue        String    @map("predicted_issue")
-  confidenceScore       Float     @map("confidence_score") // 0-100
-  timeToOccurrence      Int?      @map("time_to_occurrence") // minutes until predicted issue
-  recommendedActions    Json?     @map("recommended_actions")
-  preventionAttempted   Boolean   @default(false) @map("prevention_attempted")
-  preventionSuccessful  Boolean?  @map("prevention_successful")
-  actualOccurred        Boolean?  @map("actual_occurred")
-  createdAt             DateTime  @default(now()) @map("created_at")
-  occurredAt            DateTime? @map("occurred_at")
+  id                   String    @id @default(uuid())
+  predictionType       String    @map("prediction_type") // SERVICE_FAILURE, HIGH_LOAD, STORAGE_FULL, API_LIMIT
+  predictedIssue       String    @map("predicted_issue")
+  confidenceScore      Float     @map("confidence_score") // 0-100
+  timeToOccurrence     Int?      @map("time_to_occurrence") // minutes until predicted issue
+  recommendedActions   Json?     @map("recommended_actions")
+  preventionAttempted  Boolean   @default(false) @map("prevention_attempted")
+  preventionSuccessful Boolean?  @map("prevention_successful")
+  actualOccurred       Boolean?  @map("actual_occurred")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  occurredAt           DateTime? @map("occurred_at")
 
   @@index([predictionType])
   @@index([createdAt])
@@ -1280,16 +1280,16 @@ model AiPredictiveAlert {
 
 /// AI Query Optimization - Track and optimize slow database queries
 model AiQueryOptimization {
-  id                     String   @id @default(uuid())
-  queryHash              String   @map("query_hash")
-  originalQuery          String   @map("original_query")
-  optimizedQuery         String?  @map("optimized_query")
-  executionTimeBefore    Int?     @map("execution_time_before") // milliseconds
-  executionTimeAfter     Int?     @map("execution_time_after")
-  improvementPercentage  Float?   @map("improvement_percentage")
-  optimizationStrategy   String?  @map("optimization_strategy")
-  applied                Boolean  @default(false)
-  createdAt              DateTime @default(now()) @map("created_at")
+  id                    String   @id @default(uuid())
+  queryHash             String   @map("query_hash")
+  originalQuery         String   @map("original_query")
+  optimizedQuery        String?  @map("optimized_query")
+  executionTimeBefore   Int?     @map("execution_time_before") // milliseconds
+  executionTimeAfter    Int?     @map("execution_time_after")
+  improvementPercentage Float?   @map("improvement_percentage")
+  optimizationStrategy  String?  @map("optimization_strategy")
+  applied               Boolean  @default(false)
+  createdAt             DateTime @default(now()) @map("created_at")
 
   @@index([queryHash])
   @@index([applied])
@@ -1316,12 +1316,12 @@ model AiScalingEvent {
 
 /// AI Analytics Cache - Cache for dashboard metrics
 model AiAnalyticsCache {
-  id        String   @id @default(uuid())
-  metricKey String   @unique @map("metric_key")
-  metricData Json    @map("metric_data")
-  expiresAt DateTime @map("expires_at")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id         String   @id @default(uuid())
+  metricKey  String   @unique @map("metric_key")
+  metricData Json     @map("metric_data")
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
 
   @@index([expiresAt])
   @@map("ai_analytics_cache")

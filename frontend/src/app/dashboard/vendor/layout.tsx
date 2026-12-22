@@ -5,18 +5,22 @@ import { apiFetch } from '@/lib/api-fetch';
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import PageTransition from '@/components/PageTransition';
 
 /**
  * A vendor cannot use their dashboard until the mandatory personal-information
- * record exists and has been submitted. The check is a single lightweight call;
- * a failure to reach it does not lock the vendor out.
+ * record exists and has been submitted. The check is cached in sessionStorage
+ * after confirmation so navigating between vendor pages is instant.
  */
 function RequireVendorIdentity({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
+    try {
+      if (sessionStorage.getItem('berry:vendor:identity-submitted') === '1') {
+        return;
+      }
+    } catch {}
 
     (async () => {
       try {
@@ -25,13 +29,15 @@ function RequireVendorIdentity({ children }: { children: React.ReactNode }) {
           cache: 'no-store',
         });
 
-        // Render immediately; only redirect if the identity record is missing.
-        // This keeps the vendor dashboard fast instead of gating it on a network call.
         const json = await res.json().catch(() => null);
         const status = json?.data?.status;
         if (cancelled) return;
 
-        if (status === 'NOT_SUBMITTED' || status === 'DRAFT') {
+        if (status === 'SUBMITTED') {
+          try {
+            sessionStorage.setItem('berry:vendor:identity-submitted', '1');
+          } catch {}
+        } else if (status === 'NOT_SUBMITTED' || status === 'DRAFT') {
           router.replace('/complete-profile/vendor');
         }
       } catch {
@@ -54,9 +60,7 @@ export default function VendorDashboardLayout({
 }) {
   return (
     <ProtectedRoute allowedRoles={['VENDOR']}>
-      <RequireVendorIdentity>
-        <PageTransition>{children}</PageTransition>
-      </RequireVendorIdentity>
+      <RequireVendorIdentity>{children}</RequireVendorIdentity>
     </ProtectedRoute>
   );
 }

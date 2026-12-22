@@ -54,7 +54,7 @@ export default function CustomerDashboard() {
 
   const loadProducts = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/products`, {
         credentials: 'include',
       });
       
@@ -72,7 +72,7 @@ export default function CustomerDashboard() {
 
   const loadCart = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/cart`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/cart`, {
         credentials: 'include',
       });
       
@@ -92,7 +92,7 @@ export default function CustomerDashboard() {
   const addToCart = async (productId: string) => {
     setAddingToCart(productId);
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/cart`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/cart`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -114,7 +114,7 @@ export default function CustomerDashboard() {
 
   const removeFromCart = async (productId: string) => {
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/cart/${productId}`, {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/cart/${productId}`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -133,7 +133,7 @@ export default function CustomerDashboard() {
     }
 
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/cart`, {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/cart`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

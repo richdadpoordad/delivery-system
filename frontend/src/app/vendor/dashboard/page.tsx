@@ -79,7 +79,7 @@ export default function VendorDashboard() {
 
   const loadStats = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/vendor/stats`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vendor/stats`, {
         credentials: 'include',
       });
       if (response.ok) {
@@ -93,7 +93,7 @@ export default function VendorDashboard() {
 
   const loadRecentOrders = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/orders`, {
         credentials: 'include',
       });
       if (response.ok) {
@@ -107,7 +107,7 @@ export default function VendorDashboard() {
 
   const loadProducts = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/vendor/products`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vendor/products`, {
         credentials: 'include',
       });
       if (response.ok) {
@@ -121,7 +121,7 @@ export default function VendorDashboard() {
 
   const updateOrderStatus = async (orderId: string, status: string) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/${orderId}/status`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/orders/${orderId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -139,7 +139,7 @@ export default function VendorDashboard() {
 
   const toggleProductAvailability = async (productId: string, isAvailable: boolean) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/vendor/products/${productId}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vendor/products/${productId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

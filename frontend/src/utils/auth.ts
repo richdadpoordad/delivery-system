@@ -2,7 +2,7 @@
  * Authentication utility functions
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 /**
  * Logout user - clears all auth data and sessions

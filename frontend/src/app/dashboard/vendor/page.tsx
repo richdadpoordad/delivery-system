@@ -66,7 +66,19 @@ export default function VendorDashboardHome() {
   const [updatingOrder, setUpdatingOrder] = useState<string | null>(null);
 
   const loadDashboard = useCallback(async (opts?: { silent?: boolean }) => {
-    if (!opts?.silent) setLoading(true);
+    let hadCache = false;
+    if (!opts?.silent) {
+      try {
+        const cached = sessionStorage.getItem(VENDOR_DASH_CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed?.stats) { setStats(parsed.stats); hadCache = true; }
+          if (Array.isArray(parsed?.products)) { setProducts(parsed.products); hadCache = true; }
+          if (Array.isArray(parsed?.orders)) { setOrders(parsed.orders); hadCache = true; }
+        }
+      } catch {}
+      if (!hadCache) setLoading(true);
+    }
     setError(null);
     try {
       const responses = await Promise.all([

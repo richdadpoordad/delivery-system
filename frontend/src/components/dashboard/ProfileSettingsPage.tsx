@@ -2,7 +2,7 @@
 
 
 import { apiFetch } from '@/lib/api-fetch';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Camera, Mail, Phone, Shield, User, Calendar, Save, Loader2 } from 'lucide-react';
 
 type Profile = {
@@ -33,6 +33,40 @@ export default function ProfileSettingsPage({ accent = '#7a1c44' }: { accent?: s
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const handleAvatarUpload = async (file?: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setError('Please select an image file.'); return; }
+    if (file.size > 5 * 1024 * 1024) { setError('Image must be 5MB or smaller.'); return; }
+    setUploading(true); setError(null); setMessage(null);
+    try {
+      const dataUri = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read image file'));
+        reader.readAsDataURL(file);
+      });
+      const res = await apiFetch('/api/uploads/image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ file: dataUri }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || data?.error || 'Upload failed');
+      const url = data?.url || data?.data?.url || data?.secure_url;
+      if (!url) throw new Error('Upload did not return an image URL');
+      setAvatarUrl(url);
+      setMessage('Photo uploaded. Click Save changes to apply.');
+    } catch (e: any) {
+      setError(e.message || 'Upload failed');
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -105,16 +139,20 @@ export default function ProfileSettingsPage({ accent = '#7a1c44' }: { accent?: s
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-          <div className="relative w-20 h-20 rounded-2xl overflow-hidden flex items-center justify-center text-white text-2xl font-bold" style={{ backgroundColor: accent }}>
-            {avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img loading="lazy" decoding="async" src={avatar} alt={displayName} className="w-full h-full object-cover" />
-            ) : (
-              <span>{initials(displayName, profile?.email)}</span>
-            )}
-            <div className="absolute bottom-1 right-1 w-7 h-7 rounded-lg bg-white/90 text-slate-700 flex items-center justify-center shadow">
-              <Camera className="w-3.5 h-3.5" />
-            </div>
+          <div className="relative">
+            <button type="button" onClick={() => fileRef.current?.click()} className="relative w-20 h-20 rounded-2xl overflow-hidden flex items-center justify-center text-white text-2xl font-bold cursor-pointer hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-offset-2" style={{ backgroundColor: accent }} aria-label="Upload profile photo">
+              {avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img loading="lazy" decoding="async" src={avatar} alt={displayName} className="w-full h-full object-cover" />
+              ) : (
+                <span>{initials(displayName, profile?.email)}</span>
+              )}
+              <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors" />
+            </button>
+            <button type="button" onClick={() => fileRef.current?.click()} className="absolute bottom-1 right-1 w-7 h-7 rounded-lg bg-white/90 text-slate-700 flex items-center justify-center shadow cursor-pointer hover:bg-white" aria-label="Change profile photo">
+              {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleAvatarUpload(e.target.files?.[0])} />
           </div>
           <div className="min-w-0">
             <h2 className="text-xl font-bold text-slate-900 truncate">{displayName}</h2>
@@ -142,7 +180,7 @@ export default function ProfileSettingsPage({ accent = '#7a1c44' }: { accent?: s
         <form onSubmit={save} className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Edit profile</h3>
-            <p className="text-xs text-slate-500 mt-1">Update your name and profile photo URL. Email and phone are managed by your account security settings.</p>
+            <p className="text-xs text-slate-500 mt-1">Update your name and profile photo. Click the photo to upload, or paste an image URL. Email and phone are managed by your account security settings.</p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">Full name</label>

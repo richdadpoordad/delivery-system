@@ -3,7 +3,7 @@
  * This prevents cluttering the console with auth errors when users aren't logged in
  */
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || '';
 
 // Endpoints where 401 is expected and should not log errors
 const AUTH_ENDPOINTS = [

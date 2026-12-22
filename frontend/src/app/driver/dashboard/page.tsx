@@ -148,7 +148,7 @@ export default function DriverDashboard() {
     accuracy?: number
   ) => {
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/driver/location`, {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/driver/location`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -176,7 +176,7 @@ export default function DriverDashboard() {
 
   const loadStats = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/driver/stats`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/driver/stats`, {
         credentials: 'include',
       });
       if (response.ok) {
@@ -191,7 +191,7 @@ export default function DriverDashboard() {
 
   const loadActiveOrders = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/driver/orders`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/driver/orders`, {
         credentials: 'include',
       });
       if (response.ok) {
@@ -208,7 +208,7 @@ export default function DriverDashboard() {
 
   const loadAvailableOrders = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/driver/orders/available`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/driver/orders/available`, {
         credentials: 'include',
       });
       if (response.ok) {
@@ -223,7 +223,7 @@ export default function DriverDashboard() {
   const toggleOnlineStatus = async () => {
     try {
       const newStatus = !isOnline;
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/driver/online`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/driver/online`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -243,7 +243,7 @@ export default function DriverDashboard() {
 
   const acceptOrder = async (orderId: string) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/driver/orders/${orderId}/accept`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/driver/orders/${orderId}/accept`, {
         method: 'POST',
         credentials: 'include',
       });
@@ -259,7 +259,7 @@ export default function DriverDashboard() {
 
   const markPickedUp = async (orderId: string) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/driver/orders/${orderId}/picked-up`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/driver/orders/${orderId}/picked-up`, {
         method: 'PATCH',
         credentials: 'include',
       });
@@ -274,7 +274,7 @@ export default function DriverDashboard() {
 
   const markDelivered = async (orderId: string) => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/driver/orders/${orderId}/delivered`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/driver/orders/${orderId}/delivered`, {
         method: 'PATCH',
         credentials: 'include',
       });

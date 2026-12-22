@@ -50,15 +50,27 @@ export async function chat(userId: string, params: { conversationId?: string; me
     { role: 'user', content: sanitizedMessage },
   ];
 
-  // Call AI provider
-  const provider = getAIProvider();
-  const response = await provider.chat({
-    messages,
-    user: userId,
-  });
+  // Call AI provider (with safe fallback)
+  let response: any = null;
+  let fallback = false;
+  try {
+    const provider = getAIProvider();
+    response = await provider.chat({ messages, user: userId });
+  } catch (err: any) {
+    fallback = true;
+    const q = sanitizedMessage.toLowerCase();
+    let msg = "I'm currently running in fallback mode (AI provider unavailable). ";
+    if (q.includes('track') || q.includes('order')) msg += "To track an order: go to Dashboard > My Orders, open the order, and view its live status.";
+    else if (q.includes('payment') || q.includes('pay') || q.includes('telebirr') || q.includes('chapa')) msg += "Payments: you can pay with Telebirr/CBE Birr/Chapa/cash depending on checkout options. Check Dashboard > Payments for your history.";
+    else if (q.includes('promo') || q.includes('discount')) msg += "Promotions: check available offers in your dashboard/checkout. If a code is invalid or expired, try another active offer.";
+    else if (q.includes('deliver')) msg += "Delivery: vendors prepare your order and a driver is assigned for delivery. You can see status updates in real time on your order page.";
+    else if (q.includes('register') || q.includes('login') || q.includes('password')) msg += "Account help: use Register/Login pages. If you forgot your password, use Forgot Password to receive a reset code.";
+    else msg += "I can help with orders, tracking, payments, delivery, and account help. Please try again in a moment for full AI responses.";
+    response = { content: msg, model: 'fallback-rules', usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 } };
+  }
 
   const latencyMs = Date.now() - startTime;
-  const cost = calculateAICost(response.model, response.usage.inputTokens, response.usage.outputTokens);
+  const cost = fallback ? 0 : calculateAICost(response.model, response.usage.inputTokens, response.usage.outputTokens);
 
   // Save user message
   await prisma.aiChatMessage.create({
@@ -76,25 +88,29 @@ export async function chat(userId: string, params: { conversationId?: string; me
       conversationId: conversation.id,
       role: 'assistant',
       content: response.content,
-      tokensUsed: response.usage.totalTokens,
+      tokensUsed: response.usage?.totalTokens ?? 0,
       model: response.model,
       latencyMs,
     },
   });
 
-  // Track usage
-  await trackUsage({
-    userId,
-    provider: aiConfig.provider === 'openai' ? 'OPENAI' : 'ANTHROPIC',
-    model: response.model,
-    feature: 'chatbot',
-    inputTokens: response.usage.inputTokens,
-    outputTokens: response.usage.outputTokens,
-    totalTokens: response.usage.totalTokens,
-    cost,
-    latencyMs,
-    metadata: { conversationId: conversation.id },
-  });
+  // Track usage (best effort)
+  try {
+    if (!fallback) {
+      await trackUsage({
+        userId,
+        provider: aiConfig.provider === 'openai' ? 'OPENAI' : 'ANTHROPIC',
+        model: response.model,
+        feature: 'chatbot',
+        inputTokens: response.usage.inputTokens,
+        outputTokens: response.usage.outputTokens,
+        totalTokens: response.usage.totalTokens,
+        cost,
+        latencyMs,
+        metadata: { conversationId: conversation.id },
+      });
+    }
+  } catch {}
 
   // Update conversation
   await prisma.aiChatConversation.update({
@@ -110,6 +126,7 @@ export async function chat(userId: string, params: { conversationId?: string; me
     message: response.content,
     usage: response.usage,
     latencyMs,
+    fallback,
   };
 }
 

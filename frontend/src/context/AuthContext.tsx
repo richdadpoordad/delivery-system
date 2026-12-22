@@ -32,7 +32,7 @@ interface AuthContextValue extends AuthState {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const API = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Delegate to SessionContext to avoid duplicate requests

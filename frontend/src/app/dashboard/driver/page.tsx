@@ -48,7 +48,19 @@ export default function DriverHomePage() {
   };
 
   const loadDriverData = useCallback(async (opts?: { silent?: boolean }) => {
-    if (!opts?.silent) setLoading(true);
+    let hadCache = false;
+    if (!opts?.silent) {
+      try {
+        const cached = sessionStorage.getItem('berry:driver:home:v1');
+        if (cached) {
+          const p = JSON.parse(cached);
+          if (p?.stats) { setStats(p.stats); hadCache = true; }
+          if (Array.isArray(p?.myOrders)) { setMyOrders(p.myOrders); hadCache = true; }
+          if (Array.isArray(p?.availableOrders)) { setAvailableOrders(p.availableOrders); hadCache = true; }
+        }
+      } catch {}
+      if (!hadCache) setLoading(true);
+    }
     try {
       const headers = getHeaders();
       const [statsRes, ordersRes, availRes] = await Promise.allSettled([
@@ -92,6 +104,13 @@ export default function DriverHomePage() {
     const t = setInterval(() => loadDriverData({ silent: true }), 60000);
     return () => clearInterval(t);
   }, [loadDriverData]);
+
+  useEffect(() => {
+    // berry:driver:home:v1:save
+    if (!loading) {
+      try { sessionStorage.setItem('berry:driver:home:v1', JSON.stringify({ stats, myOrders, availableOrders, ts: Date.now() })); } catch {}
+    }
+  }, [loading, stats, myOrders, availableOrders]);
 
   const handlePickup = async (orderId: string) => {
     if (!stats.isVerified) { setActionMsg('Your account is pending admin approval.'); return; }
