@@ -7,7 +7,7 @@ export async function GET(
   { params }: { params: { filename: string } },
 ) {
   try {
-    const backendUrl = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000').replace(/\/+$/, '');
+    const backendUrl = (process.env.BACKEND_URL || (process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL.startsWith('http') ? process.env.NEXT_PUBLIC_API_URL : '') || (process.env.NODE_ENV === 'production' ? 'https://delivery-system-1111.onrender.com' : 'http://127.0.0.1:4000')).replace(/\/+$/, '');
     const upstream = await fetch(`${backendUrl}/api/uploads/file/${encodeURIComponent(params.filename)}`, { cache: 'no-store' });
     if (!upstream.ok) {
       return NextResponse.json({ success: false, message: 'Image not found' }, { status: upstream.status });

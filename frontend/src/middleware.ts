@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import { dashboardPath, isPendingRole } from '@/lib/dashboard-path';
 
 const COOKIE_NAME = 'access_token';
@@ -81,7 +81,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // PROFILE COMPLETION — must stay reachable AFTER a role is chosen. The vendor
+  // PROFILE COMPLETION â€” must stay reachable AFTER a role is chosen. The vendor
   // personal-information form lives here, so redirecting a roled user straight
   // to their dashboard would skip a mandatory step.
   if (pathname.startsWith('/complete-profile')) {
@@ -147,8 +147,8 @@ export async function middleware(req: NextRequest) {
       const apiBase = (
         process.env.BACKEND_URL ||
         process.env.NEXT_PUBLIC_BACKEND_URL ||
-        process.env.NEXT_PUBLIC_API_URL ||
-        'http://localhost:4000'
+        (process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL.startsWith('http') ? process.env.NEXT_PUBLIC_API_URL : '') ||
+        (process.env.NODE_ENV === 'production' ? 'https://delivery-system-1111.onrender.com' : 'http://localhost:4000')
       ).replace(/\/$/, '');
 
       try {

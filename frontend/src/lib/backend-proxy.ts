@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Backend proxy helper.
  * Forwards requests from Next.js API routes to the Express backend,
  * relaying cookies, Bearer Authorization headers, and set-cookie responses.
@@ -9,8 +9,8 @@ import { NextResponse } from 'next/server';
 const BACKEND_URL = (
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  'http://localhost:4000'
+  (process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL.startsWith('http') ? process.env.NEXT_PUBLIC_API_URL : '') ||
+  (process.env.NODE_ENV === 'production' ? 'https://delivery-system-1111.onrender.com' : 'http://localhost:4000')
 ).replace(/\/$/, '');
 
 interface ProxyOptions {
