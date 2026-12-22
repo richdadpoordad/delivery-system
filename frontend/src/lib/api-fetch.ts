@@ -24,7 +24,23 @@ function isApiRequest(input: RequestInfo | URL): boolean {
 
 export async function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const opts: RequestInit = { credentials: 'include', cache: 'no-store', ...init };
-  let res = await fetch(input, opts);
+  let res: Response;
+  try {
+    res = await fetch(input, opts);
+  } catch (e) {
+    // transient network error (backend waking up) - one retry for safe/idempotent GET
+    const method = String((opts.method || 'GET')).toUpperCase();
+    if (method === 'GET') {
+      await new Promise(r => setTimeout(r, 1200));
+      res = await fetch(input, opts);
+    } else {
+      throw e;
+    }
+  }
+  if ((res.status === 502 || res.status === 503 || res.status === 504) && String((opts.method || 'GET')).toUpperCase() === 'GET') {
+    await new Promise(r => setTimeout(r, 1200));
+    res = await fetch(input, opts);
+  }
   if (res.status !== 401 || !isApiRequest(input)) return res;
   // Don't infinite-loop on auth endpoints
   const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;

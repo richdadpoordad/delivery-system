@@ -58,20 +58,24 @@ export default function VendorProductsPage() {
   const [newStock, setNewStock] = useState("");
   const [newImage, setNewImage] = useState<File | null>(null);
   const [newImagePreview, setNewImagePreview] = useState<string | null>(null);
+  const VENDOR_PRODUCTS_CACHE_KEY = 'berry:vendor:products:v1';
 
-  const loadProducts = async () => {
-    setLoading(true);
+  const loadProducts = async (opts?: { silent?: boolean }) => {
+    let hadCache = false;
+    if (!opts?.silent) {
+      try { const raw = sessionStorage.getItem(VENDOR_PRODUCTS_CACHE_KEY); if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed?.products)) { setProducts(parsed.products); hadCache = true; } } } catch {}
+      if (!hadCache) setLoading(true);
+    }
     setError(null);
     try {
-      const res = await apiFetch("/api/vendor/products", {
-        headers: authHeaders(),
-        credentials: "include",
-      });
+      const res = await apiFetch("/api/vendor/products", { headers: authHeaders(), credentials: "include" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || data.error || "Failed to load products");
-      setProducts(data.products || []);
+      const next = data.products || [];
+      setProducts(next);
+      try { sessionStorage.setItem(VENDOR_PRODUCTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), products: next })); } catch {}
     } catch (e: any) {
-      setError(e.message || "Failed to load products");
+      if (!hadCache) setError(e.message || "Failed to load products");
     } finally {
       setLoading(false);
     }

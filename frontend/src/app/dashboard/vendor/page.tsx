@@ -81,52 +81,53 @@ export default function VendorDashboardHome() {
     }
     setError(null);
     try {
-      const responses = await Promise.all([
+      const [statsR, productsR, ordersR] = await Promise.allSettled([
         apiFetch("/api/vendor/stats", { credentials: "include" }),
         apiFetch("/api/vendor/products", { credentials: "include" }),
-        apiFetch("/api/orders", { credentials: "include" }),
+        apiFetch("/api/orders?limit=20", { credentials: "include" }),
       ]);
-      const bodies = await Promise.all(responses.map((response) => response.json()));
-      const failedIndex = responses.findIndex((response) => !response.ok);
-      if (failedIndex !== -1) {
-        throw new Error(getErrorMessage(bodies[failedIndex] as ApiError, "Could not load vendor dashboard."));
-      }
 
-      const statsBody = bodies[0] as VendorStats & { data?: VendorStats };
-      const productsBody = bodies[1] as { products?: VendorProduct[] };
-      const ordersBody = bodies[2] as { data?: VendorOrder[] };
-      const nextStats = statsBody.data || statsBody;
-      const nextProducts = Array.isArray(productsBody.products) ? productsBody.products : [];
-      const nextOrders = Array.isArray(ordersBody.data) ? ordersBody.data : [];
-      setStats(nextStats);
-      setProducts(nextProducts);
-      setOrders(nextOrders);
-      try {
-        sessionStorage.setItem(VENDOR_DASH_CACHE_KEY, JSON.stringify({ ts: Date.now(), stats: nextStats, products: nextProducts, orders: nextOrders }));
-      } catch { /* ignore */ }
+      let nextStats = stats;
+      let nextProducts = products;
+      let nextOrders = orders;
+
+      if (statsR.status === 'fulfilled') {
+        const body = await statsR.value.json().catch(() => ({} as any));
+        if (statsR.value.ok) {
+          const statsBody = body as VendorStats & { data?: VendorStats };
+          nextStats = (statsBody.data || statsBody) as VendorStats;
+          setStats(nextStats);
+        } else if (!hadCache) {
+          setError(getErrorMessage(body as ApiError, "Could not load vendor dashboard."));
+        }
+      }
+      if (productsR.status === 'fulfilled') {
+        const body = await productsR.value.json().catch(() => ({} as any));
+        if (productsR.value.ok) {
+          const productsBody = body as { products?: VendorProduct[] } | VendorProduct[];
+          nextProducts = Array.isArray(productsBody) ? productsBody : Array.isArray((productsBody as any).products) ? (productsBody as any).products : [];
+          setProducts(nextProducts);
+        }
+      }
+      if (ordersR.status === 'fulfilled') {
+        const body = await ordersR.value.json().catch(() => ({} as any));
+        if (ordersR.value.ok) {
+          const ordersBody = body as { data?: VendorOrder[] } | VendorOrder[];
+          nextOrders = Array.isArray(ordersBody) ? ordersBody : Array.isArray((ordersBody as any).data) ? (ordersBody as any).data : [];
+          setOrders(nextOrders);
+        }
+      }
+      try { sessionStorage.setItem(VENDOR_DASH_CACHE_KEY, JSON.stringify({ ts: Date.now(), stats: nextStats, products: nextProducts, orders: nextOrders })); } catch {}
     } catch (loadError) {
       if (!opts?.silent) setError(loadError instanceof Error ? loadError.message : "Could not load vendor dashboard.");
     } finally {
       setLoading(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    let usedCache = false;
-    try {
-      const raw = sessionStorage.getItem(VENDOR_DASH_CACHE_KEY);
-      if (raw) {
-        const cached = JSON.parse(raw);
-        if (cached?.ts && Date.now() - cached.ts < VENDOR_DASH_CACHE_TTL_MS) {
-          if (cached.stats) setStats(cached.stats);
-          if (Array.isArray(cached.products)) setProducts(cached.products);
-          if (Array.isArray(cached.orders)) setOrders(cached.orders);
-          setLoading(false);
-          usedCache = true;
-        }
-      }
-    } catch { /* ignore */ }
-    loadDashboard({ silent: usedCache });
+    void loadDashboard();
   }, [loadDashboard]);
 
   const pendingOrders = useMemo(
