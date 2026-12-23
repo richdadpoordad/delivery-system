@@ -4,28 +4,57 @@ import { env } from './env';
 let isRedisAvailable = false;
 let hasLoggedOffline = false;
 
-// Create Redis instance with lazyConnect and no infinite background retry
-export const redis = new Redis(env.REDIS_URL, {
+const rawRedisUrl = (env.REDIS_URL || '').trim();
+const isRedisConfigured = Boolean(rawRedisUrl && rawRedisUrl !== 'none');
+const isProduction = env.NODE_ENV === 'production';
+const useTls = rawRedisUrl.startsWith('rediss://');
+
+function sanitizedRedisTarget(): string {
+  try {
+    const u = new URL(rawRedisUrl || 'redis://localhost:6379');
+    return `${u.hostname}:${u.port || '6379'}`;
+  } catch {
+    return 'localhost:6379';
+  }
+}
+
+export const redis = new Redis(isRedisConfigured ? rawRedisUrl : 'redis://127.0.0.1:6379', {
   lazyConnect: true,
-  maxRetriesPerRequest: 0,
-  connectTimeout: 1500,
+  maxRetriesPerRequest: isProduction && isRedisConfigured ? 3 : 0,
+  connectTimeout: isProduction ? 5000 : 1500,
   enableOfflineQueue: false,
-  autoResubscribe: false,
+  autoResubscribe: isProduction && isRedisConfigured,
   autoResendUnfulfilledCommands: false,
-  retryStrategy: () => null, // Stop retrying if Redis is not running
+  ...(useTls ? { tls: { rejectUnauthorized: false } } : {}),
+  retryStrategy: (times) => {
+    // In production with a configured REDIS_URL, retry with bounded backoff up to 10s
+    if (isProduction && isRedisConfigured && times <= 10) {
+      return Math.min(times * 500, 10_000);
+    }
+    return null;
+  },
 });
 
-// Suppress unhandled EventEmitter errors when Redis is not running locally
-redis.on('error', (_err) => {
-  if (!hasLoggedOffline && !isRedisAvailable) {
+redis.on('error', () => {
+  isRedisAvailable = false;
+  if (!hasLoggedOffline) {
     hasLoggedOffline = true;
-    console.log('ℹ️ Redis offline on localhost:6379 — using in-memory fallback (normal for local dev)');
+    console.log(`ℹ️ Redis offline on ${sanitizedRedisTarget()} — using in-memory fallback`);
   }
 });
 
-redis.on('connect', () => {
+redis.on('ready', () => {
   isRedisAvailable = true;
-  console.log('✅ Redis connected');
+  hasLoggedOffline = false;
+  console.log(`✅ Redis connected (${sanitizedRedisTarget()})`);
+});
+
+redis.on('close', () => {
+  isRedisAvailable = false;
+});
+
+redis.on('end', () => {
+  isRedisAvailable = false;
 });
 
 export function getIsRedisAvailable(): boolean {
@@ -33,23 +62,28 @@ export function getIsRedisAvailable(): boolean {
 }
 
 export async function connectRedis(): Promise<boolean> {
-  if (!env.REDIS_URL || env.REDIS_URL === 'none') {
+  if (!isRedisConfigured) {
     return false;
   }
 
   try {
-    await redis.connect();
+    if (redis.status === 'wait') {
+      await redis.connect();
+    }
+    await redis.ping();
     isRedisAvailable = true;
     return true;
-  } catch (err: any) {
+  } catch {
     isRedisAvailable = false;
     if (!hasLoggedOffline) {
       hasLoggedOffline = true;
-      console.log('ℹ️ Redis offline on localhost:6379 — using in-memory fallback (normal for local dev)');
+      console.log(`ℹ️ Redis offline on ${sanitizedRedisTarget()} — using in-memory fallback`);
     }
-    try {
-      redis.disconnect(false);
-    } catch {}
+    if (!isProduction) {
+      try {
+        redis.disconnect(false);
+      } catch {}
+    }
     return false;
   }
 }
