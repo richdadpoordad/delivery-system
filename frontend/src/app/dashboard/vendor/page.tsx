@@ -129,12 +129,22 @@ export default function VendorDashboardHome() {
 
   useEffect(() => {
     void loadDashboard();
+    const onRealtime = (e: Event) => {
+      const evt = (e as CustomEvent)?.detail;
+      if (evt?.type === "order.new" || evt?.type === "order.status") {
+        void loadDashboard({ silent: true });
+      }
+    };
+    window.addEventListener("berry:realtime", onRealtime);
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         void loadDashboard({ silent: true });
       }
     }, 30_000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.removeEventListener("berry:realtime", onRealtime);
+      window.clearInterval(timer);
+    };
   }, [loadDashboard]);
 
   const pendingOrders = useMemo(

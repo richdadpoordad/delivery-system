@@ -1,5 +1,6 @@
 import { prisma } from '../../config/database';
 import { ensureOrderThread } from '../messages/messages.service';
+import { publishRealtime } from '../../lib/realtime';
 import { AppError } from '../../middlewares/errorHandler';
 import { OrderStatus, PaymentStatus } from '../../types/enums';
 
@@ -235,7 +236,7 @@ export async function markPickedUp(orderId: string, driverId: string) {
     },
   });
 
-  return prisma.order.update({
+  const result = await prisma.order.update({
     where: { id: orderId },
     data: { 
       status: OrderStatus.OUT_FOR_DELIVERY,
@@ -248,6 +249,12 @@ export async function markPickedUp(orderId: string, driverId: string) {
       items: { include: { product: true } }
     }
   });
+
+  publishRealtime({ type: 'order.status', userId: result.customerId, data: { orderId, status: OrderStatus.OUT_FOR_DELIVERY } });
+  publishRealtime({ type: 'order.status', userId: result.vendor.userId, data: { orderId, status: OrderStatus.OUT_FOR_DELIVERY } });
+  publishRealtime({ type: 'order.status', role: 'ADMIN', data: { orderId, status: OrderStatus.OUT_FOR_DELIVERY } });
+
+  return result;
 }
 
 export async function markDelivered(orderId: string, driverId: string) {
@@ -261,7 +268,7 @@ export async function markDelivered(orderId: string, driverId: string) {
     throw new AppError(400, 'Order is not out for delivery');
   }
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const now = new Date();
     const updated = await tx.order.updateMany({
       where: { id: orderId, driverId, status: OrderStatus.OUT_FOR_DELIVERY },
@@ -337,4 +344,10 @@ export async function markDelivered(orderId: string, driverId: string) {
       },
     });
   });
+
+  publishRealtime({ type: 'order.status', userId: result.customerId, data: { orderId, status: OrderStatus.DELIVERED } });
+  publishRealtime({ type: 'order.status', userId: result.vendor.userId, data: { orderId, status: OrderStatus.DELIVERED } });
+  publishRealtime({ type: 'order.status', role: 'ADMIN', data: { orderId, status: OrderStatus.DELIVERED } });
+
+  return result;
 }

@@ -200,11 +200,21 @@ function AdminDashboardContent() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
-  // Real-time refresh for admin overview/data (every 15s; faster when approvals tab is active)
+  // Real-time refresh for admin overview/data (SSE push + fallback poll)
   useEffect(() => {
+    const onRealtime = (e: Event) => {
+      const evt = (e as CustomEvent)?.detail;
+      if (evt?.type === 'order.new' || evt?.type === 'order.status' || evt?.type === 'notification.new') {
+        setRefreshTick((n) => n + 1);
+      }
+    };
+    window.addEventListener('berry:realtime', onRealtime);
     const ms = activeTab === 'approvals' ? 30000 : 60000;
     const t = setInterval(() => setRefreshTick((n) => n + 1), ms);
-    return () => clearInterval(t);
+    return () => {
+      window.removeEventListener('berry:realtime', onRealtime);
+      clearInterval(t);
+    };
   }, [activeTab]);
 
   // Refresh immediately when entering approvals tab

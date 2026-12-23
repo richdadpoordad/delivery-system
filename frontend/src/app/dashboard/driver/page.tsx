@@ -103,8 +103,18 @@ export default function DriverHomePage() {
 
   useEffect(() => {
     loadDriverData();
+    const onRealtime = (e: Event) => {
+      const evt = (e as CustomEvent)?.detail;
+      if (evt?.type === 'order.new' || evt?.type === 'order.status' || evt?.type === 'notification.new') {
+        void loadDriverData({ silent: true });
+      }
+    };
+    window.addEventListener('berry:realtime', onRealtime);
     const t = setInterval(() => loadDriverData({ silent: true }), 60000);
-    return () => clearInterval(t);
+    return () => {
+      window.removeEventListener('berry:realtime', onRealtime);
+      clearInterval(t);
+    };
   }, [loadDriverData]);
 
   useEffect(() => {

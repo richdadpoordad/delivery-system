@@ -95,7 +95,14 @@ export default function CustomerDashboardHome() {
   useEffect(() => {
     setCartCount(getCustomerCartCount());
     const updateCartCount = () => setCartCount(getCustomerCartCount());
+    const onRealtime = (e: Event) => {
+      const evt = (e as CustomEvent)?.detail;
+      if (evt?.type === "order.new" || evt?.type === "order.status") {
+        void loadDashboard();
+      }
+    };
     window.addEventListener("berry:customer-store", updateCartCount);
+    window.addEventListener("berry:realtime", onRealtime);
     loadDashboard();
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -104,6 +111,7 @@ export default function CustomerDashboardHome() {
     }, 30_000);
     return () => {
       window.removeEventListener("berry:customer-store", updateCartCount);
+      window.removeEventListener("berry:realtime", onRealtime);
       window.clearInterval(timer);
     };
   }, [loadDashboard]);

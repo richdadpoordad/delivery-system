@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../../config/database';
 import { AppError } from '../../middlewares/errorHandler';
+import { publishRealtime } from '../../lib/realtime';
 
 /**
  * Get admin dashboard statistics
@@ -560,6 +561,13 @@ export async function assignDriver(req: Request, res: Response) {
 
     const { ensureOrderThread } = await import('../messages/messages.service');
     ensureOrderThread(orderId).catch(() => undefined);
+
+    if (order) {
+      publishRealtime({ type: 'order.status', userId: driver.userId, data: { orderId, status: nextStatus } });
+      publishRealtime({ type: 'notification.new', userId: driver.userId, data: { orderId } });
+      publishRealtime({ type: 'order.status', userId: existingOrder.customerId, data: { orderId, status: nextStatus } });
+      publishRealtime({ type: 'order.status', role: 'ADMIN', data: { orderId, status: nextStatus } });
+    }
 
     res.json({ success: true, order });
   } catch (error: any) {
