@@ -29,8 +29,11 @@ export async function getVendorStats(req: Request, res: Response) {
     // Get or auto-provision vendor profile
     const vendor = await ensureVendor(userId);
 
-    // Get statistics
-    const [totalOrders, pendingOrders, totalRevenue, todayRevenue] = await Promise.all([
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    // Get statistics in parallel
+    const [totalOrders, pendingOrders, totalRevenue, todayRevenue, todayOrders] = await Promise.all([
       // Total orders
       prisma.order.count({
         where: { vendorId: vendor.id },
@@ -56,18 +59,16 @@ export async function getVendorStats(req: Request, res: Response) {
           vendorId: vendor.id,
           paymentStatus: 'COMPLETED',
           placedAt: {
-            gte: new Date(new Date().setHours(0, 0, 0, 0)),
+            gte: todayStart,
           },
         },
         _sum: { total: true },
       }),
+      // Today's orders
+      prisma.order.count({
+        where: { vendorId: vendor.id, placedAt: { gte: todayStart } },
+      }),
     ]);
-
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    const todayOrders = await prisma.order.count({
-      where: { vendorId: vendor.id, placedAt: { gte: todayStart } },
-    });
 
     const payload = {
       totalOrders,

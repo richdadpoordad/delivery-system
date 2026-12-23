@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from "@/components/dashboard/CustomerHeader";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 interface TrackedOrder {
   id: string;
@@ -50,22 +51,29 @@ export default function TrackingPage() {
   }, []);
 
   const loadOrder = useCallback(async () => {
+    const pickOrder = (orders: TrackedOrder[]) => {
+      if (orderId) return orders.find((item) => item.id === orderId) || null;
+      const activeOrder = orders.find((item) =>
+        ["PENDING", "CONFIRMED", "PREPARING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"].includes(item.status),
+      );
+      return activeOrder || orders[0] || null;
+    };
+
+    const cached = readFastCache<TrackedOrder[]>("berry:customer:tracking:v1");
+    if (cached) {
+      setOrder(pickOrder(cached));
+      setLoading(false);
+    }
     setError(null);
     try {
       const response = await apiFetch("/api/orders", { credentials: "include", cache: "no-store" });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || body.message || "Could not load your order.");
       const orders: TrackedOrder[] = Array.isArray(body.data) ? body.data : [];
-      if (orderId) {
-        setOrder(orders.find((item) => item.id === orderId) || null);
-      } else {
-        const activeOrder = orders.find((item) =>
-          ["PENDING", "CONFIRMED", "PREPARING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"].includes(item.status),
-        );
-        setOrder(activeOrder || orders[0] || null);
-      }
+      writeFastCache("berry:customer:tracking:v1", orders);
+      setOrder(pickOrder(orders));
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Could not load your order.");
+      if (!cached) setError(loadError instanceof Error ? loadError.message : "Could not load your order.");
     } finally {
       setLoading(false);
     }

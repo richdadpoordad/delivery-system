@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from "@/components/dashboard/CustomerHeader";
 import { Bell, CheckCheck, RefreshCw } from "lucide-react";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 interface Notification {
   id: string;
@@ -22,12 +23,20 @@ export default function NotificationsPage() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const load = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
+    const cached = readFastCache<Notification[]>("berry:customer:notifications:v1");
+    if (cached && !silent) {
+      setItems(cached);
+      setLoading(false);
+    } else if (!silent) {
+      setLoading(true);
+    }
     try {
       const res = await apiFetch("/api/notifications", { credentials: "include", cache: "no-store" });
       const d = await res.json().catch(() => ({}));
       if (res.ok) {
-        setItems(Array.isArray(d.data) ? d.data : []);
+        const list = Array.isArray(d.data) ? d.data : [];
+        setItems(list);
+        writeFastCache("berry:customer:notifications:v1", list);
         setLastUpdated(new Date());
       }
     } finally {

@@ -4,10 +4,13 @@ export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { dashboardPath } from "@/lib/dashboard-path";
 import AuthVideoBackground from "@/components/ui/AuthVideoBackground";
+import { useSession } from "@/context/SessionContext";
+import { prewarmRoutes } from "@/lib/route-prewarmer";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -58,12 +61,38 @@ function EyeIcon({ open }: { open: boolean }) {
 }
 
 export default function LoginPage() {
+  const router = useRouter();
+  const { updateUser } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
   const [gLoading, setGLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // Prefetch dashboard & auth routes in background for instant post-login navigation
+  useEffect(() => {
+    let cancelled = false;
+    const targets = [
+      "/dashboard/customer",
+      "/dashboard/driver",
+      "/dashboard/vendor",
+      "/dashboard/admin",
+      "/register",
+      "/forgot-password",
+    ];
+    const prefetchAll = () => {
+      if (cancelled) return;
+      prewarmRoutes(router, targets, "/login");
+    };
+    const w = typeof window !== "undefined" ? (window as any) : null;
+    if (w && typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(prefetchAll, { timeout: 1200 });
+      return () => { cancelled = true; w.cancelIdleCallback?.(id); };
+    }
+    const t = setTimeout(prefetchAll, 100);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [router]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -87,10 +116,10 @@ export default function LoginPage() {
       return;
     }
 
-    if (from === "google" && token && refresh) {
+    if (from === "google" && token) {
       localStorage.setItem("access_token", token);
       localStorage.setItem("auth_token", token);
-      localStorage.setItem("refresh_token", refresh);
+      if (refresh) localStorage.setItem("refresh_token", refresh);
       localStorage.setItem("berry_last_activity", String(Date.now()));
 
       fetch("/api/auth/me", {
@@ -106,12 +135,13 @@ export default function LoginPage() {
             if (user.role) {
               localStorage.setItem("user_role", user.role.toLowerCase());
             }
+            updateUser(user);
 
             const redirectUrl = params.get("redirect");
             if (redirectUrl && redirectUrl.startsWith("/dashboard")) {
-              window.location.href = redirectUrl;
+              router.replace(redirectUrl);
             } else {
-              window.location.href = dashboardPath(user.role || "customer");
+              router.replace(dashboardPath(user.role || "customer"));
             }
           }
         })
@@ -121,7 +151,7 @@ export default function LoginPage() {
           window.history.replaceState({}, "", "/login");
         });
     }
-  }, []);
+  }, [router, updateUser]);
 
   const getRedirectUrl = () => {
     if (typeof window === "undefined") return null;
@@ -200,6 +230,7 @@ export default function LoginPage() {
         if (user.role) {
           localStorage.setItem("user_role", user.role.toLowerCase());
         }
+        updateUser(user);
       }
 
       const accessToken = data.accessToken || data.data?.accessToken;
@@ -215,10 +246,10 @@ export default function LoginPage() {
 
       const redirectUrl = getRedirectUrl();
       if (redirectUrl && redirectUrl.startsWith("/dashboard")) {
-        window.location.href = redirectUrl;
+        router.replace(redirectUrl);
       } else {
         const userRole = user?.role || "customer";
-        window.location.href = dashboardPath(userRole);
+        router.replace(dashboardPath(userRole));
       }
     } catch (err: any) {
       setError(err.message || "Login failed. Please check your credentials.");

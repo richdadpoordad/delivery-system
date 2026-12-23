@@ -5,6 +5,7 @@ import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 interface Payout {
   id: string;
@@ -33,7 +34,14 @@ export default function VendorEarningsPage() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const load = useCallback(async (silent=false) => {
-    if (!silent) setLoading(true);
+    const cached = readFastCache<{ stats: Stats; payouts: Payout[] }>("berry:vendor:earnings:v1");
+    if (cached && !silent) {
+      setStats(cached.stats);
+      setPayouts(cached.payouts);
+      setLoading(false);
+    } else if (!silent) {
+      setLoading(true);
+    }
     try {
       const [sRes, pRes] = await Promise.all([
         apiFetch("/api/vendor/stats", { credentials: "include" }),
@@ -41,15 +49,19 @@ export default function VendorEarningsPage() {
       ]);
       const sData = await sRes.json().catch(() => ({}));
       const pData = await pRes.json().catch(() => ({}));
-      if (sRes.ok) setStats((prev) => ({ ...prev, ...(sData.data || sData) }));
-      if (pRes.ok) setPayouts(pData.payouts || []);
+      const nextStats = sRes.ok ? { ...stats, ...(sData.data || sData) } : (cached?.stats ?? stats);
+      const nextPayouts = pRes.ok ? (pData.payouts || []) : (cached?.payouts ?? payouts);
+      if (sRes.ok) setStats(nextStats);
+      if (pRes.ok) setPayouts(nextPayouts);
+      if (sRes.ok && pRes.ok) writeFastCache("berry:vendor:earnings:v1", { stats: nextStats, payouts: nextPayouts });
       if (!sRes.ok || !pRes.ok) setError("Some finance data could not be loaded.");
       setLastUpdated(new Date());
     } catch {
-      if (!silent) setError("Failed to load finance data.");
+      if (!silent && !cached) setError("Failed to load finance data.");
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

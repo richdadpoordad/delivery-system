@@ -106,7 +106,6 @@ test('every required field is rejected when missing', () => {
     'profilePhotoUrl',
     'dateOfBirth',
     'phone',
-    'phoneVerificationToken',
     'email',
     'region',
     'city',

@@ -8,6 +8,7 @@ import DriverShell from '@/components/dashboard/DriverShell';
 
 import { TrendingUp, Award, Clock, Star, Target, ThumbsUp, Zap, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { readFastCache, writeFastCache } from '@/lib/fast-cache';
 
 export default function DriverPerformancePage() {
   const [metrics, setMetrics] = useState({
@@ -24,6 +25,13 @@ export default function DriverPerformancePage() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   useEffect(() => {
     let cancelled = false;
+    const cached = readFastCache<{ metrics: typeof metrics; totalDeliveries: number; weeklyStats: typeof weeklyStats }>('berry:driver:performance:v1');
+    if (cached) {
+      setMetrics(cached.metrics);
+      setTotalDeliveries(cached.totalDeliveries);
+      setWeeklyStats(cached.weeklyStats);
+      setLoading(false);
+    }
     async function load() {
       try {
         const headers: Record<string, string> = {};
@@ -41,19 +49,27 @@ export default function DriverPerformancePage() {
         );
         const total = orders.length || 1;
         const rating = Number(stats.rating || 0);
-        setMetrics({
+        const nextMetrics = {
           rating,
           acceptance: Math.round(((stats.totalDeliveries || delivered.length) / total) * 100),
           completion: Math.round((delivered.length / total) * 100),
           onTime: delivered.length ? Math.round((onTimeList.length / delivered.length) * 100) : 0,
           customerSatisfaction: rating,
-        });
-        setTotalDeliveries(Number(stats.totalDeliveries || delivered.length));
+        };
+        const nextTotal = Number(stats.totalDeliveries || delivered.length);
         const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        setWeeklyStats(names.map((day) => {
+        const nextWeekly = names.map((day) => {
           const list = orders.filter((o: any) => new Date(o.placedAt || o.deliveredAt).getDay() === names.indexOf(day));
           return { day, deliveries: list.length, rating, onTime: 100 };
-        }));
+        });
+        setMetrics(nextMetrics);
+        setTotalDeliveries(nextTotal);
+        setWeeklyStats(nextWeekly);
+        writeFastCache('berry:driver:performance:v1', {
+          metrics: nextMetrics,
+          totalDeliveries: nextTotal,
+          weeklyStats: nextWeekly,
+        });
       } catch {
         // keep empty state
       } finally {

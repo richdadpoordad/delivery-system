@@ -8,6 +8,7 @@ import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from "@/components/dashboard/CustomerHeader";
 import { apiFetch } from "@/lib/api-fetch";
 import { useRealtime } from "@/lib/useRealtime";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 interface Product {
   id: string;
@@ -34,7 +35,14 @@ export default function FavoritesPage() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    const cached = readFastCache<{ favIds: string[]; products: Product[] }>("berry:customer:favorites:v1");
+    if (cached) {
+      setFavIds(cached.favIds);
+      setProducts(cached.products);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     try {
       const [favRes, prodRes] = await Promise.all([
         apiFetch("/api/favorites", { cache: "no-store" }),
@@ -60,6 +68,7 @@ export default function FavoritesPage() {
       setFavIds(ids);
       const list = Array.isArray(prodJson?.data) ? prodJson.data : Array.isArray(prodJson?.products) ? prodJson.products : [];
       setProducts(list);
+      writeFastCache("berry:customer:favorites:v1", { favIds: ids, products: list });
     } finally { setLoading(false); }
   }, []);
 

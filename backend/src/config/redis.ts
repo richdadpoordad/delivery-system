@@ -4,8 +4,28 @@ import { env } from './env';
 let isRedisAvailable = false;
 let hasLoggedOffline = false;
 
-const rawRedisUrl = (env.REDIS_URL || '').trim();
-const isRedisConfigured = Boolean(rawRedisUrl && rawRedisUrl !== 'none');
+function normalizeRedisUrl(input: string): string {
+  let trimmed = (input || '').trim();
+  if (!trimmed || trimmed === 'none') return '';
+  // Handle accidentally pasted CLI commands like: redis-cli --tls -u redis://...
+  const urlMatch = trimmed.match(/rediss?:\/\/\S+/);
+  if (urlMatch) {
+    const usesTlsFlag = /--tls\b/i.test(trimmed);
+    trimmed = urlMatch[0];
+    if (usesTlsFlag && trimmed.startsWith('redis://')) {
+      trimmed = 'rediss://' + trimmed.slice('redis://'.length);
+    }
+  }
+  try {
+    new URL(trimmed);
+    return trimmed;
+  } catch {
+    return '';
+  }
+}
+
+const rawRedisUrl = normalizeRedisUrl(env.REDIS_URL);
+const isRedisConfigured = Boolean(rawRedisUrl);
 const isProduction = env.NODE_ENV === 'production';
 const useTls = rawRedisUrl.startsWith('rediss://');
 

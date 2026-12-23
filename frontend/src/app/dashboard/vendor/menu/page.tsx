@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api-fetch';
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import VendorShell from "@/components/dashboard/VendorShell";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 interface MenuSection {
   id: string;
@@ -33,7 +34,13 @@ export default function VendorMenuPage() {
   }, []);
 
   const loadMenuSections = async () => {
-    setLoading(true);
+    const cached = readFastCache<MenuSection[]>("berry:vendor:menu:v1");
+    if (cached) {
+      setSections(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     setError(null);
     try {
       const res = await apiFetch("/api/vendor/products", {
@@ -62,6 +69,7 @@ export default function VendorMenuPage() {
         itemCount: data.count,
         available: data.available,
       }));
+      writeFastCache("berry:vendor:menu:v1", sectionsData);
 
       setSections(sectionsData);
     } catch (e: any) {

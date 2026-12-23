@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from "@/components/dashboard/CustomerHeader";
 import { CustomerOrder } from "@/lib/customer-store";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 const STATUS_TO_UI: Record<string, CustomerOrder["status"]> = {
   PENDING: "pending",
@@ -45,6 +46,11 @@ export default function OrdersPage() {
   const [error, setError] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
+    const cached = readFastCache<CustomerOrder[]>("berry:customer:orders:v1");
+    if (cached) {
+      setOrdersList(cached);
+      setLoading(false);
+    }
     setError(null);
     try {
       const headers: Record<string, string> = {};
@@ -83,8 +89,9 @@ export default function OrdersPage() {
           };
         });
       setOrdersList(mapped);
+      writeFastCache("berry:customer:orders:v1", mapped);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch your orders.");
+      if (!cached) setError(err instanceof Error ? err.message : "Failed to fetch your orders.");
     } finally {
       setLoading(false);
     }

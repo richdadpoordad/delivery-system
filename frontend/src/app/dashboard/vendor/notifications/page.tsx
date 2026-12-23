@@ -5,6 +5,7 @@ import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useCallback, useEffect, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 interface VendorNotification {
   id: string;
@@ -33,15 +34,23 @@ export default function VendorNotificationsPage() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const load = useCallback(async (silent=false) => {
-    if (!silent) setLoading(true);
+    const cached = readFastCache<VendorNotification[]>("berry:vendor:notifications:v1");
+    if (cached && !silent) {
+      setItems(cached);
+      setLoading(false);
+    } else if (!silent) {
+      setLoading(true);
+    }
     try {
       const r = await apiFetch("/api/vendor/notifications", { credentials: "include" });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Failed to load notifications");
-      setItems(d.notifications || []);
+      const list = d.notifications || [];
+      setItems(list);
+      writeFastCache("berry:vendor:notifications:v1", list);
       setLastUpdated(new Date()); setError(null);
     } catch (e: any) {
-      if (!silent) setError(e.message || "Failed to load notifications");
+      if (!silent && !cached) setError(e.message || "Failed to load notifications");
     } finally {
       setLoading(false);
     }

@@ -21,6 +21,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import SidebarProfileFooter from "@/components/dashboard/SidebarProfileFooter";
+import { prewarmRoutes } from "@/lib/route-prewarmer";
 
 export default function VendorSidebar() {
   const pathname = usePathname();
@@ -28,6 +29,23 @@ export default function VendorSidebar() {
   const [pendingHref, setPendingHref] = React.useState<string | null>(null);
   React.useEffect(() => { setPendingHref(null); }, [pathname]);
   const [isOpen, setIsOpen] = useState(false);
+
+  // Prefetch + dev-prewarm all vendor sidebar routes in background for instant navigation
+  React.useEffect(() => {
+    let cancelled = false;
+    const prefetchAll = () => {
+      if (cancelled) return;
+      prewarmRoutes(router, menuItems.map((i) => i.href), pathname);
+    };
+    const w = typeof window !== "undefined" ? (window as any) : null;
+    if (w && typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(prefetchAll, { timeout: 1500 });
+      return () => { cancelled = true; w.cancelIdleCallback?.(id); };
+    }
+    const t = setTimeout(prefetchAll, 150);
+    return () => { cancelled = true; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router, pathname]);
 
   const menuItems = [
     { icon: Home, label: "Home", href: "/dashboard/vendor", badge: null, badgeStyle: "pink" as const },

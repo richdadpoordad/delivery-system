@@ -795,7 +795,7 @@ export default function VendorPersonalInfoPage() {
           gender: form.gender || undefined,
           dateOfBirth: form.dateOfBirth,
           phone: form.phone,
-          phoneVerificationToken: phoneToken,
+          phoneVerificationToken: phoneToken || undefined,
           alternativePhone: form.alternativePhone || undefined,
           email: form.email,
           emailVerificationToken: emailToken || undefined,
@@ -820,7 +820,8 @@ export default function VendorPersonalInfoPage() {
         setErrors(fieldErrors);
         const firstSection = SECTIONS.find((s) => s.fields.some((f) => fieldErrors[f]));
         if (firstSection) setActive(firstSection.id);
-        setSubmitError(json.message || "Some details need attention.");
+        const details = json.errors.map((item: any) => item.message).filter(Boolean).join(" • ");
+        setSubmitError(details || json.message || "Some details need attention.");
         return;
       }
       if (!res.ok || !json.success) throw new Error(json.message || "Could not save your information");
