@@ -1,6 +1,6 @@
 // Berry Delivery Service Worker - Offline Support & Caching
-const CACHE_NAME = 'berry-delivery-v1.0.0';
-const RUNTIME_CACHE = 'berry-delivery-runtime';
+const CACHE_NAME = 'berry-delivery-v2.0.0';
+const RUNTIME_CACHE = 'berry-delivery-runtime-v2';
 
 // Assets to cache immediately on install
 const PRECACHE_ASSETS = [
@@ -37,8 +37,11 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests
-  if (request.method !== 'GET') return;
+  // Skip non-GET requests and Range requests (206 Partial Content cannot be cached)
+  if (request.method !== 'GET' || request.headers.has('range')) return;
+
+  // Never intercept Next.js internal chunks, HMR, or RSC payloads
+  if (url.pathname.startsWith('/_next/')) return;
 
   // Skip cross-origin requests except for images
   if (url.origin !== location.origin && !request.url.match(/\.(jpg|jpeg|png|gif|webp|avif|svg)$/)) {
@@ -67,9 +70,9 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then(cached => {
         if (cached) return cached;
         return fetch(request).then(response => {
-          if (response.ok) {
+          if (response.status === 200 && response.type === 'basic') {
             const clone = response.clone();
-            caches.open(RUNTIME_CACHE).then(cache => cache.put(request, clone));
+            caches.open(RUNTIME_CACHE).then(cache => cache.put(request, clone).catch(() => {}));
           }
           return response;
         });
@@ -84,8 +87,8 @@ self.addEventListener('fetch', (event) => {
       caches.open(RUNTIME_CACHE).then(cache => {
         return cache.match(request).then(cached => {
           const fetchPromise = fetch(request).then(response => {
-            if (response.ok) {
-              cache.put(request, response.clone());
+            if (response.status === 200) {
+              cache.put(request, response.clone()).catch(() => {});
             }
             return response;
           }).catch(() => cached);
@@ -101,9 +104,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then(response => {
-        if (response.ok) {
+        if (response.status === 200 && response.type === 'basic') {
           const clone = response.clone();
-          caches.open(RUNTIME_CACHE).then(cache => cache.put(request, clone));
+          caches.open(RUNTIME_CACHE).then(cache => cache.put(request, clone).catch(() => {}));
         }
         return response;
       })

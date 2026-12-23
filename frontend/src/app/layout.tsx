@@ -74,6 +74,18 @@ export default function RootLayout({
             __html: `
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
+                  var isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                  if (isLocalhost) {
+                    navigator.serviceWorker.getRegistrations().then(function(regs) {
+                      regs.forEach(function(r) { r.unregister(); });
+                    });
+                    if (window.caches) {
+                      caches.keys().then(function(names) {
+                        names.forEach(function(n) { caches.delete(n); });
+                      });
+                    }
+                    return;
+                  }
                   navigator.serviceWorker.register('/sw.js').then(
                     function(registration) {
                       console.log('SW registered:', registration.scope);

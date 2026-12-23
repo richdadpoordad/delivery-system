@@ -9,6 +9,21 @@ export const aiConfig = {
   // Provider Selection
   provider: env.AI_PROVIDER,
 
+  // GroqCloud Configuration
+  groq: {
+    apiKey: env.GROQ_API_KEY,
+    models: {
+      chat: env.GROQ_MODEL,
+    },
+    timeout: env.GROQ_TIMEOUT_MS,
+    maxTokens: env.GROQ_MAX_TOKENS,
+    pricing: {
+      'openai/gpt-oss-120b': { input: 0.15, output: 0.75 },
+      'llama-3.3-70b-versatile': { input: 0.59, output: 0.79 },
+      'llama-3.1-8b-instant': { input: 0.05, output: 0.08 },
+    },
+  },
+
   // OpenAI Configuration
   openai: {
     apiKey: env.OPENAI_API_KEY,
@@ -87,6 +102,7 @@ Be objective and factual.`,
  */
 export function calculateAICost(model: string, inputTokens: number, outputTokens: number): number {
   const pricing =
+    aiConfig.groq.pricing[model as keyof typeof aiConfig.groq.pricing] ??
     aiConfig.openai.pricing[model as keyof typeof aiConfig.openai.pricing] ??
     aiConfig.anthropic.pricing[model as keyof typeof aiConfig.anthropic.pricing];
 

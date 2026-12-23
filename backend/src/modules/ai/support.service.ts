@@ -111,7 +111,7 @@ Respond in JSON format:
   // Track usage
   await trackAIUsage({
     userId: ticket.userId,
-    provider: aiConfig.provider === 'openai' ? 'OPENAI' : 'ANTHROPIC',
+    provider: aiConfig.provider === 'anthropic' ? 'ANTHROPIC' : 'OPENAI',
     model: response.model,
     feature: 'ticket_classification',
     inputTokens: response.usage.inputTokens,
@@ -207,7 +207,7 @@ Respond in JSON format only.`;
   // Track usage
   await trackAIUsage({
     userId: review.customerId,
-    provider: aiConfig.provider === 'openai' ? 'OPENAI' : 'ANTHROPIC',
+    provider: aiConfig.provider === 'anthropic' ? 'ANTHROPIC' : 'OPENAI',
     model: response.model,
     feature: 'sentiment_analysis',
     inputTokens: response.usage.inputTokens,
