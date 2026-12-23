@@ -8,6 +8,14 @@ on:
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:5432/testdb?schema=public
+      DIRECT_URL: postgresql://test:test@localhost:5432/testdb?schema=public
+      JWT_SECRET: test-secret-key-for-ci-pipeline-only-not-production
+      REFRESH_TOKEN_SECRET: test-refresh-secret-key-for-ci-only
+      PII_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      FRONTEND_URL: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:3001
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -22,9 +30,13 @@ jobs:
             frontend/package-lock.json
 
       - name: Install backend dependencies
+        env:
+          NODE_ENV: development
         run: cd backend && npm ci --include=dev
 
       - name: Install frontend dependencies
+        env:
+          NODE_ENV: development
         run: cd frontend && npm ci --include=dev
 
       - name: Lint backend
@@ -37,6 +49,8 @@ jobs:
         run: cd backend && npm run build
 
       - name: Build frontend
+        env:
+          NODE_ENV: production
         run: cd frontend && npm run build
 
       - name: Test backend
