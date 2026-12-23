@@ -61,7 +61,7 @@ services:
       - key: OTP_EXPIRES_IN_SECONDS
         value: 300
       - key: REDIS_URL
-        value: ""
+        sync: false
       - key: AI_PROVIDER
         value: openai
       - key: OPENAI_API_KEY
