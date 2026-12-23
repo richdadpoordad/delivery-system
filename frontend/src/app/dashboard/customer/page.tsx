@@ -97,7 +97,15 @@ export default function CustomerDashboardHome() {
     const updateCartCount = () => setCartCount(getCustomerCartCount());
     window.addEventListener("berry:customer-store", updateCartCount);
     loadDashboard();
-    return () => window.removeEventListener("berry:customer-store", updateCartCount);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadDashboard();
+      }
+    }, 30_000);
+    return () => {
+      window.removeEventListener("berry:customer-store", updateCartCount);
+      window.clearInterval(timer);
+    };
   }, [loadDashboard]);
 
   const filteredProducts = useMemo(() => {

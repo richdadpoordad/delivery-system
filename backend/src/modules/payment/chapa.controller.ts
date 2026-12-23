@@ -1,42 +1,22 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
+import { prisma } from '../../config/database';
 import { verifyPayment } from '../order/order.service';
+import { chapaWebhook } from './webhook.controller';
 import { logger } from '../../utils/logger';
 
 /**
  * Chapa webhook handler
- * Called by Chapa when payment status changes
+ * Delegates to the signature-verified webhook controller so missing or
+ * invalid Chapa signatures are always rejected.
  */
-export async function handleChapaWebhook(req: Request, res: Response) {
-  try {
-    const { tx_ref, status, trx_ref } = req.body;
-    const txRef = tx_ref || trx_ref;
-
-    logger.info(`[ChapaWebhook] 📨 Received webhook - TX Ref: ${txRef}, Status: ${status}`);
-
-    if (!txRef) {
-      logger.warn('[ChapaWebhook] ⚠️ Missing tx_ref in webhook payload');
-      return res.status(400).json({ error: 'Missing transaction reference' });
-    }
-
-    // Verify payment with Chapa
-    const payment = await verifyPayment(txRef);
-
-    logger.info(`[ChapaWebhook] ✅ Payment processed - Status: ${payment.status}`);
-
-    res.status(200).json({
-      message: 'Webhook processed successfully',
-      status: payment.status,
-    });
-  } catch (error: any) {
-    logger.error('[ChapaWebhook] ❌ Webhook processing failed:', error.message);
-    // Return 200 to prevent Chapa from retrying
-    res.status(200).json({ error: error.message });
-  }
+export async function handleChapaWebhook(req: Request, res: Response, next: NextFunction) {
+  return chapaWebhook(req, res, next);
 }
 
 /**
  * Manual payment verification endpoint
- * Called by frontend after customer returns from Chapa
+ * Called by frontend after customer returns from Chapa.
+ * Enforces order ownership (or admin role).
  */
 export async function verifyChapaPayment(req: Request, res: Response) {
   try {
@@ -44,6 +24,21 @@ export async function verifyChapaPayment(req: Request, res: Response) {
 
     if (!txRef) {
       return res.status(400).json({ error: 'Transaction reference is required' });
+    }
+
+    const existing = await prisma.payment.findUnique({
+      where: { transactionRef: txRef },
+      include: { order: { select: { customerId: true } } },
+    });
+
+    if (!existing) {
+      return res.status(404).json({ error: 'Payment transaction not found' });
+    }
+
+    const role = String(req.user?.role || '').toUpperCase();
+    const isAdmin = role === 'ADMIN' || role === 'ADMINISTRATOR';
+    if (!isAdmin && existing.order?.customerId !== req.user?.sub) {
+      return res.status(403).json({ error: 'Forbidden: not your payment transaction' });
     }
 
     logger.info(`[ChapaVerify] 🔍 Manual verification requested - TX Ref: ${txRef}`);

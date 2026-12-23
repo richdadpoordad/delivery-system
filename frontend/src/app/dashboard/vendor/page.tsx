@@ -129,6 +129,12 @@ export default function VendorDashboardHome() {
 
   useEffect(() => {
     void loadDashboard();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadDashboard({ silent: true });
+      }
+    }, 30_000);
+    return () => window.clearInterval(timer);
   }, [loadDashboard]);
 
   const pendingOrders = useMemo(
@@ -175,7 +181,7 @@ export default function VendorDashboardHome() {
             Dashboard <span className="mx-2">/</span><strong className="text-slate-900">Home</strong>
           </div>
           <ProfileMenu
-            subtitle={`Vendor${stats?.isOpen ? " â€¢ Open" : stats ? " â€¢ Closed" : ""}`}
+            subtitle={`Vendor${stats?.isOpen ? " • Open" : stats ? " • Closed" : ""}`}
             subtitleClassName={stats?.isOpen ? "text-emerald-600" : "text-slate-500"}
             profileHref="/dashboard/vendor/settings"
             profileLabel="Store Settings"
@@ -261,7 +267,7 @@ export default function VendorDashboardHome() {
                         <div>
                           <p className="font-semibold">Order {order.id.slice(0, 8)}</p>
                           <p className="mt-1 text-xs text-slate-500">
-                            {order.customer?.fullName || order.customer?.name || "Customer"} Â· {order.items?.reduce((count, item) => count + item.qty, 0) || 0} items
+                            {order.customer?.fullName || order.customer?.name || "Customer"} · {order.items?.reduce((count, item) => count + item.qty, 0) || 0} items
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
                             {order.items?.map((item) => `${item.qty}x ${item.product?.name || "Product"}`).join(", ") || "No item details"}

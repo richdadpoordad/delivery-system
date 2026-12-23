@@ -1,383 +1,164 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
-
-
+import { useState, useEffect, useCallback } from 'react';
+import DriverSidebar from '@/components/dashboard/DriverSidebar';
+import DriverHeader from '@/components/dashboard/DriverHeader';
+import { DollarSign, TrendingUp, Package } from 'lucide-react';
 import { apiFetch } from '@/lib/api-fetch';
-import DriverShell from '@/components/dashboard/DriverShell';
-
-import { useEffect, useState } from 'react';
-import { DollarSign, TrendingUp, Calendar, Download, Filter, ChevronDown } from 'lucide-react';
 
 export default function DriverEarningsPage() {
-  const [period, setPeriod] = useState('week');
-  const [showFilter, setShowFilter] = useState(false);
-  const [dayFilter, setDayFilter] = useState('');
-  const [expandedDays, setExpandedDays] = useState<string[]>([]);
-  const [showAll, setShowAll] = useState(false);
-
-  interface EarningRow {
-    id: string;
-    time: string;
-    distance: string;
-    base: number;
-    tip: number;
-    bonus: number;
-    total: number;
-  }
-  interface DayRow {
-    day: string;
-    deliveries: number;
-    earnings: number;
-    tips: number;
-    bonus: number;
-  }
-
-  const [earningsData, setEarningsData] = useState({
-    today: { amount: 0, deliveries: 0 },
-    week: { amount: 0, deliveries: 0 },
-    month: { amount: 0, deliveries: 0 },
-    total: { amount: 0, deliveries: 0 },
-  });
-  const [dailyBreakdown, setDailyBreakdown] = useState<DayRow[]>([]);
-  const [recentEarnings, setRecentEarnings] = useState<EarningRow[]>([]);
-  const [totals, setTotals] = useState({ base: 0, tips: 0, bonus: 0 });
+  const [period, setPeriod] = useState<'today' | 'total'>('today');
   const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    todayEarnings: 0,
+    totalEarnings: 0,
+    todayDeliveries: 0,
+    totalDeliveries: 0,
+  });
+  const [deliveredOrders, setDeliveredOrders] = useState<any[]>([]);
 
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      try {
-        const headers: Record<string, string> = {};
-        const token = localStorage.getItem('access_token');
-        if (token) headers['Authorization'] = `Bearer ${token}`;
-        const [statsRes, ordersRes] = await Promise.all([
-          apiFetch('/api/driver/stats', { headers, credentials: 'include' }),
-          apiFetch('/api/driver/orders', { headers, credentials: 'include' }),
-        ]);
-        const stats = (await statsRes.json().catch(() => ({}))).data || {};
-        const orders: any[] = (await ordersRes.json().catch(() => ({}))).data || [];
-        const delivered: any[] = orders.filter((o: any) => o.status === 'DELIVERED');
-        const value = (o: any) => Number(o.deliveryFee || 0) + Number(o.tip || 0);
-        const now = Date.now();
-        const inRange = (o: any, ms: number) => o.deliveredAt && now - new Date(o.deliveredAt).getTime() <= ms;
-        const sum = (list: any[]) => list.reduce((acc: number, o: any) => acc + value(o), 0);
-        const dayMs = 86400000;
-        const data = {
-          today: { amount: sum(delivered.filter((o) => inRange(o, dayMs))), deliveries: delivered.filter((o) => inRange(o, dayMs)).length },
-          week: { amount: sum(delivered.filter((o) => inRange(o, 7 * dayMs))), deliveries: delivered.filter((o) => inRange(o, 7 * dayMs)).length },
-          month: { amount: sum(delivered.filter((o) => inRange(o, 30 * dayMs))), deliveries: delivered.filter((o) => inRange(o, 30 * dayMs)).length },
-          total: { amount: Number(stats.totalEarnings || sum(delivered)), deliveries: Number(stats.totalDeliveries || delivered.length) },
-        };
-        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        const breakdown = days.map((day) => {
-          const list = delivered.filter((o) => new Date(o.deliveredAt || o.placedAt).getDay() === days.indexOf(day));
-          return {
-            day,
-            deliveries: list.length,
-            earnings: list.reduce((acc: number, o: any) => acc + Number(o.deliveryFee || 0), 0),
-            tips: list.reduce((acc: number, o: any) => acc + Number(o.tip || 0), 0),
-            bonus: 0,
-          };
+  const loadEarnings = useCallback(async () => {
+    try {
+      const [statsRes, ordersRes] = await Promise.allSettled([
+        apiFetch('/api/driver/stats', { credentials: 'include' }),
+        apiFetch('/api/driver/orders', { credentials: 'include' }),
+      ]);
+
+      if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
+        const sJson = await statsRes.value.json();
+        const d = sJson.data || sJson;
+        setStats({
+          todayEarnings: Number(d.todayEarnings || 0),
+          totalEarnings: Number(d.totalEarnings || 0),
+          todayDeliveries: Number(d.todayDeliveries || 0),
+          totalDeliveries: Number(d.totalDeliveries || 0),
         });
-        const rows: EarningRow[] = delivered.slice(0, 20).map((o: any) => ({
-          id: String(o.id),
-          time: o.deliveredAt ? new Date(o.deliveredAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '',
-          distance: '—',
-          base: Number(o.deliveryFee || 0),
-          tip: Number(o.tip || 0),
-          bonus: 0,
-          total: value(o),
-        }));
-        setEarningsData(data);
-        setDailyBreakdown(breakdown);
-        setRecentEarnings(rows);
-        setTotals({
-          base: delivered.reduce((acc: number, o: any) => acc + Number(o.deliveryFee || 0), 0),
-          tips: delivered.reduce((acc: number, o: any) => acc + Number(o.tip || 0), 0),
-          bonus: 0,
-        });
-      } catch {
-        // keep empty state
-      } finally {
-        if (!cancelled) { setLoading(false); setLastUpdated(new Date()); }
       }
+
+      if (ordersRes.status === 'fulfilled' && ordersRes.value.ok) {
+        const oJson = await ordersRes.value.json();
+        const list = Array.isArray(oJson.data) ? oJson.data : [];
+        setDeliveredOrders(list.filter((o: any) => o.status === 'DELIVERED'));
+      }
+    } catch (err) {
+      console.error('Failed to load driver earnings:', err);
+    } finally {
+      setLoading(false);
     }
-    load();
-    const t = setInterval(load, 60000);
-    return () => { cancelled = true; clearInterval(t); };
   }, []);
 
-  const filteredDailyBreakdown = dailyBreakdown.filter((day) =>
-    day.day.toLowerCase().includes(dayFilter.trim().toLowerCase()),
-  );
+  useEffect(() => {
+    loadEarnings();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadEarnings();
+      }
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [loadEarnings]);
 
-  const toggleDay = (day: string) => {
-    setExpandedDays((prev) =>
-      prev.includes(day) ? prev.filter((item) => item !== day) : [...prev, day],
-    );
-  };
-
-  const exportEarnings = () => {
-    const rows = [
-      ['Type', 'Name', 'Deliveries', 'Base', 'Tips', 'Bonus', 'Total'],
-      ...dailyBreakdown.map((day) => [
-        'Daily',
-        day.day,
-        String(day.deliveries),
-        String(day.earnings),
-        String(day.tips),
-        String(day.bonus),
-        String(day.earnings + day.tips + day.bonus),
-      ]),
-      ...recentEarnings.map((item) => [
-        'Order',
-        item.id,
-        '1',
-        String(item.base),
-        String(item.tip),
-        String(item.bonus),
-        String(item.total),
-      ]),
-    ];
-    const csv = rows.map((row) => row.join(',')).join('\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `berry-driver-earnings-${period}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const visibleEarnings = showAll ? recentEarnings : recentEarnings.slice(0, 5);
+  const activeAmount = period === 'today' ? stats.todayEarnings : stats.totalEarnings;
+  const activeCount = period === 'today' ? stats.todayDeliveries : stats.totalDeliveries;
 
   return (
-    <DriverShell breadcrumb="Earnings">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Earnings</h1>
-          <p className="text-gray-600">Track your income and performance</p>
-        </div>
-
-        {/* Period Selector */}
-        <div className="flex flex-wrap gap-3 mb-6">
-          {['today', 'week', 'month', 'total'].map((p) => (
-            <button
-              key={p}
-              onClick={() => setPeriod(p)}
-              className={`px-6 py-3 rounded-xl font-semibold transition-all ${
-                period === p
-                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg'
-                  : 'bg-white text-gray-700 hover:bg-emerald-50'
-              }`}
-            >
-              {p.charAt(0).toUpperCase() + p.slice(1)}
-            </button>
-          ))}
-        </div>
-
-        {/* Summary Cards */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="bg-emerald-100 rounded-lg p-3">
-                <DollarSign className="w-6 h-6 text-emerald-600" />
-              </div>
-              <span className="text-emerald-600 text-sm font-semibold">Live</span>
-            </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">
-              {earningsData[period as keyof typeof earningsData].amount} ETB
-            </div>
-            <div className="text-gray-600 text-sm">Total Earnings</div>
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
+      <DriverSidebar />
+      <div className="lg:pl-64 min-h-screen flex flex-col">
+        <DriverHeader />
+        <main className="p-6 max-w-[1440px] w-full mx-auto space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">My Earnings</h1>
+            <p className="text-sm text-slate-500 mt-1">Live delivery fees and tips from completed trips</p>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="bg-teal-100 rounded-lg p-3">
-                <TrendingUp className="w-6 h-6 text-teal-600" />
-              </div>
-              <span className="text-teal-600 text-sm font-semibold">Live</span>
-            </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">
-              {earningsData[period as keyof typeof earningsData].deliveries}
-            </div>
-            <div className="text-gray-600 text-sm">Deliveries</div>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="bg-cyan-100 rounded-lg p-3">
-                <DollarSign className="w-6 h-6 text-cyan-600" />
-              </div>
-            </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">
-              {(earningsData[period as keyof typeof earningsData].amount / 
-                earningsData[period as keyof typeof earningsData].deliveries).toFixed(0)} ETB
-            </div>
-            <div className="text-gray-600 text-sm">Average per Delivery</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl shadow-lg p-6 text-white">
-            <div className="flex items-center justify-between mb-4">
-              <div className="bg-white/20 rounded-lg p-3">
-                <TrendingUp className="w-6 h-6" />
-              </div>
-            </div>
-            <div className="text-3xl font-bold mb-1">{totals.tips} ETB</div>
-            <div className="text-emerald-100 text-sm">Tips Received</div>
-          </div>
-        </div>
-
-        {/* Daily Breakdown Chart */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-gray-900">Daily Breakdown</h2>
-            <div className="flex space-x-2">
+          <div className="flex flex-wrap gap-2">
+            {(['today', 'total'] as const).map((p) => (
               <button
+                key={p}
                 type="button"
-                onClick={() => setShowFilter((current) => !current)}
-                className="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-lg hover:bg-emerald-200 transition-all flex items-center space-x-2"
+                onClick={() => setPeriod(p)}
+                className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                  period === p
+                    ? 'bg-[#7a1c44] text-white shadow-sm'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                }`}
               >
-                <Filter className="w-4 h-4" />
-                <span>Filter</span>
+                {p === 'today' ? 'Today' : 'All Time'}
               </button>
-              <button
-                type="button"
-                onClick={exportEarnings}
-                className="px-4 py-2 bg-teal-100 text-teal-700 rounded-lg hover:bg-teal-200 transition-all flex items-center space-x-2"
-              >
-                <Download className="w-4 h-4" />
-                <span>Export</span>
-              </button>
-            </div>
+            ))}
           </div>
 
-          {showFilter && (
-            <input
-              type="search"
-              value={dayFilter}
-              onChange={(event) => setDayFilter(event.target.value)}
-              placeholder="Filter by day (e.g. Friday)"
-              className="mb-5 w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500"
-              autoFocus
-            />
-          )}
-
-          <div className="space-y-4">
-            {filteredDailyBreakdown.map((day, index) => {
-              const total = day.earnings + day.tips + day.bonus;
-              const maxTotal = Math.max(...dailyBreakdown.map(d => d.earnings + d.tips + d.bonus));
-              const percentage = (total / maxTotal) * 100;
-
-              return (
-                <div key={index} className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-gray-900 w-24">{day.day}</span>
-                    <span className="text-gray-600 text-sm w-32">{day.deliveries} deliveries</span>
-                    <div className="flex-1 mx-4">
-                      <div className="bg-gray-100 rounded-full h-8 overflow-hidden">
-                        <div 
-                          className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-500 flex items-center justify-end pr-3"
-                          style={{ width: `${percentage}%` }}
-                        >
-                          <span className="text-white text-sm font-semibold">{total} ETB</span>
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => toggleDay(day.day)}
-                      className="text-emerald-600 hover:text-emerald-700"
-                      aria-label={`${expandedDays.includes(day.day) ? 'Hide' : 'Show'} ${day.day} details`}
-                    >
-                      <ChevronDown
-                        className={`w-5 h-5 transition-transform ${expandedDays.includes(day.day) ? 'rotate-180' : ''}`}
-                      />
-                    </button>
-                  </div>
-                  {expandedDays.includes(day.day) && (
-                    <div className="ml-28 mr-10 grid grid-cols-3 gap-3 text-xs text-gray-600">
-                      <span>Base: {day.earnings} ETB</span>
-                      <span>Tips: {day.tips} ETB</span>
-                      <span>Bonus: {day.bonus} ETB</span>
-                    </div>
-                  )}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+                  <DollarSign className="w-5 h-5 text-emerald-600" />
                 </div>
-              );
-            })}
-          </div>
-        </div>
+                <span className="text-xs font-semibold text-slate-500">
+                  {period === 'today' ? "Today's Earnings" : 'Total Earnings'}
+                </span>
+              </div>
+              <p className="text-2xl font-extrabold text-slate-900">ETB {activeAmount.toLocaleString()}</p>
+            </div>
 
-        {/* Recent Earnings */}
-        <div className="bg-white rounded-2xl shadow-lg p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-gray-900">Recent Earnings</h2>
-            <button
-              type="button"
-              onClick={() => setShowAll((current) => !current)}
-              className="text-emerald-600 hover:text-emerald-700 font-semibold"
-            >
-              {showAll ? 'Show Less' : 'View All'}
-            </button>
-          </div>
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                  <Package className="w-5 h-5 text-blue-600" />
+                </div>
+                <span className="text-xs font-semibold text-slate-500">Completed Deliveries</span>
+              </div>
+              <p className="text-2xl font-extrabold text-slate-900">{activeCount}</p>
+            </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 text-gray-600 font-semibold">Order ID</th>
-                  <th className="text-left py-3 px-4 text-gray-600 font-semibold">Time</th>
-                  <th className="text-left py-3 px-4 text-gray-600 font-semibold">Distance</th>
-                  <th className="text-right py-3 px-4 text-gray-600 font-semibold">Base</th>
-                  <th className="text-right py-3 px-4 text-gray-600 font-semibold">Tips</th>
-                  <th className="text-right py-3 px-4 text-gray-600 font-semibold">Bonus</th>
-                  <th className="text-right py-3 px-4 text-gray-600 font-semibold">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleEarnings.map((earning, index) => (
-                  <tr key={index} className="border-b border-gray-100 hover:bg-emerald-50 transition-colors">
-                    <td className="py-4 px-4 font-semibold text-gray-900">{earning.id}</td>
-                    <td className="py-4 px-4 text-gray-600">{earning.time}</td>
-                    <td className="py-4 px-4 text-gray-600">{earning.distance}</td>
-                    <td className="py-4 px-4 text-right text-gray-900">{earning.base} ETB</td>
-                    <td className="py-4 px-4 text-right text-emerald-600">{earning.tip} ETB</td>
-                    <td className="py-4 px-4 text-right text-teal-600">
-                      {earning.bonus > 0 ? `${earning.bonus} ETB` : '-'}
-                    </td>
-                    <td className="py-4 px-4 text-right font-bold text-gray-900">{earning.total} ETB</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Earnings Breakdown */}
-        <div className="grid md:grid-cols-3 gap-6 mt-8">
-          <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl shadow-lg p-6 text-white">
-            <div className="text-emerald-100 text-sm mb-2">Base Earnings</div>
-            <div className="text-3xl font-bold mb-4">{totals.base} ETB</div>
-            <div className="text-emerald-100 text-sm">From {earningsData.total.deliveries} deliveries</div>
-          </div>
-
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-2xl shadow-lg p-6 text-white">
-            <div className="text-teal-100 text-sm mb-2">Tips</div>
-            <div className="text-3xl font-bold mb-4">{totals.tips} ETB</div>
-            <div className="text-teal-100 text-sm">
-              Average {earningsData.total.deliveries ? (totals.tips / earningsData.total.deliveries).toFixed(1) : '0'} ETB per order
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-[#7a1c44]" />
+                </div>
+                <span className="text-xs font-semibold text-slate-500">Avg per Delivery</span>
+              </div>
+              <p className="text-2xl font-extrabold text-slate-900">
+                ETB {activeCount > 0 ? Math.round(activeAmount / activeCount).toLocaleString() : 0}
+              </p>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-2xl shadow-lg p-6 text-white">
-            <div className="text-cyan-100 text-sm mb-2">Bonuses</div>
-            <div className="text-3xl font-bold mb-4">{totals.bonus} ETB</div>
-            <div className="text-cyan-100 text-sm">Peak hours & promotions</div>
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h2 className="text-base font-bold text-slate-900 mb-4">Completed Trip Earnings</h2>
+            {loading ? (
+              <p className="text-sm text-slate-500 py-6 text-center">Loading earnings...</p>
+            ) : deliveredOrders.length === 0 ? (
+              <p className="text-sm text-slate-500 py-6 text-center">
+                No completed deliveries yet. Earnings will appear here as soon as you complete deliveries.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {deliveredOrders.map((o) => (
+                  <div key={o.id} className="py-3.5 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">
+                        Order #{String(o.id).replace(/-/g, '').slice(0, 6).toUpperCase()} · {o.vendor?.storeName || 'Vendor'}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {o.deliveredAt ? new Date(o.deliveredAt).toLocaleString() : 'Completed'}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-extrabold text-emerald-600">
+                        + ETB {Number((o.deliveryFee || 0) + (o.tip || 0)).toLocaleString()}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        Fee: ETB {o.deliveryFee || 0} {o.tip ? `· Tip: ETB ${o.tip}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
+        </main>
       </div>
-    </DriverShell>
+    </div>
   );
 }

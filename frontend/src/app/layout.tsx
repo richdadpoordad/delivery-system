@@ -10,7 +10,6 @@ export const metadata = {
   title: "Berry Delivery - Fast Delivery in Ethiopia",
   description: "Order food, groceries, and everyday essentials from hundreds of local vendors in Ethiopia",
   manifest: '/manifest.json',
-  themeColor: '#7a1c44',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -25,12 +24,13 @@ export const metadata = {
   },
 };
 
-// Next.js 14 expects viewport settings in their own export, not inside metadata.
+// Next.js 14 expects viewport settings (including themeColor) in their own export.
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
+  themeColor: '#074868',
 };
 
 export default function RootLayout({
