@@ -431,11 +431,22 @@ export async function verifyPayment(txRef: string) {
         });
 
         for (const item of orderItems) {
+          const product = await tx.product.findUnique({
+            where: { id: item.productId },
+            select: { stock: true, reservedStock: true },
+          });
+          if (
+            !product ||
+            ((product.stock > 0 || product.reservedStock > 0) && product.reservedStock < item.qty) ||
+            (product.stock > 0 && product.stock < item.qty)
+          ) {
+            throw new AppError(409, 'Reserved inventory is no longer available for this order');
+          }
           await tx.product.update({
             where: { id: item.productId },
             data: {
-              reservedStock: { decrement: item.qty },
-              stock: { decrement: item.qty },
+              ...(product.reservedStock > 0 ? { reservedStock: { decrement: item.qty } } : {}),
+              ...(product.stock > 0 ? { stock: { decrement: item.qty } } : {}),
               orderCount: { increment: 1 },
             },
           });

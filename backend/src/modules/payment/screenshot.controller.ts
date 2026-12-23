@@ -1,6 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../../config/database';
 import { logger } from '../../utils/logger';
+import { AppError } from '../../middlewares/errorHandler';
+import { OrderStatus, PaymentStatus } from '../../types/enums';
 
 /**
  * Upload payment screenshot
@@ -20,11 +22,22 @@ export async function uploadPaymentScreenshot(
 
     const { orderId, screenshotUrl, amount, paymentMethod, note } = req.body;
 
-    // Validate required fields
-    if (!orderId || !screenshotUrl || !amount || !paymentMethod) {
+    if (
+      typeof orderId !== 'string' ||
+      typeof screenshotUrl !== 'string' ||
+      typeof paymentMethod !== 'string' ||
+      amount === undefined ||
+      amount === null
+    ) {
       res.status(400).json({ 
         error: 'Missing required fields: orderId, screenshotUrl, amount, paymentMethod' 
       });
+      return;
+    }
+
+    const submittedAmount = Number(amount);
+    if (!Number.isFinite(submittedAmount) || submittedAmount <= 0) {
+      res.status(400).json({ error: 'Payment amount must be a positive number' });
       return;
     }
 
@@ -48,33 +61,64 @@ export async function uploadPaymentScreenshot(
       res.status(400).json({ error: 'No payment record found for this order' });
       return;
     }
+    if (order.payment.method !== 'TELEBIRR' && order.payment.method !== 'CBE_BIRR') {
+      res.status(400).json({ error: 'Payment screenshots are only accepted for Telebirr or CBE Birr orders' });
+      return;
+    }
+    if (order.payment.method !== paymentMethod) {
+      res.status(400).json({ error: 'Payment method does not match the order' });
+      return;
+    }
+    if (Math.abs(order.payment.amount - submittedAmount) > 0.01) {
+      res.status(400).json({ error: 'Payment amount does not match the order total' });
+      return;
+    }
+    if (order.status !== OrderStatus.PENDING || (
+      order.payment.status !== PaymentStatus.PENDING &&
+      order.payment.status !== PaymentStatus.FAILED
+    )) {
+      res.status(409).json({ error: 'This order is not awaiting payment proof' });
+      return;
+    }
 
-    // Create screenshot record
-    const screenshot = await prisma.paymentScreenshot.create({
-      data: {
-        orderId,
-        paymentId: order.payment.id,
-        userId,
-        screenshotUrl,
-        paymentMethod,
-        amount: parseFloat(amount),
-        note
+    const screenshot = await prisma.$transaction(async (tx) => {
+      const orderUpdated = await tx.order.updateMany({
+        where: {
+          id: orderId,
+          customerId: userId,
+          status: OrderStatus.PENDING,
+          paymentStatus: { in: [PaymentStatus.PENDING, PaymentStatus.FAILED] },
+        },
+        data: { paymentStatus: PaymentStatus.PROCESSING },
+      });
+      if (orderUpdated.count !== 1) {
+        throw new AppError(409, 'This order is not awaiting payment proof');
       }
-    });
 
-    // Update order payment status to PROCESSING (pending admin verification)
-    await prisma.payment.update({
-      where: { id: order.payment.id },
-      data: { status: 'PROCESSING' }
-    });
-
-    // Update order status to CONFIRMED (pending verification)
-    await prisma.order.update({
-      where: { id: orderId },
-      data: { 
-        status: 'CONFIRMED',
-        confirmedAt: new Date()
+      const paymentUpdated = await tx.payment.updateMany({
+        where: {
+          id: order.payment!.id,
+          status: { in: [PaymentStatus.PENDING, PaymentStatus.FAILED] },
+        },
+        data: { status: PaymentStatus.PROCESSING },
+      });
+      if (paymentUpdated.count !== 1) {
+        throw new AppError(409, 'This payment is already being processed');
       }
+
+      const createdScreenshot = await tx.paymentScreenshot.create({
+        data: {
+          orderId,
+          paymentId: order.payment!.id,
+          userId,
+          screenshotUrl,
+          paymentMethod: order.payment!.method,
+          amount: submittedAmount,
+          note
+        }
+      });
+
+      return createdScreenshot;
     });
 
     logger.info({ 
@@ -198,32 +242,110 @@ export async function verifyPaymentScreenshot(
       return;
     }
 
-    // Update screenshot verification status
-    const updatedScreenshot = await prisma.paymentScreenshot.update({
-      where: { id },
-      data: {
-        isVerified,
-        verifiedBy: userId,
-        verifiedAt: new Date(),
-        rejectionReason: isVerified ? null : rejectionReason
-      }
-    });
+    if (typeof isVerified !== 'boolean') {
+      res.status(400).json({ error: 'isVerified must be a boolean' });
+      return;
+    }
+    if (!isVerified && (typeof rejectionReason !== 'string' || !rejectionReason.trim())) {
+      res.status(400).json({ error: 'A rejection reason is required' });
+      return;
+    }
 
-    // If verified, update payment and order status
-    if (isVerified) {
-      await prisma.payment.update({
-        where: { id: screenshot.paymentId },
-        data: { 
-          status: 'COMPLETED',
-          paidAt: new Date()
+    const updatedScreenshot = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.paymentScreenshot.updateMany({
+        where: { id, verifiedAt: null },
+        data: {
+          isVerified,
+          verifiedBy: userId,
+          verifiedAt: new Date(),
+          rejectionReason: isVerified ? null : rejectionReason.trim()
         }
       });
+      if (claimed.count !== 1) {
+        throw new AppError(409, 'This payment screenshot has already been reviewed');
+      }
 
-      await prisma.order.update({
-        where: { id: screenshot.orderId },
-        data: { status: 'PREPARING' }
+      const currentPayment = await tx.payment.findUnique({
+        where: { id: screenshot.paymentId }
       });
+      if (!currentPayment || currentPayment.status !== PaymentStatus.PROCESSING) {
+        throw new AppError(409, 'The order is no longer awaiting payment verification');
+      }
 
+      if (isVerified) {
+        const order = await tx.order.findUnique({ where: { id: screenshot.orderId } });
+        if (!order || order.status !== OrderStatus.PENDING) {
+          throw new AppError(409, 'The order is no longer awaiting payment verification');
+        }
+
+        await tx.payment.update({
+          where: { id: screenshot.paymentId },
+          data: {
+            status: PaymentStatus.COMPLETED,
+            paidAt: new Date(),
+            failureReason: null,
+          }
+        });
+        await tx.order.update({
+          where: { id: screenshot.orderId },
+          data: {
+            status: OrderStatus.CONFIRMED,
+            paymentStatus: PaymentStatus.COMPLETED,
+            confirmedAt: new Date(),
+          }
+        });
+        const orderItems = await tx.orderItem.findMany({
+          where: { orderId: screenshot.orderId },
+          select: { productId: true, qty: true }
+        });
+        for (const item of orderItems) {
+          const product = await tx.product.findUnique({
+            where: { id: item.productId },
+            select: { stock: true, reservedStock: true }
+          });
+          if (
+            !product ||
+            ((product.stock > 0 || product.reservedStock > 0) && product.reservedStock < item.qty) ||
+            (product.stock > 0 && product.stock < item.qty)
+          ) {
+            throw new AppError(409, 'Reserved inventory is no longer available for this order');
+          }
+          await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              ...(product.reservedStock > 0 ? { reservedStock: { decrement: item.qty } } : {}),
+              ...(product.stock > 0 ? { stock: { decrement: item.qty } } : {}),
+              orderCount: { increment: 1 },
+            }
+          });
+        }
+        await tx.orderStatusHistory.create({
+          data: {
+            orderId: screenshot.orderId,
+            fromStatus: OrderStatus.PENDING,
+            toStatus: OrderStatus.CONFIRMED,
+            changedBy: userId,
+            reason: 'Payment screenshot verified',
+          }
+        });
+      } else {
+        await tx.payment.update({
+          where: { id: screenshot.paymentId },
+          data: {
+            status: PaymentStatus.FAILED,
+            failureReason: rejectionReason.trim(),
+          }
+        });
+        await tx.order.update({
+          where: { id: screenshot.orderId },
+          data: { paymentStatus: PaymentStatus.PENDING }
+        });
+      }
+
+      return tx.paymentScreenshot.findUniqueOrThrow({ where: { id } });
+    });
+
+    if (isVerified) {
       logger.info({ 
         msg: 'Payment screenshot verified',
         screenshotId: id, 
@@ -231,20 +353,6 @@ export async function verifyPaymentScreenshot(
         verifiedBy: userId 
       });
     } else {
-      // If rejected, update payment status to FAILED
-      await prisma.payment.update({
-        where: { id: screenshot.paymentId },
-        data: { 
-          status: 'FAILED',
-          failureReason: rejectionReason || 'Screenshot verification failed'
-        }
-      });
-
-      await prisma.order.update({
-        where: { id: screenshot.orderId },
-        data: { status: 'CANCELLED' }
-      });
-
       logger.warn({ 
         msg: 'Payment screenshot rejected',
         screenshotId: id, 
@@ -294,7 +402,7 @@ export async function getPendingScreenshots(
     }
 
     const screenshots = await prisma.paymentScreenshot.findMany({
-      where: { isVerified: false },
+      where: { verifiedAt: null },
       include: {
         payment: {
           include: {

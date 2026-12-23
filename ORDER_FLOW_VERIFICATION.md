@@ -5,6 +5,8 @@
 **Date**: December 15, 2026  
 **Status**: 🔄 **VERIFICATION IN PROGRESS**
 
+> **Implementation update — December 17, 2026:** The checkout now uses the server-created order and payment amounts, routes image and payment requests through the backend, and does not report failed API requests as successful local orders. Screenshot submissions are restricted to matching Telebirr/CBE Birr orders and are verified transactionally; approval confirms the order and consumes reserved stock. COD is settled when delivery is completed, and unpaid-order expiry releases only inventory actually reserved. The checklist below records earlier findings and is not evidence of live database or payment-provider verification.
+
 ---
 
 ## 📋 Complete Order Flow

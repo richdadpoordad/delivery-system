@@ -30,7 +30,10 @@ export interface CustomerOrder {
 }
 
 const CART_KEY = "berry_customer_cart";
+const ORDERS_KEY = "berry_customer_orders";
+const PROMO_KEY = "berry_customer_promo";
 const ADDRESS_KEY = "delivery_address";
+const defaultOrders: CustomerOrder[] = [];
 
 function emitStoreChange() {
   if (typeof window !== "undefined") {
@@ -71,6 +74,54 @@ export function getCustomerCartCount(): number {
   return getCustomerCart().reduce((sum, item) => sum + item.quantity, 0);
 }
 
+export function getCustomerOrders(): CustomerOrder[] {
+  if (typeof window === "undefined") return defaultOrders;
+  try {
+    const raw = localStorage.getItem(ORDERS_KEY);
+    if (!raw) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(defaultOrders));
+      return defaultOrders;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return defaultOrders;
+  }
+}
+
+export function placeCustomerOrder(input: {
+  id?: string;
+  status?: CustomerOrder["status"];
+  items: CustomerCartItem[];
+  total: number;
+  deliveryAddress: string;
+  paymentMethod: string;
+}): CustomerOrder {
+  const newOrder: CustomerOrder = {
+    id: input.id || `BRY-${Math.floor(1000 + Math.random() * 9000)}`,
+    vendor: input.items[0]?.vendor || "Berry Partner Store",
+    vendorImage: input.items[0]?.image || "🛍️",
+    status: input.status || "confirmed",
+    items: input.items.map((i) => `${i.name} x${i.quantity}`),
+    itemCount: input.items.reduce((s, i) => s + i.quantity, 0),
+    total: input.total,
+    date: "Today",
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    deliveryAddress: input.deliveryAddress,
+    paymentMethod: input.paymentMethod,
+    driver: "Assigning nearby driver...",
+    eta: 25,
+  };
+
+  const existing = getCustomerOrders();
+  const updated = [newOrder, ...existing.filter((order) => order.id !== newOrder.id)];
+  if (typeof window !== "undefined") {
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(updated));
+    localStorage.setItem(CART_KEY, JSON.stringify([]));
+    localStorage.removeItem(PROMO_KEY);
+    emitStoreChange();
+  }
+  return newOrder;
+}
 export function getActiveDeliveryAddress(): string {
   if (typeof window === "undefined") return "";
   return localStorage.getItem(ADDRESS_KEY) || "";

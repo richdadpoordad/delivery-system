@@ -26,14 +26,13 @@ export default function ScreenshotUpload({
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setScreenshotUrl('');
 
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      setError('Please select an image file');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Please select a JPG, PNG, or WebP image');
       return;
     }
 
-    // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
       setError('File size must be less than 5MB');
       return;
@@ -43,39 +42,35 @@ export default function ScreenshotUpload({
     setUploading(true);
 
     try {
-      // Convert to base64
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const base64 = reader.result as string;
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') resolve(reader.result);
+          else reject(new Error('Failed to read image file'));
+        };
+        reader.onerror = () => reject(new Error('Failed to read image file'));
+        reader.readAsDataURL(file);
+      });
 
-        // Upload to server (which will upload to Cloudinary)
-        const uploadResponse = await fetch('/api/uploads', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            file: base64,
-            folder: 'payment-screenshots'
-          })
-        });
+      const uploadResponse = await fetch('/api/uploads/image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ file: base64 })
+      });
 
-        if (!uploadResponse.ok) {
-          throw new Error('Failed to upload screenshot');
-        }
-
-        const uploadData = await uploadResponse.json();
-        setScreenshotUrl(uploadData.url);
-        setUploading(false);
-      };
-
-      reader.onerror = () => {
-        setError('Failed to read file');
-        setUploading(false);
-      };
-
-      reader.readAsDataURL(file);
-    } catch (err: any) {
-      setError(err.message || 'Upload failed');
+      const uploadData = await uploadResponse.json();
+      if (!uploadResponse.ok) {
+        throw new Error(uploadData.message || 'Failed to upload screenshot');
+      }
+      const uploadedUrl = uploadData?.data?.url;
+      if (typeof uploadedUrl !== 'string' || !uploadedUrl) {
+        throw new Error('Upload completed without returning an image URL');
+      }
+      setScreenshotUrl(uploadedUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
       setUploading(false);
     }
   };
@@ -105,7 +100,7 @@ export default function ScreenshotUpload({
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to submit screenshot');
+        throw new Error(errorData.message || errorData.error || 'Failed to submit screenshot');
       }
 
       setUploadSuccess(true);
@@ -115,8 +110,8 @@ export default function ScreenshotUpload({
       setTimeout(() => {
         onUploadSuccess();
       }, 2000);
-    } catch (err: any) {
-      setError(err.message || 'Submission failed');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Submission failed');
       setUploading(false);
     }
   };
@@ -148,6 +143,9 @@ export default function ScreenshotUpload({
 
       <div className="space-y-4">
         <div className="bg-white rounded-lg p-4 border border-blue-100">
+          <p className="text-sm text-gray-700 mb-2">
+            <strong>Order:</strong> <span className="font-mono">{orderId}</span>
+          </p>
           <p className="text-sm text-gray-700 mb-2">
             <strong>Payment Method:</strong> {paymentMethod}
           </p>

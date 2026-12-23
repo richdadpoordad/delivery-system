@@ -9,12 +9,13 @@ import { apiFetch } from '@/lib/api-fetch';
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
 import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
 import ScreenshotUpload from '@/components/checkout/ScreenshotUpload';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CustomerCartItem,
   getActiveDeliveryAddress,
   getCustomerCart,
+  placeCustomerOrder,
   saveCustomerCart,
   setActiveDeliveryAddress,
 } from '@/lib/customer-store';
@@ -45,8 +46,13 @@ export default function CheckoutPage() {
   const [orderId, setOrderId] = useState('');
   const [orderNotice, setOrderNotice] = useState<string | null>(null);
   const [orderError, setOrderError] = useState<string | null>(null);
+  const [placedOrderTotal, setPlacedOrderTotal] = useState(0);
+  const [paymentProofOrders, setPaymentProofOrders] = useState<Array<{ id: string; amount: number }>>([]);
+  const [uploadedProofOrderIds, setUploadedProofOrderIds] = useState<string[]>([]);
   const [cartItems, setCartItems] = useState<CustomerCartItem[]>([]);
   const [needsScreenshot, setNeedsScreenshot] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const idempotencyKeys = useRef(new Map<string, string>());
 
   useEffect(() => {
     setCartItems(getCustomerCart());
@@ -83,7 +89,8 @@ export default function CheckoutPage() {
   const handlePlaceOrder = async () => {
     setIsProcessing(true);
     setOrderError(null);
-    const chosenAddress = deliveryAddress.trim();
+    setCheckoutError(null);
+    const chosenAddress = deliveryAddress.trim() || getActiveDeliveryAddress();
     const chosenPayment =
       paymentMethods.find((p) => p.id === selectedPayment)?.label || 'Chapa';
 
@@ -124,20 +131,26 @@ export default function CheckoutPage() {
         byVendor.set(item.vendorId, list);
       }
 
-      if (byVendor.size === 0) {
-        throw new Error('Your cart is empty.');
+      if (byVendor.size === 0 || cartItems.some((item) => !item.productId || !item.vendorId)) {
+        throw new Error('Your cart contains items that are no longer available. Please add them again from the catalog.');
       }
       if (byVendor.size > 1 && selectedPaymentType !== 'cash') {
         throw new Error('Online and manual payments currently support one vendor per checkout. Remove items from other vendors or choose Cash on Delivery.');
       }
 
+      const createdOrders: Array<{ id: string; vendorId: string; amount: number; checkoutUrl?: string }> = [];
       for (const [vendorId, items] of byVendor) {
+        let idempotencyKey = idempotencyKeys.current.get(vendorId);
+        if (!idempotencyKey) {
+          idempotencyKey = `web-${crypto.randomUUID()}`;
+          idempotencyKeys.current.set(vendorId, idempotencyKey);
+        }
         const res = await apiFetch('/api/orders', {
           method: 'POST',
           headers,
           credentials: 'include',
           body: JSON.stringify({
-            idempotencyKey: `web-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+            idempotencyKey,
             vendorId,
             deliveryAddress: chosenAddress,
             notes: specialInstructions || undefined,
@@ -147,34 +160,62 @@ export default function CheckoutPage() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data.error || data.message || 'The order could not be created.');
+          throw new Error(data?.message || data?.error || 'Unable to place your order. Please try again.');
         }
-        if (!data?.data?.id) throw new Error('The server did not confirm the order.');
-        realOrderIds.push(data.data.id);
-        completedVendorIds.push(vendorId);
-        if (selectedPaymentType === 'chapa' && typeof data.data.paymentUrl === 'string') {
-          setActiveDeliveryAddress(chosenAddress);
-          saveCustomerCart([]);
-          setCartItems([]);
-          window.location.assign(data.data.paymentUrl);
-          return;
+        if (!data?.data?.id) throw new Error('The server did not confirm the order. Please check your order history.');
+        const amount = Number(data.data.payment?.amount);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          throw new Error('The server did not return a valid payment amount for your order.');
         }
+        createdOrders.push({
+          id: data.data.id,
+          vendorId,
+          amount,
+          checkoutUrl: data.data.payment?.checkoutUrl || undefined,
+        });
       }
 
       setActiveDeliveryAddress(chosenAddress);
       saveCustomerCart([]);
       setCartItems([]);
-      setOrderId(realOrderIds.join(', '));
-      setOrderNotice(
-        selectedPaymentType === 'chapa'
-          ? 'Your order was created, but online payment is not available right now. Check its payment status in Order History.'
-          : null,
-      );
+
+      for (const order of createdOrders) {
+        realOrderIds.push(order.id);
+        completedVendorIds.push(order.vendorId);
+        placeCustomerOrder({
+          id: order.id,
+          status: 'pending',
+          items: cartItems.filter((item) => item.vendorId === order.vendorId),
+          total: order.amount,
+          deliveryAddress: chosenAddress,
+          paymentMethod: chosenPayment,
+        });
+      }
+
+      if (selectedPaymentType === 'chapa') {
+        const checkoutUrl = createdOrders[0]?.checkoutUrl;
+        if (checkoutUrl) {
+          idempotencyKeys.current.clear();
+          window.location.assign(checkoutUrl);
+          return;
+        }
+        setOrderNotice(
+          'Your order was created, but online payment is not available right now. Check its payment status in Order History.',
+        );
+      } else {
+        setOrderNotice(null);
+      }
+
+      setOrderId(createdOrders.map((order) => order.id).join(', '));
+      setPlacedOrderTotal(createdOrders.reduce((sum, order) => sum + order.amount, 0));
+      setPaymentProofOrders(createdOrders.map(({ id, amount }) => ({ id, amount })));
+      setUploadedProofOrderIds([]);
       setNeedsScreenshot(requiresScreenshot);
       setStep(requiresScreenshot ? 4 : 5);
+      idempotencyKeys.current.clear();
     } catch (error) {
       console.error('Order placement error:', error);
-      let message = error instanceof Error ? error.message : 'Order placement failed. Please try again.';
+      let message = error instanceof Error ? error.message : 'Unable to place your order. Please try again.';
       if (completedVendorIds.length > 0) {
         const remainingItems = cartItems.filter((item) => !completedVendorIds.includes(item.vendorId || ''));
         saveCustomerCart(remainingItems);
@@ -182,6 +223,7 @@ export default function CheckoutPage() {
         message = `Order(s) ${realOrderIds.join(', ')} were placed; the remaining items failed: ${message}`;
       }
       setOrderError(message);
+      setCheckoutError(message);
     } finally {
       setIsProcessing(false);
     }
@@ -201,9 +243,9 @@ export default function CheckoutPage() {
                 <CreditCard className="w-8 h-8 text-blue-600" />
               </div>
               <h1 className="text-3xl font-bold text-gray-800 mb-2">
-                Order Created Successfully!
+                Order Placed — Payment Proof Required
               </h1>
-              <p className="text-gray-600">Order ID: <span className="font-mono text-sm">{orderId.slice(0, 8)}...</span></p>
+              <p className="text-gray-600">Order ID(s): <span className="font-mono text-sm">{orderId}</span></p>
             </div>
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
@@ -215,22 +257,36 @@ export default function CheckoutPage() {
                 </div>
               </div>
             </div>
+            <p className="mb-4 text-sm text-gray-600" aria-live="polite">
+              Payment proofs uploaded: {uploadedProofOrderIds.length} of {paymentProofOrders.length}
+            </p>
 
-            <ScreenshotUpload
-              orderId={orderId}
-              amount={total}
-              paymentMethod={paymentMethodEnum as any}
-              onUploadSuccess={() => {
-                setStep(5);
-              }}
-            />
+            <div className="space-y-5">
+              {paymentProofOrders.map((order) => (
+                <ScreenshotUpload
+                  key={order.id}
+                  orderId={order.id}
+                  amount={order.amount}
+                  paymentMethod={paymentMethodEnum as any}
+                  onUploadSuccess={() => {
+                    setUploadedProofOrderIds((uploaded) => {
+                      const next = [...new Set([...uploaded, order.id])];
+                      if (paymentProofOrders.every((proofOrder) => next.includes(proofOrder.id))) {
+                        setStep(5);
+                      }
+                      return next;
+                    });
+                  }}
+                />
+              ))}
+            </div>
           </div>
 
           <button
             onClick={() => router.push('/dashboard/customer/orders')}
             className="w-full py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all"
           >
-            Skip for now - Upload later from Order History
+            View Order History
           </button>
         </div>
       </div>
@@ -248,7 +304,7 @@ export default function CheckoutPage() {
             </div>
             
             <h1 className="text-4xl font-bold text-gray-800 mb-3">🎉 Order Placed Successfully!</h1>
-            <p className="text-xl text-gray-600 mb-8">Your order was created successfully.</p>
+            <p className="text-xl text-gray-600 mb-8">We’ll notify you when the vendor confirms your order.</p>
             {orderNotice && (
               <p role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                 {orderNotice}
@@ -266,8 +322,8 @@ export default function CheckoutPage() {
                 <div className="text-sm font-bold text-gray-800">See order tracking</div>
               </div>
               <div className="bg-gray-50 rounded-2xl p-4">
-                <div className="text-sm text-gray-600 mb-1">Order total</div>
-                <div className="text-2xl font-bold text-green-600">ETB {total}</div>
+                <div className="text-sm text-gray-600 mb-1">Order Total</div>
+                <div className="text-2xl font-bold text-green-600">ETB {placedOrderTotal || total}</div>
               </div>
             </div>
 
@@ -443,6 +499,11 @@ export default function CheckoutPage() {
                     <ArrowRight className="w-5 h-5" />
                   </button>
                 </div>
+                {checkoutError && (
+                  <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    {checkoutError}
+                  </div>
+                )}
               </>
             )}
 
