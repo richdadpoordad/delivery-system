@@ -11,7 +11,7 @@
 
 process.env.NODE_ENV = 'test';
 process.env.TS_NODE_TRANSPILE_ONLY = 'true';
-require('ts-node/register');
+require('./ts-register');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

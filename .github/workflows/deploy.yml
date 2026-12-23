@@ -22,28 +22,28 @@ jobs:
             frontend/package-lock.json
 
       - name: Install backend dependencies
-        run: cd backend && npm ci
+        run: cd backend && npm ci --include=dev
 
       - name: Install frontend dependencies
-        run: cd frontend && npm ci
+        run: cd frontend && npm ci --include=dev
 
       - name: Lint backend
-        run: cd backend && npm run lint || true
+        run: cd backend && npm run lint
 
       - name: Lint frontend
-        run: cd frontend && npm run lint || true
+        run: cd frontend && npm run lint
 
       - name: Build backend
-        run: cd backend && npm run build || echo "No build script"
+        run: cd backend && npm run build
 
       - name: Build frontend
         run: cd frontend && npm run build
 
       - name: Test backend
-        run: cd backend && npm test || echo "No tests yet"
+        run: cd backend && npm test
 
       - name: Test frontend
-        run: cd frontend && npm test || echo "No tests yet"
+        run: cd frontend && npm test
 
   deploy-backend:
     needs: test-and-build

@@ -94,7 +94,7 @@ jobs:
         run: cd backend && npm ci
       
       - name: Generate Prisma Client
-        run: cd backend && npx prisma generate
+        run: cd backend && npx prisma@5.22.0 generate
       
       - name: Run backend tests
         run: cd backend && npm test
@@ -129,20 +129,17 @@ jobs:
       
       # Backend build
       - name: Install backend dependencies
-        run: cd backend && npm ci
+        run: cd backend && npm ci --include=dev
       
       - name: Generate Prisma Client
-        run: cd backend && npx prisma generate
+        run: cd backend && npx prisma@5.22.0 generate
       
       - name: Build backend
         run: cd backend && npm run build
       
       # Frontend build
       - name: Install frontend dependencies
-        run: cd frontend && npm ci
-      
-      - name: Install critters for CSS optimization
-        run: cd frontend && npm install -D critters
+        run: cd frontend && npm ci --include=dev
       
       - name: Build frontend
         run: cd frontend && npm run build
