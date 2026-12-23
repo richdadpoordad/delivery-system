@@ -120,7 +120,7 @@ export const vendorPersonalInfoSchema = z
       .string({ required_error: 'Profile photo is required' })
       .trim()
       .refine(
-        (value) => value.startsWith('/api/uploads/') || /^https?:\/\/.+/.test(value),
+        (value) => value.startsWith('/api/uploads/') || /^https?:\/\/.+/.test(value) || IMAGE_DATA_URI.test(value),
         'Profile photo upload is incomplete',
       ),
 
@@ -137,14 +137,20 @@ export const vendorPersonalInfoSchema = z
 
     // 5. Contact
     phone: phoneField,
-    phoneVerificationToken: z.string({ required_error: 'Phone verification token is required' }).min(1, 'Phone verification token is required'),
+    phoneVerificationToken: z.preprocess(
+      (value) => (value === '' || value === null ? undefined : value),
+      z.string().min(1).optional(),
+    ),
     alternativePhone: optionalPhoneField,
     email: z
       .string({ required_error: 'Email is required' })
       .trim()
       .toLowerCase()
       .email('Enter a valid email address'),
-    emailVerificationToken: z.string().min(20).optional(),
+    emailVerificationToken: z.preprocess(
+      (value) => (value === '' || value === null ? undefined : value),
+      z.string().min(20).optional(),
+    ),
 
     // 6. Home address
     region: addressField('Region'),

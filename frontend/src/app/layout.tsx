@@ -4,7 +4,7 @@ import "@/lib/clear-session";
 
 // Local font stack keeps builds offline-safe and prevents Amharic/Latin fallback
 // mismatch without a network fetch at build time.
-const fontStack = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Ethiopic', sans-serif";
+const fontStack = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 export const metadata = {
   title: "Berry Delivery - Fast Delivery in Ethiopia",
@@ -19,7 +19,7 @@ export const metadata = {
     telephone: false,
   },
   icons: {
-    icon: '/favicon.ico',
+    icon: '/icon-192.png',
     apple: '/icon-192.png',
   },
 };
@@ -77,7 +77,11 @@ export default function RootLayout({
                   var isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
                   if (isLocalhost) {
                     navigator.serviceWorker.getRegistrations().then(function(regs) {
-                      regs.forEach(function(r) { r.unregister(); });
+                      regs.forEach(function(r) {
+                        r.update().catch(function() {}).finally(function() {
+                          r.unregister();
+                        });
+                      });
                     });
                     if (window.caches) {
                       caches.keys().then(function(names) {

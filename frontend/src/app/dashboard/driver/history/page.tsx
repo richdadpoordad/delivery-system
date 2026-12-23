@@ -5,6 +5,7 @@ import DriverSidebar from '@/components/dashboard/DriverSidebar';
 import DriverHeader from '@/components/dashboard/DriverHeader';
 import { Package, MapPin, Search } from 'lucide-react';
 import { apiFetch } from '@/lib/api-fetch';
+import { readFastCache, writeFastCache } from '@/lib/fast-cache';
 
 export default function DriverHistoryPage() {
   const [filter, setFilter] = useState<'all' | 'DELIVERED' | 'CANCELLED'>('all');
@@ -13,12 +14,19 @@ export default function DriverHistoryPage() {
   const [loading, setLoading] = useState(true);
 
   const loadHistory = useCallback(async () => {
+    const cached = readFastCache<any[]>('berry:driver:history:v1');
+    if (cached) {
+      setOrders(cached);
+      setLoading(false);
+    }
     try {
       const res = await apiFetch('/api/driver/orders', { credentials: 'include' });
       if (res.ok) {
         const json = await res.json();
         const list = Array.isArray(json.data) ? json.data : [];
-        setOrders(list.filter((o: any) => ['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status)));
+        const closed = list.filter((o: any) => ['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status));
+        setOrders(closed);
+        writeFastCache('berry:driver:history:v1', closed);
       }
     } catch (err) {
       console.error('Failed to load driver history:', err);

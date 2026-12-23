@@ -5,6 +5,7 @@ import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useEffect, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 interface VendorProfile {
   storeName: string;
@@ -28,6 +29,14 @@ export default function VendorSettingsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const cached = readFastCache<VendorProfile>("berry:vendor:settings:v1");
+    if (cached) {
+      setStoreName(cached.storeName || "");
+      setPhone(cached.phone || "");
+      setAddress(cached.address || "");
+      setOpenTime(cached.openingHours?.open || "08:00");
+      setCloseTime(cached.openingHours?.close || "22:30");
+    }
     apiFetch("/api/vendor/profile", { credentials: "include" })
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
@@ -35,13 +44,14 @@ export default function VendorSettingsPage() {
         return d.vendor as VendorProfile;
       })
       .then((v) => {
+        writeFastCache("berry:vendor:settings:v1", v);
         setStoreName(v.storeName || "");
         setPhone(v.phone || "");
         setAddress(v.address || "");
         setOpenTime(v.openingHours?.open || "08:00");
         setCloseTime(v.openingHours?.close || "22:30");
       })
-      .catch((e) => setError(e.message || "Failed to load settings"));
+      .catch((e) => { if (!cached) setError(e.message || "Failed to load settings"); });
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Backend proxy helper.
  * Forwards requests from Next.js API routes to the Express backend,
  * relaying cookies, Bearer Authorization headers, and set-cookie responses.
@@ -55,27 +55,35 @@ export async function proxyToBackend(opts: ProxyOptions) {
       ...(opts.body && opts.method !== 'GET' ? { body: JSON.stringify(opts.body) } : {}),
     };
 
-    let backendRes: Response;
-    const tryFetch = async (target: string) => {
-      const doFetch = async () => {
-        try { return await fetch(target, fetchOpts); }
-        catch (err) { await new Promise((r) => setTimeout(r, 700)); return await fetch(target, fetchOpts); }
-      };
-      let r = await doFetch();
-      if ([502, 503, 504].includes(r.status)) {
-        await new Promise((res) => setTimeout(res, 700));
-        r = await doFetch();
-      }
-      return r;
-    };
+    let backendRes: Response | null = null;
+    const targets = url.includes('://localhost:')
+      ? [url, url.replace('://localhost:', '://127.0.0.1:')]
+      : [url];
+    const retryDelaysMs = [400, 800, 1500, 2500];
+    let lastErr: any = null;
+
     try {
-      backendRes = await tryFetch(url);
-    } catch (firstErr: any) {
-      if (url.includes('://localhost:')) {
-        const ipv4Url = url.replace('://localhost:', '://127.0.0.1:');
-        backendRes = await tryFetch(ipv4Url);
-      } else {
-        throw firstErr;
+      for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+        const target = targets[attempt % targets.length];
+        try {
+          const res = await fetch(target, fetchOpts);
+          if ([502, 503, 504].includes(res.status) && attempt < retryDelaysMs.length) {
+            backendRes = res;
+            await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
+            continue;
+          }
+          backendRes = res;
+          break;
+        } catch (err: any) {
+          lastErr = err;
+          if (err?.name === 'AbortError' || attempt === retryDelaysMs.length) {
+            throw err;
+          }
+          await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
+        }
+      }
+      if (!backendRes) {
+        throw lastErr || new Error('Backend connection failed');
       }
     } finally {
       clearTimeout(timeoutId);
@@ -140,6 +148,20 @@ export function attachSessionCookies(
       sameSite: 'lax',
       path: '/',
       maxAge: SESSION_MAX_AGE_SEC,
+    });
+  }
+}
+
+export function clearSessionCookies(response: NextResponse) {
+  for (const name of ['access_token', 'refresh_token', 'session']) {
+    response.cookies.set({
+      name,
+      value: '',
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 0,
     });
   }
 }

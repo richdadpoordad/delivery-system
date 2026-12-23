@@ -1,6 +1,8 @@
 // Berry Delivery Service Worker - Offline Support & Caching
-const CACHE_NAME = 'berry-delivery-v2.0.0';
-const RUNTIME_CACHE = 'berry-delivery-runtime-v2';
+const IS_LOCALHOST =
+  self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
+const CACHE_NAME = 'berry-delivery-v3.0.0';
+const RUNTIME_CACHE = 'berry-delivery-runtime-v3';
 
 // Assets to cache immediately on install
 const PRECACHE_ASSETS = [
@@ -10,8 +12,12 @@ const PRECACHE_ASSETS = [
   '/offline.html',
 ];
 
-// Install event - cache essential assets
+// Install event - cache essential assets (skip on localhost)
 self.addEventListener('install', (event) => {
+  if (IS_LOCALHOST) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(PRECACHE_ASSETS))
@@ -19,8 +25,18 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate event - clean up old caches
+// Activate event - clean up old caches (and self-unregister on localhost)
 self.addEventListener('activate', (event) => {
+  if (IS_LOCALHOST) {
+    event.waitUntil(
+      caches.keys()
+        .then(names => Promise.all(names.map(name => caches.delete(name))))
+        .then(() => self.registration.unregister())
+        .then(() => self.clients.matchAll())
+        .then(clients => clients.forEach(client => client.navigate(client.url)))
+    );
+    return;
+  }
   event.waitUntil(
     caches.keys().then(cacheNames => {
       return Promise.all(
@@ -34,11 +50,16 @@ self.addEventListener('activate', (event) => {
 
 // Fetch event - network first, fallback to cache
 self.addEventListener('fetch', (event) => {
+  if (IS_LOCALHOST) return;
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests and Range requests (206 Partial Content cannot be cached)
-  if (request.method !== 'GET' || request.headers.has('range')) return;
+  // Skip non-GET requests, Range requests, and media files (206 Partial Content cannot be cached)
+  if (
+    request.method !== 'GET' ||
+    request.headers.has('range') ||
+    request.url.match(/\.(mp4|webm|ogg|mp3|wav)$/i)
+  ) return;
 
   // Never intercept Next.js internal chunks, HMR, or RSC payloads
   if (url.pathname.startsWith('/_next/')) return;
@@ -112,7 +133,9 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(() => {
         return caches.match(request).then(cached => {
-          return cached || caches.match('/offline.html');
+          return cached || caches.match('/offline.html').then(
+            offline => offline || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } })
+          );
         });
       })
   );

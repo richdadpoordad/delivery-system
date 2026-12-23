@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Container from "@/components/ui/Container";
 import ProfileMenu from "@/components/dashboard/ProfileMenu";
 import { useAuthUser } from "@/lib/useAuthUser";
@@ -21,6 +21,7 @@ const navLinks = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { theme, toggle } = useTheme();
@@ -48,6 +49,27 @@ export default function Navbar() {
   useEffect(() => {
     if (window.innerWidth >= 768) setOpen(false);
   }, []);
+
+  // Prefetch auth and dashboard entry routes on idle for instant navigation
+  useEffect(() => {
+    let cancelled = false;
+    const targets = ["/login", "/register", userDashboardHref];
+    const prefetchAll = () => {
+      if (cancelled) return;
+      for (const href of targets) {
+        if (href && href !== pathname) {
+          try { router.prefetch(href); } catch {}
+        }
+      }
+    };
+    const w = typeof window !== "undefined" ? (window as any) : null;
+    if (w && typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(prefetchAll, { timeout: 1500 });
+      return () => { cancelled = true; w.cancelIdleCallback?.(id); };
+    }
+    const t = setTimeout(prefetchAll, 200);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [router, pathname, userDashboardHref]);
 
   return (
     <header

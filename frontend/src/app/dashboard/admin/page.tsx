@@ -14,7 +14,7 @@ import { logoutUser } from "@/lib/useAuthUser";
 import { useUnreadCounts } from "@/lib/useUnreadCounts";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
-// â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Types ────────────────────────────────────────────────────────────────────
 
 export type AdminTab =
   | "overview"
@@ -503,7 +503,7 @@ function AdminDashboardContent() {
           d.id === driverObj.id ? { ...d, status: "ON_DELIVERY", activeOrder: orderId } : d,
         ),
       );
-      notify(`Order assigned to driver ${assignedName} â€” sent to Driver Dashboard`);
+      notify(`Order assigned to driver ${assignedName} — sent to Driver Dashboard`);
     } catch (err: any) {
       notify(err.message || "Network error assigning driver", "error");
     }
@@ -543,7 +543,7 @@ function AdminDashboardContent() {
     }
   }
 
-  // â”€â”€ Mock & Live Interactive State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Mock & Live Interactive State ──────────────────────────────────────────
 
   // 1. Orders
   const [orders, setOrders] = useState<Order[]>([]);
@@ -791,14 +791,14 @@ function AdminDashboardContent() {
   const sidebarItems = [
     {
       label: "Overview",
-      icon: "ðŸ“Š",
+      icon: "📊",
       id: "overview",
       active: activeTab === "overview",
       onClick: () => setActiveTab("overview"),
     },
     {
       label: "Orders",
-      icon: "ðŸ“¦",
+      icon: "📦",
       id: "orders",
       active: activeTab === "orders",
       onClick: () => setActiveTab("orders"),
@@ -808,14 +808,14 @@ function AdminDashboardContent() {
     },
     {
       label: "Users",
-      icon: "ðŸ‘¥",
+      icon: "👥",
       id: "users",
       active: activeTab === "users",
       onClick: () => setActiveTab("users"),
     },
     {
       label: "Approvals",
-      icon: "ðŸ“",
+      icon: "📝",
       id: "approvals",
       active: activeTab === "approvals",
       onClick: () => setActiveTab("approvals"),
@@ -827,42 +827,42 @@ function AdminDashboardContent() {
     },
     {
       label: "Vendors & Shops",
-      icon: "ðŸª",
+      icon: "🏪",
       id: "shops",
       active: activeTab === "shops",
       onClick: () => setActiveTab("shops"),
     },
     {
       label: "Catalog",
-      icon: "ðŸ“‘",
+      icon: "📑",
       id: "catalog",
       active: activeTab === "catalog",
       onClick: () => setActiveTab("catalog"),
     },
     {
       label: "Drivers & Fleet",
-      icon: "ðŸ›µ",
+      icon: "🛵",
       id: "delivery",
       active: activeTab === "delivery",
       onClick: () => setActiveTab("delivery"),
     },
     {
       label: "Finance & Payouts",
-      icon: "ðŸ’°",
+      icon: "💰",
       id: "finance",
       active: activeTab === "finance",
       onClick: () => setActiveTab("finance"),
     },
     {
       label: "Promotions",
-      icon: "ðŸ·ï¸",
+      icon: "🏷️",
       id: "promotions",
       active: activeTab === "promotions",
       onClick: () => setActiveTab("promotions"),
     },
     {
       label: "Messages & Tickets",
-      icon: "ðŸ’¬",
+      icon: "💬",
       id: "messages",
       active: activeTab === "messages",
       onClick: () => setActiveTab("messages"),
@@ -872,35 +872,35 @@ function AdminDashboardContent() {
     },
     {
       label: "Notifications",
-      icon: "ðŸ””",
+      icon: "🔔",
       id: "notifications",
       active: activeTab === "notifications",
       onClick: () => setActiveTab("notifications"),
     },
     {
       label: "Reports & Analytics",
-      icon: "ðŸ“ˆ",
+      icon: "📈",
       id: "analytics",
       active: activeTab === "analytics",
       onClick: () => setActiveTab("analytics"),
     },
     {
       label: "Reviews & Complaints",
-      icon: "â­",
+      icon: "⭐",
       id: "reviews",
       active: activeTab === "reviews",
       onClick: () => setActiveTab("reviews"),
     },
     {
       label: "Content",
-      icon: "ðŸ–¼ï¸",
+      icon: "🖼️",
       id: "content",
       active: activeTab === "content",
       onClick: () => setActiveTab("content"),
     },
     {
       label: "Settings",
-      icon: "âš™ï¸",
+      icon: "⚙️",
       id: "settings",
       active: activeTab === "settings",
       onClick: () => setActiveTab("settings"),
@@ -914,10 +914,10 @@ function AdminDashboardContent() {
         <div className="fixed top-20 right-5 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-lg bg-white border border-slate-200 text-slate-900">
           <span className="text-lg">
             {toast.type === "success"
-              ? "âœ…"
+              ? "✅"
               : toast.type === "error"
-                ? "âŒ"
-                : "â„¹ï¸"}
+                ? "❌"
+                : "ℹ️"}
           </span>
           <span className="font-semibold text-sm">{toast.message}</span>
         </div>
@@ -938,7 +938,7 @@ function AdminDashboardContent() {
         <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between gap-4 shrink-0">
           {/* Search Input */}
           <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200/80 w-full max-w-xs">
-            <span className="text-slate-400 text-sm">ðŸ”</span>
+            <span className="text-slate-400 text-sm">🔍</span>
             <input
               type="text"
               value={orderSearch}
@@ -1010,7 +1010,7 @@ function AdminDashboardContent() {
             )}
           </div>
 
-        {/* â”€â”€ TAB 1: OVERVIEW (Professional White & Berry Template) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 1: OVERVIEW (Professional White & Berry Template) ────────── */}
         {activeTab === "overview" && (
           <div className="space-y-5">
             {/* Row 1: 5 Interactive Crisp White KPI Cards */}
@@ -1021,14 +1021,14 @@ function AdminDashboardContent() {
                 className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-slate-800">ðŸ›ï¸</span>
+                  <span className="text-slate-800">🛍️</span>
                   <span>Total Orders</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
                   {orders.length.toLocaleString()}
                 </div>
                 <div className="text-xs font-semibold text-emerald-600 mt-1">
-                  {kpiData.deliveredCount} delivered â€¢ {kpiData.pendingOrdersCount} pending
+                  {kpiData.deliveredCount} delivered • {kpiData.pendingOrdersCount} pending
                 </div>
               </button>
 
@@ -1038,7 +1038,7 @@ function AdminDashboardContent() {
                 className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-slate-800">ðŸ’°</span>
+                  <span className="text-slate-800">💰</span>
                   <span>Revenue</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
@@ -1055,7 +1055,7 @@ function AdminDashboardContent() {
                 className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-slate-800">ðŸ›µ</span>
+                  <span className="text-slate-800">🛵</span>
                   <span>Active Drivers</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
@@ -1072,7 +1072,7 @@ function AdminDashboardContent() {
                 className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-slate-800">âœ…</span>
+                  <span className="text-slate-800">✅</span>
                   <span>Pending Approvals</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
@@ -1087,7 +1087,7 @@ function AdminDashboardContent() {
                 className="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-[0_2px_6px_rgba(15,23,42,0.05)] p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className="text-slate-700">âš ï¸</span>
+                  <span className="text-slate-700">⚠️</span>
                   <span>Alerts</span>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
@@ -1103,24 +1103,24 @@ function AdminDashboardContent() {
               <div className="bg-white rounded-xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] text-slate-900 border border-slate-200">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">ðŸ¤–</span>
+                    <span className="text-xl">🤖</span>
                     <div>
                       <h2 className="text-sm font-bold">AI System Monitor</h2>
                       <p className="text-[11px] text-slate-500">
-                        Self-healing health, fraud detection &amp; error recovery â€” live
+                        Self-healing health, fraud detection &amp; error recovery — live
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4 text-xs">
                     <div className="text-center">
                       <div className="text-lg font-extrabold">
-                        {aiInsights.systemHealth?.healthScore ?? "â€”"}
+                        {aiInsights.systemHealth?.healthScore ?? "—"}
                       </div>
                       <div className="text-slate-500">Health Score</div>
                     </div>
                     <div className="text-center">
                       <div className="text-lg font-extrabold">
-                        {aiInsights.systemHealth?.status || "â€”"}
+                        {aiInsights.systemHealth?.status || "—"}
                       </div>
                       <div className="text-slate-500">Status</div>
                     </div>
@@ -1134,7 +1134,7 @@ function AdminDashboardContent() {
                       <div className="text-lg font-extrabold">
                         {aiInsights.errorRecovery?.successRate != null
                           ? `${Math.round(aiInsights.errorRecovery.successRate)}%`
-                          : "â€”"}
+                          : "—"}
                       </div>
                       <div className="text-slate-500">Recovery Rate</div>
                     </div>
@@ -1257,21 +1257,21 @@ function AdminDashboardContent() {
                   onClick={() => setActiveTab("delivery")}
                   className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 hover:bg-slate-50 text-left transition"
                 >
-                  <span className="text-lg text-slate-800">ðŸ›µ</span>
+                  <span className="text-lg text-slate-800">🛵</span>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-slate-900">Assign drivers</div>
                     <div className="text-[11px] text-slate-500 truncate">
                       {kpiData.pendingOrdersCount} orders awaiting dispatch
                     </div>
                   </div>
-                  <span className="text-slate-400 text-sm">â€º</span>
+                  <span className="text-slate-400 text-sm">›</span>
                 </button>
 
                 <button
                   onClick={() => setActiveTab("approvals")}
                   className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 hover:bg-slate-50 text-left transition"
                 >
-                  <span className="text-lg text-slate-800">ðŸ“‹</span>
+                  <span className="text-lg text-slate-800">📋</span>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-slate-900">
                       Pending driver approval queue
@@ -1280,14 +1280,14 @@ function AdminDashboardContent() {
                       {approvals.filter((a) => a.status === "PENDING").length} applications waiting review
                     </div>
                   </div>
-                  <span className="text-slate-400 text-sm">â€º</span>
+                  <span className="text-slate-400 text-sm">›</span>
                 </button>
 
                 <button
                   onClick={() => setActiveTab("orders")}
                   className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 hover:border-slate-300 hover:bg-slate-50 text-left transition"
                 >
-                  <span className="text-lg text-slate-700">âš ï¸</span>
+                  <span className="text-lg text-slate-700">⚠️</span>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-slate-900">
                       Critical delivery delay alerts
@@ -1296,7 +1296,7 @@ function AdminDashboardContent() {
                       {orders.filter((o) => (o.delayedMinutes || 0) > 10).length} delayed orders flagged
                     </div>
                   </div>
-                  <span className="text-slate-400 text-sm">â€º</span>
+                  <span className="text-slate-400 text-sm">›</span>
                 </button>
               </div>
             </div>
@@ -1323,17 +1323,17 @@ function AdminDashboardContent() {
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-center text-base shrink-0">
                           {order.status === "DELIVERED"
-                            ? "âœ…"
+                            ? "✅"
                             : order.status === "OUT_FOR_DELIVERY"
-                              ? "ðŸšš"
-                              : "â±ï¸"}
+                              ? "🚚"
+                              : "⏱️"}
                         </span>
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-slate-900 truncate">
-                            {order.orderNumber} â€¢ {order.vendorName}
+                            {order.orderNumber} • {order.vendorName}
                           </div>
                           <div className="text-[11px] text-slate-500 truncate">
-                            {order.customerName} â€” {order.deliveryAddress}
+                            {order.customerName} — {order.deliveryAddress}
                           </div>
                         </div>
                       </div>
@@ -1346,7 +1346,7 @@ function AdminDashboardContent() {
                               : "bg-amber-50 text-amber-700"
                         }`}
                       >
-                        â€¢ {order.status.replace(/_/g, " ")}
+                        • {order.status.replace(/_/g, " ")}
                       </span>
                     </div>
                   ))}
@@ -1374,9 +1374,9 @@ function AdminDashboardContent() {
                 </div>
                 <div className="divide-y divide-slate-100">
                   {[
-                    { name: "Yod Abyssinia", sub: "Bole â€¢ Ethiopian", rev: "ETB 17,822" },
-                    { name: "Berry Kitchen", sub: "Kazanchis â€¢ Fast Food", rev: "ETB 12,450" },
-                    { name: "Kategna Traditional", sub: "Piassa â€¢ Traditional", rev: "ETB 6,920" },
+                    { name: "Yod Abyssinia", sub: "Bole • Ethiopian", rev: "ETB 17,822" },
+                    { name: "Berry Kitchen", sub: "Kazanchis • Fast Food", rev: "ETB 12,450" },
+                    { name: "Kategna Traditional", sub: "Piassa • Traditional", rev: "ETB 6,920" },
                   ].map((v, idx) => (
                     <div key={v.name} className="py-3 grid grid-cols-12 items-center text-xs">
                       <div className="col-span-1 font-semibold text-slate-500">{idx + 1}</div>
@@ -1402,13 +1402,13 @@ function AdminDashboardContent() {
             <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <span>âš¡</span> Live Orders Pipeline
+                  <span>⚡</span> Live Orders Pipeline
                 </h2>
                 <button
                   onClick={() => setActiveTab("orders")}
                   className="text-xs font-bold text-emerald-600 hover:underline"
                 >
-                  View Full Orders Board â†’
+                  View Full Orders Board →
                 </button>
               </div>
 
@@ -1481,7 +1481,7 @@ function AdminDashboardContent() {
               <div className="lg:col-span-2 p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <span>ðŸš¨</span> Operational Attention & Alerts
+                    <span>🚨</span> Operational Attention & Alerts
                   </h2>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200">
                     {orders.filter((o) => !o.driverName && o.status !== "DELIVERED" && o.status !== "CANCELLED").length +
@@ -1501,7 +1501,7 @@ function AdminDashboardContent() {
                         className="flex items-center justify-between p-3.5 rounded-xl bg-amber-50/70 border border-amber-200"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-xl">âš ï¸</span>
+                          <span className="text-xl">⚠️</span>
                           <div>
                             <div className="font-bold text-sm text-slate-900">
                               Unassigned Order {unassigned.orderNumber}
@@ -1526,7 +1526,7 @@ function AdminDashboardContent() {
                   {approvals.filter((a) => a.status === "PENDING").length > 0 && (
                     <div className="flex items-center justify-between p-3.5 rounded-xl bg-purple-50/70 border border-purple-200">
                       <div className="flex items-center gap-3">
-                        <span className="text-xl">ðŸ“</span>
+                        <span className="text-xl">📝</span>
                         <div>
                           <div className="font-bold text-sm text-slate-900">
                             {approvals.filter((a) => a.status === "PENDING").length} Pending Partner Approvals
@@ -1551,7 +1551,7 @@ function AdminDashboardContent() {
                       className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-200"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-xl">ðŸ’¬</span>
+                        <span className="text-xl">💬</span>
                         <div>
                           <div className="font-bold text-sm text-slate-900">
                             Customer Ticket #{t.ticketNumber}
@@ -1586,7 +1586,7 @@ function AdminDashboardContent() {
               {/* Quick Actions Panel */}
               <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <span>âš¡</span> Quick Actions
+                  <span>⚡</span> Quick Actions
                 </h2>
 
                 <div className="grid grid-cols-1 gap-2.5">
@@ -1595,13 +1595,13 @@ function AdminDashboardContent() {
                     className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50:bg-emerald-950/30 border border-slate-200 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="text-lg">ðŸª</span>
+                      <span className="text-lg">🏪</span>
                       <span className="text-xs font-bold text-slate-900">
                         Approve Vendor
                       </span>
                     </div>
                     <span className="text-xs text-slate-400 group-hover:text-emerald-500 font-bold">
-                      â†’
+                      →
                     </span>
                   </button>
 
@@ -1610,13 +1610,13 @@ function AdminDashboardContent() {
                     className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50:bg-emerald-950/30 border border-slate-200 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="text-lg">ðŸ›µ</span>
+                      <span className="text-lg">🛵</span>
                       <span className="text-xs font-bold text-slate-900">
                         Fleet Radar Map
                       </span>
                     </div>
                     <span className="text-xs text-slate-400 group-hover:text-emerald-500 font-bold">
-                      â†’
+                      →
                     </span>
                   </button>
 
@@ -1625,13 +1625,13 @@ function AdminDashboardContent() {
                     className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50:bg-emerald-950/30 border border-slate-200 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="text-lg">ðŸ“¢</span>
+                      <span className="text-lg">📢</span>
                       <span className="text-xs font-bold text-slate-900">
                         Send Broadcast
                       </span>
                     </div>
                     <span className="text-xs text-slate-400 group-hover:text-emerald-500 font-bold">
-                      â†’
+                      →
                     </span>
                   </button>
 
@@ -1661,13 +1661,13 @@ function AdminDashboardContent() {
                     className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50:bg-emerald-950/30 border border-slate-200 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="text-lg">ðŸ“¥</span>
+                      <span className="text-lg">📥</span>
                       <span className="text-xs font-bold text-slate-900">
                         Export CSV Summary
                       </span>
                     </div>
                     <span className="text-xs text-slate-400 group-hover:text-emerald-500 font-bold">
-                      â†“
+                      ↓
                     </span>
                   </button>
                 </div>
@@ -1676,7 +1676,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 2: ORDERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 2: ORDERS ────────────────────────────────────────────────── */}
         {activeTab === "orders" && (
           <div className="space-y-6">
             {/* Filter and Search Bar */}
@@ -1787,7 +1787,7 @@ function AdminDashboardContent() {
                             {o.driverName ? (
                               <div>
                                 <div className="font-semibold text-slate-900">
-                                  ðŸ›µ {o.driverName}
+                                  🛵 {o.driverName}
                                 </div>
                                 <div className="text-xs text-slate-400">
                                   {o.driverPhone}
@@ -1927,7 +1927,7 @@ function AdminDashboardContent() {
                       onClick={() => setSelectedOrder(null)}
                       className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center"
                     >
-                      âœ•
+                      ✕
                     </button>
                   </div>
 
@@ -2001,7 +2001,7 @@ function AdminDashboardContent() {
                           </option>
                           {drivers.map((d) => (
                             <option key={d.id} value={d.id}>
-                              {d.name} ({d.status} â€¢ {d.zone})
+                              {d.name} ({d.status} • {d.zone})
                             </option>
                           ))}
                         </select>
@@ -2062,7 +2062,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 3: USERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 3: USERS ─────────────────────────────────────────────────── */}
         {activeTab === "users" && (
           <div className="space-y-6">
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -2135,7 +2135,7 @@ function AdminDashboardContent() {
                             {u.name}
                           </div>
                           <div className="text-xs text-slate-400">
-                            {u.email} Â· {u.phone}
+                            {u.email} · {u.phone}
                           </div>
                         </td>
                         <td className="px-4 py-3.5">
@@ -2213,7 +2213,7 @@ function AdminDashboardContent() {
                       onClick={() => setShowAddStaffModal(false)}
                       className="text-slate-400 hover:text-slate-600"
                     >
-                      âœ•
+                      ✕
                     </button>
                   </div>
                   <div className="space-y-3">
@@ -2305,7 +2305,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 4: APPROVALS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 4: APPROVALS ─────────────────────────────────────────────── */}
         {activeTab === "approvals" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -2334,17 +2334,17 @@ function AdminDashboardContent() {
                     <div className="flex items-center gap-2">
                       <span className="text-2xl">
                         {app.applicantType === "VENDOR"
-                          ? "ðŸª"
+                          ? "🏪"
                           : app.applicantType === "DRIVER"
-                            ? "ðŸ›µ"
-                            : "ðŸ”„"}
+                            ? "🛵"
+                            : "🔄"}
                       </span>
                       <div>
                         <div className="font-extrabold text-slate-900">
                           {app.applicantName}
                         </div>
                         <div className="text-xs text-slate-400">
-                          {app.applicantType} Application Â· {app.submittedAt}
+                          {app.applicantType} Application · {app.submittedAt}
                         </div>
                       </div>
                     </div>
@@ -2397,7 +2397,7 @@ function AdminDashboardContent() {
                           className="flex items-center justify-between p-2 rounded-xl bg-slate-50 text-xs"
                         >
                           <span className="font-medium text-slate-700">
-                            ðŸ“„ {doc.label}
+                            📄 {doc.label}
                           </span>
                           <span className="text-[11px] font-bold text-emerald-600">
                             Verified
@@ -2507,7 +2507,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 5: VENDORS & SHOPS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 5: VENDORS & SHOPS ───────────────────────────────────────── */}
         {activeTab === "shops" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -2558,9 +2558,9 @@ function AdminDashboardContent() {
                       </td>
                       <td className="px-4 py-3.5 text-xs">
                         <span className="text-amber-500 font-bold">
-                          â˜… {s.rating}
+                          ★ {s.rating}
                         </span>{" "}
-                        ({s.reviewsCount}) Â· {s.totalOrders} ord.
+                        ({s.reviewsCount}) · {s.totalOrders} ord.
                       </td>
                       <td className="px-4 py-3.5">
                         <button
@@ -2589,7 +2589,7 @@ function AdminDashboardContent() {
                               : "bg-slate-100 text-slate-500"
                           }`}
                         >
-                          {s.isFeatured ? "â˜… Featured" : "Standard"}
+                          {s.isFeatured ? "★ Featured" : "Standard"}
                         </button>
                       </td>
                       <td className="px-4 py-3.5 text-right">
@@ -2631,7 +2631,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 6: CATALOG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 6: CATALOG ───────────────────────────────────────────────── */}
         {activeTab === "catalog" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -2679,7 +2679,7 @@ function AdminDashboardContent() {
                       <td className="px-4 py-3.5">
                         {p.isFlagged ? (
                           <span className="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
-                            âš ï¸ {p.flagReason || "Flagged item"}
+                            ⚠️ {p.flagReason || "Flagged item"}
                           </span>
                         ) : (
                           <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -2743,7 +2743,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 7: DRIVERS & DELIVERY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 7: DRIVERS & DELIVERY ────────────────────────────────────── */}
         {activeTab === "delivery" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -2774,12 +2774,12 @@ function AdminDashboardContent() {
                     <div className="flex items-center gap-2.5">
                       <span className="text-2xl">
                         {d.vehicleType === "Motorcycle"
-                          ? "ðŸ›µ"
+                          ? "🛵"
                           : d.vehicleType === "Car"
-                            ? "ðŸš—"
+                            ? "🚗"
                             : d.vehicleType === "Van"
-                              ? "ðŸš"
-                              : "ðŸš²"}
+                              ? "🚐"
+                              : "🚲"}
                       </span>
                       <div>
                         <div className="font-extrabold text-slate-900">
@@ -2833,7 +2833,7 @@ function AdminDashboardContent() {
                         Rating & Completion:
                       </span>
                       <span className="font-bold text-amber-500">
-                        â˜… {d.rating === null ? "Not rated" : d.rating} Â· Completion {d.completionRate === null ? "unavailable" : `${d.completionRate}%`}
+                        ★ {d.rating === null ? "Not rated" : d.rating} · Completion {d.completionRate === null ? "unavailable" : `${d.completionRate}%`}
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -2849,7 +2849,7 @@ function AdminDashboardContent() {
             {/* Delivery Fees & Surge Pricing Config */}
             <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <span>âš™ï¸</span> Delivery Fee Engine (Addis Ababa)
+                <span>⚙️</span> Delivery Fee Engine (Addis Ababa)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
@@ -2918,7 +2918,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 8: FINANCE & PAYOUTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 8: FINANCE & PAYOUTS ─────────────────────────────────────── */}
         {activeTab === "finance" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -3013,7 +3013,7 @@ function AdminDashboardContent() {
                             </button>
                           ) : (
                             <span className="text-xs font-bold text-slate-400">
-                              âœ“ Settled
+                              ✓ Settled
                             </span>
                           )}
                         </td>
@@ -3077,7 +3077,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 9: PROMOTIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 9: PROMOTIONS ────────────────────────────────────────────── */}
         {activeTab === "promotions" && (
           <div className="space-y-6">
             <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
@@ -3219,7 +3219,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 10: MESSAGES & SUPPORT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 10: MESSAGES & SUPPORT ───────────────────────────────────── */}
         {activeTab === "messages" && (
           <div className="space-y-6">
             <div className="space-y-2">
@@ -3229,7 +3229,7 @@ function AdminDashboardContent() {
               <CrossDashboardMessages
                 role="admin"
                 quickReplies={[
-                  "Thank you for reaching out â€” our team is checking this now.",
+                  "Thank you for reaching out — our team is checking this now.",
                   "Your promo & account status are verified.",
                   "Your payout has been processed.",
                 ]}
@@ -3260,7 +3260,7 @@ function AdminDashboardContent() {
                     >
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="font-bold text-slate-900">
-                          {t.ticketNumber} Â· {t.userRole}
+                          {t.ticketNumber} · {t.userRole}
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -3314,7 +3314,7 @@ function AdminDashboardContent() {
                         className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold text-xs"
                       >
                         {selectedTicket.status === "CLOSED"
-                          ? "âœ“ Closed"
+                          ? "✓ Closed"
                           : "Mark Resolved"}
                       </button>
                     </div>
@@ -3333,7 +3333,7 @@ function AdminDashboardContent() {
                             }`}
                           >
                             <div className="font-bold text-[10px] opacity-75 mb-0.5">
-                              {msg.sender} Â· {msg.time}
+                              {msg.sender} · {msg.time}
                             </div>
                             {msg.text}
                           </div>
@@ -3432,7 +3432,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 11: NOTIFICATIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 11: NOTIFICATIONS ────────────────────────────────────────── */}
         {activeTab === "notifications" && (
           <div className="space-y-6">
             <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
@@ -3536,7 +3536,7 @@ function AdminDashboardContent() {
                         {log.title}
                       </div>
                       <div className="text-slate-400">
-                        Target: {log.target} Â· {log.sentAt}
+                        Target: {log.target} · {log.sentAt}
                       </div>
                     </div>
                     <span className="font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
@@ -3549,7 +3549,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 12: ANALYTICS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 12: ANALYTICS ────────────────────────────────────────────── */}
         {activeTab === "analytics" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -3617,7 +3617,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 13: REVIEWS & COMPLAINTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 13: REVIEWS & COMPLAINTS ─────────────────────────────────── */}
         {activeTab === "reviews" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -3648,9 +3648,9 @@ function AdminDashboardContent() {
                         {rev.targetName}
                       </span>
                       <span className="text-amber-500 font-bold">
-                        {"â˜…".repeat(rev.rating)}
+                        {"★".repeat(rev.rating)}
                       </span>
-                      <span className="text-slate-400">Â· {rev.date}</span>
+                      <span className="text-slate-400">· {rev.date}</span>
                     </div>
                     <p className="text-sm text-slate-700">"{rev.comment}"</p>
                   </div>
@@ -3697,7 +3697,7 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 14: CONTENT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 14: CONTENT ──────────────────────────────────────────────── */}
         {activeTab === "content" && (
           <div className="space-y-6">
             <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5">
@@ -3762,12 +3762,12 @@ function AdminDashboardContent() {
           </div>
         )}
 
-        {/* â”€â”€ TAB 15: SETTINGS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── TAB 15: SETTINGS ─────────────────────────────────────────────── */}
         {activeTab === "settings" && (
           <div className="space-y-6">
             <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <span>âš™ï¸</span> Platform System & Infrastructure Configuration
+                <span>⚙️</span> Platform System & Infrastructure Configuration
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
@@ -3813,8 +3813,6 @@ function AdminDashboardContent() {
                     className="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"
                   >
                     <option value="English">English</option>
-                    <option value="Amharic">Amharic (áŠ áˆ›áˆ­áŠ›)</option>
-                    <option value="Afaan Oromo">Afaan Oromo</option>
                   </select>
                 </div>
               </div>
@@ -3880,24 +3878,24 @@ function AdminDashboardContent() {
                   <div className="p-3.5 rounded-xl bg-slate-50 flex items-center justify-between">
                     <span>Telebirr & Chapa Payment Gateways</span>
                     <span className="font-bold text-emerald-600">
-                      âœ“ Connected
+                      ✓ Connected
                     </span>
                   </div>
                   <div className="p-3.5 rounded-xl bg-slate-50 flex items-center justify-between">
                     <span>Brevo SMTP (Delivery System Melese)</span>
                     <span className="font-bold text-emerald-600">
-                      âœ“ Connected
+                      ✓ Connected
                     </span>
                   </div>
                   <div className="p-3.5 rounded-xl bg-slate-50 flex items-center justify-between">
                     <span>PostgreSQL Database Cluster</span>
                     <span className="font-bold text-emerald-600">
-                      âœ“ Connected (12ms)
+                      ✓ Connected (12ms)
                     </span>
                   </div>
                   <div className="p-3.5 rounded-xl bg-slate-50 flex items-center justify-between">
                     <span>Redis Cache & BullMQ Session Queue</span>
-                    <span className="font-bold text-emerald-600">âœ“ Active</span>
+                    <span className="font-bold text-emerald-600">✓ Active</span>
                   </div>
                 </div>
               </div>

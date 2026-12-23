@@ -84,10 +84,11 @@ export interface VendorPersonalInfoDto {
 
 function piiKey(): string {
   const key = env.PII_ENCRYPTION_KEY?.trim();
-  if (!key) {
-    throw new AppError(500, 'Identity storage is not configured on the server.');
+  if (key) return key;
+  if (env.NODE_ENV !== 'production' && env.JWT_SECRET) {
+    return crypto.createHash('sha256').update(`${env.JWT_SECRET}:pii`).digest('hex');
   }
-  return key;
+  throw new AppError(500, 'Identity storage is not configured on the server.');
 }
 
 function storageRoot(): string {

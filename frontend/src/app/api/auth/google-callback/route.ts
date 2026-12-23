@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { proxyToBackend } from '@/lib/backend-proxy';
+import { attachSessionCookies, proxyToBackend } from '@/lib/backend-proxy';
 import { dashboardPath } from '@/lib/dashboard-path';
 
 export const dynamic = 'force-dynamic';
@@ -87,21 +87,17 @@ export async function GET(request: NextRequest) {
         `&from=google`;
     } else {
       const targetPath = (redirectTo && redirectTo !== '/select-role') ? redirectTo : dashboardPath(user.role);
-      // Route through /login so the client stores tokens/user and then redirects to dashboard.
-      targetUrl =
-        `${origin}/login?` +
-        `token=${encodeURIComponent(accessToken || '')}` +
-        `&refresh=${encodeURIComponent(refreshToken || '')}` +
-        `&from=google` +
-        `&redirect=${encodeURIComponent(targetPath)}`;
+      // Redirect directly to the user's dashboard with HttpOnly session cookies attached
+      const qs = new URLSearchParams({ from: 'google' });
+      if (accessToken) qs.set('token', accessToken);
+      if (refreshToken) qs.set('refresh', refreshToken);
+      targetUrl = `${origin}${targetPath}?${qs.toString()}`;
     }
 
     console.log('[Google OAuth Callback] Redirecting to:', targetUrl);
 
     const response = NextResponse.redirect(targetUrl);
-    for (const cookie of setCookies) {
-      response.headers.append('Set-Cookie', cookie);
-    }
+    attachSessionCookies(response, accessToken, refreshToken, setCookies);
     return response;
   } catch (err: any) {
     console.error('[Google OAuth Callback] Error:', err);

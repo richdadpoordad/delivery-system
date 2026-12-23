@@ -1,20 +1,77 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { proxyToBackend } from '@/lib/backend-proxy';
+import { attachSessionCookies, clearSessionCookies, proxyToBackend } from '@/lib/backend-proxy';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
-    const { status, data, setCookies } = await proxyToBackend({
+    const cookieHeader = req.headers.get('cookie') || '';
+    const authHeader = req.headers.get('authorization');
+    const hasAuthCookie = /(?:^|;\s*)(access_token|refresh_token|session)=/.test(cookieHeader);
+
+    if (!hasAuthCookie && !authHeader) {
+      return NextResponse.json(
+        { success: false, authenticated: false, user: null, data: null },
+        { status: 200 }
+      );
+    }
+
+    let { status, data, setCookies } = await proxyToBackend({
       path: '/api/auth/me',
       method: 'GET',
-      cookie: req.headers.get('cookie'),
-      authorization: req.headers.get('authorization'),
+      cookie: cookieHeader,
+      authorization: authHeader,
     });
+
+    if (status === 401 && /(?:^|;\s*)refresh_token=/.test(cookieHeader)) {
+      const refreshRes = await proxyToBackend({
+        path: '/api/auth/refresh',
+        method: 'POST',
+        body: {},
+        cookie: cookieHeader,
+      });
+
+      const newAccess = refreshRes.data?.data?.accessToken || refreshRes.data?.accessToken;
+      const newRefresh = refreshRes.data?.data?.refreshToken || refreshRes.data?.refreshToken;
+
+      if (refreshRes.status >= 200 && refreshRes.status < 300 && newAccess) {
+        const meRetry = await proxyToBackend({
+          path: '/api/auth/me',
+          method: 'GET',
+          authorization: `Bearer ${newAccess}`,
+        });
+        const retryUser = meRetry.data?.user || meRetry.data?.data;
+        if (meRetry.status >= 200 && meRetry.status < 300 && retryUser) {
+          const response = NextResponse.json(
+            { ...meRetry.data, authenticated: true, user: retryUser, data: retryUser },
+            { status: 200 }
+          );
+          attachSessionCookies(response, newAccess, newRefresh, refreshRes.setCookies);
+          return response;
+        }
+      }
+
+      const unauthResponse = NextResponse.json(
+        { success: false, authenticated: false, user: null, data: null },
+        { status: 200 }
+      );
+      clearSessionCookies(unauthResponse);
+      return unauthResponse;
+    }
+
+    if (status === 401) {
+      const unauthResponse = NextResponse.json(
+        { success: false, authenticated: false, user: null, data: null },
+        { status: 200 }
+      );
+      clearSessionCookies(unauthResponse);
+      return unauthResponse;
+    }
 
     const user = data.user || data.data;
     const responsePayload = {
       ...data,
+      authenticated: Boolean(user),
       user: user || null,
       data: user || null,
     };

@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import DriverShell from '@/components/dashboard/DriverShell';
 import { Package, MapPin, Navigation, X, Check } from 'lucide-react';
+import { readFastCache, writeFastCache } from '@/lib/fast-cache';
 
 interface DeliveryRequest {
   id: string;
@@ -39,7 +40,15 @@ export default function RequestsPage() {
   };
 
   const loadRequests = useCallback(async (opts?: { silent?: boolean }) => {
-    if (!opts?.silent) setLoading(true);
+    const cached = readFastCache<DeliveryRequest[]>('berry:driver:requests:v1');
+    if (!opts?.silent) {
+      if (cached) {
+        setRequests(cached);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+    }
     try {
       const headers = getHeaders();
       const [availRes, myRes] = await Promise.allSettled([
@@ -98,6 +107,7 @@ export default function RequestsPage() {
       }
 
       setRequests(combined);
+      writeFastCache('berry:driver:requests:v1', combined);
       setLastUpdated(new Date());
     } catch (err) {
       console.error('Failed to load driver requests:', err);

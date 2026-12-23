@@ -9,6 +9,7 @@ import { Search, Plus, Store, Heart } from 'lucide-react';
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
 import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
 import { addToCustomerCart, getCustomerCartCount } from '@/lib/customer-store';
+import { readFastCache, writeFastCache } from '@/lib/fast-cache';
 
 interface CatalogProduct {
   id: string;
@@ -53,8 +54,16 @@ export default function BrowsePage() {
 
   useEffect(() => {
     let cancelled = false;
+    const cacheKey = search.trim()
+      ? `berry:customer:browse:q:${search.trim().toLowerCase()}`
+      : 'berry:customer:browse:v1';
+    const cached = readFastCache<CatalogProduct[]>(cacheKey);
+    if (cached && cached.length > 0) {
+      setProducts(cached);
+      setLoading(false);
+    }
     async function load() {
-      setLoading(true);
+      if (!cached) setLoading(true);
       setError(null);
       try {
         const params = new URLSearchParams({ limit: '60' });
@@ -62,9 +71,13 @@ export default function BrowsePage() {
         const res = await apiFetch(`/api/catalog/products?${params.toString()}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'Failed to load menu');
-        if (!cancelled) setProducts(data.data || []);
+        const list = Array.isArray(data.data) ? data.data : [];
+        if (!cancelled) {
+          setProducts(list);
+          writeFastCache(cacheKey, list);
+        }
       } catch (e: any) {
-        if (!cancelled) setError(e.message || 'Failed to load products');
+        if (!cancelled && !cached) setError(e.message || 'Failed to load products');
       } finally {
         if (!cancelled) setLoading(false);
       }

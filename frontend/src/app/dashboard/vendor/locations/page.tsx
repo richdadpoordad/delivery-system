@@ -5,6 +5,7 @@ import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useCallback, useEffect, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 interface Location {
   id: string;
@@ -25,15 +26,23 @@ export default function VendorLocationsPage() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const load = useCallback(async (silent=false) => {
-    if (!silent) setLoading(true);
+    const cached = readFastCache<Location[]>("berry:vendor:locations:v1");
+    if (cached && !silent) {
+      setBranches(cached);
+      setLoading(false);
+    } else if (!silent) {
+      setLoading(true);
+    }
     try {
       const r = await apiFetch("/api/vendor/locations", { credentials: "include" });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Failed to load locations");
-      setBranches(d.locations || []);
+      const list = d.locations || [];
+      setBranches(list);
+      writeFastCache("berry:vendor:locations:v1", list);
       setLastUpdated(new Date()); setError(null);
     } catch (e: any) {
-      if (!silent) setError(e.message || "Failed to load locations");
+      if (!silent && !cached) setError(e.message || "Failed to load locations");
     } finally {
       setLoading(false);
     }

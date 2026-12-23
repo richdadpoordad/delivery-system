@@ -5,6 +5,7 @@ import DriverSidebar from '@/components/dashboard/DriverSidebar';
 import DriverHeader from '@/components/dashboard/DriverHeader';
 import { DollarSign, TrendingUp, Package } from 'lucide-react';
 import { apiFetch } from '@/lib/api-fetch';
+import { readFastCache, writeFastCache } from '@/lib/fast-cache';
 
 export default function DriverEarningsPage() {
   const [period, setPeriod] = useState<'today' | 'total'>('today');
@@ -18,28 +19,40 @@ export default function DriverEarningsPage() {
   const [deliveredOrders, setDeliveredOrders] = useState<any[]>([]);
 
   const loadEarnings = useCallback(async () => {
+    const cached = readFastCache<{ stats: typeof stats; deliveredOrders: any[] }>('berry:driver:earnings:v1');
+    if (cached) {
+      setStats(cached.stats);
+      setDeliveredOrders(cached.deliveredOrders);
+      setLoading(false);
+    }
     try {
       const [statsRes, ordersRes] = await Promise.allSettled([
         apiFetch('/api/driver/stats', { credentials: 'include' }),
         apiFetch('/api/driver/orders', { credentials: 'include' }),
       ]);
 
+      let nextStats = cached?.stats ?? { todayEarnings: 0, totalEarnings: 0, todayDeliveries: 0, totalDeliveries: 0 };
+      let nextDelivered = cached?.deliveredOrders ?? [];
+
       if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
         const sJson = await statsRes.value.json();
         const d = sJson.data || sJson;
-        setStats({
+        nextStats = {
           todayEarnings: Number(d.todayEarnings || 0),
           totalEarnings: Number(d.totalEarnings || 0),
           todayDeliveries: Number(d.todayDeliveries || 0),
           totalDeliveries: Number(d.totalDeliveries || 0),
-        });
+        };
+        setStats(nextStats);
       }
 
       if (ordersRes.status === 'fulfilled' && ordersRes.value.ok) {
         const oJson = await ordersRes.value.json();
         const list = Array.isArray(oJson.data) ? oJson.data : [];
-        setDeliveredOrders(list.filter((o: any) => o.status === 'DELIVERED'));
+        nextDelivered = list.filter((o: any) => o.status === 'DELIVERED');
+        setDeliveredOrders(nextDelivered);
       }
+      writeFastCache('berry:driver:earnings:v1', { stats: nextStats, deliveredOrders: nextDelivered });
     } catch (err) {
       console.error('Failed to load driver earnings:', err);
     } finally {

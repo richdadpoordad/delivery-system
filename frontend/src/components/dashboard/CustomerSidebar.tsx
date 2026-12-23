@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import SidebarProfileFooter from "@/components/dashboard/SidebarProfileFooter";
+import { prewarmRoutes } from "@/lib/route-prewarmer";
 
 interface NavItem {
   id: string;
@@ -58,7 +59,23 @@ export default function CustomerSidebar() {
   React.useEffect(() => { setPendingHref(null); }, [pathname]);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const isActive = (href: string) => pathname === href;
+  // Prefetch + dev-prewarm all customer sidebar routes in background for instant navigation
+  React.useEffect(() => {
+    let cancelled = false;
+    const prefetchAll = () => {
+      if (cancelled) return;
+      prewarmRoutes(router, navItems.map((i) => i.href), pathname);
+    };
+    const w = typeof window !== "undefined" ? (window as any) : null;
+    if (w && typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(prefetchAll, { timeout: 1500 });
+      return () => { cancelled = true; w.cancelIdleCallback?.(id); };
+    }
+    const t = setTimeout(prefetchAll, 150);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [router, pathname]);
+
+  const activeHref = pendingHref ?? pathname;
 
   return (
     <>
@@ -93,7 +110,9 @@ export default function CustomerSidebar() {
         {/* Navigation - Optimized with prefetch and instant feedback */}
         <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
           {navItems.map((item) => {
-            const active = (pendingHref ?? pathname) === item.href || ((pendingHref ?? pathname).startsWith(item.href + '/')); 
+            const active = item.href === "/dashboard/customer"
+              ? activeHref === item.href
+              : activeHref === item.href || activeHref.startsWith(item.href + "/");
             return (
               <Link key={item.id} href={item.href} prefetch onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} onClick={() => { setPendingHref(item.href); setIsMobileOpen(false); }}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all relative cursor-pointer active:scale-[0.98] ${

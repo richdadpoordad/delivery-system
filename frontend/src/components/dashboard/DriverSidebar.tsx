@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import SidebarProfileFooter from "@/components/dashboard/SidebarProfileFooter";
+import { prewarmRoutes } from "@/lib/route-prewarmer";
 
 interface NavItem {
   id: string;
@@ -75,7 +76,23 @@ export default function DriverSidebar() {
     setIsMobileOpen(false);
   }, [pathname]);
 
-  const isActive = (href: string) => pathname === href;
+  // Prefetch + dev-prewarm all driver sidebar routes in background for instant navigation
+  useEffect(() => {
+    let cancelled = false;
+    const prefetchAll = () => {
+      if (cancelled) return;
+      prewarmRoutes(router, navItems.map((i) => i.href), pathname);
+    };
+    const w = typeof window !== "undefined" ? (window as any) : null;
+    if (w && typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(prefetchAll, { timeout: 1500 });
+      return () => { cancelled = true; w.cancelIdleCallback?.(id); };
+    }
+    const t = setTimeout(prefetchAll, 150);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [router, pathname]);
+
+  const activeHref = pendingHref ?? pathname;
 
   return (
     <>
@@ -110,7 +127,9 @@ export default function DriverSidebar() {
         {/* Navigation Links */}
         <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
           {navItems.map((item) => {
-            const active = (pendingHref ?? pathname) === item.href || ((pendingHref ?? pathname).startsWith(item.href + '/')); 
+            const active = item.href === "/dashboard/driver"
+              ? activeHref === item.href
+              : activeHref === item.href || activeHref.startsWith(item.href + "/");
             return (
               <Link key={item.id} href={item.href} prefetch onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} onClick={() => { setPendingHref(item.href); setIsMobileOpen(false); }}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all relative ${

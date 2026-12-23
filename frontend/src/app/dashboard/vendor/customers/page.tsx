@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api-fetch';
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import VendorShell from "@/components/dashboard/VendorShell";
+import { readFastCache, writeFastCache } from "@/lib/fast-cache";
 
 interface VendorCustomer {
   id: string;
@@ -34,16 +35,24 @@ export default function VendorCustomersPage() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const load = async (silent=false) => {
-    if (!silent) setLoading(true);
+    const cached = readFastCache<VendorCustomer[]>("berry:vendor:customers:v1");
+    if (cached && !silent) {
+      setCustomers(cached);
+      setLoading(false);
+    } else if (!silent) {
+      setLoading(true);
+    }
     try {
       const r = await apiFetch("/api/vendor/customers", { credentials: "include", cache: "no-store" });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Failed to load customers");
-      setCustomers(d.customers || []);
+      const list = d.customers || [];
+      setCustomers(list);
+      writeFastCache("berry:vendor:customers:v1", list);
       setLastUpdated(new Date());
       setError(null);
     } catch (e: any) {
-      if (!silent) setError(e.message || "Failed to load customers");
+      if (!silent && !cached) setError(e.message || "Failed to load customers");
     } finally {
       if (!silent) setLoading(false);
     }

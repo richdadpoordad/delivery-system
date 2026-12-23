@@ -57,10 +57,21 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           if (userData) {
             setUser(userData);
             localStorage.setItem('user', JSON.stringify(userData));
+          } else {
+            setUser(null);
+            localStorage.removeItem('user');
+            localStorage.removeItem('user_role');
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('refresh_token');
           }
         } else if (response.status === 401) {
           setUser(null);
           localStorage.removeItem('user');
+          localStorage.removeItem('user_role');
+          localStorage.removeItem('access_token');
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('refresh_token');
         }
       } catch {
         // Retain cached UI state while the API is temporarily unavailable.
@@ -117,6 +128,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (from === 'google' && token) {
       localStorage.setItem('access_token', token);
       localStorage.setItem('auth_token', token);
+      localStorage.setItem(ACTIVITY_STORAGE_KEY, String(Date.now()));
     }
     if (from === 'google' && refresh) {
       localStorage.setItem('refresh_token', refresh);

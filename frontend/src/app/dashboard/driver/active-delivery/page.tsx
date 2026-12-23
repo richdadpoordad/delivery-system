@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import DriverShell from '@/components/dashboard/DriverShell';
 import { Package, MapPin, Phone, Navigation, CheckCircle, AlertCircle } from 'lucide-react';
+import { readFastCache, writeFastCache } from '@/lib/fast-cache';
 
 export default function ActiveDeliveryPage() {
   const [activeOrder, setActiveOrder] = useState<any | null>(null);
@@ -25,7 +26,15 @@ export default function ActiveDeliveryPage() {
   };
 
   const loadActiveOrder = useCallback(async (opts?: { silent?: boolean }) => {
-    if (!opts?.silent) setLoading(true);
+    const cached = readFastCache<any | null>('berry:driver:active:v1');
+    if (!opts?.silent) {
+      if (cached !== null) {
+        setActiveOrder(cached);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+    }
     try {
       const res = await apiFetch('/api/driver/orders', {
         headers: getHeaders(),
@@ -39,6 +48,7 @@ export default function ActiveDeliveryPage() {
             ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'OUT_FOR_DELIVERY'].includes(o.status),
           ) || null;
         setActiveOrder(current);
+        writeFastCache('berry:driver:active:v1', current);
         setLastUpdated(new Date());
       }
     } catch (err) {
