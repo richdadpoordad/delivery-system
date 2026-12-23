@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import React, { useState } from "react";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
@@ -22,22 +24,22 @@ export default function HelpPage() {
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
         <div className="max-w-4xl">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">❓ Help & Support</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">â“ Help & Support</h1>
 
           {/* Contact Options */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <button className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
-              <div className="text-4xl mb-3">📞</div>
+              <div className="text-4xl mb-3">ðŸ“ž</div>
               <h3 className="font-bold text-slate-900 mb-1">Call Us</h3>
               <p className="text-sm text-slate-600">+251-11-123-4567</p>
             </button>
             <button className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
-              <div className="text-4xl mb-3">📧</div>
+              <div className="text-4xl mb-3">ðŸ“§</div>
               <h3 className="font-bold text-slate-900 mb-1">Email Us</h3>
               <p className="text-sm text-slate-600">support@berry.et</p>
             </button>
             <button className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
-              <div className="text-4xl mb-3">💬</div>
+              <div className="text-4xl mb-3">ðŸ’¬</div>
               <h3 className="font-bold text-slate-900 mb-1">Live Chat</h3>
               <p className="text-sm text-slate-600">24/7 Available</p>
             </button>
@@ -55,7 +57,7 @@ export default function HelpPage() {
                   >
                     <span className="font-semibold text-slate-900">{faq.q}</span>
                     <span className={`transform transition-transform ${openFaq === idx ? "rotate-180" : ""}`}>
-                      ▼
+                      â–¼
                     </span>
                   </button>
                   {openFaq === idx && (

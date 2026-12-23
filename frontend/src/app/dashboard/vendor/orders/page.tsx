@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useState, useEffect, useCallback } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
@@ -137,7 +138,7 @@ export default function VendorOrdersPage() {
       {msg && (
         <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">
           <span>{msg}</span>
-          <button type="button" onClick={() => setMsg(null)} className="font-bold">✕</button>
+          <button type="button" onClick={() => setMsg(null)} className="font-bold">âœ•</button>
         </div>
       )}
 
@@ -177,7 +178,7 @@ export default function VendorOrdersPage() {
                 <div>
                   <div className="flex items-center gap-2.5">
                     <span className="text-sm font-bold text-slate-900">{order.orderNumber}</span>
-                    <span className="text-xs text-slate-500">• {order.time}</span>
+                    <span className="text-xs text-slate-500">â€¢ {order.time}</span>
                   </div>
                   <div className="text-xs font-semibold text-slate-800 mt-1">
                     {order.customer}

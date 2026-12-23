@@ -1,4 +1,6 @@
 "use client";
+
+export const dynamic = 'force-dynamic';
 import React, { useState } from "react";
 import TopBar from "@/components/dashboard/TopBar";
 import Link from "next/link";
@@ -10,16 +12,16 @@ const cartItems = [
     size: "Large",
     price: 280,
     qty: 1,
-    icon: "🍕",
+    icon: "ðŸ•",
   },
-  { id: "2", name: "Garlic Bread", size: "x2", price: 80, qty: 2, icon: "🥖" },
+  { id: "2", name: "Garlic Bread", size: "x2", price: 80, qty: 2, icon: "ðŸ¥–" },
   {
     id: "3",
     name: "Coca-Cola 500ml",
     size: "x1",
     price: 40,
     qty: 1,
-    icon: "🥤",
+    icon: "ðŸ¥¤",
   },
 ];
 
@@ -27,28 +29,28 @@ const paymentMethods = [
   {
     id: "telebirr",
     label: "Telebirr",
-    icon: "📱",
+    icon: "ðŸ“±",
     sub: "Ethio Telecom mobile wallet",
     color: "cyan",
   },
   {
     id: "cbe",
     label: "CBE Birr",
-    icon: "🏦",
+    icon: "ðŸ¦",
     sub: "Commercial Bank of Ethiopia",
     color: "purple",
   },
   {
     id: "chapa",
     label: "Chapa",
-    icon: "💳",
-    sub: "Visa · Mastercard · Local",
+    icon: "ðŸ’³",
+    sub: "Visa Â· Mastercard Â· Local",
     color: "orange",
   },
   {
     id: "cod",
     label: "Cash on Delivery",
-    icon: "💵",
+    icon: "ðŸ’µ",
     sub: "Pay when you receive",
     color: "emerald",
   },
@@ -81,7 +83,7 @@ export default function CheckoutPage() {
         />
         <div className="flex flex-col items-center justify-center min-h-[70vh] p-6 text-center gap-5">
           <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-4xl shadow-2xl shadow-emerald-500/30">
-            🎉
+            ðŸŽ‰
           </div>
           <div>
             <h2 className="font-display font-bold text-2xl text-white mb-2">
@@ -97,7 +99,7 @@ export default function CheckoutPage() {
               href="/dashboard/customer"
               className="h-11 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-bold text-sm flex items-center shadow-lg shadow-emerald-500/20 hover:-translate-y-0.5 transition-all"
             >
-              Track Order →
+              Track Order â†’
             </Link>
             <Link
               href="/checkout"
@@ -121,21 +123,21 @@ export default function CheckoutPage() {
             href="/dashboard/customer"
             className="text-xs text-gray-400 hover:text-emerald-400 flex items-center gap-1 transition-colors font-mono"
           >
-            ← Back
+            â† Back
           </Link>
         }
       />
 
       <div className="p-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
-        {/* ── Left: cart + delivery + payment ── */}
+        {/* â”€â”€ Left: cart + delivery + payment â”€â”€ */}
         <div className="lg:col-span-3 space-y-5">
           {/* Cart items */}
           <div className="bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-800 shadow-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-800">
               <h2 className="font-display font-semibold text-white text-sm flex items-center gap-2">
-                🛒 Cart{" "}
+                ðŸ›’ Cart{" "}
                 <span className="text-[11px] font-mono text-gray-400">
-                  ({cartItems.length} items · Firehouse Pizza)
+                  ({cartItems.length} items Â· Firehouse Pizza)
                 </span>
               </h2>
             </div>
@@ -158,7 +160,7 @@ export default function CheckoutPage() {
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button className="w-7 h-7 rounded-lg bg-gray-800 border border-gray-700 text-gray-300 hover:border-emerald-400 hover:text-emerald-400 transition-colors text-sm font-bold">
-                      −
+                      âˆ’
                     </button>
                     <span className="w-6 text-center text-sm font-bold text-white">
                       {item.qty}
@@ -178,7 +180,7 @@ export default function CheckoutPage() {
           {/* Delivery address */}
           <div className="bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-800 shadow-lg p-6 space-y-3">
             <h2 className="font-display font-semibold text-white text-sm">
-              📍 Delivery Address
+              ðŸ“ Delivery Address
             </h2>
             <input
               value={address}
@@ -188,7 +190,7 @@ export default function CheckoutPage() {
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Delivery note (optional) — e.g. Gate code, floor number…"
+              placeholder="Delivery note (optional) â€” e.g. Gate code, floor numberâ€¦"
               rows={2}
               className="w-full px-4 py-3 rounded-xl border border-gray-700 bg-gray-800 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/20 resize-none transition-colors"
             />
@@ -197,7 +199,7 @@ export default function CheckoutPage() {
           {/* Payment methods */}
           <div className="bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-800 shadow-lg p-6 space-y-3">
             <h2 className="font-display font-semibold text-white text-sm">
-              💳 Payment Method
+              ðŸ’³ Payment Method
             </h2>
             <div className="space-y-2">
               {paymentMethods.map((pm) => (
@@ -238,7 +240,7 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        {/* ── Right: summary ── */}
+        {/* â”€â”€ Right: summary â”€â”€ */}
         <div className="lg:col-span-2">
           <div className="bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-800 shadow-lg p-6 space-y-5 sticky top-20">
             <h2 className="font-display font-semibold text-white text-sm">
@@ -249,7 +251,7 @@ export default function CheckoutPage() {
               {cartItems.map((i) => (
                 <div key={i.id} className="flex justify-between text-gray-400">
                   <span className="truncate flex-1">
-                    {i.name} ×{i.qty}
+                    {i.name} Ã—{i.qty}
                   </span>
                   <span className="font-mono font-medium text-white ml-4 flex-shrink-0">
                     ETB {i.price * i.qty}
@@ -269,7 +271,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between text-gray-400">
                 <span>Discount</span>
-                <span className="text-emerald-400">− ETB 0</span>
+                <span className="text-emerald-400">âˆ’ ETB 0</span>
               </div>
             </div>
 
@@ -318,15 +320,15 @@ export default function CheckoutPage() {
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                     />
                   </svg>{" "}
-                  Dispatching order…
+                  Dispatching orderâ€¦
                 </>
               ) : (
-                <>Place Order · ETB {total} →</>
+                <>Place Order Â· ETB {total} â†’</>
               )}
             </button>
 
             <p className="text-center text-[11px] text-gray-500 font-mono flex items-center justify-center gap-1">
-              🔒 TLS 1.3 · AES-256 · Berry Pay
+              ðŸ”’ TLS 1.3 Â· AES-256 Â· Berry Pay
             </p>
           </div>
         </div>

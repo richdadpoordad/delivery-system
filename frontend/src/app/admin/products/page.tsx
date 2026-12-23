@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 
@@ -339,7 +341,7 @@ export default function AdminProductsPage() {
               : "bg-rose-950/90 border-rose-500/50 text-rose-200"
           }`}
         >
-          <span>{toastMessage.type === "success" ? "✅" : "⚠️"}</span>
+          <span>{toastMessage.type === "success" ? "âœ…" : "âš ï¸"}</span>
           <span>{toastMessage.text}</span>
         </div>
       )}
@@ -350,7 +352,7 @@ export default function AdminProductsPage() {
           <div className="flex items-center gap-3">
             <Link href="/admin" className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-600 to-red-600 flex items-center justify-center text-lg text-white shadow-md">
-                📦
+                ðŸ“¦
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
@@ -369,7 +371,7 @@ export default function AdminProductsPage() {
               onClick={() => setShowAddProduct(true)}
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs shadow-md transition-all"
             >
-              <span>➕</span>
+              <span>âž•</span>
               <span>Add Product</span>
             </button>
             <button
@@ -378,10 +380,10 @@ export default function AdminProductsPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-all shadow-sm active:scale-95"
             >
               <span className={`text-sm ${refreshing ? "animate-spin" : ""}`}>
-                🔄
+                ðŸ”„
               </span>
               <span className="hidden md:inline">
-                {refreshing ? "Syncing…" : "Refresh"}
+                {refreshing ? "Syncingâ€¦" : "Refresh"}
               </span>
             </button>
           </div>
@@ -404,7 +406,7 @@ export default function AdminProductsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center text-xl">
-                    📦
+                    ðŸ“¦
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -420,7 +422,7 @@ export default function AdminProductsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-xl">
-                    ✅
+                    âœ…
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -436,7 +438,7 @@ export default function AdminProductsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl">
-                    ⭐
+                    â­
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -452,7 +454,7 @@ export default function AdminProductsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-xl">
-                    🚫
+                    ðŸš«
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -468,7 +470,7 @@ export default function AdminProductsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center text-xl">
-                    🚩
+                    ðŸš©
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -630,7 +632,7 @@ export default function AdminProductsPage() {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <span className="text-2xl">📦</span>
+                                <span className="text-2xl">ðŸ“¦</span>
                               )}
                             </div>
                             <div>
@@ -710,12 +712,12 @@ export default function AdminProductsPage() {
                             </span>
                             {product.isFeatured && (
                               <span className="px-2 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-800">
-                                ⭐ Featured
+                                â­ Featured
                               </span>
                             )}
                             {product.isFlagged && (
                               <span className="px-2 py-1 rounded-md text-xs font-bold bg-red-100 text-red-800">
-                                🚩 Flagged
+                                ðŸš© Flagged
                               </span>
                             )}
                           </div>
@@ -727,14 +729,14 @@ export default function AdminProductsPage() {
                               className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
                               title="View Details"
                             >
-                              👁️
+                              ðŸ‘ï¸
                             </button>
                             <button
                               onClick={() => handleToggleAvailability(product)}
                               className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors"
                               title={product.isAvailable ? "Make Unavailable" : "Make Available"}
                             >
-                              {product.isAvailable ? "🔒" : "🔓"}
+                              {product.isAvailable ? "ðŸ”’" : "ðŸ”“"}
                             </button>
                             {product.isFlagged ? (
                               <button
@@ -742,7 +744,7 @@ export default function AdminProductsPage() {
                                 className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
                                 title="Approve"
                               >
-                                ✅
+                                âœ…
                               </button>
                             ) : (
                               <button
@@ -750,7 +752,7 @@ export default function AdminProductsPage() {
                                 className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
                                 title="Flag"
                               >
-                                🚩
+                                ðŸš©
                               </button>
                             )}
                             <button
@@ -758,7 +760,7 @@ export default function AdminProductsPage() {
                               className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                               title="Delete"
                             >
-                              🗑️
+                              ðŸ—‘ï¸
                             </button>
                           </div>
                         </td>
@@ -770,7 +772,7 @@ export default function AdminProductsPage() {
 
               {filteredProducts.length === 0 && (
                 <div className="py-24 text-center">
-                  <div className="text-6xl mb-4">📦</div>
+                  <div className="text-6xl mb-4">ðŸ“¦</div>
                   <p className="text-slate-600 font-semibold">
                     No products found matching your filters
                   </p>
@@ -794,7 +796,7 @@ export default function AdminProductsPage() {
                 onClick={() => setShowDetailsModal(false)}
                 className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
               >
-                ✕
+                âœ•
               </button>
             </div>
 
@@ -810,7 +812,7 @@ export default function AdminProductsPage() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="text-6xl">📦</span>
+                    <span className="text-6xl">ðŸ“¦</span>
                   )}
                 </div>
 
@@ -820,7 +822,7 @@ export default function AdminProductsPage() {
                       {selectedProduct.name}
                     </h2>
                     <p className="text-sm text-slate-500 mt-1">
-                      {selectedProduct.vendor?.storeName} • {selectedProduct.category?.name}
+                      {selectedProduct.vendor?.storeName} â€¢ {selectedProduct.category?.name}
                     </p>
                   </div>
 
@@ -875,7 +877,7 @@ export default function AdminProductsPage() {
               {selectedProduct.isFlagged && selectedProduct.flagReason && (
                 <div className="p-4 rounded-xl bg-red-50 border border-red-200">
                   <div className="flex items-start gap-3">
-                    <span className="text-2xl">🚩</span>
+                    <span className="text-2xl">ðŸš©</span>
                     <div>
                       <div className="font-bold text-red-900">Flagged for Review</div>
                       <div className="text-sm text-red-700 mt-1">
@@ -896,14 +898,14 @@ export default function AdminProductsPage() {
                       : "bg-emerald-600 text-white hover:bg-emerald-500"
                   }`}
                 >
-                  {selectedProduct.isAvailable ? "🔒 Make Unavailable" : "🔓 Make Available"}
+                  {selectedProduct.isAvailable ? "ðŸ”’ Make Unavailable" : "ðŸ”“ Make Available"}
                 </button>
                 {selectedProduct.isFlagged ? (
                   <button
                     onClick={() => handleApproveProduct(selectedProduct)}
                     className="flex-1 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-all"
                   >
-                    ✅ Approve Product
+                    âœ… Approve Product
                   </button>
                 ) : (
                   <button
@@ -913,14 +915,14 @@ export default function AdminProductsPage() {
                     }}
                     className="flex-1 px-4 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all"
                   >
-                    🚩 Flag for Review
+                    ðŸš© Flag for Review
                   </button>
                 )}
                 <button
                   onClick={() => handleDeleteProduct(selectedProduct)}
                   className="px-4 py-3 rounded-xl border border-red-200 text-red-700 font-bold hover:bg-red-50 transition-all"
                 >
-                  🗑️ Delete
+                  ðŸ—‘ï¸ Delete
                 </button>
               </div>
             </div>
@@ -943,7 +945,7 @@ export default function AdminProductsPage() {
                 }}
                 className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
               >
-                ✕
+                âœ•
               </button>
             </div>
 
@@ -985,7 +987,7 @@ export default function AdminProductsPage() {
                   disabled={!flagReason.trim()}
                   className="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  🚩 Flag Product
+                  ðŸš© Flag Product
                 </button>
               </div>
             </div>
@@ -1003,7 +1005,7 @@ export default function AdminProductsPage() {
                 onClick={() => setShowAddProduct(false)}
                 className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
               >
-                ✕
+                âœ•
               </button>
             </div>
             <form onSubmit={handleCreateProduct} className="space-y-4">
@@ -1088,7 +1090,7 @@ export default function AdminProductsPage() {
                   disabled={savingProduct}
                   className="flex-1 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold disabled:opacity-50"
                 >
-                  {savingProduct ? "Saving…" : "Create Product"}
+                  {savingProduct ? "Savingâ€¦" : "Create Product"}
                 </button>
               </div>
             </form>

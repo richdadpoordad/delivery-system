@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
@@ -133,7 +134,7 @@ export default function VendorEarningsPage() {
             disabled={submitting}
             className="px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-xs font-bold disabled:opacity-50"
           >
-            {submitting ? "Submitting…" : "Submit"}
+            {submitting ? "Submittingâ€¦" : "Submit"}
           </button>
         </form>
       )}
@@ -160,14 +161,14 @@ export default function VendorEarningsPage() {
         <h2 className="text-sm font-bold text-slate-900 mb-4">Payout History</h2>
         <div className="divide-y divide-slate-100">
           {loading ? (
-            <div className="py-6 text-center text-xs text-slate-500">Loading payouts…</div>
+            <div className="py-6 text-center text-xs text-slate-500">Loading payoutsâ€¦</div>
           ) : payouts.length === 0 ? (
             <div className="py-6 text-center text-xs text-slate-500">No payouts yet.</div>
           ) : (
             payouts.map((p) => (
               <div key={p.id} className="py-3 flex items-center justify-between text-xs">
                 <div>
-                  <div className="font-bold text-slate-900">{p.id} • {p.method}</div>
+                  <div className="font-bold text-slate-900">{p.id} â€¢ {p.method}</div>
                   <div className="text-slate-500">{new Date(p.date).toLocaleDateString()}</div>
                 </div>
                 <div className="flex items-center gap-3">

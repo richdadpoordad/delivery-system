@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import VendorShell from '@/components/dashboard/VendorShell';
 import ProfileSettingsPage from '@/components/dashboard/ProfileSettingsPage';
 

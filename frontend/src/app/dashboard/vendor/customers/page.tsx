@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -63,7 +64,7 @@ export default function VendorCustomersPage() {
       )}
       {loading ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
-          Loading customers…
+          Loading customersâ€¦
         </div>
       ) : customers.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
@@ -80,7 +81,7 @@ export default function VendorCustomersPage() {
                 <div>
                   <div className="text-sm font-bold text-slate-900">{c.name}</div>
                   <div className="text-xs text-slate-500">
-                    {c.ordersCount} orders • Last ordered {relativeTime(c.lastOrderAt)}
+                    {c.ordersCount} orders â€¢ Last ordered {relativeTime(c.lastOrderAt)}
                   </div>
                 </div>
               </div>

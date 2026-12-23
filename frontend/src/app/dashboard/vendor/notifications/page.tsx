@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useCallback, useEffect, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
@@ -74,7 +75,7 @@ export default function VendorNotificationsPage() {
     <VendorShell
       breadcrumb="Notifications"
       title="Notifications"
-      subtitle={`Real-time order alerts, driver arrivals, and payout updates${unreadCount ? ` — ${unreadCount} unread` : ""}`}
+      subtitle={`Real-time order alerts, driver arrivals, and payout updates${unreadCount ? ` â€” ${unreadCount} unread` : ""}`}
       actions={
         <button
           type="button"
@@ -93,7 +94,7 @@ export default function VendorNotificationsPage() {
       )}
       {loading ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
-          Loading notifications…
+          Loading notificationsâ€¦
         </div>
       ) : items.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">

@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 
 import { apiFetch } from '@/lib/api-fetch';
 import { useEffect, useMemo, useState } from 'react';

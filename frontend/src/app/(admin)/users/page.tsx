@@ -1,4 +1,6 @@
 "use client";
+
+export const dynamic = 'force-dynamic';
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import TopBar from "@/components/dashboard/TopBar";
@@ -114,7 +116,7 @@ export default function AdminUsersPage() {
               href="/dashboard/admin"
               className="inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-500 transition-all shadow-sm"
             >
-              🛡️ Full Admin Hub
+              ðŸ›¡ï¸ Full Admin Hub
             </Link>
           </div>
         }
@@ -126,26 +128,26 @@ export default function AdminUsersPage() {
           <StatCard
             label="Total Users"
             value={users.length}
-            icon="👥"
+            icon="ðŸ‘¥"
             color="pink"
             trend={{ value: "Live Cloud Data", up: true }}
           />
           <StatCard
             label="Customers"
             value={users.filter((u) => u.role === "CUSTOMER").length}
-            icon="🛍️"
+            icon="ðŸ›ï¸"
             color="pink"
           />
           <StatCard
             label="Vendors"
             value={users.filter((u) => u.role === "VENDOR").length}
-            icon="🏪"
+            icon="ðŸª"
             color="violet"
           />
           <StatCard
             label="Drivers / Couriers"
             value={users.filter((u) => u.role === "DRIVER").length}
-            icon="🛵"
+            icon="ðŸ›µ"
             color="blue"
           />
         </div>
@@ -155,12 +157,12 @@ export default function AdminUsersPage() {
           <div className="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center gap-4">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                🔍
+                ðŸ”
               </span>
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search customers & staff…"
+                placeholder="Search customers & staffâ€¦"
                 className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
               />
             </div>
@@ -227,7 +229,7 @@ export default function AdminUsersPage() {
                             {u.name}
                           </p>
                           <p className="text-xs text-gray-400 truncate max-w-[140px]">
-                            {u.email ?? "—"}
+                            {u.email ?? "â€”"}
                           </p>
                         </div>
                       </div>
@@ -253,7 +255,7 @@ export default function AdminUsersPage() {
                       </select>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-600">
-                      {u.orders ?? "—"}
+                      {u.orders ?? "â€”"}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">
                       {u.joined}
@@ -281,7 +283,7 @@ export default function AdminUsersPage() {
                           className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100:bg-gray-800 transition-colors text-sm"
                           title="View Full Profile in Admin Hub"
                         >
-                          👁️
+                          ðŸ‘ï¸
                         </Link>
                       </div>
                     </td>

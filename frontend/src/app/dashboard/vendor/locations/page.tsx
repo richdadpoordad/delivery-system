@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useCallback, useEffect, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
@@ -68,7 +69,7 @@ export default function VendorLocationsPage() {
       )}
       {loading ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
-          Loading locations…
+          Loading locationsâ€¦
         </div>
       ) : branches.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
@@ -85,7 +86,7 @@ export default function VendorLocationsPage() {
                     {b.isPrimary && <span className="ml-2 text-[10px] text-emerald-600 font-bold">MAIN</span>}
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    📍 {[b.address, b.city].filter(Boolean).join(", ") || "Address not set"}
+                    ðŸ“ {[b.address, b.city].filter(Boolean).join(", ") || "Address not set"}
                   </p>
                 </div>
                 <button
@@ -99,7 +100,7 @@ export default function VendorLocationsPage() {
                 </button>
               </div>
               <div className="text-xs text-slate-600 pt-2 border-t border-slate-100">
-                Delivery radius: <strong>{b.deliveryRadius ?? 5} km</strong> • {b.city || "Addis Ababa"}
+                Delivery radius: <strong>{b.deliveryRadius ?? 5} km</strong> â€¢ {b.city || "Addis Ababa"}
               </div>
             </div>
           ))}

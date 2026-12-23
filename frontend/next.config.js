@@ -33,6 +33,9 @@ const nextConfig = {
   compress: true,
   poweredByHeader: false,
   
+  // Disable static page generation - all pages dynamic
+  output: 'standalone',
+  
   // Performance optimizations
   experimental: {
     optimizePackageImports: ['lucide-react', 'recharts', '@headlessui/react'],

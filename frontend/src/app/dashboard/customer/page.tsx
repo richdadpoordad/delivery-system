@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -169,7 +170,7 @@ export default function CustomerDashboardHome() {
                 <h2 className="text-sm font-bold">Current order</h2>
                 {activeOrder ? (
                   <p className="mt-1 text-sm text-slate-600">
-                    {activeOrder.vendor?.storeName || "Vendor"} · {ORDER_STATUS[activeOrder.status] || activeOrder.status}
+                    {activeOrder.vendor?.storeName || "Vendor"} Â· {ORDER_STATUS[activeOrder.status] || activeOrder.status}
                   </p>
                 ) : (
                   <p className="mt-1 text-sm text-slate-500">You have no active orders.</p>
@@ -193,7 +194,7 @@ export default function CustomerDashboardHome() {
             </div>
             {loading ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-                Loading live menu…
+                Loading live menuâ€¦
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
