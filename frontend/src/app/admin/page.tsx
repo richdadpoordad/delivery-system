@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import React, { useEffect, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import PageHeader from "@/components/dashboard/PageHeader";
@@ -33,7 +35,7 @@ export default function AdminDashboard() {
       <PageHeader
         title="Admin Dashboard"
         description="Welcome back! Here's what's happening today."
-        icon="📊"
+        icon="ðŸ“Š"
         actions={
           <>
             <button className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium shadow-lg transition-all">
@@ -51,14 +53,14 @@ export default function AdminDashboard() {
         <StatsCard
           title="Total Users"
           value={loading ? "..." : stats?.users?.total || 0}
-          icon="👥"
+          icon="ðŸ‘¥"
           color="blue"
           trend={{ value: 12.5, label: "vs last month", isPositive: true }}
         />
         <StatsCard
           title="Active Orders"
           value={loading ? "..." : stats?.orders?.activeTotal || 0}
-          icon="📦"
+          icon="ðŸ“¦"
           color="orange"
           trend={{ value: 8.2, label: "vs last week", isPositive: true }}
         />
@@ -69,7 +71,7 @@ export default function AdminDashboard() {
               ? "..."
               : `${stats?.revenue?.totalEtb?.toLocaleString() || 0} ETB`
           }
-          icon="💰"
+          icon="ðŸ’°"
           color="green"
           trend={{ value: 23.1, label: "vs last month", isPositive: true }}
         />
@@ -80,7 +82,7 @@ export default function AdminDashboard() {
               ? "..."
               : `${stats?.fleet?.onlineCouriers || 0}/${stats?.fleet?.totalCouriers || 0}`
           }
-          icon="🚚"
+          icon="ðŸšš"
           color="purple"
         />
       </div>
@@ -92,44 +94,44 @@ export default function AdminDashboard() {
           {[
             {
               label: "Manage Orders",
-              icon: "📦",
+              icon: "ðŸ“¦",
               href: "/admin/orders",
               color: "blue",
             },
             {
               label: "Payment Verification",
-              icon: "🖼️",
+              icon: "ðŸ–¼ï¸",
               href: "/admin/payment-screenshots",
               color: "yellow",
               badge: true, // Will show pending count
             },
             {
               label: "View Users",
-              icon: "👥",
+              icon: "ðŸ‘¥",
               href: "/admin/users",
               color: "emerald",
             },
             {
               label: "Vendors & Shops",
-              icon: "🏪",
+              icon: "ðŸª",
               href: "/admin/vendors",
               color: "purple",
             },
             {
               label: "Products Catalog",
-              icon: "🛍️",
+              icon: "ðŸ›ï¸",
               href: "/admin/products",
               color: "orange",
             },
             {
               label: "Manage Couriers",
-              icon: "🚚",
+              icon: "ðŸšš",
               href: "/admin/couriers",
               color: "indigo",
             },
             {
               label: "View Analytics",
-              icon: "📈",
+              icon: "ðŸ“ˆ",
               href: "/admin/analytics",
               color: "rose",
             },
@@ -158,7 +160,7 @@ export default function AdminDashboard() {
             href="/admin/orders"
             className="text-blue-600 hover:text-blue-500 font-medium text-sm"
           >
-            View All →
+            View All â†’
           </Link>
         </div>
 
@@ -290,7 +292,7 @@ export default function AdminDashboard() {
                   </p>
                 </div>
                 <div className="flex items-center gap-1 text-yellow-500">
-                  <span className="text-lg">⭐</span>
+                  <span className="text-lg">â­</span>
                   <span className="font-bold">{courier.rating}</span>
                 </div>
               </div>

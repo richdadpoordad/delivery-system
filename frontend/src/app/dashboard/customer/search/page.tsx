@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -56,12 +57,12 @@ export default function SearchPage() {
               <div className="mt-6">
                 {!searchQuery ? (
                   <div className="text-center py-12 text-slate-500">
-                    <p className="text-6xl mb-4">🔍</p>
+                    <p className="text-6xl mb-4">ðŸ”</p>
                     <p className="text-lg font-semibold">Start searching</p>
                     <p className="text-sm">Find products from live vendor catalogs</p>
                   </div>
                 ) : loading ? (
-                  <div className="text-center py-12 text-sm text-slate-500">Searching…</div>
+                  <div className="text-center py-12 text-sm text-slate-500">Searchingâ€¦</div>
                 ) : results.length === 0 ? (
                   <div className="text-center py-12 text-sm text-slate-500">No products found.</div>
                 ) : (
@@ -69,7 +70,7 @@ export default function SearchPage() {
                     {results.map((p) => (
                       <div key={p.id} className="rounded-xl border border-slate-200 p-4 flex items-center gap-4">
                         <div className="w-14 h-14 rounded-lg bg-slate-100 flex items-center justify-center text-xl">
-                          {p.imageUrl ? <img loading="lazy" decoding="async" src={p.imageUrl} alt={p.name} className="w-full h-full object-cover rounded-lg" /> : "🍽️"}
+                          {p.imageUrl ? <img loading="lazy" decoding="async" src={p.imageUrl} alt={p.name} className="w-full h-full object-cover rounded-lg" /> : "ðŸ½ï¸"}
                         </div>
                         <div className="flex-1">
                           <div className="font-bold text-slate-900">{p.name}</div>

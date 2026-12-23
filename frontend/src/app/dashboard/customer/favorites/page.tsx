@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
@@ -89,7 +91,7 @@ export default function FavoritesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">{Array.from({length:6}).map((_,i)=><div key={i} className="h-44 rounded-2xl bg-slate-100 animate-pulse" />)}</div>
           ) : favorites.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3">❤</div>
+              <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3">â¤</div>
               <h2 className="font-semibold">No favorites yet</h2>
               <p className="mt-2 text-sm text-slate-500">Save products you like while browsing. Your favorites will appear here.</p>
               <Link href="/dashboard/customer/browse" className="inline-flex mt-5 px-5 py-2.5 rounded-xl bg-[#7a1c44] text-white text-sm font-bold">Find food</Link>

@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useEffect, useState } from "react";
 import VendorShell from "@/components/dashboard/VendorShell";
@@ -145,9 +146,9 @@ export default function VendorSettingsPage() {
             disabled={saving}
             className="px-5 py-2.5 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-bold transition disabled:opacity-50"
           >
-            {saving ? "Saving…" : "Save Changes"}
+            {saving ? "Savingâ€¦" : "Save Changes"}
           </button>
-          {saved && <span className="text-xs font-semibold text-emerald-600">✓ Settings saved!</span>}
+          {saved && <span className="text-xs font-semibold text-emerald-600">âœ“ Settings saved!</span>}
         </div>
       </form>
     </VendorShell>

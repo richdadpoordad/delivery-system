@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 
@@ -70,7 +72,7 @@ export default function AdminAuditPage() {
               : "bg-rose-950/90 border-rose-500/50 text-rose-200"
           }`}
         >
-          <span>{toastMessage.type === "success" ? "✅" : "⚠️"}</span>
+          <span>{toastMessage.type === "success" ? "âœ…" : "âš ï¸"}</span>
           <span>{toastMessage.text}</span>
         </div>
       )}
@@ -81,7 +83,7 @@ export default function AdminAuditPage() {
           <div className="flex items-center gap-3">
             <Link href="/dashboard/admin" className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-rose-900 flex items-center justify-center text-lg text-white shadow-md">
-                🛡️
+                ðŸ›¡ï¸
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
@@ -101,10 +103,10 @@ export default function AdminAuditPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100:bg-slate-800 transition-all shadow-sm active:scale-95"
             >
               <span className={`text-sm ${refreshing ? "animate-spin" : ""}`}>
-                🔄
+                ðŸ”„
               </span>
               <span className="hidden md:inline">
-                {refreshing ? "Syncing…" : "Refresh"}
+                {refreshing ? "Syncingâ€¦" : "Refresh"}
               </span>
             </button>
           </div>
@@ -127,7 +129,7 @@ export default function AdminAuditPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-slate-100">
-                    📋
+                    ðŸ“‹
                   </span>
                 </div>
                 <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
@@ -141,7 +143,7 @@ export default function AdminAuditPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-emerald-100">
-                    ➕
+                    âž•
                   </span>
                 </div>
                 <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
@@ -155,7 +157,7 @@ export default function AdminAuditPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-blue-100">
-                    ✏️
+                    âœï¸
                   </span>
                 </div>
                 <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
@@ -169,7 +171,7 @@ export default function AdminAuditPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-rose-100">
-                    🗑️
+                    ðŸ—‘ï¸
                   </span>
                 </div>
                 <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">

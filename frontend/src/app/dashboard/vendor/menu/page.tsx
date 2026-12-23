@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -97,7 +98,7 @@ export default function VendorMenuPage() {
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-sm text-slate-500">Loading menu sections…</div>
+        <div className="text-center py-12 text-sm text-slate-500">Loading menu sectionsâ€¦</div>
       ) : sections.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           <div className="mb-4">
@@ -140,7 +141,7 @@ export default function VendorMenuPage() {
               href="/dashboard/vendor/products"
               className="text-xs font-semibold text-[#7a1c44] hover:underline"
             >
-              Manage All Products →
+              Manage All Products â†’
             </Link>
           </div>
         </>

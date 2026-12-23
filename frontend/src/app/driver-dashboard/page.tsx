@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import React, { useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import PageHeader from "@/components/dashboard/PageHeader";
@@ -19,7 +21,7 @@ export default function DriverDashboard() {
       <PageHeader
         title="Driver Dashboard"
         description="Your delivery portal for managing orders and earnings"
-        icon="🚚"
+        icon="ðŸšš"
         actions={
           <button
             onClick={() => setOnlineStatus(!onlineStatus)}
@@ -29,7 +31,7 @@ export default function DriverDashboard() {
                 : "bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600 text-white"
             }`}
           >
-            {onlineStatus ? "🟢 Online" : "⚫ Offline"} -{" "}
+            {onlineStatus ? "ðŸŸ¢ Online" : "âš« Offline"} -{" "}
             {onlineStatus ? "Go Offline" : "Go Online"}
           </button>
         }
@@ -40,24 +42,24 @@ export default function DriverDashboard() {
         <StatsCard
           title="Today's Earnings"
           value="845 ETB"
-          icon="💰"
+          icon="ðŸ’°"
           color="green"
           trend={{ value: 12.5, label: "vs yesterday", isPositive: true }}
         />
         <StatsCard
           title="Active Deliveries"
           value={2}
-          icon="🔥"
+          icon="ðŸ”¥"
           color="orange"
         />
         <StatsCard
           title="Completed Today"
           value={15}
-          icon="✅"
+          icon="âœ…"
           color="blue"
           trend={{ value: 3, label: "vs avg", isPositive: true }}
         />
-        <StatsCard title="Your Rating" value="4.9" icon="⭐" color="purple" />
+        <StatsCard title="Your Rating" value="4.9" icon="â­" color="purple" />
       </div>
 
       {/* Driver Status Card */}
@@ -75,7 +77,7 @@ export default function DriverDashboard() {
                 onlineStatus ? "bg-emerald-500" : "bg-slate-500"
               }`}
             >
-              {onlineStatus ? "🟢" : "⚫"}
+              {onlineStatus ? "ðŸŸ¢" : "âš«"}
             </div>
             <div>
               <h2
@@ -147,13 +149,13 @@ export default function DriverDashboard() {
                     </p>
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-emerald-600 font-bold">📍</span>
+                        <span className="text-emerald-600 font-bold">ðŸ“</span>
                         <span className="text-sm text-slate-700">
                           {delivery.pickup}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-red-600 font-bold">🎯</span>
+                        <span className="text-red-600 font-bold">ðŸŽ¯</span>
                         <span className="text-sm text-slate-700">
                           {delivery.dropoff}
                         </span>
@@ -165,7 +167,7 @@ export default function DriverDashboard() {
                       {delivery.earnings} ETB
                     </p>
                     <p className="text-xs text-slate-600">
-                      🚗 {delivery.distance}
+                      ðŸš— {delivery.distance}
                     </p>
                   </div>
                 </div>
@@ -181,13 +183,13 @@ export default function DriverDashboard() {
                     {delivery.status}
                   </span>
                   <button className="flex-1 px-4 py-2 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white rounded-lg font-medium text-sm transition-all">
-                    📍 Navigate
+                    ðŸ“ Navigate
                   </button>
                   <button className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-medium text-sm transition-all">
-                    📞 Call
+                    ðŸ“ž Call
                   </button>
                   <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium text-sm transition-all">
-                    ✅ Complete
+                    âœ… Complete
                   </button>
                 </div>
               </div>
@@ -208,25 +210,25 @@ export default function DriverDashboard() {
               {
                 label: "Total Deliveries",
                 value: "15",
-                icon: "📦",
+                icon: "ðŸ“¦",
                 color: "blue",
               },
               {
                 label: "Total Distance",
                 value: "45.8 km",
-                icon: "🚗",
+                icon: "ðŸš—",
                 color: "purple",
               },
               {
                 label: "Total Earnings",
                 value: "845 ETB",
-                icon: "💰",
+                icon: "ðŸ’°",
                 color: "emerald",
               },
               {
                 label: "Average Rating",
-                value: "4.9 ⭐",
-                icon: "⭐",
+                value: "4.9 â­",
+                icon: "â­",
                 color: "yellow",
               },
             ].map((item) => (
@@ -258,7 +260,7 @@ export default function DriverDashboard() {
               href="/driver/history"
               className="text-orange-600 hover:text-orange-500 font-medium text-sm"
             >
-              View All →
+              View All â†’
             </Link>
           </div>
           <div className="space-y-4">
@@ -280,7 +282,7 @@ export default function DriverDashboard() {
                 <div className="text-right flex items-center gap-4">
                   <div className="flex items-center gap-1 text-yellow-500">
                     {Array.from({ length: delivery.rating }).map((_, i) => (
-                      <span key={i}>⭐</span>
+                      <span key={i}>â­</span>
                     ))}
                   </div>
                   <p className="font-bold text-emerald-600">

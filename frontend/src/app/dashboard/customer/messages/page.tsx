@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import React from "react";
 import CustomerShell from "@/components/dashboard/CustomerShell";
 import CrossDashboardMessages from "@/components/dashboard/CrossDashboardMessages";

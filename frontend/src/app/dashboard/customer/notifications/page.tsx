@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import { useCallback, useEffect, useState } from "react";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
@@ -62,7 +63,7 @@ export default function NotificationsPage() {
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
-              <p className="text-sm text-slate-500 mt-1">Real-time updates about orders, messages, and account activity{lastUpdated ? ` • Updated ${lastUpdated.toLocaleTimeString()}` : ""}</p>
+              <p className="text-sm text-slate-500 mt-1">Real-time updates about orders, messages, and account activity{lastUpdated ? ` â€¢ Updated ${lastUpdated.toLocaleTimeString()}` : ""}</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-lg">{unreadCount} unread</span>

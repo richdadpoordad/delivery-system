@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -109,7 +110,7 @@ export default function TrackingPage() {
 
           {loading ? (
             <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-              Loading order status…
+              Loading order statusâ€¦
             </div>
           ) : !order ? (
             <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">

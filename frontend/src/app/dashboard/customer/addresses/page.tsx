@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import { useCallback, useEffect, useState } from "react";
 import { MapPin, Home, Briefcase, Plus, Edit2, Trash2, Star, X, Save } from "lucide-react";

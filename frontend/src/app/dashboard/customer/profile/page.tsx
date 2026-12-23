@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
 import CustomerSidebar from '@/components/dashboard/CustomerSidebar';
 import ProfileSettingsPage from '@/components/dashboard/ProfileSettingsPage';

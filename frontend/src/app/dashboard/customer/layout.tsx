@@ -1,10 +1,12 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import dynamic from 'next/dynamic';
+import dynamicImport from 'next/dynamic';
 
 // Lazy load AIAssistant only when needed
-const AIAssistant = dynamic(() => import('@/components/dashboard/AIAssistant'), {
+const AIAssistant = dynamicImport(() => import('@/components/dashboard/AIAssistant'), {
   ssr: false,
   loading: () => null,
 });

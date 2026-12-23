@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import "./layout.css";
 
 export default function DashboardLayout({

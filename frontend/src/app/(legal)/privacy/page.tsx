@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
+"use client";
+
+export const dynamic = 'force-dynamic';
+
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Container from "@/components/ui/Container";
-
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "Berry Delivery privacy policy – how we collect, use, and protect your data.",
-};
 
 export default function PrivacyPage() {
   return (

@@ -1,6 +1,7 @@
 "use client";
-import { apiFetch } from '@/lib/api-fetch';
 
+export const dynamic = 'force-dynamic';
+import { apiFetch } from '@/lib/api-fetch';
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export default function WalletPage() {
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
             <div>
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Wallet / Payment Summary</h1>
-              <p className="text-sm text-slate-500 mt-1">Real-time summary from your order payments{lastUpdated ? ` • Updated ${lastUpdated.toLocaleTimeString()}` : ''}</p>
+              <p className="text-sm text-slate-500 mt-1">Real-time summary from your order payments{lastUpdated ? ` â€¢ Updated ${lastUpdated.toLocaleTimeString()}` : ''}</p>
             </div>
             <button onClick={() => load(false)} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
           </div>
@@ -93,11 +94,11 @@ export default function WalletPage() {
                     <div key={o.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center ${paid ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-700'}`}>
-                          {paid ? '✓' : '…'}
+                          {paid ? 'âœ“' : 'â€¦'}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 truncate">Order #{String(o.id).slice(0, 8).toUpperCase()} • {o.vendor?.storeName || 'Vendor'}</p>
-                          <p className="text-xs text-slate-500">{o.placedAt ? new Date(o.placedAt).toLocaleString() : '—'} • {(o.paymentMethod || 'Unknown').replace(/_/g, ' ')}</p>
+                          <p className="font-semibold text-slate-900 truncate">Order #{String(o.id).slice(0, 8).toUpperCase()} â€¢ {o.vendor?.storeName || 'Vendor'}</p>
+                          <p className="text-xs text-slate-500">{o.placedAt ? new Date(o.placedAt).toLocaleString() : 'â€”'} â€¢ {(o.paymentMethod || 'Unknown').replace(/_/g, ' ')}</p>
                         </div>
                       </div>
                       <div className={`font-bold whitespace-nowrap ${paid ? 'text-emerald-600' : 'text-amber-700'}`}>ETB {Number(o.total || 0).toLocaleString()}</div>

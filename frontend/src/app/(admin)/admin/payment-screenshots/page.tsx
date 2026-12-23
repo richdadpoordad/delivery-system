@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { useState, useEffect } from 'react';
 import { CheckCircle, XCircle, Loader2, Image as ImageIcon, Calendar, User, DollarSign, AlertCircle } from 'lucide-react';
 

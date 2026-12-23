@@ -1,27 +1,28 @@
 "use client";
+
+export const dynamic = 'force-dynamic';
 import React, { useState, useRef } from "react";
 import Link from "next/link";
 
-
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    STEP TYPES
-   1. email   → enter email address
-   2. otp     → enter 6-digit code sent to email
-   3. reset   → enter new password + confirm
-   4. done    → success screen
-───────────────────────────────────────────────────────────── */
+   1. email   â†’ enter email address
+   2. otp     â†’ enter 6-digit code sent to email
+   3. reset   â†’ enter new password + confirm
+   4. done    â†’ success screen
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 type Step = "email" | "otp" | "reset" | "done";
 
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    PASSWORD STRENGTH
-───────────────────────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function getStrength(pwd: string) {
   const checks = [
     { label: "At least 8 characters", passed: pwd.length >= 8 },
     { label: "Uppercase letter", passed: /[A-Z]/.test(pwd) },
     { label: "Lowercase letter", passed: /[a-z]/.test(pwd) },
-    { label: "Number (0–9)", passed: /\d/.test(pwd) },
-    { label: "Special character (!@#$…)", passed: /[^A-Za-z0-9]/.test(pwd) },
+    { label: "Number (0â€“9)", passed: /\d/.test(pwd) },
+    { label: "Special character (!@#$â€¦)", passed: /[^A-Za-z0-9]/.test(pwd) },
   ];
   const score = checks.filter((c) => c.passed).length;
   const meta = [
@@ -35,9 +36,9 @@ function getStrength(pwd: string) {
   return { score, checks, ...meta[score] };
 }
 
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    ICONS
-───────────────────────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function EyeIcon({ open }: { open: boolean }) {
   return open ? (
     <svg
@@ -76,9 +77,9 @@ function EyeIcon({ open }: { open: boolean }) {
   );
 }
 
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    STEP INDICATOR
-───────────────────────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const STEPS = ["Email", "Verify", "Reset"];
 
 function StepIndicator({ current }: { current: number }) {
@@ -131,9 +132,9 @@ function StepIndicator({ current }: { current: number }) {
   );
 }
 
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    PAGE
-───────────────────────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
@@ -163,7 +164,7 @@ export default function ForgotPasswordPage() {
     done: 3,
   };
 
-  /* ── OTP input helpers ── */
+  /* â”€â”€ OTP input helpers â”€â”€ */
   function handleOtpChange(i: number, val: string) {
     if (!/^\d?$/.test(val)) return;
     const next = [...otp];
@@ -188,7 +189,7 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
   }
 
-  /* ── Step 1: send reset code to email ── */
+  /* â”€â”€ Step 1: send reset code to email â”€â”€ */
   async function submitEmail(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -216,7 +217,7 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  /* ── Resend code ── */
+  /* â”€â”€ Resend code â”€â”€ */
   async function resendCode() {
     setError("");
     setResent(false);
@@ -241,7 +242,7 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  /* ── Step 2: verify OTP ── */
+  /* â”€â”€ Step 2: verify OTP â”€â”€ */
   async function submitOtp(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -277,7 +278,7 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  /* ── Step 3: set new password ── */
+  /* â”€â”€ Step 3: set new password â”€â”€ */
   async function submitReset(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -314,12 +315,12 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  /* ─────────────────────────────────────────────────────
+  /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
      RENDER
-  ───────────────────────────────────────────────────── */
+  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#fdf2f8] via-white to-[#f8f9fb] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      {/* ── Header ── */}
+      {/* â”€â”€ Header â”€â”€ */}
       <header className="sticky top-0 z-50 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
@@ -337,14 +338,14 @@ export default function ForgotPasswordPage() {
         </div>
       </header>
 
-      {/* ── Main ── */}
+      {/* â”€â”€ Main â”€â”€ */}
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          {/* ── DONE ── */}
+          {/* â”€â”€ DONE â”€â”€ */}
           {step === "done" && (
             <div className="text-center space-y-6 animate-fade-in">
               <div className="w-20 h-20 rounded-full bg-[#f8eff3] flex items-center justify-center text-4xl mx-auto">
-                ✅
+                âœ…
               </div>
               <div>
                 <h1 className="font-sans font-bold text-2xl text-slate-900 mb-2">
@@ -359,7 +360,7 @@ export default function ForgotPasswordPage() {
                 href="/login"
                 className="inline-flex items-center gap-2 h-12 px-8 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white font-bold text-base shadow-lg shadow-[#7a1c44]/30 hover:shadow-[#7a1c44]/40 transition-all"
               >
-                Go to Login →
+                Go to Login â†’
               </Link>
             </div>
           )}
@@ -369,12 +370,12 @@ export default function ForgotPasswordPage() {
               {/* Step indicator */}
               <StepIndicator current={stepIndex[step]} />
 
-              {/* ── STEP 1: EMAIL ── */}
+              {/* â”€â”€ STEP 1: EMAIL â”€â”€ */}
               {step === "email" && (
                 <form onSubmit={submitEmail} className="space-y-6" noValidate>
                   <div className="text-center space-y-2">
                     <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center text-2xl mx-auto">
-                      📧
+                      ðŸ“§
                     </div>
                     <h1 className="font-display font-bold text-2xl text-gray-900">
                       Forgot your password?
@@ -433,7 +434,7 @@ export default function ForgotPasswordPage() {
                     ) : (
                       <>
                         <span>Send Reset Code</span>
-                        <span>→</span>
+                        <span>â†’</span>
                       </>
                     )}
                   </button>
@@ -450,12 +451,12 @@ export default function ForgotPasswordPage() {
                 </form>
               )}
 
-              {/* ── STEP 2: OTP ── */}
+              {/* â”€â”€ STEP 2: OTP â”€â”€ */}
               {step === "otp" && (
                 <form onSubmit={submitOtp} className="space-y-6" noValidate>
                   <div className="text-center space-y-2">
                     <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center text-2xl mx-auto">
-                      🔐
+                      ðŸ”
                     </div>
                     <h1 className="font-display font-bold text-2xl text-gray-900">
                       Check your email
@@ -508,7 +509,7 @@ export default function ForgotPasswordPage() {
 
                   {resent && (
                     <div className="flex items-center gap-2 bg-[#fdf2f8] border border-rose-200 text-[#7a1c44] px-4 py-3 rounded-xl text-sm">
-                      ✅ New code sent to {email}
+                      âœ… New code sent to {email}
                     </div>
                   )}
 
@@ -522,7 +523,7 @@ export default function ForgotPasswordPage() {
                     ) : (
                       <>
                         <span>Verify Code</span>
-                        <span>→</span>
+                        <span>â†’</span>
                       </>
                     )}
                   </button>
@@ -548,18 +549,18 @@ export default function ForgotPasswordPage() {
                       }}
                       className="text-gray-400 hover:text-gray-700:text-gray-300 text-xs transition-colors"
                     >
-                      ← Change email address
+                      â† Change email address
                     </button>
                   </div>
                 </form>
               )}
 
-              {/* ── STEP 3: NEW PASSWORD ── */}
+              {/* â”€â”€ STEP 3: NEW PASSWORD â”€â”€ */}
               {step === "reset" && (
                 <form onSubmit={submitReset} className="space-y-5" noValidate>
                   <div className="text-center space-y-2">
                     <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center text-2xl mx-auto">
-                      🔑
+                      ðŸ”‘
                     </div>
                     <h1 className="font-display font-bold text-2xl text-gray-900">
                       Create new password
@@ -681,9 +682,9 @@ export default function ForgotPasswordPage() {
                       {confirmPwd && (
                         <span className="absolute right-10 top-1/2 -translate-y-1/2">
                           {confirmPwd === newPwd ? (
-                            <span className="text-[#9d174d] text-sm">✓</span>
+                            <span className="text-[#9d174d] text-sm">âœ“</span>
                           ) : (
-                            <span className="text-red-400 text-sm">✗</span>
+                            <span className="text-red-400 text-sm">âœ—</span>
                           )}
                         </span>
                       )}
@@ -702,7 +703,7 @@ export default function ForgotPasswordPage() {
                     ) : (
                       <>
                         <span>Reset Password</span>
-                        <span>→</span>
+                        <span>â†’</span>
                       </>
                     )}
                   </button>
@@ -716,7 +717,7 @@ export default function ForgotPasswordPage() {
   );
 }
 
-/* ─── Shared micro-components ─── */
+/* â”€â”€â”€ Shared micro-components â”€â”€â”€ */
 function Spinner() {
   return (
     <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">

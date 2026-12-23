@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import React from "react";
 import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
@@ -12,7 +14,7 @@ export default function RewardsPage() {
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
         <div className="max-w-4xl">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">⭐ Rewards</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">â­ Rewards</h1>
 
           <div className="bg-white rounded-3xl p-8 shadow-xl mb-6">
             <div className="text-center mb-8">

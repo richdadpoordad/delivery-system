@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
+"use client";
+
+export const dynamic = 'force-dynamic';
+
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Container from "@/components/ui/Container";
-
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description:
-    "Berry Delivery terms of service – the rules that govern use of our platform.",
-};
 
 export default function TermsPage() {
   return (
