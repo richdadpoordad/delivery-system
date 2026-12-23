@@ -9,10 +9,10 @@
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "dev:secure": "node --use-system-ca -r ts-node/register --inspect node_modules/.bin/ts-node-dev --respawn --transpile-only src/index.ts",
-    "lint": "npx prisma@5.22.0 generate && tsc --noEmit",
+    "lint": "npx prisma@5.22.0 generate && node node_modules/typescript/bin/tsc --noEmit",
     "test": "node --test tests/*.test.js",
     "test:ai": "ts-node src/modules/ai/test-advanced-features.ts",
-    "build": "npx prisma@5.22.0 generate && tsc",
+    "build": "npx prisma@5.22.0 generate && node node_modules/typescript/bin/tsc",
     "start": "node dist/index.js",
     "seed": "ts-node prisma/seed.ts",
     "db:generate": "npx prisma@5.22.0 generate",
