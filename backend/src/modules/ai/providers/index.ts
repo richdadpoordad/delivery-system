@@ -6,6 +6,7 @@
 import { aiConfig } from '../../../config/ai';
 import { OpenAIProvider } from './openai.provider';
 import { AnthropicProvider } from './anthropic.provider';
+import { GroqProvider } from './groq.provider';
 import { ResilientAIProvider } from './resilient';
 import type { AIProvider } from './provider.interface';
 import { AppError } from '../../../middlewares/errorHandler';
@@ -15,6 +16,14 @@ import { AppError } from '../../../middlewares/errorHandler';
  */
 export function getAIProvider(): AIProvider {
   const provider = aiConfig.provider;
+
+  if (provider === 'groq') {
+    const groq = new GroqProvider();
+    if (!groq.isAvailable()) {
+      throw new AppError(503, 'Groq API key not configured');
+    }
+    return new ResilientAIProvider(groq, aiConfig.groq.timeout);
+  }
 
   if (provider === 'openai') {
     const openai = new OpenAIProvider();
@@ -49,3 +58,4 @@ export function getEmbeddingProvider(): AIProvider {
 export * from './provider.interface';
 export { OpenAIProvider } from './openai.provider';
 export { AnthropicProvider } from './anthropic.provider';
+export { GroqProvider } from './groq.provider';

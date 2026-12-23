@@ -99,7 +99,7 @@ export async function chat(userId: string, params: { conversationId?: string; me
     if (!fallback) {
       await trackUsage({
         userId,
-        provider: aiConfig.provider === 'openai' ? 'OPENAI' : 'ANTHROPIC',
+        provider: aiConfig.provider === 'anthropic' ? 'ANTHROPIC' : 'OPENAI',
         model: response.model,
         feature: 'chatbot',
         inputTokens: response.usage.inputTokens,

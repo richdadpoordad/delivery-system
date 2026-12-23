@@ -108,7 +108,11 @@ export const env = {
   WEBHOOK_BASE_URL: process.env.WEBHOOK_BASE_URL ?? 'http://localhost:4000',
 
   // AI Configuration
-  AI_PROVIDER: (process.env.AI_PROVIDER ?? 'openai') as 'openai' | 'anthropic',
+  AI_PROVIDER: (process.env.AI_PROVIDER ?? (process.env.GROQ_API_KEY ? 'groq' : 'openai')) as 'groq' | 'openai' | 'anthropic',
+  GROQ_API_KEY: process.env.GROQ_API_KEY ?? '',
+  GROQ_MODEL: process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b',
+  GROQ_TIMEOUT_MS: parseInt(process.env.GROQ_TIMEOUT_MS ?? '25000', 10),
+  GROQ_MAX_TOKENS: parseInt(process.env.GROQ_MAX_TOKENS ?? '2048', 10),
   OPENAI_API_KEY: process.env.OPENAI_API_KEY ?? '',
   OPENAI_CHAT_MODEL: process.env.OPENAI_CHAT_MODEL ?? 'gpt-4o-mini',
   OPENAI_EMBEDDING_MODEL: process.env.OPENAI_EMBEDDING_MODEL ?? 'text-embedding-3-small',

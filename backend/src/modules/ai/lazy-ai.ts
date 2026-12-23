@@ -25,8 +25,8 @@ export async function initializeAIServices(): Promise<void> {
       logger.info('🤖 Initializing AI services...');
 
       // Check if AI provider is configured
-      const aiProvider = process.env.AI_PROVIDER || 'openai';
-      const hasApiKey = process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY;
+      const aiProvider = process.env.AI_PROVIDER || (process.env.GROQ_API_KEY ? 'groq' : 'openai');
+      const hasApiKey = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY;
 
       if (!hasApiKey) {
         logger.warn('⚠️  AI features disabled: No API keys configured');
