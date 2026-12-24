@@ -6,8 +6,8 @@ services:
     region: oregon
     plan: free
     rootDir: backend
-    buildCommand: npm ci && npx prisma generate && npm run build
-    startCommand: npx prisma migrate deploy && npm start
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npx prisma@5.22.0 migrate deploy && npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -63,13 +63,23 @@ services:
       - key: REDIS_URL
         sync: false
       - key: AI_PROVIDER
-        value: openai
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_CHAT_MODEL
         value: gpt-4o-mini
       - key: OPENAI_EMBEDDING_MODEL
         value: text-embedding-3-small
+      - key: PII_ENCRYPTION_KEY
+        sync: false
+      - key: BREVO_FROM_EMAIL
+        sync: false
+      - key: CHAPA_MODE
+        value: test
       - key: CHAPA_SECRET_KEY
         sync: false
       - key: CHAPA_WEBHOOK_SECRET

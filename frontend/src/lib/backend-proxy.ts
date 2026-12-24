@@ -6,12 +6,21 @@
 
 import { NextResponse } from 'next/server';
 
+function normalizeBackendUrl(raw?: string): string {
+  let val = (raw || '').trim();
+  if (!val) return '';
+  if (!/^https?:\/\//i.test(val)) {
+    val = val.startsWith('localhost') || val.startsWith('127.0.0.1') ? `http://${val}` : `https://${val}`;
+  }
+  return val.replace(/\/+$/, '').replace(/\/api$/i, '');
+}
+
 const BACKEND_URL = (
-  process.env.BACKEND_URL ||
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  (process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL.startsWith('http') ? process.env.NEXT_PUBLIC_API_URL : '') ||
+  normalizeBackendUrl(process.env.BACKEND_URL) ||
+  normalizeBackendUrl(process.env.NEXT_PUBLIC_BACKEND_URL) ||
+  normalizeBackendUrl(process.env.NEXT_PUBLIC_API_URL) ||
   (process.env.NODE_ENV === 'production' ? 'https://delivery-system-1111.onrender.com' : 'http://localhost:4000')
-).replace(/\/$/, '');
+);
 
 interface ProxyOptions {
   /** Backend path, e.g. '/api/auth/login' */
@@ -31,6 +40,7 @@ export async function proxyToBackend(opts: ProxyOptions) {
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    Accept: 'application/json',
   };
 
   if (opts.cookie) {
@@ -88,10 +98,33 @@ export async function proxyToBackend(opts: ProxyOptions) {
     } finally {
       clearTimeout(timeoutId);
     }
-    const data = await backendRes.json().catch(() => ({
-      success: false,
-      message: 'Invalid backend response format',
-    }));
+    const rawText = await backendRes.text();
+    let data: any = null;
+    if (rawText) {
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = null;
+      }
+    }
+
+    if (!data || typeof data !== 'object') {
+      const isGatewayWakeup = [502, 503, 504].includes(backendRes.status);
+      console.error(
+        `[proxyToBackend] Non-JSON response from ${url} (status ${backendRes.status}):`,
+        rawText.slice(0, 200),
+      );
+      return {
+        status: isGatewayWakeup ? 503 : 502,
+        data: {
+          success: false,
+          message: isGatewayWakeup
+            ? 'Backend service is waking up or temporarily unavailable. Please retry in a few seconds.'
+            : `Backend returned an unexpected non-JSON response (HTTP ${backendRes.status}). Verify BACKEND_URL / NEXT_PUBLIC_API_URL points to your Render backend.`,
+        },
+        setCookies: [],
+      };
+    }
 
     // Collect Set-Cookie headers from backend
     const setCookies: string[] = [];
