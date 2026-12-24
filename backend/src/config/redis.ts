@@ -59,14 +59,14 @@ redis.on('error', () => {
   isRedisAvailable = false;
   if (!hasLoggedOffline) {
     hasLoggedOffline = true;
-    console.log(`ℹ️ Redis offline on ${sanitizedRedisTarget()} — using in-memory fallback`);
+ console.log(`ℹ Redis offline on ${sanitizedRedisTarget()} — using in-memory fallback`);
   }
 });
 
 redis.on('ready', () => {
   isRedisAvailable = true;
   hasLoggedOffline = false;
-  console.log(`✅ Redis connected (${sanitizedRedisTarget()})`);
+ console.log(`Redis connected (${sanitizedRedisTarget()})`);
 });
 
 redis.on('close', () => {
@@ -97,7 +97,7 @@ export async function connectRedis(): Promise<boolean> {
     isRedisAvailable = false;
     if (!hasLoggedOffline) {
       hasLoggedOffline = true;
-      console.log(`ℹ️ Redis offline on ${sanitizedRedisTarget()} — using in-memory fallback`);
+ console.log(`ℹ Redis offline on ${sanitizedRedisTarget()} — using in-memory fallback`);
     }
     if (!isProduction) {
       try {

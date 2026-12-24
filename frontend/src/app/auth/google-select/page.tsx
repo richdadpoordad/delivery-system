@@ -78,12 +78,12 @@ function GoogleSelectContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      {/* â”€â”€ Header â”€â”€ */}
+      {/* ── Header ── */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
             <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-white text-base group-hover:opacity-80 transition-opacity">
-              ðŸ‡
+              🍇
             </div>
             <span className="font-display font-bold text-base text-gray-900 tracking-tight">
               Berry <span className="text-gray-400">Delivery</span>
@@ -119,7 +119,7 @@ function GoogleSelectContent() {
         </div>
       </header>
 
-      {/* â”€â”€ Main â”€â”€ */}
+      {/* ── Main ── */}
       <main className="flex-1 flex items-center justify-center px-6 py-10">
         <div className="w-full max-w-[420px] bg-whitewhite] rounded-[2rem] shadow-2xl shadow-slate-900/50 p-8 border border-white/70">
           {/* Heading */}
@@ -191,14 +191,14 @@ function GoogleSelectContent() {
                 d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
               />
             </svg>
-            <span>{emailButtonText} â†’</span>
+            <span>{emailButtonText} →</span>
           </button>
 
           {/* Info text */}
           <p className="mt-6 text-center text-xs text-gray-500">
             {type === "register"
-              ? "ðŸ”’ Your data is secure and encrypted. We never share your information."
-              : "ðŸ”’ Secure login with SSL encryption. Your account is protected."}
+              ? "🔒 Your data is secure and encrypted. We never share your information."
+              : "🔒 Secure login with SSL encryption. Your account is protected."}
           </p>
 
           {type === "register" && (

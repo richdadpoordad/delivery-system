@@ -116,7 +116,7 @@ export async function connectDB(maxRetries = 2, retryDelayMs = 1500): Promise<vo
       // Execute a quick warm-up query to wake up Neon compute
       await prisma.$queryRaw`SELECT 1`;
       markDbAvailable();
-      console.log('✅ PostgreSQL database connected');
+ console.log('PostgreSQL database connected');
       return;
     } catch (err: any) {
       if (attempt < maxRetries) {
@@ -125,7 +125,7 @@ export async function connectDB(maxRetries = 2, retryDelayMs = 1500): Promise<vo
       } else {
         dbAvailable = false;
         lastDbFailureAt = Date.now();
-        console.warn('⚠️ PostgreSQL database unreachable (in-memory fallback active for 30s):', err.message);
+ console.warn('PostgreSQL database unreachable (in-memory fallback active for 30s):', err.message);
       }
     }
   }
@@ -134,6 +134,6 @@ export async function connectDB(maxRetries = 2, retryDelayMs = 1500): Promise<vo
 export async function disconnectDB(): Promise<void> {
   try {
     await prisma.$disconnect();
-    console.log('🔌 Database disconnected');
+ console.log('Database disconnected');
   } catch {}
 }

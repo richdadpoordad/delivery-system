@@ -18,7 +18,7 @@ export class AdvancedAITest {
    */
   async runAllTests() {
     console.log('\n════════════════════════════════════════════════════════════════');
-    console.log('🤖 ADVANCED AI FEATURES TEST SUITE');
+ console.log('ADVANCED AI FEATURES TEST SUITE');
     console.log('════════════════════════════════════════════════════════════════\n');
 
     await this.testSystemMonitor();
@@ -33,20 +33,20 @@ export class AdvancedAITest {
    * Test System Monitor
    */
   private async testSystemMonitor() {
-    console.log('📊 Testing System Monitor...');
+ console.log('Testing System Monitor...');
 
     try {
       // Test 1: Health Summary
       const health = await systemMonitorService.getHealthSummary();
       this.addResult('System Monitor - Health Summary', 'PASS');
-      console.log(`  ✅ Health Score: ${health.healthScore}% (${health.status})`);
-      console.log(`  ✅ Active Alerts: ${health.activeAlerts.length}`);
-      console.log(`  ✅ Recent Metrics: ${health.recentMetrics.length}`);
+ console.log(`Health Score: ${health.healthScore}% (${health.status})`);
+ console.log(`Active Alerts: ${health.activeAlerts.length}`);
+ console.log(`Recent Metrics: ${health.recentMetrics.length}`);
 
       // Test 2: Alerts
       const alerts = await systemMonitorService.getAlerts({ limit: 10 });
       this.addResult('System Monitor - Get Alerts', 'PASS');
-      console.log(`  ✅ Total Alerts Retrieved: ${alerts.length}`);
+ console.log(`Total Alerts Retrieved: ${alerts.length}`);
 
       // Test 3: Record API Metric
       systemMonitorService.recordApiRequest({
@@ -56,11 +56,11 @@ export class AdvancedAITest {
         path: '/api/test',
       });
       this.addResult('System Monitor - Record API Metric', 'PASS');
-      console.log('  ✅ API Metric Recorded');
+ console.log('API Metric Recorded');
 
     } catch (error) {
       this.addResult('System Monitor', 'FAIL', (error as Error).message);
-      console.log(`  ❌ Error: ${(error as Error).message}`);
+ console.log(`Error: ${(error as Error).message}`);
     }
   }
 
@@ -68,16 +68,16 @@ export class AdvancedAITest {
    * Test Error Recovery
    */
   private async testErrorRecovery() {
-    console.log('\n🔧 Testing Error Recovery...');
+ console.log('\n Testing Error Recovery...');
 
     try {
       // Test 1: Recovery Stats
       const stats = await errorRecoveryService.getRecoveryStats(24);
       this.addResult('Error Recovery - Get Stats', 'PASS');
-      console.log(`  ✅ Total Recoveries: ${stats.totalRecoveries}`);
-      console.log(`  ✅ Success Rate: ${stats.successRate}%`);
-      console.log(`  ✅ Successful: ${stats.successfulRecoveries}`);
-      console.log(`  ✅ Failed: ${stats.failedRecoveries}`);
+ console.log(`Total Recoveries: ${stats.totalRecoveries}`);
+ console.log(`Success Rate: ${stats.successRate}%`);
+ console.log(`Successful: ${stats.successfulRecoveries}`);
+ console.log(`Failed: ${stats.failedRecoveries}`);
 
       // Test 2: Retry with Backoff (simulate success)
       const mockOperation = async () => {
@@ -91,8 +91,8 @@ export class AdvancedAITest {
       );
       
       this.addResult('Error Recovery - Retry Strategy', 'PASS');
-      console.log(`  ✅ Recovery Success: ${recoveryResult.success}`);
-      console.log(`  ✅ Strategy Used: ${recoveryResult.strategy}`);
+ console.log(`Recovery Success: ${recoveryResult.success}`);
+ console.log(`Strategy Used: ${recoveryResult.strategy}`);
 
       // Test 3: Circuit Breaker
       const circuitBreakerTest = await errorRecoveryService.recoverFromError(
@@ -102,16 +102,16 @@ export class AdvancedAITest {
       );
       
       this.addResult('Error Recovery - Circuit Breaker', 'PASS');
-      console.log(`  ✅ Circuit Breaker Strategy: ${circuitBreakerTest.strategy}`);
+ console.log(`Circuit Breaker Strategy: ${circuitBreakerTest.strategy}`);
 
       // Test 4: Get Recovery Logs
       const logs = await errorRecoveryService.getRecoveries({ hours: 1, limit: 10 });
       this.addResult('Error Recovery - Get Logs', 'PASS');
-      console.log(`  ✅ Recent Recovery Logs: ${logs.length}`);
+ console.log(`Recent Recovery Logs: ${logs.length}`);
 
     } catch (error) {
       this.addResult('Error Recovery', 'FAIL', (error as Error).message);
-      console.log(`  ❌ Error: ${(error as Error).message}`);
+ console.log(`Error: ${(error as Error).message}`);
     }
   }
 
@@ -119,17 +119,17 @@ export class AdvancedAITest {
    * Test Fraud Detection
    */
   private async testFraudDetection() {
-    console.log('\n🛡️ Testing Fraud Detection...');
+ console.log('\n Testing Fraud Detection...');
 
     try {
       // Test 1: Fraud Stats
       const stats = await fraudDetectionService.getFraudStats(7);
       this.addResult('Fraud Detection - Get Stats', 'PASS');
-      console.log(`  ✅ Total Detections: ${stats.totalDetections}`);
-      console.log(`  ✅ Blocked: ${stats.blocked}`);
-      console.log(`  ✅ Flagged: ${stats.flagged}`);
-      console.log(`  ✅ Manual Review: ${stats.manualReview}`);
-      console.log(`  ✅ Accuracy: ${stats.accuracy ? stats.accuracy + '%' : 'N/A'}`);
+ console.log(`Total Detections: ${stats.totalDetections}`);
+ console.log(`Blocked: ${stats.blocked}`);
+ console.log(`Flagged: ${stats.flagged}`);
+ console.log(`Manual Review: ${stats.manualReview}`);
+ console.log(`Accuracy: ${stats.accuracy ? stats.accuracy + '%': 'N/A'}`);
 
       // Test 2: Check Order (Low Risk)
       const lowRiskCheck = await fraudDetectionService.checkOrder({
@@ -143,9 +143,9 @@ export class AdvancedAITest {
       });
       
       this.addResult('Fraud Detection - Low Risk Check', 'PASS');
-      console.log(`  ✅ Risk Level: ${lowRiskCheck.riskLevel}`);
-      console.log(`  ✅ Risk Score: ${lowRiskCheck.riskScore}/100`);
-      console.log(`  ✅ Action: ${lowRiskCheck.actionTaken}`);
+ console.log(`Risk Level: ${lowRiskCheck.riskLevel}`);
+ console.log(`Risk Score: ${lowRiskCheck.riskScore}/100`);
+ console.log(`Action: ${lowRiskCheck.actionTaken}`);
 
       // Test 3: Check Order (High Risk - unusual amount)
       const highRiskCheck = await fraudDetectionService.checkOrder({
@@ -159,10 +159,10 @@ export class AdvancedAITest {
       });
       
       this.addResult('Fraud Detection - High Risk Check', 'PASS');
-      console.log(`  ✅ Risk Level: ${highRiskCheck.riskLevel}`);
-      console.log(`  ✅ Risk Score: ${highRiskCheck.riskScore}/100`);
-      console.log(`  ✅ Action: ${highRiskCheck.actionTaken}`);
-      console.log(`  ✅ Indicators: ${highRiskCheck.indicators.join(', ')}`);
+ console.log(`Risk Level: ${highRiskCheck.riskLevel}`);
+ console.log(`Risk Score: ${highRiskCheck.riskScore}/100`);
+ console.log(`Action: ${highRiskCheck.actionTaken}`);
+ console.log(`Indicators: ${highRiskCheck.indicators.join(', ')}`);
 
       // Test 4: Get Detections
       const detections = await fraudDetectionService.getDetections({
@@ -171,12 +171,12 @@ export class AdvancedAITest {
       });
       
       this.addResult('Fraud Detection - Get Detections', 'PASS');
-      console.log(`  ✅ Total Detections: ${detections.total}`);
-      console.log(`  ✅ Current Page: ${detections.items.length} items`);
+ console.log(`Total Detections: ${detections.total}`);
+ console.log(`Current Page: ${detections.items.length} items`);
 
     } catch (error) {
       this.addResult('Fraud Detection', 'FAIL', (error as Error).message);
-      console.log(`  ❌ Error: ${(error as Error).message}`);
+ console.log(`Error: ${(error as Error).message}`);
     }
   }
 
@@ -184,7 +184,7 @@ export class AdvancedAITest {
    * Test Integration Between Features
    */
   private async testIntegration() {
-    console.log('\n🔗 Testing Feature Integration...');
+ console.log('\n Testing Feature Integration...');
 
     try {
       // Test that System Monitor, Error Recovery, and Fraud Detection work together
@@ -213,14 +213,14 @@ export class AdvancedAITest {
       const health = await systemMonitorService.getHealthSummary();
       
       this.addResult('Integration - Cross-Feature Communication', 'PASS');
-      console.log('  ✅ Fraud detection triggered');
-      console.log('  ✅ Error recovery attempted');
-      console.log(`  ✅ System health calculated: ${health.healthScore}%`);
-      console.log('  ✅ All features working together');
+ console.log('Fraud detection triggered');
+ console.log('Error recovery attempted');
+ console.log(`System health calculated: ${health.healthScore}%`);
+ console.log('All features working together');
 
     } catch (error) {
       this.addResult('Integration', 'FAIL', (error as Error).message);
-      console.log(`  ❌ Error: ${(error as Error).message}`);
+ console.log(`Error: ${(error as Error).message}`);
     }
   }
 
@@ -236,7 +236,7 @@ export class AdvancedAITest {
    */
   private printResults() {
     console.log('\n════════════════════════════════════════════════════════════════');
-    console.log('📊 TEST RESULTS');
+ console.log('TEST RESULTS');
     console.log('════════════════════════════════════════════════════════════════\n');
 
     const passed = this.results.filter(r => r.status === 'PASS').length;
@@ -257,9 +257,9 @@ export class AdvancedAITest {
     console.log('════════════════════════════════════════════════════════════════\n');
 
     if (failed === 0) {
-      console.log('🎉 ALL TESTS PASSED! All AI features are working correctly.\n');
+ console.log('ALL TESTS PASSED! All AI features are working correctly.\n');
     } else {
-      console.log('⚠️ SOME TESTS FAILED. Please review the errors above.\n');
+ console.log('SOME TESTS FAILED. Please review the errors above.\n');
     }
   }
 }
@@ -269,11 +269,11 @@ if (require.main === module) {
   const test = new AdvancedAITest();
   test.runAllTests()
     .then(() => {
-      console.log('✅ Test suite completed');
+ console.log('Test suite completed');
       process.exit(0);
     })
     .catch((error) => {
-      console.error('❌ Test suite failed:', error);
+ console.error('Test suite failed:', error);
       process.exit(1);
     });
 }

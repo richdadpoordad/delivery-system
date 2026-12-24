@@ -40,7 +40,7 @@ export const orderExpiryQueue = new SafeQueue('order-expiry') as unknown as Queu
 
 export async function setupQueues(): Promise<void> {
   if (!getIsRedisAvailable()) {
-    console.log('ℹ️ Redis offline — background queues disabled for local development');
+ console.log('ℹ Redis offline — background queues disabled for local development');
     return;
   }
 
@@ -51,8 +51,8 @@ export async function setupQueues(): Promise<void> {
       payoutQueue.waitUntilReady(),
       orderExpiryQueue.waitUntilReady(),
     ]);
-    console.log('✅ BullMQ queues initialized');
+ console.log('BullMQ queues initialized');
   } catch (err: any) {
-    console.warn('⚠️ BullMQ queues skipped:', err.message);
+ console.warn('BullMQ queues skipped:', err.message);
   }
 }

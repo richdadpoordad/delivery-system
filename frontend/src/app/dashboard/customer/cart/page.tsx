@@ -60,12 +60,12 @@ export default function CartPage() {
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
         <div className="max-w-6xl">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">ðŸ›’ Shopping Cart</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">🛒 Shopping Cart</h1>
 
           {cartItems.length === 0 ? (
             /* Empty Cart */
             <div className="bg-white rounded-3xl p-12 text-center shadow-2xl">
-              <p className="text-7xl mb-4">ðŸ›’</p>
+              <p className="text-7xl mb-4">🛒</p>
               <h3 className="text-2xl font-bold text-slate-900 mb-2">Your cart is empty</h3>
               <p className="text-slate-600 mb-6">Add some delicious items to get started!</p>
               <Link
@@ -83,13 +83,13 @@ export default function CartPage() {
                 <div className="bg-white rounded-2xl p-4 shadow-lg">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-2xl">
-                      ðŸª
+                      🏪
                     </div>
                     <div>
                       <h2 className="font-bold text-slate-900">
                         {Array.from(new Set(cartItems.map((item) => item.vendor).filter(Boolean))).join(", ") || "Local vendors"}
                       </h2>
-                      <p className="text-sm text-slate-600">ðŸ’µ ETB {deliveryFee} delivery</p>
+                      <p className="text-sm text-slate-600">💵 ETB {deliveryFee} delivery</p>
                     </div>
                   </div>
                 </div>
@@ -113,7 +113,7 @@ export default function CartPage() {
                               onClick={() => updateQuantity(item.id, -1)}
                               className="w-8 h-8 rounded-lg bg-white hover:bg-slate-200 flex items-center justify-center font-bold text-slate-700 transition-colors"
                             >
-                              âˆ’
+                              −
                             </button>
                             <span className="w-8 text-center font-bold">{item.quantity}</span>
                             <button
@@ -132,7 +132,7 @@ export default function CartPage() {
                             onClick={() => removeItem(item.id)}
                             className="ml-auto px-4 py-2 bg-rose-100 text-rose-600 rounded-lg font-semibold hover:bg-rose-200 transition-colors"
                           >
-                            ðŸ—‘ï¸ Remove
+                            🗑️ Remove
                           </button>
                         </div>
                       </div>

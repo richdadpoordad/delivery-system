@@ -47,7 +47,7 @@ import { initiatePayment } from './modules/payment/payment.gateway';
 
 const app = express();
 
-// â”€â”€ Security & logging â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Security & logging ───────────────────────────────────────────────────────
 // Helmet defaults are fine; don't enforce Trusted Types CSP (it breaks third-party scripts/extensions).
 app.use(helmet({
   contentSecurityPolicy: {
@@ -61,7 +61,7 @@ app.use(helmet({
 app.use(createRequestLogger());
 app.use(apiMetricsMiddleware);
 
-// â”€â”€ CORS Configuration (Security Fix: Only allow configured origins) â”€â”€â”€â”€â”€
+// ── CORS Configuration (Security Fix: Only allow configured origins) ─────
 const allowedOrigins = [
   'http://localhost:3001', // Development frontend only
   'http://localhost:3000',
@@ -102,7 +102,7 @@ app.use(
 );
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
-// â”€â”€ Body parsing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Body parsing ─────────────────────────────────────────────────────────────
 app.use(cookieParser());
 // Mount vendor personal-info before the 1mb global JSON limit: the submission
 // carries two base64 Fayda ID scans, so the router sets its own 12 MB limit.
@@ -119,13 +119,13 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true }));
 
-// â”€â”€ Session tracking (optional, works alongside JWT) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Session tracking (optional, works alongside JWT) ─────────────────────────
 app.use(sessionMiddleware);
 
-// â”€â”€ Global rate limit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Global rate limit ────────────────────────────────────────────────────────
 app.use('/api', apiLimiter);
 
-// â”€â”€ Routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
@@ -178,7 +178,7 @@ app.use('/api/payments/chapa', chapaRoutes);
 import screenshotRoutes from './modules/payment/screenshot.routes';
 app.use('/api/payments', screenshotRoutes);
 
-// â”€â”€ Root info & Health check â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Root info & Health check ─────────────────────────────────────────────────
 app.get('/', (_req, res) => {
   res.json({
     name: 'Berry Delivery Backend API',
@@ -227,10 +227,10 @@ app.use('/api/*', (_req, res) => {
   res.status(404).json({ success: false, message: 'API endpoint not found' });
 });
 
-// â”€â”€ Error handler (must be last) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Error handler (must be last) ─────────────────────────────────────────────
 app.use(errorHandler);
 
-// â”€â”€ Start â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Start ─────────────────────────────────────────────────────────────────────
 async function bootstrap(): Promise<void> {
   await connectDB();
   try {
@@ -251,7 +251,7 @@ async function bootstrap(): Promise<void> {
   }, 5 * 60 * 1000);
   
   app.listen(env.PORT, () => {
-    logger.info(`ðŸš€ Berry Delivery API running on http://localhost:${env.PORT}`);
+ logger.info(`Berry Delivery API running on http://localhost:${env.PORT}`);
     
     // Initialize AI services in background (non-blocking)
     import('./modules/ai/lazy-ai').then(({ initializeAIServices }) => {

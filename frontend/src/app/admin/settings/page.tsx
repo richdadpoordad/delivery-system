@@ -45,7 +45,7 @@ export default function AdminSettingsPage() {
               : "bg-rose-950/90 border-rose-500/50 text-rose-200"
           }`}
         >
-          <span>{toastMessage.type === "success" ? "âœ…" : "âš ï¸"}</span>
+          <span>{toastMessage.type === "success" ? "✅" : "⚠️"}</span>
           <span>{toastMessage.text}</span>
         </div>
       )}
@@ -56,7 +56,7 @@ export default function AdminSettingsPage() {
           <div className="flex items-center gap-3">
             <Link href="/dashboard/admin" className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-700 flex items-center justify-center text-lg text-white shadow-md">
-                âš™ï¸
+                ⚙️
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
@@ -287,10 +287,10 @@ export default function AdminSettingsPage() {
 
           <div className="space-y-4">
             {[
-              { name: "Telebirr", status: "Active", icon: "ðŸ“±" },
-              { name: "CBE Birr", status: "Active", icon: "ðŸ¦" },
-              { name: "Chapa", status: "Active", icon: "ðŸ’³" },
-              { name: "SantimPay", status: "Inactive", icon: "ðŸ’°" },
+              { name: "Telebirr", status: "Active", icon: "📱" },
+              { name: "CBE Birr", status: "Active", icon: "🏦" },
+              { name: "Chapa", status: "Active", icon: "💳" },
+              { name: "SantimPay", status: "Inactive", icon: "💰" },
             ].map((gateway) => (
               <div
                 key={gateway.name}

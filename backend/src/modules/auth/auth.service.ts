@@ -390,7 +390,7 @@ export async function register(input: RegisterInput) {
       'Failed to create user in database'
     );
     createdUser.id = (dbUser as any).id;
-    console.log(`[AuthService] ✅ User registered successfully: ${createdUser.email} (${role}) with phone: ${normalizedPhone}`);
+ console.log(`[AuthService] User registered successfully: ${createdUser.email} (${role}) with phone: ${normalizedPhone}`);
   } catch (err: any) {
     // Check if error is duplicate phone number from database
     if (err.code === 'P2002' && err.meta?.target?.includes('phone')) {
@@ -1389,7 +1389,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
           profilePhotoUrl: user.avatarUrl,
         },
       });
-      console.log(`[AuthService] ✅ New Google user registered: ${user.email} (PENDING role)`);
+ console.log(`[AuthService] New Google user registered: ${user.email} (PENDING role)`);
     } catch (err: any) {
       console.warn('[AuthService] DB create failed for Google user, saved in memory:', err.message);
     }
@@ -1428,7 +1428,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
         console.warn('[AuthService] DB update Google user failed:', err.message);
       }
     }
-    console.log(`[AuthService] ✅ Google login successful: ${user.email} (${user.role})`);
+ console.log(`[AuthService] Google login successful: ${user.email} (${user.role})`);
   }
 
   const tokens = await generateTokenPair(user);

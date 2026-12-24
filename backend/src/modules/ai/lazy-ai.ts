@@ -22,14 +22,14 @@ export async function initializeAIServices(): Promise<void> {
 
   initializationPromise = (async () => {
     try {
-      logger.info('🤖 Initializing AI services...');
+ logger.info('Initializing AI services...');
 
       // Check if AI provider is configured
       const aiProvider = process.env.AI_PROVIDER || (process.env.GROQ_API_KEY ? 'groq' : 'openai');
       const hasApiKey = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY;
 
       if (!hasApiKey) {
-        logger.warn('⚠️  AI features disabled: No API keys configured');
+ logger.warn('AI features disabled: No API keys configured');
         aiServicesInitialized = true;
         return;
       }
@@ -52,10 +52,10 @@ export async function initializeAIServices(): Promise<void> {
         logger.info('AI system monitor disabled (set AI_MONITOR_ENABLED=true to enable)');
       }
 
-      logger.info('✅ AI services initialized');
+ logger.info('AI services initialized');
       aiServicesInitialized = true;
     } catch (error) {
-      logger.error({ msg: '❌ AI services initialization failed', err: error });
+ logger.error({ msg: 'AI services initialization failed', err: error });
       aiServicesInitialized = false;
     } finally {
       initializationPromise = null;

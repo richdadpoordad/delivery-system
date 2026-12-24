@@ -24,12 +24,12 @@ export default function SettingsPage() {
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
         <div className="max-w-4xl">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">âš™ï¸ Settings</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">⚙️ Settings</h1>
 
           <div className="space-y-4">
             {/* Notification Preferences */}
             <div className="bg-white rounded-2xl p-6 shadow-lg">
-              <h3 className="font-bold text-slate-900 mb-4">ðŸ”” Notification Preferences</h3>
+              <h3 className="font-bold text-slate-900 mb-4">🔔 Notification Preferences</h3>
               <div className="space-y-3">
                 {Object.entries(notifications).map(([key, value]) => (
                   <div key={key} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
@@ -53,18 +53,18 @@ export default function SettingsPage() {
 
             {/* Account Security */}
             <div className="bg-white rounded-2xl p-6 shadow-lg">
-              <h3 className="font-bold text-slate-900 mb-4">ðŸ”’ Account Security</h3>
+              <h3 className="font-bold text-slate-900 mb-4">🔒 Account Security</h3>
               <div className="space-y-3">
                 <button className="w-full text-left p-4 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-slate-700">Change Password</span>
-                    <span>â†’</span>
+                    <span>→</span>
                   </div>
                 </button>
                 <button className="w-full text-left p-4 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-slate-700">Two-Factor Authentication</span>
-                    <span>â†’</span>
+                    <span>→</span>
                   </div>
                 </button>
               </div>
@@ -72,7 +72,7 @@ export default function SettingsPage() {
 
             {/* Language & Region */}
             <div className="bg-white rounded-2xl p-6 shadow-lg">
-              <h3 className="font-bold text-slate-900 mb-4">ðŸŒ Language & Region</h3>
+              <h3 className="font-bold text-slate-900 mb-4">🌍 Language & Region</h3>
               <div className="space-y-3">
                 <div className="p-4 bg-slate-50 rounded-xl">
                   <label className="text-sm font-medium text-slate-700 mb-2 block">Language</label>
@@ -93,7 +93,7 @@ export default function SettingsPage() {
 
             {/* Danger Zone */}
             <div className="bg-white rounded-2xl p-6 shadow-lg border-2 border-rose-200">
-              <h3 className="font-bold text-rose-600 mb-4">âš ï¸ Danger Zone</h3>
+              <h3 className="font-bold text-rose-600 mb-4">⚠️ Danger Zone</h3>
               <button className="w-full p-4 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold rounded-xl transition-colors">
                 Delete Account
               </button>

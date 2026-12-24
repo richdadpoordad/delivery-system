@@ -41,7 +41,7 @@ export async function verifyChapaPayment(req: Request, res: Response) {
       return res.status(403).json({ error: 'Forbidden: not your payment transaction' });
     }
 
-    logger.info(`[ChapaVerify] 🔍 Manual verification requested - TX Ref: ${txRef}`);
+ logger.info(`[ChapaVerify] Manual verification requested - TX Ref: ${txRef}`);
 
     const payment = await verifyPayment(txRef);
 
@@ -56,7 +56,7 @@ export async function verifyChapaPayment(req: Request, res: Response) {
       },
     });
   } catch (error: any) {
-    logger.error('[ChapaVerify] ❌ Verification failed:', error.message);
+ logger.error('[ChapaVerify] Verification failed:', error.message);
     res.status(400).json({ error: error.message });
   }
 }

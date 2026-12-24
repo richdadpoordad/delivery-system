@@ -132,7 +132,7 @@ export default function OffersPage() {
                       <div className="min-w-0">
                         <h3 className="font-semibold text-slate-900 truncate">{p.name}</h3>
                         <p className="text-xs text-slate-500 mt-0.5 truncate">
-                          {p.vendor?.storeName || "Vendor"}{p.category?.name ? ` â€¢ ${p.category.name}` : ""}
+                          {p.vendor?.storeName || "Vendor"}{p.category?.name ? ` • ${p.category.name}` : ""}
                         </p>
                       </div>
                     </div>

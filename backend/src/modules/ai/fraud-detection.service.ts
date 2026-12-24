@@ -116,7 +116,7 @@ export class FraudDetectionService {
       };
 
       if (result.isFraud) {
-        logger.warn({ orderId: check.orderId }, `🚨 Fraud detected! Risk score: ${riskScore}`);
+ logger.warn({ orderId: check.orderId }, `Fraud detected! Risk score: ${riskScore}`);
       }
 
       return result;

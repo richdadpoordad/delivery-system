@@ -213,7 +213,7 @@ export class ErrorRecoveryService {
 
         const result = await operation();
         
-        logger.info(`✅ Recovery successful after ${attempts} attempts`);
+ logger.info(`Recovery successful after ${attempts} attempts`);
         
         return {
           success: true,
@@ -302,7 +302,7 @@ export class ErrorRecoveryService {
       });
 
       if (cached) {
-        logger.info('✅ Cached data found and returned');
+ logger.info('Cached data found and returned');
         return {
           success: true,
           data: cached.metricData,
@@ -402,7 +402,7 @@ export class ErrorRecoveryService {
 
     if (breaker.failures >= this.CIRCUIT_BREAKER_THRESHOLD) {
       breaker.isOpen = true;
-      logger.warn(`🔴 Circuit breaker OPENED for ${key} (${breaker.failures} failures)`);
+ logger.warn(`Circuit breaker OPENED for ${key} (${breaker.failures} failures)`);
     }
 
     this.circuitBreakers.set(key, breaker);
@@ -413,7 +413,7 @@ export class ErrorRecoveryService {
    */
   private resetCircuitBreaker(key: string) {
     this.circuitBreakers.delete(key);
-    logger.info(`🟢 Circuit breaker RESET for ${key}`);
+ logger.info(`Circuit breaker RESET for ${key}`);
   }
 
   /**
@@ -425,7 +425,7 @@ export class ErrorRecoveryService {
       lastFailure: new Date(),
       isOpen: true,
     });
-    logger.warn(`🔴 Circuit breaker OPENED for ${key}: ${reason}`);
+ logger.warn(`Circuit breaker OPENED for ${key}: ${reason}`);
   }
 
   /**

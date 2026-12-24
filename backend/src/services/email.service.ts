@@ -96,7 +96,7 @@ async function sendEmailWithBrevo(to: string, subject: string, html: string): Pr
       }
     );
 
-    console.log(`[EmailService] ✅ Brevo email sent successfully (status ${response.status})`);
+ console.log(`[EmailService] Brevo email sent successfully (status ${response.status})`);
     console.log(`[EmailService] Brevo messageId:`, response.data?.messageId);
     return true;
   } catch (err: any) {

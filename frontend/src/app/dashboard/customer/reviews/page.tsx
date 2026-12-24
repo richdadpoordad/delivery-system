@@ -133,7 +133,7 @@ export default function ReviewsPage() {
                               <p className="font-semibold text-slate-900">{r.vendorName || o.vendor?.storeName || "Vendor"}</p>
                               <p className="text-xs text-slate-500">Order #{o.id.slice(0,8).toUpperCase()}</p>
                             </div>
-                            <div className="text-amber-500 text-sm">{"â˜…".repeat(Math.max(1, Math.min(5, r.rating)))}<span className="text-slate-300">{"â˜…".repeat(5-Math.max(1,Math.min(5,r.rating)))}</span></div>
+                            <div className="text-amber-500 text-sm">{"★".repeat(Math.max(1, Math.min(5, r.rating)))}<span className="text-slate-300">{"★".repeat(5-Math.max(1,Math.min(5,r.rating)))}</span></div>
                           </div>
                           {r.comment && <p className="text-sm text-slate-600 mt-2">{r.comment}</p>}
                           <button onClick={()=>setDrafts((p)=>({...p,[o.id]:{rating:r.rating, comment:r.comment}}))} className="mt-3 text-xs font-semibold text-[#7a1c44] hover:underline">Edit</button>

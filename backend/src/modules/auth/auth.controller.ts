@@ -336,13 +336,44 @@ export async function toggleUserStatus(req: Request, res: Response, next: NextFu
 import crypto from 'crypto';
 import { env } from '../../config/env';
 
-function getAllowedGoogleRedirectUris(): string[] {
-  const bases = [
-    env.FRONTEND_URL,
-    ...(env.NODE_ENV !== 'production' ? ['http://localhost:3001', 'http://localhost:3000'] : []),
-  ].filter(Boolean);
+function isAllowedGoogleRedirectUri(candidate: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    return false;
+  }
 
-  return Array.from(new Set(bases.map((b) => `${b.replace(/\/$/, '')}/api/auth/google-callback`)));
+  if (parsed.pathname !== '/api/auth/google-callback') {
+    return false;
+  }
+
+  const configuredCallback = (process.env.GOOGLE_CALLBACK_URL || '').trim();
+  if (configuredCallback && candidate === configuredCallback) {
+    return true;
+  }
+
+  const configuredBases = [
+    env.FRONTEND_URL,
+    process.env.NEXT_PUBLIC_FRONTEND_URL,
+    ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : []),
+    ...(env.NODE_ENV !== 'production'
+      ? ['http://localhost:3001', 'http://localhost:3000', 'http://127.0.0.1:3001', 'http://127.0.0.1:3000']
+      : []),
+  ]
+    .map((b) => (b || '').trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
+  if (configuredBases.includes(parsed.origin)) {
+    return true;
+  }
+
+  // Allow HTTPS Vercel production & preview deployments for /api/auth/google-callback
+  if (parsed.protocol === 'https:' && parsed.hostname.endsWith('.vercel.app')) {
+    return true;
+  }
+
+  return false;
 }
 
 function createOAuthState(type: 'login' | 'register'): string {
@@ -379,13 +410,12 @@ export async function googleAuth(req: Request, res: Response, next: NextFunction
       return;
     }
 
-    const allowedRedirectUris = getAllowedGoogleRedirectUris();
     const defaultRedirectUri = `${env.FRONTEND_URL.replace(/\/$/, '')}/api/auth/google-callback`;
     const resolvedRedirectUri = typeof redirect_uri === 'string' && redirect_uri.trim()
       ? redirect_uri.trim()
       : defaultRedirectUri;
 
-    if (!allowedRedirectUris.includes(resolvedRedirectUri)) {
+    if (!isAllowedGoogleRedirectUri(resolvedRedirectUri)) {
       res.status(400).json({ success: false, message: 'Invalid redirect_uri: not in allowlist.' });
       return;
     }
@@ -447,13 +477,12 @@ export async function googleCallback(req: Request, res: Response, next: NextFunc
       return;
     }
 
-    const allowedRedirectUris = getAllowedGoogleRedirectUris();
     const defaultRedirectUri = `${env.FRONTEND_URL.replace(/\/$/, '')}/api/auth/google-callback`;
     const redirectUri = typeof req.body.redirect_uri === 'string' && req.body.redirect_uri.trim()
       ? req.body.redirect_uri.trim()
       : defaultRedirectUri;
 
-    if (!allowedRedirectUris.includes(redirectUri)) {
+    if (!isAllowedGoogleRedirectUri(redirectUri)) {
       res.status(400).json({ success: false, message: 'Invalid redirect_uri: not in allowlist.' });
       return;
     }

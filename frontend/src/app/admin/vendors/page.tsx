@@ -246,7 +246,7 @@ export default function AdminVendorsPage() {
               : "bg-rose-950/90 border-rose-500/50 text-rose-200"
           }`}
         >
-          <span>{toastMessage.type === "success" ? "âœ…" : "âš ï¸"}</span>
+          <span>{toastMessage.type === "success" ? "✅" : "⚠️"}</span>
           <span>{toastMessage.text}</span>
         </div>
       )}
@@ -257,7 +257,7 @@ export default function AdminVendorsPage() {
           <div className="flex items-center gap-3">
             <Link href="/admin" className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center text-lg text-white shadow-md">
-                ðŸª
+                🏪
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
@@ -278,10 +278,10 @@ export default function AdminVendorsPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-all shadow-sm active:scale-95"
             >
               <span className={`text-sm ${refreshing ? "animate-spin" : ""}`}>
-                ðŸ”„
+                🔄
               </span>
               <span className="hidden md:inline">
-                {refreshing ? "Syncingâ€¦" : "Refresh"}
+                {refreshing ? "Syncing…" : "Refresh"}
               </span>
             </button>
           </div>
@@ -304,7 +304,7 @@ export default function AdminVendorsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-xl">
-                    ðŸª
+                    🏪
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -320,7 +320,7 @@ export default function AdminVendorsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-xl">
-                    âœ…
+                    ✅
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -336,7 +336,7 @@ export default function AdminVendorsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
-                    ðŸŸ¢
+                    🟢
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -352,7 +352,7 @@ export default function AdminVendorsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl">
-                    â­
+                    ⭐
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -436,19 +436,19 @@ export default function AdminVendorsPage() {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-white text-4xl">
-                        ðŸª
+                        🏪
                       </div>
                     )}
                     {/* Status Badges */}
                     <div className="absolute top-2 right-2 flex gap-2">
                       {vendor.isFeatured && (
                         <span className="px-2 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold">
-                          â­ Featured
+                          ⭐ Featured
                         </span>
                       )}
                       {vendor.isVerified && (
                         <span className="px-2 py-1 rounded-lg bg-blue-500 text-white text-xs font-bold">
-                          âœ“ Verified
+                          ✓ Verified
                         </span>
                       )}
                     </div>
@@ -511,15 +511,15 @@ export default function AdminVendorsPage() {
                     {/* Info */}
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2 text-slate-600">
-                        <span>ðŸ“</span>
+                        <span>📍</span>
                         <span>{vendor.address || vendor.city}</span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <span>ðŸšš</span>
+                        <span>🚚</span>
                         <span>ETB {vendor.deliveryFee} delivery fee</span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <span>â±ï¸</span>
+                        <span>⏱️</span>
                         <span>{vendor.avgPrepTime} min prep time</span>
                       </div>
                     </div>
@@ -533,7 +533,7 @@ export default function AdminVendorsPage() {
                             : "bg-slate-100 text-slate-600"
                         }`}
                       >
-                        {vendor.isOpen ? "ðŸŸ¢ Open" : "ðŸ”´ Closed"}
+                        {vendor.isOpen ? "🟢 Open" : "🔴 Closed"}
                       </div>
                     </div>
 
@@ -543,13 +543,13 @@ export default function AdminVendorsPage() {
                         onClick={() => openDetailsModal(vendor)}
                         className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all"
                       >
-                        ðŸ‘ï¸ View Details
+                        👁️ View Details
                       </button>
                       <button
                         onClick={() => openEditModal(vendor)}
                         className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-all"
                       >
-                        âš™ï¸ Manage
+                        ⚙️ Manage
                       </button>
                     </div>
                   </div>
@@ -559,7 +559,7 @@ export default function AdminVendorsPage() {
 
             {filteredVendors.length === 0 && (
               <div className="py-24 text-center">
-                <div className="text-6xl mb-4">ðŸª</div>
+                <div className="text-6xl mb-4">🏪</div>
                 <p className="text-slate-600 font-semibold">
                   No vendors found matching your filters
                 </p>
@@ -582,7 +582,7 @@ export default function AdminVendorsPage() {
                 onClick={() => setShowDetailsModal(false)}
                 className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
               >
-                âœ•
+                ✕
               </button>
             </div>
 
@@ -621,7 +621,7 @@ export default function AdminVendorsPage() {
                     {selectedVendor.storeName}
                   </h2>
                   <p className="text-sm text-slate-500 mt-1">
-                    {selectedVendor.category || "General"} â€¢ {selectedVendor.city}
+                    {selectedVendor.category || "General"} • {selectedVendor.city}
                   </p>
                 </div>
 
@@ -708,7 +708,7 @@ export default function AdminVendorsPage() {
                           : "bg-slate-300 text-slate-700"
                       }`}
                     >
-                      {selectedVendor.isOpen ? "ðŸŸ¢ Open" : "ðŸ”´ Closed"}
+                      {selectedVendor.isOpen ? "🟢 Open" : "🔴 Closed"}
                     </button>
                   </div>
 
@@ -733,7 +733,7 @@ export default function AdminVendorsPage() {
                           : "bg-slate-300 text-slate-700"
                       }`}
                     >
-                      {selectedVendor.isVerified ? "âœ“ Verified" : "â³ Unverified"}
+                      {selectedVendor.isVerified ? "✓ Verified" : "⏳ Unverified"}
                     </button>
                   </div>
 
@@ -754,7 +754,7 @@ export default function AdminVendorsPage() {
                           : "bg-slate-300 text-slate-700"
                       }`}
                     >
-                      {selectedVendor.isFeatured ? "â­ Featured" : "â˜† Not Featured"}
+                      {selectedVendor.isFeatured ? "⭐ Featured" : "☆ Not Featured"}
                     </button>
                   </div>
                 </div>
@@ -768,7 +768,7 @@ export default function AdminVendorsPage() {
                     }}
                     className="flex-1 px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition-all"
                   >
-                    âš™ï¸ Edit Settings
+                    ⚙️ Edit Settings
                   </button>
                   <button
                     onClick={() => setShowDetailsModal(false)}
@@ -795,7 +795,7 @@ export default function AdminVendorsPage() {
                 onClick={() => setShowEditModal(false)}
                 className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
               >
-                âœ•
+                ✕
               </button>
             </div>
 
@@ -805,7 +805,7 @@ export default function AdminVendorsPage() {
                   {selectedVendor.storeName}
                 </div>
                 <div className="text-sm text-slate-600">
-                  {selectedVendor.category} â€¢ {selectedVendor.city}
+                  {selectedVendor.category} • {selectedVendor.city}
                 </div>
               </div>
 

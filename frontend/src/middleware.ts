@@ -81,7 +81,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // PROFILE COMPLETION â€” must stay reachable AFTER a role is chosen. The vendor
+  // PROFILE COMPLETION — must stay reachable AFTER a role is chosen. The vendor
   // personal-information form lives here, so redirecting a roled user straight
   // to their dashboard would skip a mandatory step.
   if (pathname.startsWith('/complete-profile')) {

@@ -9,7 +9,7 @@ import AuthVideoBackground from "@/components/ui/AuthVideoBackground";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
-/* â”€â”€ Icons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Icons ──────────────────────────────────────────────── */
 function GoogleIcon() {
   return (
     <svg
@@ -102,14 +102,14 @@ function CheckIcon({ ok }: { ok: boolean }) {
   );
 }
 
-/* â”€â”€ Password strength â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Password strength ──────────────────────────────────── */
 function getStrength(pwd: string) {
   const checks = [
     { label: "At least 8 characters", passed: pwd.length >= 8 },
-    { label: "Uppercase letter (Aâ€“Z)", passed: /[A-Z]/.test(pwd) },
-    { label: "Lowercase letter (aâ€“z)", passed: /[a-z]/.test(pwd) },
-    { label: "Number (0â€“9)", passed: /\d/.test(pwd) },
-    { label: "Special character (!@#$â€¦)", passed: /[^A-Za-z0-9]/.test(pwd) },
+    { label: "Uppercase letter (A–Z)", passed: /[A-Z]/.test(pwd) },
+    { label: "Lowercase letter (a–z)", passed: /[a-z]/.test(pwd) },
+    { label: "Number (0–9)", passed: /\d/.test(pwd) },
+    { label: "Special character (!@#$…)", passed: /[^A-Za-z0-9]/.test(pwd) },
   ];
   const score = checks.filter((c) => c.passed).length;
   const meta = [
@@ -131,7 +131,7 @@ function getStrength(pwd: string) {
   return { score, checks, ...meta[score] };
 }
 
-/* â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Page ───────────────────────────────────────────────── */
 export default function RegisterPage() {
   const [form, setForm] = useState({
     fullName: "",
@@ -167,7 +167,7 @@ export default function RegisterPage() {
     [],
   );
 
-  /* â”€â”€ Google â”€â”€ */
+  /* ── Google ── */
   async function handleGoogle() {
     setError("");
     setGLoading(true);
@@ -206,7 +206,7 @@ export default function RegisterPage() {
     }
   }
 
-  /* â”€â”€ Email register â”€â”€ */
+  /* ── Email register ── */
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -271,13 +271,13 @@ export default function RegisterPage() {
     }
   }
 
-  /* â”€â”€ Layout â”€â”€ */
+  /* ── Layout ── */
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
-      {/* â”€â”€ Header â”€â”€ */}
+      {/* ── Header ── */}
       <Navbar />
 
-      {/* â”€â”€ Side-by-side layout â”€â”€ */}
+      {/* ── Side-by-side layout ── */}
       <main className="relative min-h-[calc(100svh-5rem)] flex items-center justify-center overflow-hidden bg-[#031d2d] px-4 py-10 sm:px-6 lg:px-16 xl:px-24">
         <AuthVideoBackground />
         <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
@@ -301,11 +301,11 @@ export default function RegisterPage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fdf2f8] border border-rose-200 mb-2">
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                 <span className="text-[11px] font-bold text-[#7a1c44] uppercase tracking-wider">
-                  Step 1 of 4 Â· Registration
+                  Step 1 of 4 · Registration
                 </span>
               </div>
               <h1 className="font-sans font-bold text-2xl text-slate-900 tracking-tight">
-                Create Account ðŸŽ‰
+                Create Account 🎉
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
                 Join Berry Delivery. Complete your basic info first.
@@ -363,7 +363,7 @@ export default function RegisterPage() {
                   </label>
                   <div className="relative flex rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-[#7a1c44] focus-within:border-[#7a1c44] bg-slate-50/70 transition-all">
                     <div className="flex items-center gap-1.5 px-2.5 bg-slate-100 border-r border-slate-200 shrink-0 select-none">
-                      <span className="text-sm">ðŸ‡ªðŸ‡¹</span>
+                      <span className="text-sm">🇪🇹</span>
                       <span className="text-xs font-bold text-slate-600">+251</span>
                     </div>
                     <input
@@ -458,7 +458,7 @@ export default function RegisterPage() {
                 disabled={loading}
                 className="w-full h-11 rounded-xl bg-gradient-to-r from-[#7a1c44] to-[#9d174d] hover:from-[#611435] hover:to-[#7a1c44] text-white font-bold text-sm shadow-md shadow-[#7a1c44]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
               >
-                {loading ? "Creating accountâ€¦" : "Create Account & Continue â†’"}
+                {loading ? "Creating account…" : "Create Account & Continue →"}
               </button>
             </form>
 
@@ -478,20 +478,20 @@ export default function RegisterPage() {
               className="relative z-10 w-full flex items-center justify-center gap-2.5 h-11 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer"
             >
               <GoogleIcon />
-              <span>{gLoading ? "Connecting to Googleâ€¦" : "Sign up with Google"}</span>
+              <span>{gLoading ? "Connecting to Google…" : "Sign up with Google"}</span>
             </button>
 
             {/* Compact Progress & Footer */}
             <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-4 text-xs">
               <div className="flex items-center gap-2 text-slate-400 font-medium">
                 <span className="text-[#7a1c44] font-bold">1. Register</span>
-                <span>â†’ 2. Verify â†’ 3. Role â†’ 4. Dashboard</span>
+                <span>→ 2. Verify → 3. Role → 4. Dashboard</span>
               </div>
               <Link
                 href="/login"
                 className="text-[#7a1c44] font-extrabold hover:underline underline-offset-2 shrink-0"
               >
-                Log in â†’
+                Log in →
               </Link>
             </div>
           </div>

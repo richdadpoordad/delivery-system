@@ -216,7 +216,7 @@ function SelectRoleContent() {
 
   return (
     <div className="relative min-h-screen w-full flex flex-col font-sans overflow-x-hidden transition-colors duration-300 bg-white">
-      {/* â”€â”€ Header â”€â”€ */}
+      {/* ── Header ── */}
       <header className="sticky top-0 z-30 w-full bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <Link
@@ -237,15 +237,15 @@ function SelectRoleContent() {
         </div>
       </header>
 
-      {/* â”€â”€ Main Content â”€â”€ */}
+      {/* ── Main Content ── */}
       <main className="flex-1 w-full px-4 sm:px-6 py-12 sm:py-16">
         <div className="max-w-6xl mx-auto">
-          {/* â”€â”€ Header â”€â”€ */}
+          {/* ── Header ── */}
           <div className="mb-12 text-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-950/40 border-2 border-emerald-800 mb-4">
               <span className="w-2 h-2 rounded-full bg-[#7a1c44] animate-pulse" />
               <span className="text-sm font-bold text-[#9d174d] uppercase tracking-wider">
-                Step 3 of 4 Â· Select Your Role
+                Step 3 of 4 · Select Your Role
               </span>
             </div>
             <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
@@ -254,7 +254,7 @@ function SelectRoleContent() {
                           <p className="text-lg text-gray-400 max-w-2xl mx-auto">Choose your role to unlock personalized features. After this, you'll complete your profile information.</p>
           </div>
 
-          {/* â”€â”€ Error Message â”€â”€ */}
+          {/* ── Error Message ── */}
           {error && (
             <div className="mb-8 flex items-start gap-3 p-4 rounded-2xl bg-red-950/40 border-2 border-red-800 text-red-300 max-w-2xl mx-auto font-medium shadow-lg shadow-red-950/50">
               <svg
@@ -275,7 +275,7 @@ function SelectRoleContent() {
             </div>
           )}
 
-          {/* â”€â”€ Role Cards Grid â”€â”€ */}
+          {/* ── Role Cards Grid ── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {roles.map((role) => (
               <button
@@ -329,7 +329,7 @@ function SelectRoleContent() {
                       key={idx}
                       className="flex items-center gap-2 text-sm text-gray-400"
                     >
-                      <span className="text-[#9d174d] font-bold">âœ“</span>
+                      <span className="text-[#9d174d] font-bold">✓</span>
                       <span>{benefit}</span>
                     </div>
                   ))}
@@ -363,7 +363,7 @@ function SelectRoleContent() {
             ))}
           </div>
 
-          {/* â”€â”€ Footer â”€â”€ */}
+          {/* ── Footer ── */}
           <div className="text-center text-sm text-gray-400 space-y-6">
             <p>
               You can change your role later in settings.{" "}
@@ -371,7 +371,7 @@ function SelectRoleContent() {
                 href="/verify-email"
                 className="text-[#9d174d] font-bold hover:underline"
               >
-                â† Back to email verification
+                ← Back to email verification
               </Link>
             </p>
 
@@ -386,8 +386,8 @@ function SelectRoleContent() {
                   <div className="bg-[#7a1c44] h-full w-3/4 rounded-full transition-all duration-300"></div>
                 </div>
                 <div className="flex items-center justify-between text-xs text-gray-400">
-                  <span>âœ“ Registration</span>
-                  <span>âœ“ Email Verify</span>
+                  <span>✓ Registration</span>
+                  <span>✓ Email Verify</span>
                   <span>Select Role</span>
                   <span>Complete Profile</span>
                 </div>

@@ -241,7 +241,7 @@ export default function AdminUsersPage() {
               : "bg-rose-950/90 border-rose-500/50 text-rose-200"
           }`}
         >
-          <span>{toastMessage.type === "success" ? "âœ…" : "âš ï¸"}</span>
+          <span>{toastMessage.type === "success" ? "✅" : "⚠️"}</span>
           <span>{toastMessage.text}</span>
         </div>
       )}
@@ -252,7 +252,7 @@ export default function AdminUsersPage() {
           <div className="flex items-center gap-3">
             <Link href="/dashboard/admin" className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-emerald-900 flex items-center justify-center text-lg text-white shadow-md">
-                ðŸ‘¥
+                👥
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
@@ -273,10 +273,10 @@ export default function AdminUsersPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100:bg-slate-800 transition-all shadow-sm active:scale-95"
             >
               <span className={`text-sm ${refreshing ? "animate-spin" : ""}`}>
-                ðŸ”„
+                🔄
               </span>
               <span className="hidden md:inline">
-                {refreshing ? "Syncingâ€¦" : "Refresh"}
+                {refreshing ? "Syncing…" : "Refresh"}
               </span>
             </button>
 
@@ -284,7 +284,7 @@ export default function AdminUsersPage() {
               onClick={() => setShowAddUserModal(true)}
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all"
             >
-              <span>âž•</span>
+              <span>➕</span>
               <span>Add User</span>
             </button>
           </div>
@@ -443,14 +443,14 @@ export default function AdminUsersPage() {
                               className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50:bg-emerald-950/40 transition-colors"
                               title="Order History"
                             >
-                              ðŸ“¦
+                              📦
                             </button>
                             <button
                               onClick={() => setSelectedUser(user)}
                               className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50:bg-blue-950/40 transition-colors"
                               title="View Details"
                             >
-                              ðŸ‘ï¸
+                              👁️
                             </button>
                             <button
                               onClick={() => handleToggleUserStatus(user)}
@@ -461,14 +461,14 @@ export default function AdminUsersPage() {
                                   : "Activate"
                               }
                             >
-                              {user.status === "ACTIVE" ? "ðŸ”’" : "ðŸ”“"}
+                              {user.status === "ACTIVE" ? "🔒" : "🔓"}
                             </button>
                             <button
                               onClick={() => handleDeleteUser(user)}
                               className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50:bg-rose-950/40 transition-colors"
                               title="Delete"
                             >
-                              ðŸ—‘ï¸
+                              🗑️
                             </button>
                           </div>
                         </td>
@@ -492,7 +492,7 @@ export default function AdminUsersPage() {
                 onClick={() => setShowAddUserModal(false)}
                 className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900:text-white hover:bg-slate-100:bg-slate-800 transition-colors"
               >
-                âœ•
+                ✕
               </button>
             </div>
             <form onSubmit={handleCreateUser} className="space-y-4">
@@ -597,7 +597,7 @@ export default function AdminUsersPage() {
                 onClick={() => setSelectedUser(null)}
                 className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900:text-white hover:bg-slate-100:bg-slate-800 transition-colors"
               >
-                âœ•
+                ✕
               </button>
             </div>
             <div className="space-y-4">
@@ -688,23 +688,23 @@ export default function AdminUsersPage() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
-                  Order History â€” {orderHistoryUser.name}
+                  Order History — {orderHistoryUser.name}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {orderHistoryUser.email} Â· {orderHistoryUser.phone}
+                  {orderHistoryUser.email} · {orderHistoryUser.phone}
                 </p>
               </div>
               <button
                 onClick={() => setOrderHistoryUser(null)}
                 className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
               >
-                âœ•
+                ✕
               </button>
             </div>
 
             {loadingOrders ? (
               <div className="py-16 text-center text-sm text-slate-500">
-                Loading order historyâ€¦
+                Loading order history…
               </div>
             ) : orderHistory.length === 0 ? (
               <div className="py-16 text-center text-sm text-slate-500">
@@ -722,7 +722,7 @@ export default function AdminUsersPage() {
                         #{String(order.id).slice(0, 8).toUpperCase()}
                       </div>
                       <div className="text-xs text-slate-500">
-                        {new Date(order.placedAt).toLocaleString()} Â·{" "}
+                        {new Date(order.placedAt).toLocaleString()} ·{" "}
                         {order.vendor?.storeName || "Vendor"}
                       </div>
                       <div className="text-xs text-slate-500 mt-1">
