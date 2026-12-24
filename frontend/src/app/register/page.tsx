@@ -245,7 +245,17 @@ export default function RegisterPage() {
         }),
       });
 
-      const data = await res.json();
+      const raw = await res.text();
+      let data: any = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error(
+          res.status >= 500
+            ? "Server is waking up or temporarily unavailable. Please try again in a few seconds."
+            : "Unexpected server response. Please try again."
+        );
+      }
       if (!res.ok)
         throw new Error(
           data.message ?? "Registration failed. Please try again.",
