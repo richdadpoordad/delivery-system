@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 interface RoleOption {
   id: string;
@@ -51,6 +51,7 @@ const roles: RoleOption[] = [
 ];
 
 function SelectRoleContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
 
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
@@ -176,7 +177,17 @@ function SelectRoleContent() {
         }),
       });
 
-      const data = await res.json();
+      const raw = await res.text();
+      let data: any = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error(
+          res.status >= 500
+            ? "Server is waking up or temporarily unavailable. Please try again in a few seconds."
+            : "Unexpected server response. Please try again."
+        );
+      }
 
       if (!res.ok) {
         throw new Error(data.message || "Failed to select role");
@@ -185,7 +196,6 @@ function SelectRoleContent() {
       const user = data.user || data.data?.user;
       const accessToken = data.accessToken || data.data?.accessToken;
       const refreshToken = data.refreshToken || data.data?.refreshToken;
-      const redirectTo = data.redirectTo || data.data?.redirectTo;
 
       if (accessToken) {
         localStorage.setItem("access_token", accessToken);
@@ -205,7 +215,7 @@ function SelectRoleContent() {
         roleValue === "VENDOR"
           ? "/complete-profile/vendor"
           : `/complete-profile/${roleSlug}`;
-      window.location.href = targetPath;
+      router.replace(targetPath);
     } catch (err: any) {
       setError(err.message || "Failed to select role. Please try again.");
     } finally {
