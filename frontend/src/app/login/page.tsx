@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { dashboardPath } from "@/lib/dashboard-path";
+import { dashboardPath, isPendingRole } from "@/lib/dashboard-path";
 import AuthVideoBackground from "@/components/ui/AuthVideoBackground";
 import { useSession } from "@/context/SessionContext";
 import { prewarmRoutes } from "@/lib/route-prewarmer";
@@ -137,6 +137,10 @@ export default function LoginPage() {
             }
             updateUser(user);
 
+            if (isPendingRole(user.role)) {
+              router.replace(`/select-role?email=${encodeURIComponent(user.email || "")}`);
+              return;
+            }
             const redirectUrl = params.get("redirect");
             if (redirectUrl && redirectUrl.startsWith("/dashboard")) {
               router.replace(redirectUrl);
@@ -261,6 +265,12 @@ export default function LoginPage() {
         localStorage.setItem("refresh_token", refreshToken);
       }
       localStorage.setItem("berry_last_activity", String(Date.now()));
+
+      if (isPendingRole(user?.role)) {
+        if (user?.email) localStorage.setItem("selected_email", user.email);
+        router.replace(`/select-role${user?.email ? `?email=${encodeURIComponent(user.email)}` : ""}`);
+        return;
+      }
 
       const redirectUrl = getRedirectUrl();
       if (redirectUrl && redirectUrl.startsWith("/dashboard")) {

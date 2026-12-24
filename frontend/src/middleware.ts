@@ -70,6 +70,7 @@ export async function middleware(req: NextRequest) {
   const normalizedRole = (payload?.role || '').toLowerCase();
   const hasAuth = Boolean(payload);
   const hasRefreshCookie = Boolean(req.cookies.get(REFRESH_COOKIE_NAME)?.value);
+  const hasSessionCookie = Boolean(token || hasRefreshCookie);
 
   // LANDING PAGE: ALWAYS show landing page, never redirect
   if (pathname === '/') {
@@ -86,7 +87,7 @@ export async function middleware(req: NextRequest) {
   // to their dashboard would skip a mandatory step.
   if (pathname.startsWith('/complete-profile')) {
     const hasEmailParam = req.nextUrl.searchParams.has('email');
-    if (hasAuth || hasEmailParam) {
+    if (hasAuth || hasSessionCookie || hasEmailParam) {
       return NextResponse.next();
     }
     return NextResponse.redirect(new URL('/login', req.url));
@@ -99,12 +100,12 @@ export async function middleware(req: NextRequest) {
     pathname === '/setup-profile'
   ) {
     const hasEmailParam = req.nextUrl.searchParams.has('email');
-    // Allow access to onboarding pages with email param even without auth
+    // Allow access to onboarding pages with email param or session cookie
     if (hasEmailParam) {
       return NextResponse.next();
     }
-    // For users without email param, they must be authenticated
-    if (!hasAuth) {
+    // For users without email param, they must have a valid JWT or session cookie
+    if (!hasAuth && !hasSessionCookie) {
       return NextResponse.redirect(new URL('/login', req.url));
     }
     // If authenticated with completed role, redirect to dashboard
@@ -117,7 +118,7 @@ export async function middleware(req: NextRequest) {
   // DASHBOARD PAGES - Require authentication
   if (pathname.startsWith('/dashboard')) {
     if (!hasAuth) {
-      if (hasRefreshCookie) return NextResponse.next();
+      if (hasSessionCookie) return NextResponse.next();
       // No valid cookie - redirect to login with return URL
       const loginUrl = new URL('/login', req.url);
       loginUrl.searchParams.set('redirect', pathname);
@@ -143,7 +144,10 @@ export async function middleware(req: NextRequest) {
     // Vendors must finish the mandatory personal-information record first.
     // Enforced here rather than only in the client shell so a direct URL cannot
     // bypass it.
-    if (pathname === '/dashboard/vendor' || pathname.startsWith('/dashboard/vendor/')) {
+    if (
+      (pathname === '/dashboard/vendor' || pathname.startsWith('/dashboard/vendor/')) &&
+      req.cookies.get('berry_vendor_verified')?.value !== '1'
+    ) {
       const apiBase = (
         process.env.BACKEND_URL ||
         process.env.NEXT_PUBLIC_BACKEND_URL ||
@@ -155,6 +159,7 @@ export async function middleware(req: NextRequest) {
         const statusRes = await fetch(`${apiBase}/api/vendor/personal-info/status`, {
           headers: { cookie: req.headers.get('cookie') || '' },
           cache: 'no-store',
+          signal: AbortSignal.timeout(2500),
         });
 
         if (statusRes.ok) {
@@ -162,6 +167,15 @@ export async function middleware(req: NextRequest) {
           const infoStatus = payload?.data?.status;
           if (infoStatus === 'NOT_SUBMITTED' || infoStatus === 'DRAFT') {
             return NextResponse.redirect(new URL('/complete-profile/vendor', req.url));
+          }
+          if (infoStatus === 'SUBMITTED') {
+            const res = NextResponse.next();
+            res.cookies.set('berry_vendor_verified', '1', {
+              path: '/',
+              maxAge: 60 * 60,
+              sameSite: 'lax',
+            });
+            return res;
           }
         }
       } catch {
