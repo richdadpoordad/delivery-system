@@ -1,9 +1,8 @@
-﻿import { NextRequest } from 'next/server';
+import { NextRequest } from 'next/server';
+import { BACKEND_URL } from '@/lib/backend-proxy';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-
-const BACKEND_URL = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000').replace(/\/$/, '');
 
 export async function GET(req: NextRequest) {
   const cookie = req.headers.get('cookie') || '';
