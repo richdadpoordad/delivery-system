@@ -6,10 +6,10 @@ import Container from "@/components/ui/Container";
 import { MapPin, Search, ArrowRight, ShieldCheck, Clock, LocateFixed } from "lucide-react";
 
 const quickCategories = [
-  { emoji: "🍔", label: "Burgers", value: "Burgers" },
-  { emoji: "🥘", label: "Ethiopian & Habesha", value: "Ethiopian" },
-  { emoji: "☕", label: "Coffee & Cafe", value: "Coffee" },
-  { emoji: "🍕", label: "Pizza", value: "Pizza" },
+  { emoji: "", label: "Burgers", value: "Burgers" },
+  { emoji: "", label: "Ethiopian & Habesha", value: "Ethiopian" },
+  { emoji: "", label: "Coffee & Cafe", value: "Coffee" },
+  { emoji: "", label: "Pizza", value: "Pizza" },
 ];
 
 const popularZones = [
@@ -93,7 +93,7 @@ export default function Hero() {
   return (
     <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-[#031d2d] text-white">
       {/* Full-hero horizontal scrolling video track */}
-      <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div className="absolute inset-0 z-0 overflow-hidden"aria-hidden="true">
         <div className="hero-video-marquee flex h-full">
           {scrollingVideos.map((video, i) => (
             <div key={`${video.src}-${i}`} className="relative h-full w-[85vw] flex-none sm:w-[70vw] lg:w-[55vw]">
@@ -120,7 +120,7 @@ export default function Hero() {
           {/* Left: copy, address search, actions */}
           <div className="max-w-2xl space-y-6 text-left">
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-white/10 px-3.5 py-1.5 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-amber-400" aria-hidden="true" />
+              <span className="h-2 w-2 rounded-full bg-amber-400"aria-hidden="true" />
               <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-sky-100">
                 Ethiopia&apos;s #1 Food &amp; Grocery Delivery
               </span>
@@ -145,7 +145,7 @@ export default function Hero() {
                 className="flex flex-col items-stretch gap-2 rounded-2xl border border-white/15 bg-white p-2 shadow-2xl sm:flex-row sm:items-center"
               >
                 <div className="flex flex-1 items-center gap-2.5 px-3 py-2">
-                  <MapPin className="h-5 w-5 shrink-0 text-[#074868]" aria-hidden="true" />
+                  <MapPin className="h-5 w-5 shrink-0 text-[#074868]"aria-hidden="true" />
                   <input
                     type="text"
                     value={address}
@@ -161,12 +161,12 @@ export default function Hero() {
                   type="submit"
                   className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1976d2] px-6 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-[#1565c0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
                 >
-                  <Search className="h-4 w-4" aria-hidden="true" />
+                  <Search className="h-4 w-4"aria-hidden="true" />
                   <span>Find food</span>
                 </button>
               </form>
               <div className="mt-2 flex flex-wrap items-center gap-3">
-                <button type="button" onClick={handleUseMyLocation} className="inline-flex items-center gap-2 text-xs font-semibold text-sky-100 hover:text-white transition-colors">
+                <button type="button"onClick={handleUseMyLocation} className="inline-flex items-center gap-2 text-xs font-semibold text-sky-100 hover:text-white transition-colors">
                   <LocateFixed className="w-3.5 h-3.5" />
                   {gpsStatus === "loading" ? "Detecting location..." : "Use my current location (GPS)"}
                 </button>
@@ -188,7 +188,7 @@ export default function Hero() {
                       }}
                       className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-[#e8f4fa] hover:text-[#074868]"
                     >
-                      <MapPin className="h-4 w-4 shrink-0 text-[#074868]" aria-hidden="true" />
+                      <MapPin className="h-4 w-4 shrink-0 text-[#074868]"aria-hidden="true" />
                       <span>{zone}</span>
                     </button>
                   ))}
@@ -218,7 +218,7 @@ export default function Hero() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg transition-colors hover:bg-amber-300"
               >
                 <span>Get started free</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4"aria-hidden="true" />
               </Link>
               <Link
                 href="/login"
@@ -228,11 +228,11 @@ export default function Hero() {
               </Link>
               <div className="flex items-center gap-4 pl-1 text-xs font-semibold text-sky-100">
                 <span className="inline-flex items-center gap-1">
-                  <Clock className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                  <Clock className="h-4 w-4 text-amber-300"aria-hidden="true" />
                   25–35 min ETA
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <ShieldCheck className="h-4 w-4 text-sky-300" aria-hidden="true" />
+                  <ShieldCheck className="h-4 w-4 text-sky-300"aria-hidden="true" />
                   Verified vendors
                 </span>
               </div>

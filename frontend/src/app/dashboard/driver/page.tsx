@@ -188,7 +188,7 @@ export default function DriverHomePage() {
             <div className="p-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold flex items-center justify-between">
               <span>{actionMsg}</span>
               <button onClick={() => setActionMsg(null)} className="text-white/80 hover:text-white font-bold">
-                ✕
+                
               </button>
             </div>
           )}
@@ -217,7 +217,7 @@ export default function DriverHomePage() {
               <div className="bg-gradient-to-r from-pink-500 to-rose-500 rounded-2xl p-6 text-white hover:shadow-xl transition-shadow cursor-pointer">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xl font-bold">🔔 {pendingRequests} Delivery {pendingRequests === 1 ? 'Request / Assignment' : 'Requests / Assignments'}!</h3>
+                    <h3 className="text-xl font-bold"> {pendingRequests} Delivery {pendingRequests === 1 ? 'Request / Assignment' : 'Requests / Assignments'}!</h3>
                     <p className="text-pink-100 mt-1">Tap to view assigned and available orders</p>
                   </div>
                   <ChevronRight className="w-8 h-8" />
@@ -230,9 +230,9 @@ export default function DriverHomePage() {
           {activeDelivery ? (
             <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-slate-900">🛵 Active Assigned Delivery</h3>
+                <h3 className="text-lg font-bold text-slate-900"> Active Assigned Delivery</h3>
                 <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold">
-                  {activeDelivery.status.replace(/_/g, ' ')}
+                  {activeDelivery.status.replace(/_/g, '')}
                 </span>
               </div>
 
@@ -344,7 +344,7 @@ export default function DriverHomePage() {
                 </div>
                 <div>
                   <p className="text-sm text-slate-600">Your Rating</p>
-                  <p className="text-2xl font-bold text-amber-600">{stats.rating > 0 ? `${stats.rating} ★` : 'Not rated'}</p>
+                  <p className="text-2xl font-bold text-amber-600">{stats.rating > 0 ? `${stats.rating} ` : 'Not rated'}</p>
                 </div>
               </div>
             </div>
@@ -354,7 +354,7 @@ export default function DriverHomePage() {
           <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-bold text-slate-900">Recent Deliveries</h3>
-              <Link href="/dashboard/driver/history" className="text-emerald-600 hover:text-emerald-700 font-semibold text-sm flex items-center gap-1">
+              <Link href="/dashboard/driver/history"className="text-emerald-600 hover:text-emerald-700 font-semibold text-sm flex items-center gap-1">
                 View All
                 <ChevronRight className="w-4 h-4" />
               </Link>

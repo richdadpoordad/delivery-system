@@ -323,8 +323,8 @@ export default function ForgotPasswordPage() {
       {/* ── Header ── */}
       <header className="sticky top-0 z-50 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <img loading="eager" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
+          <Link href="/"className="flex items-center gap-3 group">
+            <img loading="eager"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
             <span className="font-sans font-bold text-lg text-slate-900 dark:text-white tracking-tight">
               Berry <span className="text-[#7a1c44]">Delivery</span>
             </span>
@@ -345,7 +345,7 @@ export default function ForgotPasswordPage() {
           {step === "done" && (
             <div className="text-center space-y-6 animate-fade-in">
               <div className="w-20 h-20 rounded-full bg-[#f8eff3] flex items-center justify-center text-4xl mx-auto">
-                ✅
+                
               </div>
               <div>
                 <h1 className="font-sans font-bold text-2xl text-slate-900 mb-2">
@@ -372,10 +372,10 @@ export default function ForgotPasswordPage() {
 
               {/* ── STEP 1: EMAIL ── */}
               {step === "email" && (
-                <form onSubmit={submitEmail} className="space-y-6" noValidate>
+                <form onSubmit={submitEmail} className="space-y-6"noValidate>
                   <div className="text-center space-y-2">
                     <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center text-2xl mx-auto">
-                      📧
+                      
                     </div>
                     <h1 className="font-display font-bold text-2xl text-gray-900">
                       Forgot your password?
@@ -440,7 +440,7 @@ export default function ForgotPasswordPage() {
                   </button>
 
                   <p className="text-center text-sm text-gray-500">
-                    Remember your password?{" "}
+                    Remember your password?{""}
                     <Link
                       href="/login"
                       className="text-gray-900 font-semibold underline underline-offset-2 hover:opacity-70 transition-opacity"
@@ -453,10 +453,10 @@ export default function ForgotPasswordPage() {
 
               {/* ── STEP 2: OTP ── */}
               {step === "otp" && (
-                <form onSubmit={submitOtp} className="space-y-6" noValidate>
+                <form onSubmit={submitOtp} className="space-y-6"noValidate>
                   <div className="text-center space-y-2">
                     <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center text-2xl mx-auto">
-                      🔐
+                      
                     </div>
                     <h1 className="font-display font-bold text-2xl text-gray-900">
                       Check your email
@@ -465,7 +465,7 @@ export default function ForgotPasswordPage() {
                       If this email is registered, we sent a code.
                     </p>
                     <p className="text-xs text-gray-400">
-                      Check{" "}
+                      Check{""}
                       <span className="font-semibold text-gray-700">{email}</span> for a 6-digit
                       code. It expires in 10 minutes.
                     </p>
@@ -509,7 +509,7 @@ export default function ForgotPasswordPage() {
 
                   {resent && (
                     <div className="flex items-center gap-2 bg-[#fdf2f8] border border-rose-200 text-[#7a1c44] px-4 py-3 rounded-xl text-sm">
-                      ✅ New code sent to {email}
+                       New code sent to {email}
                     </div>
                   )}
 
@@ -530,7 +530,7 @@ export default function ForgotPasswordPage() {
 
                   <div className="flex flex-col items-center gap-2 text-sm text-gray-500">
                     <span>
-                      Didn&apos;t receive the code?{" "}
+                      Didn&apos;t receive the code?{""}
                       <button
                         type="button"
                         onClick={resendCode}
@@ -557,10 +557,10 @@ export default function ForgotPasswordPage() {
 
               {/* ── STEP 3: NEW PASSWORD ── */}
               {step === "reset" && (
-                <form onSubmit={submitReset} className="space-y-5" noValidate>
+                <form onSubmit={submitReset} className="space-y-5"noValidate>
                   <div className="text-center space-y-2">
                     <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center text-2xl mx-auto">
-                      🔑
+                      
                     </div>
                     <h1 className="font-display font-bold text-2xl text-gray-900">
                       Create new password
@@ -682,9 +682,9 @@ export default function ForgotPasswordPage() {
                       {confirmPwd && (
                         <span className="absolute right-10 top-1/2 -translate-y-1/2">
                           {confirmPwd === newPwd ? (
-                            <span className="text-[#9d174d] text-sm">✓</span>
+                            <span className="text-[#9d174d] text-sm"></span>
                           ) : (
-                            <span className="text-red-400 text-sm">✗</span>
+                            <span className="text-red-400 text-sm"></span>
                           )}
                         </span>
                       )}
@@ -720,7 +720,7 @@ export default function ForgotPasswordPage() {
 /* ─── Shared micro-components ─── */
 function Spinner() {
   return (
-    <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+    <svg className="animate-spin h-4 w-4"fill="none"viewBox="0 0 24 24">
       <circle
         className="opacity-25"
         cx="12"

@@ -37,7 +37,7 @@ function GoogleIcon() {
 function GoogleSelectContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const type = searchParams.get("type") || "login"; // 'login' or 'register'
+  const type = searchParams.get("type") || "login"; // 'login'or 'register'
   const [loading, setLoading] = useState(false);
   const [googleAccounts, setGoogleAccounts] = useState<
     Array<{ email: string; name?: string }>
@@ -81,9 +81,9 @@ function GoogleSelectContent() {
       {/* ── Header ── */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group">
+          <Link href="/"className="flex items-center gap-2 group">
             <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-white text-base group-hover:opacity-80 transition-opacity">
-              🍇
+              
             </div>
             <span className="font-display font-bold text-base text-gray-900 tracking-tight">
               Berry <span className="text-gray-400">Delivery</span>
@@ -197,13 +197,13 @@ function GoogleSelectContent() {
           {/* Info text */}
           <p className="mt-6 text-center text-xs text-gray-500">
             {type === "register"
-              ? "🔒 Your data is secure and encrypted. We never share your information."
-              : "🔒 Secure login with SSL encryption. Your account is protected."}
+              ? "Your data is secure and encrypted. We never share your information."
+              : "Secure login with SSL encryption. Your account is protected."}
           </p>
 
           {type === "register" && (
             <p className="mt-4 text-center text-xs text-gray-500">
-              Prefer email?{" "}
+              Prefer email?{""}
               <Link
                 href="/register"
                 className="text-gray-900 font-semibold underline underline-offset-2 hover:opacity-70 transition-opacity"

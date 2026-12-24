@@ -57,9 +57,9 @@ export default function CustomerHeader({
         href="/dashboard/customer/addresses"
         className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-700 hover:bg-slate-100 transition max-w-xs truncate"
       >
-        <span className="text-[#7a1c44]">📍</span>
+        <span className="text-[#7a1c44]"></span>
         <span className="truncate">
-          Deliver to:{" "}
+          Deliver to:{""}
           <strong className="text-slate-900">{activeAddress || "Set delivery address"}</strong>
         </span>
         <span className="text-slate-400">▾</span>
@@ -67,7 +67,7 @@ export default function CustomerHeader({
 
       {/* Search Input */}
       <div className="flex-1 max-w-md flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200/80">
-        <span className="text-slate-400 text-sm">🔍</span>
+        <span className="text-slate-400 text-sm"></span>
         <input
           type="text"
           value={query}
@@ -85,7 +85,7 @@ export default function CustomerHeader({
             href="/dashboard/customer/cart"
             className="text-xs font-semibold text-slate-700 hover:text-slate-900 px-1.5 py-1 flex items-center gap-1"
           >
-            <span>🛒</span>
+            <span></span>
             <span>Cart ({liveCartCount})</span>
           </Link>
           <Link
@@ -101,7 +101,7 @@ export default function CustomerHeader({
           className="relative w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
           title="Notifications"
         >
-          <span>🔔</span>
+          <span></span>
           {notificationCount > 0 && (
             <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#7a1c44]" />
           )}

@@ -36,7 +36,7 @@ export default function Footer() {
               href="/"
               className="flex items-center gap-2 font-display font-bold text-xl text-slate-900 hover:opacity-80 transition-opacity"
             >
-              🍇 Berry
+               Berry
             </Link>
             <p className="text-sm text-slate-500 leading-relaxed max-w-[180px]">
               Fast, reliable delivery across Ethiopia.

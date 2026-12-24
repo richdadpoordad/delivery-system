@@ -246,7 +246,7 @@ export default function AdminVendorsPage() {
               : "bg-rose-950/90 border-rose-500/50 text-rose-200"
           }`}
         >
-          <span>{toastMessage.type === "success" ? "✅" : "⚠️"}</span>
+          <span>{toastMessage.type === "success" ? "" : ""}</span>
           <span>{toastMessage.text}</span>
         </div>
       )}
@@ -255,13 +255,13 @@ export default function AdminVendorsPage() {
       <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/admin" className="flex items-center gap-2.5">
+            <Link href="/admin"className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center text-lg text-white shadow-md">
-                🏪
+                
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
-                  Vendors &{" "}
+                  Vendors &{""}
                   <span className="text-purple-600 font-bold">Shops</span>
                 </span>
                 <span className="text-[11px] text-slate-400 font-medium">
@@ -278,7 +278,7 @@ export default function AdminVendorsPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-all shadow-sm active:scale-95"
             >
               <span className={`text-sm ${refreshing ? "animate-spin" : ""}`}>
-                🔄
+                
               </span>
               <span className="hidden md:inline">
                 {refreshing ? "Syncing…" : "Refresh"}
@@ -304,7 +304,7 @@ export default function AdminVendorsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-xl">
-                    🏪
+                    
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -320,7 +320,7 @@ export default function AdminVendorsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-xl">
-                    ✅
+                    
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -336,7 +336,7 @@ export default function AdminVendorsPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
-                    🟢
+                    
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-slate-900">
@@ -429,14 +429,14 @@ export default function AdminVendorsPage() {
                   {/* Vendor Header */}
                   <div className="relative h-32 bg-gradient-to-br from-purple-500 to-pink-500">
                     {vendor.coverUrl ? (
-                      <img loading="lazy" decoding="async"
+                      <img loading="lazy"decoding="async"
                         src={vendor.coverUrl}
                         alt={vendor.storeName}
                         className="w-full h-full object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-white text-4xl">
-                        🏪
+                        
                       </div>
                     )}
                     {/* Status Badges */}
@@ -448,7 +448,7 @@ export default function AdminVendorsPage() {
                       )}
                       {vendor.isVerified && (
                         <span className="px-2 py-1 rounded-lg bg-blue-500 text-white text-xs font-bold">
-                          ✓ Verified
+                           Verified
                         </span>
                       )}
                     </div>
@@ -460,7 +460,7 @@ export default function AdminVendorsPage() {
                     <div className="flex items-start gap-3 -mt-10">
                       <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-2xl flex-shrink-0">
                         {vendor.logoUrl ? (
-                          <img loading="lazy" decoding="async"
+                          <img loading="lazy"decoding="async"
                             src={vendor.logoUrl}
                             alt={vendor.storeName}
                             className="w-full h-full object-cover rounded-xl"
@@ -511,15 +511,15 @@ export default function AdminVendorsPage() {
                     {/* Info */}
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2 text-slate-600">
-                        <span>📍</span>
+                        <span></span>
                         <span>{vendor.address || vendor.city}</span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <span>🚚</span>
+                        <span></span>
                         <span>ETB {vendor.deliveryFee} delivery fee</span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <span>⏱️</span>
+                        <span>⏱</span>
                         <span>{vendor.avgPrepTime} min prep time</span>
                       </div>
                     </div>
@@ -533,7 +533,7 @@ export default function AdminVendorsPage() {
                             : "bg-slate-100 text-slate-600"
                         }`}
                       >
-                        {vendor.isOpen ? "🟢 Open" : "🔴 Closed"}
+                        {vendor.isOpen ? "Open" : "Closed"}
                       </div>
                     </div>
 
@@ -543,13 +543,13 @@ export default function AdminVendorsPage() {
                         onClick={() => openDetailsModal(vendor)}
                         className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all"
                       >
-                        👁️ View Details
+                         View Details
                       </button>
                       <button
                         onClick={() => openEditModal(vendor)}
                         className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-all"
                       >
-                        ⚙️ Manage
+                         Manage
                       </button>
                     </div>
                   </div>
@@ -559,7 +559,7 @@ export default function AdminVendorsPage() {
 
             {filteredVendors.length === 0 && (
               <div className="py-24 text-center">
-                <div className="text-6xl mb-4">🏪</div>
+                <div className="text-6xl mb-4"></div>
                 <p className="text-slate-600 font-semibold">
                   No vendors found matching your filters
                 </p>
@@ -582,7 +582,7 @@ export default function AdminVendorsPage() {
                 onClick={() => setShowDetailsModal(false)}
                 className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
               >
-                ✕
+                
               </button>
             </div>
 
@@ -592,7 +592,7 @@ export default function AdminVendorsPage() {
               <div className="relative">
                 <div className="h-40 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 overflow-hidden">
                   {selectedVendor.coverUrl && (
-                    <img loading="lazy" decoding="async"
+                    <img loading="lazy"decoding="async"
                       src={selectedVendor.coverUrl}
                       alt={selectedVendor.storeName}
                       className="w-full h-full object-cover"
@@ -602,7 +602,7 @@ export default function AdminVendorsPage() {
                 <div className="absolute -bottom-8 left-6">
                   <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-3xl">
                     {selectedVendor.logoUrl ? (
-                      <img loading="lazy" decoding="async"
+                      <img loading="lazy"decoding="async"
                         src={selectedVendor.logoUrl}
                         alt={selectedVendor.storeName}
                         className="w-full h-full object-cover rounded-xl"
@@ -708,7 +708,7 @@ export default function AdminVendorsPage() {
                           : "bg-slate-300 text-slate-700"
                       }`}
                     >
-                      {selectedVendor.isOpen ? "🟢 Open" : "🔴 Closed"}
+                      {selectedVendor.isOpen ? "Open" : "Closed"}
                     </button>
                   </div>
 
@@ -733,7 +733,7 @@ export default function AdminVendorsPage() {
                           : "bg-slate-300 text-slate-700"
                       }`}
                     >
-                      {selectedVendor.isVerified ? "✓ Verified" : "⏳ Unverified"}
+                      {selectedVendor.isVerified ? "Verified" : "⏳ Unverified"}
                     </button>
                   </div>
 
@@ -754,7 +754,7 @@ export default function AdminVendorsPage() {
                           : "bg-slate-300 text-slate-700"
                       }`}
                     >
-                      {selectedVendor.isFeatured ? "⭐ Featured" : "☆ Not Featured"}
+                      {selectedVendor.isFeatured ? "⭐ Featured" : "Not Featured"}
                     </button>
                   </div>
                 </div>
@@ -768,7 +768,7 @@ export default function AdminVendorsPage() {
                     }}
                     className="flex-1 px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition-all"
                   >
-                    ⚙️ Edit Settings
+                     Edit Settings
                   </button>
                   <button
                     onClick={() => setShowDetailsModal(false)}
@@ -795,7 +795,7 @@ export default function AdminVendorsPage() {
                 onClick={() => setShowEditModal(false)}
                 className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
               >
-                ✕
+                
               </button>
             </div>
 

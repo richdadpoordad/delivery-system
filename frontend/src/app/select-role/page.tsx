@@ -233,7 +233,7 @@ function SelectRoleContent() {
             href="/"
             className="flex items-center gap-3 group flex-shrink-0"
           >
-            <img loading="eager" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
+            <img loading="eager"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
             <span className="font-bold text-lg tracking-tight text-slate-900">
               Berry <span className="text-[#7a1c44]">Delivery</span>
             </span>
@@ -339,7 +339,7 @@ function SelectRoleContent() {
                       key={idx}
                       className="flex items-center gap-2 text-sm text-gray-400"
                     >
-                      <span className="text-[#9d174d] font-bold">✓</span>
+                      <span className="text-[#9d174d] font-bold"></span>
                       <span>{benefit}</span>
                     </div>
                   ))}
@@ -376,7 +376,7 @@ function SelectRoleContent() {
           {/* ── Footer ── */}
           <div className="text-center text-sm text-gray-400 space-y-6">
             <p>
-              You can change your role later in settings.{" "}
+              You can change your role later in settings.{""}
               <Link
                 href="/verify-email"
                 className="text-[#9d174d] font-bold hover:underline"
@@ -396,8 +396,8 @@ function SelectRoleContent() {
                   <div className="bg-[#7a1c44] h-full w-3/4 rounded-full transition-all duration-300"></div>
                 </div>
                 <div className="flex items-center justify-between text-xs text-gray-400">
-                  <span>✓ Registration</span>
-                  <span>✓ Email Verify</span>
+                  <span> Registration</span>
+                  <span> Email Verify</span>
                   <span>Select Role</span>
                   <span>Complete Profile</span>
                 </div>

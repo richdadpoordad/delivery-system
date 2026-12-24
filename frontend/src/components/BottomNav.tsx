@@ -13,37 +13,37 @@ export default function BottomNav({ role = 'CUSTOMER' }: BottomNavProps) {
   const getNavItems = () => {
     if (role === 'VENDOR') {
       return [
-        { label: 'Dashboard', path: '/vendor/dashboard', icon: '🏪' },
-        { label: 'Orders', path: '/vendor/orders', icon: '📦' },
-        { label: 'Products', path: '/vendor/products', icon: '🍔' },
-        { label: 'More', path: '/vendor/settings', icon: '⚙️' },
+        { label: 'Dashboard', path: '/vendor/dashboard', icon: '' },
+        { label: 'Orders', path: '/vendor/orders', icon: '' },
+        { label: 'Products', path: '/vendor/products', icon: '' },
+        { label: 'More', path: '/vendor/settings', icon: '' },
       ];
     }
 
     if (role === 'ADMIN' || role === 'ADMINISTRATOR') {
       return [
-        { label: 'Dashboard', path: '/admin/dashboard', icon: '📊' },
-        { label: 'Users', path: '/admin/users', icon: '👥' },
-        { label: 'Orders', path: '/admin/orders', icon: '📦' },
-        { label: 'More', path: '/admin/settings', icon: '⚙️' },
+        { label: 'Dashboard', path: '/admin/dashboard', icon: '' },
+        { label: 'Users', path: '/admin/users', icon: '' },
+        { label: 'Orders', path: '/admin/orders', icon: '' },
+        { label: 'More', path: '/admin/settings', icon: '' },
       ];
     }
 
     if (role === 'DRIVER') {
       return [
-        { label: 'Dashboard', path: '/driver/dashboard', icon: '🚚' },
-        { label: 'Deliveries', path: '/driver/deliveries', icon: '📦' },
-        { label: 'Earnings', path: '/driver/earnings', icon: '💰' },
-        { label: 'Profile', path: '/driver/profile', icon: '👤' },
+        { label: 'Dashboard', path: '/driver/dashboard', icon: '' },
+        { label: 'Deliveries', path: '/driver/deliveries', icon: '' },
+        { label: 'Earnings', path: '/driver/earnings', icon: '' },
+        { label: 'Profile', path: '/driver/profile', icon: '' },
       ];
     }
 
     // Customer navigation
     return [
-      { label: 'Home', path: '/dashboard', icon: '🏠' },
-      { label: 'Orders', path: '/orders', icon: '📦' },
-      { label: 'Cart', path: '/cart', icon: '🛒' },
-      { label: 'Profile', path: '/profile', icon: '👤' },
+      { label: 'Home', path: '/dashboard', icon: '' },
+      { label: 'Orders', path: '/orders', icon: '' },
+      { label: 'Cart', path: '/cart', icon: '' },
+      { label: 'Profile', path: '/profile', icon: '' },
     ];
   };
 

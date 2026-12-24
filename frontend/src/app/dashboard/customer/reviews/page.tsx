@@ -111,7 +111,7 @@ export default function ReviewsPage() {
                               {[5,4,3,2,1].map(n => <option key={n} value={n}>{n} star{n>1?'s':''}</option>)}
                             </select>
                           </div>
-                          <textarea value={d.comment} onChange={(e)=>setDrafts((p)=>({...p,[o.id]:{...d,comment:e.target.value}}))} rows={2} placeholder="How was the food and delivery?" className="mt-3 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm resize-none" />
+                          <textarea value={d.comment} onChange={(e)=>setDrafts((p)=>({...p,[o.id]:{...d,comment:e.target.value}}))} rows={2} placeholder="How was the food and delivery?"className="mt-3 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm resize-none" />
                           <button onClick={()=>submit(o)} disabled={saving===o.id} className="mt-3 px-4 py-2 rounded-lg bg-[#7a1c44] text-white text-xs font-bold disabled:opacity-60">{saving===o.id ? 'Saving...' : 'Submit review'}</button>
                         </div>
                       );
@@ -133,7 +133,7 @@ export default function ReviewsPage() {
                               <p className="font-semibold text-slate-900">{r.vendorName || o.vendor?.storeName || "Vendor"}</p>
                               <p className="text-xs text-slate-500">Order #{o.id.slice(0,8).toUpperCase()}</p>
                             </div>
-                            <div className="text-amber-500 text-sm">{"★".repeat(Math.max(1, Math.min(5, r.rating)))}<span className="text-slate-300">{"★".repeat(5-Math.max(1,Math.min(5,r.rating)))}</span></div>
+                            <div className="text-amber-500 text-sm">{"".repeat(Math.max(1, Math.min(5, r.rating)))}<span className="text-slate-300">{"".repeat(5-Math.max(1,Math.min(5,r.rating)))}</span></div>
                           </div>
                           {r.comment && <p className="text-sm text-slate-600 mt-2">{r.comment}</p>}
                           <button onClick={()=>setDrafts((p)=>({...p,[o.id]:{rating:r.rating, comment:r.comment}}))} className="mt-3 text-xs font-semibold text-[#7a1c44] hover:underline">Edit</button>

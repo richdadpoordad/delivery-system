@@ -5,7 +5,7 @@
 export const features = [
   {
     audience: 'Customers',
-    icon: '🛍️',
+    icon: '',
     items: [
       'Browse hundreds of local vendors & restaurants',
       'Real-time GPS order tracking',
@@ -16,7 +16,7 @@ export const features = [
   },
   {
     audience: 'Vendors',
-    icon: '🏪',
+    icon: '',
     items: [
       'Easy store & product management dashboard',
       'Instant order notifications',
@@ -27,7 +27,7 @@ export const features = [
   },
   {
     audience: 'Drivers',
-    icon: '🚴',
+    icon: '',
     items: [
       'Smart delivery route optimisation',
       'Live earnings tracker',
@@ -106,5 +106,5 @@ export const socialProofStats = [
   { value: '50,000+',  label: 'Happy Customers' },
   { value: '1,200+',   label: 'Vendor Partners' },
   { value: '800+',     label: 'Active Drivers' },
-  { value: '4.8★',     label: 'Average Rating' },
+  { value: '4.8',     label: 'Average Rating' },
 ];

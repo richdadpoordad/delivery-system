@@ -31,11 +31,11 @@ export default function AdminDashboard() {
   }
 
   return (
-    <DashboardLayout role="admin" userName="Admin User">
+    <DashboardLayout role="admin"userName="Admin User">
       <PageHeader
         title="Admin Dashboard"
         description="Welcome back! Here's what's happening today."
-        icon="📊"
+        icon=""
         actions={
           <>
             <button className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium shadow-lg transition-all">
@@ -53,14 +53,14 @@ export default function AdminDashboard() {
         <StatsCard
           title="Total Users"
           value={loading ? "..." : stats?.users?.total || 0}
-          icon="👥"
+          icon=""
           color="blue"
           trend={{ value: 12.5, label: "vs last month", isPositive: true }}
         />
         <StatsCard
           title="Active Orders"
           value={loading ? "..." : stats?.orders?.activeTotal || 0}
-          icon="📦"
+          icon=""
           color="orange"
           trend={{ value: 8.2, label: "vs last week", isPositive: true }}
         />
@@ -71,7 +71,7 @@ export default function AdminDashboard() {
               ? "..."
               : `${stats?.revenue?.totalEtb?.toLocaleString() || 0} ETB`
           }
-          icon="💰"
+          icon=""
           color="green"
           trend={{ value: 23.1, label: "vs last month", isPositive: true }}
         />
@@ -82,7 +82,7 @@ export default function AdminDashboard() {
               ? "..."
               : `${stats?.fleet?.onlineCouriers || 0}/${stats?.fleet?.totalCouriers || 0}`
           }
-          icon="🚚"
+          icon=""
           color="purple"
         />
       </div>
@@ -94,44 +94,44 @@ export default function AdminDashboard() {
           {[
             {
               label: "Manage Orders",
-              icon: "📦",
+              icon: "",
               href: "/admin/orders",
               color: "blue",
             },
             {
               label: "Payment Verification",
-              icon: "🖼️",
+              icon: "",
               href: "/admin/payment-screenshots",
               color: "yellow",
               badge: true, // Will show pending count
             },
             {
               label: "View Users",
-              icon: "👥",
+              icon: "",
               href: "/admin/users",
               color: "emerald",
             },
             {
               label: "Vendors & Shops",
-              icon: "🏪",
+              icon: "",
               href: "/admin/vendors",
               color: "purple",
             },
             {
               label: "Products Catalog",
-              icon: "🛍️",
+              icon: "",
               href: "/admin/products",
               color: "orange",
             },
             {
               label: "Manage Couriers",
-              icon: "🚚",
+              icon: "",
               href: "/admin/couriers",
               color: "indigo",
             },
             {
               label: "View Analytics",
-              icon: "📈",
+              icon: "",
               href: "/admin/analytics",
               color: "rose",
             },

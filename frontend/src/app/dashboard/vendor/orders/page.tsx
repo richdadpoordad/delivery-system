@@ -138,7 +138,7 @@ export default function VendorOrdersPage() {
       {msg && (
         <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">
           <span>{msg}</span>
-          <button type="button" onClick={() => setMsg(null)} className="font-bold">✕</button>
+          <button type="button"onClick={() => setMsg(null)} className="font-bold"></button>
         </div>
       )}
 

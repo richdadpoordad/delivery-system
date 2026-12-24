@@ -3,7 +3,7 @@
  *
  * Brevo is the primary provider (SDK v6 `BrevoClient`); Resend is a fallback.
  * This module only *sends* mail — OTP storage and verification live in
- * `otp.service.ts` so codes cannot leak into logs or be stored next to the
+ * `otp.service.ts`so codes cannot leak into logs or be stored next to the
  * transport layer.
  *
  * Rule: never log an OTP, an API key or a full provider response body.
@@ -64,7 +64,7 @@ async function sendEmailWithBrevo(to: string, subject: string, html: string): Pr
     return false;
   }
 
-  // Brevo rejects requests whose `sender.email` is not an authenticated sender.
+  // Brevo rejects requests whose `sender.email`is not an authenticated sender.
   // Never fall back to an arbitrary address: that silently loses every OTP mail.
   const senderEmail = env.BREVO_FROM_EMAIL?.trim();
   if (!senderEmail) {
@@ -102,7 +102,7 @@ async function sendEmailWithBrevo(to: string, subject: string, html: string): Pr
   } catch (err: any) {
     const { statusCode, message } = describeBrevoError(err);
     console.error(
-      `[EmailService] ❌ Brevo send failed — status: ${statusCode ?? 'n/a'} | message: ${message}`,
+      `[EmailService]  Brevo send failed — status: ${statusCode ?? 'n/a'} | message: ${message}`,
     );
     console.error(`[EmailService] Full error:`, err?.response?.data || err?.message || err);
     if (statusCode === 400 || statusCode === 401 || statusCode === 403 || statusCode === 422) {
@@ -177,7 +177,7 @@ function otpEmailShell(options: {
   code: string;
   footer: string;
 }): string {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f8f9fb;margin:0;padding:24px;color:#1e293b}.container{max-width:520px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.06);border:1px solid #e2e8f0}.header{background:#7a1c44;padding:32px 24px;text-align:center;color:#fff}.header h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-0.4px}.header p{margin:6px 0 0;font-size:13px;opacity:.9}.content{padding:32px 28px}.text{font-size:14px;line-height:1.6;color:#475569;margin:0 0 20px}.otp-box{background:#fdf2f8;border:2px dashed #7a1c44;border-radius:16px;padding:20px;text-align:center;margin:24px 0}.otp-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:36px;font-weight:800;letter-spacing:8px;color:#7a1c44;margin:0}.otp-sub{font-size:12px;color:#9d174d;margin-top:8px;font-weight:600}.warning{font-size:12px;color:#94a3b8;line-height:1.5;border-top:1px solid #f1f5f9;padding-top:18px;margin-top:22px}.footer{background:#f8fafc;padding:16px 24px;text-align:center;font-size:12px;color:#94a3b8;border-top:1px solid #f1f5f9}</style></head><body><div class="container"><div class="header"><h1>${options.heading}</h1><p>${options.subheading}</p></div><div class="content"><p class="text">${options.intro}</p><div class="otp-box"><p class="otp-code">${options.code}</p><p class="otp-sub">Expires in 10 minutes · single use</p></div><div class="warning">${options.footer}</div></div><div class="footer">© ${new Date().getFullYear()} Berry Delivery. All rights reserved.</div></div></body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport"content="width=device-width,initial-scale=1"><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f8f9fb;margin:0;padding:24px;color:#1e293b}.container{max-width:520px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.06);border:1px solid #e2e8f0}.header{background:#7a1c44;padding:32px 24px;text-align:center;color:#fff}.header h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-0.4px}.header p{margin:6px 0 0;font-size:13px;opacity:.9}.content{padding:32px 28px}.text{font-size:14px;line-height:1.6;color:#475569;margin:0 0 20px}.otp-box{background:#fdf2f8;border:2px dashed #7a1c44;border-radius:16px;padding:20px;text-align:center;margin:24px 0}.otp-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:36px;font-weight:800;letter-spacing:8px;color:#7a1c44;margin:0}.otp-sub{font-size:12px;color:#9d174d;margin-top:8px;font-weight:600}.warning{font-size:12px;color:#94a3b8;line-height:1.5;border-top:1px solid #f1f5f9;padding-top:18px;margin-top:22px}.footer{background:#f8fafc;padding:16px 24px;text-align:center;font-size:12px;color:#94a3b8;border-top:1px solid #f1f5f9}</style></head><body><div class="container"><div class="header"><h1>${options.heading}</h1><p>${options.subheading}</p></div><div class="content"><p class="text">${options.intro}</p><div class="otp-box"><p class="otp-code">${options.code}</p><p class="otp-sub">Expires in 10 minutes · single use</p></div><div class="warning">${options.footer}</div></div><div class="footer">© ${new Date().getFullYear()} Berry Delivery. All rights reserved.</div></div></body></html>`;
 }
 
 export class EmailService {

@@ -257,7 +257,7 @@ export default function CheckoutPage() {
                 </div>
               </div>
             </div>
-            <p className="mb-4 text-sm text-gray-600" aria-live="polite">
+            <p className="mb-4 text-sm text-gray-600"aria-live="polite">
               Payment proofs uploaded: {uploadedProofOrderIds.length} of {paymentProofOrders.length}
             </p>
 
@@ -303,10 +303,10 @@ export default function CheckoutPage() {
               <Check className="w-12 h-12 text-white" />
             </div>
             
-            <h1 className="text-4xl font-bold text-gray-800 mb-3">🎉 Order Placed Successfully!</h1>
+            <h1 className="text-4xl font-bold text-gray-800 mb-3"> Order Placed Successfully!</h1>
             <p className="text-xl text-gray-600 mb-8">We’ll notify you when the vendor confirms your order.</p>
             {orderNotice && (
-              <p role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+              <p role="status"className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                 {orderNotice}
               </p>
             )}
@@ -332,7 +332,7 @@ export default function CheckoutPage() {
                 onClick={() => window.location.href = `/dashboard/customer/tracking?id=${encodeURIComponent(orderId.split(',')[0])}`}
                 className="w-full py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
               >
-                📍 Track Your Order
+                 Track Your Order
               </button>
               <button
                 onClick={() => window.location.href = '/dashboard/customer/orders'}
@@ -357,7 +357,7 @@ export default function CheckoutPage() {
         {/* Header */}
         <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-2">
-            🛒 Checkout
+             Checkout
           </h1>
           <p className="text-gray-600">Complete your order in {step} of 3 steps</p>
         </div>
@@ -402,9 +402,9 @@ export default function CheckoutPage() {
             {step === 1 && (
               <>
                 <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
-                  <h2 className="text-2xl font-bold text-gray-800 mb-6">📍 Delivery Address</h2>
+                  <h2 className="text-2xl font-bold text-gray-800 mb-6"> Delivery Address</h2>
                   <div className="space-y-4">
-                    <label htmlFor="delivery-address" className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="delivery-address"className="block text-sm font-medium text-gray-700">
                       Delivery address
                     </label>
                     <textarea
@@ -422,7 +422,7 @@ export default function CheckoutPage() {
                 <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
                   <h2 className="text-2xl font-bold text-gray-800 mb-6">⏰ Delivery Time</h2>
                   <div className="grid grid-cols-2 gap-4">
-                    <button type="button" className="p-4 rounded-2xl border-2 border-green-500 bg-green-50">
+                    <button type="button"className="p-4 rounded-2xl border-2 border-green-500 bg-green-50">
                       <Clock className="w-6 h-6 mx-auto mb-2 text-green-600" />
                       <div className="font-bold text-gray-800">ASAP</div>
                       <div className="text-sm text-gray-600">Delivery as soon as possible</div>
@@ -452,7 +452,7 @@ export default function CheckoutPage() {
             {step === 2 && (
               <>
                 <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
-                  <h2 className="text-2xl font-bold text-gray-800 mb-6">💳 Payment Method</h2>
+                  <h2 className="text-2xl font-bold text-gray-800 mb-6"> Payment Method</h2>
                   <div className="space-y-4">
                     {paymentMethods.map((pm) => (
                       <div
@@ -476,7 +476,7 @@ export default function CheckoutPage() {
                             <div className="font-bold text-gray-800">{pm.label}</div>
                           </div>
                           <div className="text-2xl">
-                            {pm.type === 'chapa' ? '💳' : pm.type === 'telebirr' ? '📱' : pm.type === 'cbebirr' ? '🏦' : '💵'}
+                            {pm.type === 'chapa' ? '' : pm.type === 'telebirr' ? '' : pm.type === 'cbebirr' ? '' : ''}
                           </div>
                         </div>
                       </div>
@@ -500,7 +500,7 @@ export default function CheckoutPage() {
                   </button>
                 </div>
                 {checkoutError && (
-                  <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                  <div role="alert"className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                     {checkoutError}
                   </div>
                 )}
@@ -511,13 +511,13 @@ export default function CheckoutPage() {
             {step === 3 && (
               <>
                 <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
-                  <h2 className="text-2xl font-bold text-gray-800 mb-6">📋 Order Summary</h2>
+                  <h2 className="text-2xl font-bold text-gray-800 mb-6"> Order Summary</h2>
                   
                   {/* Items */}
                   <div className="space-y-4 mb-6">
                     {cartItems.map((item) => (
                       <div key={item.id} className="flex gap-4">
-                        <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="w-16 h-16 rounded-xl object-cover" />
+                        <img loading="lazy"decoding="async"src={item.image} alt={item.name} className="w-16 h-16 rounded-xl object-cover" />
                         <div className="flex-1">
                           <div className="font-semibold text-gray-800">{item.name}</div>
                           <div className="text-sm text-gray-600">Qty: {item.quantity}</div>
@@ -582,12 +582,12 @@ export default function CheckoutPage() {
                         Processing...
                       </span>
                     ) : (
-                      '🎉 Place Order'
+                      'Place Order'
                     )}
                   </button>
                 </div>
                 {orderError && (
-                  <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+                  <div role="alert"className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
                     {orderError}
                   </div>
                 )}
@@ -598,7 +598,7 @@ export default function CheckoutPage() {
           {/* Order Summary Sidebar */}
           <div className="lg:col-span-1">
             <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-6 border border-white/20 sticky top-6">
-              <h3 className="text-xl font-bold text-gray-800 mb-4">💰 Order Total</h3>
+              <h3 className="text-xl font-bold text-gray-800 mb-4"> Order Total</h3>
 
               <div className="space-y-3 mb-4">
                 <div className="flex justify-between text-gray-600">

@@ -51,13 +51,13 @@ export default function AdminAnalyticsPage() {
       <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/dashboard/admin" className="flex items-center gap-2.5">
+            <Link href="/dashboard/admin"className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-purple-900 flex items-center justify-center text-lg text-white shadow-md">
-                📈
+                
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
-                  Analytics{" "}
+                  Analytics{""}
                   <span className="text-purple-600 font-bold">& Insights</span>
                 </span>
                 <span className="text-[11px] text-slate-400 font-medium">
@@ -87,7 +87,7 @@ export default function AdminAnalyticsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-emerald-100">💰</span>
+              <span className="text-2xl p-2 rounded-xl bg-emerald-100"></span>
               <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
                 +18%
               </span>
@@ -103,7 +103,7 @@ export default function AdminAnalyticsPage() {
 
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-blue-100">📦</span>
+              <span className="text-2xl p-2 rounded-xl bg-blue-100"></span>
               <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
                 +12%
               </span>
@@ -117,7 +117,7 @@ export default function AdminAnalyticsPage() {
 
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-purple-100">👥</span>
+              <span className="text-2xl p-2 rounded-xl bg-purple-100"></span>
               <span className="text-[11px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">
                 +8%
               </span>
@@ -131,7 +131,7 @@ export default function AdminAnalyticsPage() {
 
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-amber-100">⏱️</span>
+              <span className="text-2xl p-2 rounded-xl bg-amber-100">⏱</span>
               <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
                 -5%
               </span>

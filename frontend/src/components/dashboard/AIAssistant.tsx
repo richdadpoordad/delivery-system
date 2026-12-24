@@ -22,7 +22,7 @@ export default function AIAssistant() {
     {
       role: 'assistant',
       content:
-        "Hi! I'm Berry AI 🍒 Ask me anything — recommendations, order help, delivery tracking, or promos.",
+        "Hi! I'm Berry AI  Ask me anything — recommendations, order help, delivery tracking, or promos.",
     },
   ]);
   const [input, setInput] = useState('');
@@ -74,7 +74,7 @@ export default function AIAssistant() {
         className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-[#7a1c44] to-[#a12452] text-white shadow-xl flex items-center justify-center text-2xl hover:scale-105 transition-transform"
         aria-label="AI Assistant"
       >
-        {open ? '✕' : '🤖'}
+        {open ? '' : ''}
       </button>
 
       {open && (

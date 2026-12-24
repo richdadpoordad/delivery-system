@@ -127,7 +127,7 @@ export default function DriverPerformancePage() {
             <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.rating}</div>
             <div className="text-gray-600 text-sm">Average Rating</div>
             <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
-              <div className="bg-emerald-500 h-2 rounded-full" style={{ width: `${(metrics.rating / 5) * 100}%` }}></div>
+              <div className="bg-emerald-500 h-2 rounded-full"style={{ width: `${(metrics.rating / 5) * 100}%` }}></div>
             </div>
           </div>
 
@@ -140,7 +140,7 @@ export default function DriverPerformancePage() {
             <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.acceptance}%</div>
             <div className="text-gray-600 text-sm">Acceptance Rate</div>
             <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
-              <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${metrics.acceptance}%` }}></div>
+              <div className="bg-teal-500 h-2 rounded-full"style={{ width: `${metrics.acceptance}%` }}></div>
             </div>
           </div>
 
@@ -153,7 +153,7 @@ export default function DriverPerformancePage() {
             <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.completion}%</div>
             <div className="text-gray-600 text-sm">Completion Rate</div>
             <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
-              <div className="bg-cyan-500 h-2 rounded-full" style={{ width: `${metrics.completion}%` }}></div>
+              <div className="bg-cyan-500 h-2 rounded-full"style={{ width: `${metrics.completion}%` }}></div>
             </div>
           </div>
 
@@ -166,7 +166,7 @@ export default function DriverPerformancePage() {
             <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.onTime}%</div>
             <div className="text-gray-600 text-sm">On-Time Delivery</div>
             <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
-              <div className="bg-purple-500 h-2 rounded-full" style={{ width: `${metrics.onTime}%` }}></div>
+              <div className="bg-purple-500 h-2 rounded-full"style={{ width: `${metrics.onTime}%` }}></div>
             </div>
           </div>
 
@@ -179,7 +179,7 @@ export default function DriverPerformancePage() {
             <div className="text-3xl font-bold text-gray-900 mb-1">{metrics.customerSatisfaction}</div>
             <div className="text-gray-600 text-sm">Customer Satisfaction</div>
             <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
-              <div className="bg-amber-500 h-2 rounded-full" style={{ width: `${(metrics.customerSatisfaction / 5) * 100}%` }}></div>
+              <div className="bg-amber-500 h-2 rounded-full"style={{ width: `${(metrics.customerSatisfaction / 5) * 100}%` }}></div>
             </div>
           </div>
         </div>
@@ -251,7 +251,7 @@ export default function DriverPerformancePage() {
                   <div className="font-bold text-gray-900 mb-2">{achievement.title}</div>
                   <div className="text-sm text-gray-600">{achievement.desc}</div>
                   {achievement.earned && (
-                    <div className="mt-3 text-emerald-600 font-semibold text-sm">✓ Earned</div>
+                    <div className="mt-3 text-emerald-600 font-semibold text-sm"> Earned</div>
                   )}
                 </div>
               );

@@ -304,7 +304,7 @@ export default function VendorProductsPage() {
                 onClick={() => fileInputRef.current?.click()}
                 className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                {newImagePreview ? "Change Photo" : "📷 Upload Photo"}
+                {newImagePreview ? "Change Photo" : "Upload Photo"}
               </button>
               <input
                 ref={fileInputRef}
@@ -314,7 +314,7 @@ export default function VendorProductsPage() {
                 className="hidden"
               />
               {newImagePreview && (
-                <img loading="lazy" decoding="async"
+                <img loading="lazy"decoding="async"
                   src={newImagePreview}
                   alt="Preview"
                   className="w-14 h-14 rounded-lg object-cover border border-slate-200"
@@ -368,14 +368,14 @@ export default function VendorProductsPage() {
             >
               <div className="flex items-start gap-3">
                 {p.imageUrl ? (
-                  <img loading="lazy" decoding="async"
+                  <img loading="lazy"decoding="async"
                     src={p.imageUrl}
                     alt={p.name}
                     className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100"
                   />
                 ) : (
                   <div className="w-14 h-14 rounded-xl bg-[#fdf2f8] flex items-center justify-center text-2xl shrink-0">
-                    🍽️
+                    
                   </div>
                 )}
                 <div className="flex-1 min-w-0">

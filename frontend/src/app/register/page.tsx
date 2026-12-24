@@ -97,7 +97,7 @@ function CheckIcon({ ok }: { ok: boolean }) {
       stroke="currentColor"
       viewBox="0 0 24 24"
     >
-      <circle cx="12" cy="12" r="8" strokeWidth={2} />
+      <circle cx="12"cy="12"r="8"strokeWidth={2} />
     </svg>
   );
 }
@@ -305,14 +305,14 @@ export default function RegisterPage() {
                 </span>
               </div>
               <h1 className="font-sans font-bold text-2xl text-slate-900 tracking-tight">
-                Create Account 🎉
+                Create Account 
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
                 Join Berry Delivery. Complete your basic info first.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+            <form onSubmit={handleSubmit} className="space-y-3"noValidate>
               {/* Side-by-side 2-column grid for inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Full name */}
@@ -434,12 +434,12 @@ export default function RegisterPage() {
                   className="w-4 h-4 rounded border-slate-300 text-[#7a1c44] focus:ring-[#7a1c44]"
                 />
                 <span className="text-xs text-slate-600">
-                  I agree to the{" "}
-                  <Link href="/terms" className="text-[#7a1c44] font-bold underline underline-offset-2">
+                  I agree to the{""}
+                  <Link href="/terms"className="text-[#7a1c44] font-bold underline underline-offset-2">
                     Terms
-                  </Link>{" "}
-                  and{" "}
-                  <Link href="/privacy" className="text-[#7a1c44] font-bold underline underline-offset-2">
+                  </Link>{""}
+                  and{""}
+                  <Link href="/privacy"className="text-[#7a1c44] font-bold underline underline-offset-2">
                     Privacy Policy
                   </Link>
                 </span>

@@ -116,7 +116,7 @@ export default function AdminUsersPage() {
               href="/dashboard/admin"
               className="inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-500 transition-all shadow-sm"
             >
-              🛡️ Full Admin Hub
+               Full Admin Hub
             </Link>
           </div>
         }
@@ -128,26 +128,26 @@ export default function AdminUsersPage() {
           <StatCard
             label="Total Users"
             value={users.length}
-            icon="👥"
+            icon=""
             color="pink"
             trend={{ value: "Live Cloud Data", up: true }}
           />
           <StatCard
             label="Customers"
             value={users.filter((u) => u.role === "CUSTOMER").length}
-            icon="🛍️"
+            icon=""
             color="pink"
           />
           <StatCard
             label="Vendors"
             value={users.filter((u) => u.role === "VENDOR").length}
-            icon="🏪"
+            icon=""
             color="violet"
           />
           <StatCard
             label="Drivers / Couriers"
             value={users.filter((u) => u.role === "DRIVER").length}
-            icon="🛵"
+            icon=""
             color="blue"
           />
         </div>
@@ -157,7 +157,7 @@ export default function AdminUsersPage() {
           <div className="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center gap-4">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                🔍
+                
               </span>
               <input
                 value={search}
@@ -283,7 +283,7 @@ export default function AdminUsersPage() {
                           className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100:bg-gray-800 transition-colors text-sm"
                           title="View Full Profile in Admin Hub"
                         >
-                          👁️
+                          
                         </Link>
                       </div>
                     </td>

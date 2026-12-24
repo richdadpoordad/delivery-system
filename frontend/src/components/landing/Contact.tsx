@@ -5,8 +5,8 @@ import Container from "@/components/ui/Container";
 
 const contactCards = [
   { icon: "@", label: "Email Us", value: "support@berry-delivery.com", sub: "We reply within 24 hours", link: "mailto:support@berry-delivery.com" },
-  { icon: "☎", label: "Call Us", value: "+251 911 000 000", sub: "Mon - Sat, 8am - 8pm EAT", link: "tel:+251911000000" },
-  { icon: "📍", label: "Visit Us", value: "Bole, Addis Ababa", sub: "Ethiopia - Office hours 9am - 5pm", link: "https://maps.google.com/?q=Bole,Addis+Ababa" },
+  { icon: "", label: "Call Us", value: "+251 911 000 000", sub: "Mon - Sat, 8am - 8pm EAT", link: "tel:+251911000000" },
+  { icon: "", label: "Visit Us", value: "Bole, Addis Ababa", sub: "Ethiopia - Office hours 9am - 5pm", link: "https://maps.google.com/?q=Bole,Addis+Ababa" },
 ];
 
 const imageStrip = [
@@ -39,8 +39,8 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden bg-gradient-to-br from-slate-50 via-white to-[#e8f4fa] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 py-24 sm:py-32">
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+    <section id="contact"className="relative overflow-hidden bg-gradient-to-br from-slate-50 via-white to-[#e8f4fa] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 py-24 sm:py-32">
+      <div className="pointer-events-none absolute inset-0"aria-hidden="true">
         <div className="absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-[#f8eff3]/40 dark:bg-sky-900/10 blur-3xl" />
         <div className="absolute -bottom-40 -left-20 w-[400px] h-[400px] rounded-full bg-sky-100/30 dark:bg-sky-900/10 blur-3xl" />
       </div>
@@ -75,8 +75,8 @@ export default function Contact() {
               </div>
               <div className="mt-auto flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 group-hover:text-[#074868] dark:group-hover:text-sky-400 transition-colors duration-200">
                 <span>Contact now</span>
-                <svg className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                <svg className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200"fill="none"stroke="currentColor"viewBox="0 0 24 24">
+                  <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </div>
             </a>
@@ -90,14 +90,14 @@ export default function Contact() {
           {submitted ? (
             <div className="p-5 rounded-2xl bg-[#e8f4fa] dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-[#074868] dark:text-sky-300 text-sm font-semibold flex items-center justify-between gap-4">
               <span>Thank you! Your message has been received. Our team will reply within 2 hours.</span>
-              <button type="button" onClick={() => setSubmitted(false)} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-sky-200 dark:border-slate-700 text-xs font-bold cursor-pointer">Send another</button>
+              <button type="button"onClick={() => setSubmitted(false)} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-sky-200 dark:border-slate-700 text-xs font-bold cursor-pointer">Send another</button>
             </div>
           ) : (
             <form onSubmit={handleInquiry} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]" />
-                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]" />
-                <select value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} aria-label="Inquiry topic" className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]">
+                <input type="text"value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]" />
+                <input type="email"value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]" />
+                <select value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} aria-label="Inquiry topic"className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]">
                   <option>Customer Order</option>
                   <option>Become a Vendor</option>
                   <option>Become a Driver</option>
@@ -106,7 +106,7 @@ export default function Contact() {
               </div>
               <textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]" />
               {formError && <p className="text-xs font-semibold text-sky-700 dark:text-sky-300">{formError}</p>}
-              <button type="submit" className="px-6 py-3 rounded-xl bg-[#074868] hover:bg-[#053752] text-white text-sm font-bold shadow-md transition-all cursor-pointer">Send Message</button>
+              <button type="submit"className="px-6 py-3 rounded-xl bg-[#074868] hover:bg-[#053752] text-white text-sm font-bold shadow-md transition-all cursor-pointer">Send Message</button>
             </form>
           )}
         </div>
@@ -117,7 +117,7 @@ export default function Contact() {
             <div className="grid grid-cols-2 gap-3">
               {imageStrip.map((item) => (
                 <div key={item.label} className="group relative h-44 rounded-2xl overflow-hidden cursor-pointer border border-slate-200 dark:border-slate-700">
-                  <img loading="lazy" decoding="async" src={item.img} alt={item.label} className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" />
+                  <img loading="lazy"decoding="async"src={item.img} alt={item.label} className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" />
                   <div className="absolute inset-0 bg-slate-900/40 group-hover:bg-slate-900/20 transition-colors duration-300" />
                   <div className="absolute bottom-3 left-3 flex items-center gap-2">
                     <p className="text-white text-sm font-semibold drop-shadow">{item.label}</p>
@@ -131,7 +131,7 @@ export default function Contact() {
             <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-4">Why choose Berry</p>
             {sideCards.map((card) => (
               <div key={card.title} className="group relative h-36 rounded-2xl overflow-hidden cursor-default border border-slate-200 dark:border-slate-700">
-                <img loading="lazy" decoding="async" src={card.img} alt={card.title} className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" />
+                <img loading="lazy"decoding="async"src={card.img} alt={card.title} className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" />
                 <div className="absolute inset-0 bg-slate-900/55 group-hover:bg-slate-900/35 transition-colors duration-300" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
                   <h4 className="font-display font-bold text-white text-sm leading-tight">{card.title}</h4>

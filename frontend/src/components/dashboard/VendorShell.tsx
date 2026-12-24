@@ -28,7 +28,7 @@ export default function VendorShell({
         {/* Static Top Header Bar */}
         <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <Link href="/dashboard/vendor" className="hover:text-slate-900">
+            <Link href="/dashboard/vendor"className="hover:text-slate-900">
               Dashboard
             </Link>
             <span>/</span>
@@ -40,7 +40,7 @@ export default function VendorShell({
               href="/dashboard/vendor/locations"
               className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
             >
-              <span>📍</span>
+              <span></span>
               <span>Bole Branch (Main)</span>
               <span className="text-slate-400">▾</span>
             </Link>
@@ -50,7 +50,7 @@ export default function VendorShell({
               className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
               title="Messages"
             >
-              <span>💬</span>
+              <span></span>
             </Link>
 
             <Link
@@ -58,7 +58,7 @@ export default function VendorShell({
               className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
               title="Notifications"
             >
-              <span>🔔</span>
+              <span></span>
             </Link>
 
             <ProfileMenu

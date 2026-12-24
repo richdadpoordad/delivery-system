@@ -32,7 +32,7 @@ export function clearSession() {
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=localhost`;
   });
 
-  console.log('[clearSession] ✅ Session cleared successfully');
+  console.log('[clearSession]  Session cleared successfully');
 
   // Reload page to fresh state
   window.location.href = '/login';

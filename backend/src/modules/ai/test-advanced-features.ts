@@ -244,10 +244,10 @@ export class AdvancedAITest {
     const total = this.results.length;
 
     this.results.forEach(result => {
-      const icon = result.status === 'PASS' ? '✅' : '❌';
+      const icon = result.status === 'PASS' ? '' : '';
       console.log(`${icon} ${result.feature}: ${result.status}`);
       if (result.error) {
-        console.log(`   Error: ${result.error}`);
+        console.log(`Error: ${result.error}`);
       }
     });
 

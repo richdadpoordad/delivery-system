@@ -36,11 +36,11 @@ export default function DashboardSidebar({
   const isBerry = variant === "berry";
 
   const roleIcons = {
-    admin: "👑",
-    vendor: "🏪",
-    customer: "🛍️",
-    driver: "🚗",
-    courier: "🛵",
+    admin: "",
+    vendor: "",
+    customer: "",
+    driver: "",
+    courier: "",
   };
 
   return (
@@ -63,8 +63,8 @@ export default function DashboardSidebar({
               : "p-6 border-b border-gray-800"
         }
       >
-        <Link href="/" className="flex items-center gap-3">
-          <img loading="lazy" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-9 w-9 rounded-xl object-contain bg-white" />
+        <Link href="/"className="flex items-center gap-3">
+          <img loading="lazy"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-9 w-9 rounded-xl object-contain bg-white" />
           <div>
             <div className={isBerry ? "font-bold text-base text-slate-900 leading-tight" : "font-bold text-lg tracking-tight"}>
               Berry Delivery

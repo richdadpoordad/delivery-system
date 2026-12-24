@@ -9,12 +9,12 @@ import { useAuthUser } from "@/lib/useAuthUser";
 import type { NavItem } from "@/types/dashboard";
 
 const navItems: NavItem[] = [
-  { label: "Overview", href: "/vendor/dashboard", icon: "📊" },
-  { label: "Products", href: "/vendor/products", icon: "🍕" },
-  { label: "Incoming Orders", href: "/vendor/orders", icon: "🔔", badge: 5 },
-  { label: "Analytics", href: "/vendor/analytics", icon: "📈" },
-  { label: "Promotions", href: "/vendor/promotions", icon: "🎁" },
-  { label: "Store Settings", href: "/vendor/settings", icon: "⚙️" },
+  { label: "Overview", href: "/vendor/dashboard", icon: "" },
+  { label: "Products", href: "/vendor/products", icon: "" },
+  { label: "Incoming Orders", href: "/vendor/orders", icon: "", badge: 5 },
+  { label: "Analytics", href: "/vendor/analytics", icon: "" },
+  { label: "Promotions", href: "/vendor/promotions", icon: "" },
+  { label: "Store Settings", href: "/vendor/settings", icon: "" },
 ];
 
 export default function VendorLayout({

@@ -9,14 +9,14 @@ import { useAuthUser } from "@/lib/useAuthUser";
 import type { NavItem } from "@/types/dashboard";
 
 const navItems: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard/admin", icon: "🎯" },
-  { label: "Users", href: "/admin/users", icon: "👥" },
-  { label: "Orders", href: "/admin/orders", icon: "📦", badge: 6 },
-  { label: "Couriers", href: "/admin/couriers", icon: "🛵" },
-  { label: "Finance", href: "/admin/finance", icon: "💰", badge: 3 },
-  { label: "Analytics", href: "/admin/analytics", icon: "📈" },
-  { label: "Settings", href: "/admin/settings", icon: "⚙️" },
-  { label: "Audit Trail", href: "/admin/audit", icon: "🔍️" },
+  { label: "Dashboard", href: "/dashboard/admin", icon: "" },
+  { label: "Users", href: "/admin/users", icon: "" },
+  { label: "Orders", href: "/admin/orders", icon: "", badge: 6 },
+  { label: "Couriers", href: "/admin/couriers", icon: "" },
+  { label: "Finance", href: "/admin/finance", icon: "", badge: 3 },
+  { label: "Analytics", href: "/admin/analytics", icon: "" },
+  { label: "Settings", href: "/admin/settings", icon: "" },
+  { label: "Audit Trail", href: "/admin/audit", icon: "" },
 ];
 
 export default function AdminLayout({

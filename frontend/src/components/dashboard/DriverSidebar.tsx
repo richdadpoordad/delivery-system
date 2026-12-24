@@ -16,11 +16,11 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { id: "home", label: "Home", icon: "🏠", href: "/dashboard/driver" },
+  { id: "home", label: "Home", icon: "", href: "/dashboard/driver" },
   {
     id: "requests",
     label: "Requests",
-    icon: "✉️",
+    icon: "",
     href: "/dashboard/driver/requests",
     badge: 3,
     badgeStyle: "pink",
@@ -28,35 +28,35 @@ const navItems: NavItem[] = [
   {
     id: "active",
     label: "Active Delivery",
-    icon: "🛵",
+    icon: "",
     href: "/dashboard/driver/active-delivery",
     badge: "ACTIVE",
     badgeStyle: "neutral",
   },
-  { id: "map", label: "Map", icon: "🗺️", href: "/dashboard/driver/map" },
-  { id: "earnings", label: "Earnings", icon: "💵", href: "/dashboard/driver/earnings" },
-  { id: "payouts", label: "Payouts & Cash", icon: "💳", href: "/dashboard/driver/payouts" },
-  { id: "history", label: "History", icon: "📋", href: "/dashboard/driver/history" },
-  { id: "performance", label: "Performance", icon: "📊", href: "/dashboard/driver/performance" },
+  { id: "map", label: "Map", icon: "", href: "/dashboard/driver/map" },
+  { id: "earnings", label: "Earnings", icon: "", href: "/dashboard/driver/earnings" },
+  { id: "payouts", label: "Payouts & Cash", icon: "", href: "/dashboard/driver/payouts" },
+  { id: "history", label: "History", icon: "", href: "/dashboard/driver/history" },
+  { id: "performance", label: "Performance", icon: "", href: "/dashboard/driver/performance" },
   {
     id: "messages",
     label: "Messages",
-    icon: "💬",
+    icon: "",
     href: "/dashboard/driver/messages",
     badge: 2,
     badgeStyle: "pink",
   },
-  { id: "notifications", label: "Notifications", icon: "🔔", href: "/dashboard/driver/notifications" },
-  { id: "profile", label: "Profile", icon: "👤", href: "/dashboard/driver/profile" },
+  { id: "notifications", label: "Notifications", icon: "", href: "/dashboard/driver/notifications" },
+  { id: "profile", label: "Profile", icon: "", href: "/dashboard/driver/profile" },
   {
     id: "documents",
     label: "Documents",
-    icon: "📄",
+    icon: "",
     href: "/dashboard/driver/documents",
     badge: "!",
     badgeStyle: "alert",
   },
-  { id: "settings", label: "Settings", icon: "⚙️", href: "/dashboard/driver/settings" },
+  { id: "settings", label: "Settings", icon: "", href: "/dashboard/driver/settings" },
 ];
 
 export default function DriverSidebar() {
@@ -102,8 +102,8 @@ export default function DriverSidebar() {
         className="fixed bottom-6 right-6 z-50 lg:hidden w-12 h-12 rounded-full bg-[#7a1c44] hover:bg-[#611435] text-white shadow-lg flex items-center justify-center"
         aria-label="Toggle menu"
       >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+        <svg className="w-5 h-5"fill="none"stroke="currentColor"viewBox="0 0 24 24">
+          <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
 
@@ -115,8 +115,8 @@ export default function DriverSidebar() {
       >
         {/* Brand Header */}
         <div className="px-5 h-16 flex items-center border-b border-slate-100 shrink-0">
-          <Link href="/" className="flex items-center gap-3">
-            <img loading="lazy" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-9 w-9 rounded-xl object-contain bg-white" />
+          <Link href="/"className="flex items-center gap-3">
+            <img loading="lazy"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-9 w-9 rounded-xl object-contain bg-white" />
             <div>
               <p className="font-bold text-base text-slate-900 leading-tight">Berry Delivery</p>
               <p className="text-[11px] text-slate-500 font-medium">Driver Portal</p>

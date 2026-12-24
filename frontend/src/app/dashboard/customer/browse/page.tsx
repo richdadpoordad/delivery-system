@@ -92,7 +92,7 @@ export default function BrowsePage() {
   // Auto-refresh browse (real-time catalog updates)
   useEffect(() => {
     const t = setInterval(() => {
-      apiFetch('/api/catalog/products?limit=120' + (search ? '&search=' + encodeURIComponent(search) : ''), { credentials: 'include' })
+      apiFetch('/api/catalog/products?limit=120'+ (search ? '&search='+ encodeURIComponent(search) : ''), { credentials: 'include' })
         .then(r => r.json().then(j => ({ok:r.ok,j})))
         .then(({ok,j}) => { if(ok) setProducts(Array.isArray(j.data)?j.data:[]); })
         .catch(() => {});
@@ -124,7 +124,7 @@ export default function BrowsePage() {
       name: p.name,
       vendor: p.vendor?.storeName || 'Vendor',
       price: p.discountPrice ?? p.price,
-      image: p.imageUrl || p.imageUrls?.[0] || '🍽️',
+      image: p.imageUrl || p.imageUrls?.[0] || '',
     });
     setAddedId(p.id);
     setTimeout(() => setAddedId(null), 1200);
@@ -209,16 +209,16 @@ export default function BrowsePage() {
                   >
                     <div className="h-36 bg-slate-100 relative">
                       {img ? (
-                        <img src={img} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                        <img src={img} alt={p.name} loading="lazy"decoding="async"className="w-full h-full object-cover" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-4xl">🍽️</div>
+                        <div className="w-full h-full flex items-center justify-center text-4xl"></div>
                       )}
                       {p.discountPrice != null && p.discountPrice < p.price && (
                         <span className="absolute top-2 left-2 bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                           SALE
                         </span>
                       )}
-                      <button onClick={() => toggleFav(p.id)} className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow" title="Save favorite">
+                      <button onClick={() => toggleFav(p.id)} className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow"title="Save favorite">
                         <Heart className={`w-4 h-4 ${favIds.includes(p.id) ? 'fill-rose-500 text-rose-500' : 'text-slate-500'}`} />
                       </button>
                     </div>
@@ -239,7 +239,7 @@ export default function BrowsePage() {
                           }`}
                           title="Add to cart"
                         >
-                          {addedId === p.id ? '✓' : <Plus className="w-4 h-4" />}
+                          {addedId === p.id ? '' : <Plus className="w-4 h-4" />}
                         </button>
                       </div>
                     </div>

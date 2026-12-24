@@ -7,7 +7,7 @@ import CustomerSidebar from "@/components/dashboard/CustomerSidebar";
 import CustomerHeader from '@/components/dashboard/CustomerHeader';
 
 const faqs = [
-  { q: "How do I track my order?", a: "Go to 'My Orders' and click on the active order to see live tracking." },
+  { q: "How do I track my order?", a: "Go to 'My Orders'and click on the active order to see live tracking." },
   { q: "What payment methods do you accept?", a: "We accept cash on delivery, mobile money, and credit/debit cards." },
   { q: "How long does delivery take?", a: "Delivery typically takes 20-45 minutes depending on your location." },
   { q: "Can I cancel my order?", a: "Yes, you can cancel within 2 minutes of placing the order." },
@@ -24,22 +24,22 @@ export default function HelpPage() {
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
         <div className="max-w-4xl">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">❓ Help & Support</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5"> Help & Support</h1>
 
           {/* Contact Options */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <button className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
-              <div className="text-4xl mb-3">📞</div>
+              <div className="text-4xl mb-3"></div>
               <h3 className="font-bold text-slate-900 mb-1">Call Us</h3>
               <p className="text-sm text-slate-600">+251-11-123-4567</p>
             </button>
             <button className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
-              <div className="text-4xl mb-3">📧</div>
+              <div className="text-4xl mb-3"></div>
               <h3 className="font-bold text-slate-900 mb-1">Email Us</h3>
               <p className="text-sm text-slate-600">support@berry.et</p>
             </button>
             <button className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
-              <div className="text-4xl mb-3">💬</div>
+              <div className="text-4xl mb-3"></div>
               <h3 className="font-bold text-slate-900 mb-1">Live Chat</h3>
               <p className="text-sm text-slate-600">24/7 Available</p>
             </button>
