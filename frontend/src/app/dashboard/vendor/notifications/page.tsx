@@ -84,7 +84,7 @@ export default function VendorNotificationsPage() {
     <VendorShell
       breadcrumb="Notifications"
       title="Notifications"
-      subtitle={`Real-time order alerts, driver arrivals, and payout updates${unreadCount ? ` â€” ${unreadCount} unread` : ""}`}
+      subtitle={`Real-time order alerts, driver arrivals, and payout updates${unreadCount ? ` — ${unreadCount} unread` : ""}`}
       actions={
         <button
           type="button"
@@ -103,7 +103,7 @@ export default function VendorNotificationsPage() {
       )}
       {loading ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
-          Loading notificationsâ€¦
+          Loading notifications…
         </div>
       ) : items.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">

@@ -106,7 +106,7 @@ export default function VendorMenuPage() {
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-sm text-slate-500">Loading menu sectionsâ€¦</div>
+        <div className="text-center py-12 text-sm text-slate-500">Loading menu sections…</div>
       ) : sections.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           <div className="mb-4">
@@ -149,7 +149,7 @@ export default function VendorMenuPage() {
               href="/dashboard/vendor/products"
               className="text-xs font-semibold text-[#7a1c44] hover:underline"
             >
-              Manage All Products â†’
+              Manage All Products →
             </Link>
           </div>
         </>

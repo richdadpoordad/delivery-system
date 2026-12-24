@@ -8,7 +8,7 @@ import CrossDashboardMessages from "@/components/dashboard/CrossDashboardMessage
 
 const quickReplies = [
   "Order is ready for pickup!",
-  "Preparing now â€” ready in 8 mins.",
+  "Preparing now — ready in 8 mins.",
   "Thank you for ordering with Berry Delivery!",
 ];
 

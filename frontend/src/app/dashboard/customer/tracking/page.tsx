@@ -118,7 +118,7 @@ export default function TrackingPage() {
 
           {loading ? (
             <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-              Loading order statusâ€¦
+              Loading order status…
             </div>
           ) : !order ? (
             <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">

@@ -7,8 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   Vendor personal information â€” the mandatory identity record for vendors.
+/* ────────────────────────────────────────────────────────────────────────────
+   Vendor personal information — the mandatory identity record for vendors.
 
    Structure: a permanent dossier rail on the left doubles as navigation and
    progress. One section is open at a time. The rail, not a stepper, is the
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
    Nothing here is business, payment or dashboard content: it only collects and
    displays the identity record.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ──────────────────────────────────────────────────────────────────────────── */
 
 type SectionId = "identity" | "contact" | "address" | "fayda" | "emergency";
 
@@ -105,9 +105,9 @@ const EMPTY_FORM: FormState = {
   emergencyContactRelationship: "",
 };
 
-/* â”€â”€ Validation mirrors the backend contract â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Validation mirrors the backend contract ─────────────────────────────── */
 
-const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}'â€™.\- ]*$/u;
+const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}'’.\- ]*$/u;
 const ID_RE = /^\d{12}$/;
 
 function normalizeEthiopianPhone(raw: string): { valid: boolean; normalized: string } {
@@ -251,7 +251,7 @@ function validateAll(form: FormState, ctx: ClientContext): Record<string, string
   return errors;
 }
 
-/* â”€â”€ Presentational helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Presentational helpers ──────────────────────────────────────────────── */
 
 function EyebrowFreeHeading({ title, note }: { title: string; note: string }) {
   return (
@@ -337,7 +337,7 @@ const inputClass = (hasError?: boolean) =>
     hasError ? "border-red-300 bg-red-50/40" : "border-slate-200",
   );
 
-/* â”€â”€ OTP strip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── OTP strip ───────────────────────────────────────────────────────────── */
 
 function OtpStrip({
   label,
@@ -437,7 +437,7 @@ function OtpStrip({
           disabled={code.length !== 6 || verifying || disabled}
           className="h-9 rounded-[10px] bg-[#7a1c44] px-4 text-xs font-bold text-white transition-colors hover:bg-[#611435] disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {verifying ? "Checkingâ€¦" : "Verify code"}
+          {verifying ? "Checking…" : "Verify code"}
         </button>
         <button
           type="button"
@@ -445,14 +445,14 @@ function OtpStrip({
           disabled={secondsLeft > 0 || sending}
           className="text-xs font-semibold text-slate-500 hover:text-[#7a1c44] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {secondsLeft > 0 ? `Resend in ${secondsLeft}s` : sending ? "Sendingâ€¦" : "Resend code"}
+          {secondsLeft > 0 ? `Resend in ${secondsLeft}s` : sending ? "Sending…" : "Resend code"}
         </button>
       </div>
     </div>
   );
 }
 
-/* â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Page ───────────────────────────────────────────────────────────────── */
 
 export default function VendorPersonalInfoPage() {
   const router = useRouter();
@@ -580,7 +580,7 @@ export default function VendorPersonalInfoPage() {
   const completedSections = SECTIONS.filter((s) => sectionState(s).complete).length;
   const remainingSections = SECTIONS.length - completedSections;
 
-  /* Profile photo â†’ Cloudinary through the existing upload proxy. */
+  /* Profile photo → Cloudinary through the existing upload proxy. */
   const handlePhoto = async (file: File) => {
     setPhotoError("");
     const isImageFile =
@@ -869,7 +869,7 @@ export default function VendorPersonalInfoPage() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-berry text-sm text-white">
-              ðŸ‡
+              🍇
             </span>
             <span className="font-display text-base font-bold tracking-tight text-ink">
               Berry <span className="text-ink-faint">Delivery</span>
@@ -925,7 +925,7 @@ export default function VendorPersonalInfoPage() {
                           )}
                           aria-hidden="true"
                         >
-                          {state.complete ? "âœ“" : index + 1}
+                          {state.complete ? "✓" : index + 1}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold">
@@ -1019,7 +1019,7 @@ export default function VendorPersonalInfoPage() {
                     Composed name
                   </p>
                   <p className="mt-0.5 font-display text-lg font-bold text-slate-900">
-                    {composedName || "â€”"}
+                    {composedName || "—"}
                   </p>
                 </div>
 
@@ -1078,7 +1078,7 @@ export default function VendorPersonalInfoPage() {
                   >
                     <div className="flex gap-2">
                       <div className="flex h-10 flex-none items-center gap-1.5 rounded-[10px] border border-slate-200 bg-slate-100 px-3 text-xs font-bold text-slate-600">
-                        <span aria-hidden="true">ðŸ‡ªðŸ‡¹</span> +251
+                        <span aria-hidden="true">🇪🇹</span> +251
                       </div>
                       <input
                         id="phone"
@@ -1099,7 +1099,7 @@ export default function VendorPersonalInfoPage() {
                       {phoneStatus === "verified" ? (
                         <div className="flex flex-none items-center">
                           <VerifiedChip>
-                            Verified {form.phone.slice(-3).padStart(form.phone.length, "â€¢")}
+                            Verified {form.phone.slice(-3).padStart(form.phone.length, "•")}
                           </VerifiedChip>
                         </div>
                       ) : normalizeEthiopianPhone(form.phone).valid ? (
@@ -1162,7 +1162,7 @@ export default function VendorPersonalInfoPage() {
                           disabled={emailOtp.sending}
                           className="h-10 flex-none rounded-[10px] border border-[#7a1c44] px-4 text-xs font-bold text-[#7a1c44] transition-colors hover:bg-[#7a1c44] hover:text-white disabled:opacity-40"
                         >
-                          {emailOtp.sending ? "Sendingâ€¦" : "Send code"}
+                          {emailOtp.sending ? "Sending…" : "Send code"}
                         </button>
                       )}
                     </div>
@@ -1304,7 +1304,7 @@ export default function VendorPersonalInfoPage() {
                         }}
                         aria-label="Masked ID number"
                       >
-                        {"â€¢â€¢â€¢â€¢"} {"â€¢â€¢â€¢â€¢"} {form.nationalId.replace(/\s/g, "").slice(-4)}
+                        {"••••"} {"••••"} {form.nationalId.replace(/\s/g, "").slice(-4)}
                       </span>
                     ) : null}
                   </div>
@@ -1329,7 +1329,7 @@ export default function VendorPersonalInfoPage() {
                       />
                     </div>
                     <p className="mt-3 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
-                      JPG, PNG or WebP, up to 5 MB each. Stored encrypted on our server â€” never on a
+                      JPG, PNG or WebP, up to 5 MB each. Stored encrypted on our server — never on a
                       public image host. Only you and authorized administrators can open them.
                     </p>
                   </div>
@@ -1431,7 +1431,7 @@ export default function VendorPersonalInfoPage() {
                     disabled={submitting}
                     className="h-10 rounded-xl bg-[#7a1c44] px-5 text-sm font-bold text-white transition-colors hover:bg-[#611435] disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {submitting ? "Savingâ€¦" : "Submit information"}
+                    {submitting ? "Saving…" : "Submit information"}
                   </button>
                 ) : (
                   <button
@@ -1451,7 +1451,7 @@ export default function VendorPersonalInfoPage() {
   );
 }
 
-/* â”€â”€ Photo well â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Photo well ──────────────────────────────────────────────────────────── */
 
 function PhotoWell({
   url,
@@ -1494,7 +1494,7 @@ function PhotoWell({
         )}
         {uploading ? (
           <span className="absolute inset-0 flex items-center justify-center bg-white/80 text-[11px] font-semibold text-slate-600">
-            Uploadingâ€¦
+            Uploading…
           </span>
         ) : null}
       </button>
@@ -1514,7 +1514,7 @@ function PhotoWell({
   );
 }
 
-/* â”€â”€ ID document halves â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── ID document halves ──────────────────────────────────────────────────── */
 
 function IdHalves({
   side,
@@ -1596,14 +1596,14 @@ function IdHalves({
   );
 }
 
-/* â”€â”€ Sealed read-back â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Sealed read-back ────────────────────────────────────────────────────── */
 
 function SealedSummary({ data }: { data: any }) {
   const rows = [
     { label: "Full name", value: data.fullName },
     { label: "Date of birth", value: data.dateOfBirth },
     { label: "Phone", value: data.phone },
-    { label: "Alternative phone", value: data.alternativePhone || "â€”" },
+    { label: "Alternative phone", value: data.alternativePhone || "—" },
     { label: "Email", value: data.email },
     {
       label: "Address",
@@ -1614,7 +1614,7 @@ function SealedSummary({ data }: { data: any }) {
     { label: "Fayda ID", value: data.nationalId?.masked },
     {
       label: "Emergency contact",
-      value: `${data.emergencyContact?.name} Â· ${data.emergencyContact?.phone}`,
+      value: `${data.emergencyContact?.name} · ${data.emergencyContact?.phone}`,
     },
   ];
 
@@ -1624,7 +1624,7 @@ function SealedSummary({ data }: { data: any }) {
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-berry text-sm text-white">
-              ðŸ‡
+              🍇
             </span>
             <span className="font-display text-base font-bold tracking-tight text-ink">
               Berry <span className="text-ink-faint">Delivery</span>
@@ -1660,7 +1660,7 @@ function SealedSummary({ data }: { data: any }) {
                 <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                   {row.label}
                 </dt>
-                <dd className="text-sm text-slate-800">{row.value || "â€”"}</dd>
+                <dd className="text-sm text-slate-800">{row.value || "—"}</dd>
               </div>
             ))}
           </dl>

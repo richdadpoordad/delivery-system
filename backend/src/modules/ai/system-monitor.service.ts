@@ -1,8 +1,8 @@
 ﻿/**
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ════════════════════════════════════════════════════════════════════════════
  * AI SYSTEM MONITOR SERVICE
  * Self-healing system monitoring and automatic issue resolution
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ════════════════════════════════════════════════════════════════════════════
  */
 
 import os from 'os';
@@ -75,7 +75,7 @@ export class SystemMonitorService {
       return;
     }
 
-    logger.info('ðŸ¤– AI System Monitor started');
+ logger.info('AI System Monitor started');
     
     // Run initial check
     this.performHealthCheck();
@@ -93,7 +93,7 @@ export class SystemMonitorService {
     if (this.monitoringInterval) {
       clearInterval(this.monitoringInterval);
       this.monitoringInterval = null;
-      logger.info('ðŸ›‘ AI System Monitor stopped');
+ logger.info('AI System Monitor stopped');
     }
   }
 
@@ -359,7 +359,7 @@ export class SystemMonitorService {
         // Trigger garbage collection if available
         if (global.gc) {
           global.gc();
-          logger.info('ðŸ§¹ Triggered garbage collection');
+ logger.info('Triggered garbage collection');
         }
       }
     } catch (error) {
@@ -422,7 +422,7 @@ export class SystemMonitorService {
                 },
               });
 
-              logger.warn(`âš ï¸ Predicted issue: ${pred.issue} (${pred.confidence}% confidence)`);
+ logger.warn(`Predicted issue: ${pred.issue} (${pred.confidence}% confidence)`);
             }
           }
         }
@@ -439,7 +439,7 @@ export class SystemMonitorService {
    */
   private async attemptLatencyOptimization() {
     try {
-      logger.info('ðŸ”§ Attempting latency optimization...');
+ logger.info('Attempting latency optimization...');
 
       // Clear expired cache entries
       await prisma.aiAnalyticsCache.deleteMany({
@@ -449,7 +449,7 @@ export class SystemMonitorService {
       });
 
       // Log optimization attempt
-      logger.info('âœ… Cache cleanup completed');
+ logger.info('Cache cleanup completed');
     } catch (error) {
       logger.error({ err: error }, 'Latency optimization failed:');
     }
@@ -460,11 +460,11 @@ export class SystemMonitorService {
    */
   private async attemptQueryOptimization() {
     try {
-      logger.info('ðŸ”§ Analyzing slow queries for optimization...');
+ logger.info('Analyzing slow queries for optimization...');
 
       // This would integrate with actual query logs in production
       // For now, just log the attempt
-      logger.info('ðŸ“Š Query optimization suggestions generated');
+ logger.info('Query optimization suggestions generated');
     } catch (error) {
       logger.error({ err: error }, 'Query optimization failed:');
     }
@@ -524,7 +524,7 @@ export class SystemMonitorService {
         },
       });
 
-      logger.warn(`ðŸš¨ Alert created: ${alert.title}`);
+ logger.warn(`Alert created: ${alert.title}`);
 
       // Attempt auto-resolution
       await this.attemptAutoResolution(newAlert.id, alert.type);
@@ -539,7 +539,7 @@ export class SystemMonitorService {
    */
   private async attemptAutoResolution(alertId: string, alertType: string) {
     try {
-      logger.info(`ðŸ¤– Attempting auto-resolution for ${alertType}...`);
+ logger.info(`Attempting auto-resolution for ${alertType}...`);
 
       let resolutionAction = '';
       let resolutionResult = '';
@@ -586,7 +586,7 @@ export class SystemMonitorService {
         },
       });
 
-      logger.info(`${success ? 'âœ…' : 'âŒ'} Auto-resolution ${success ? 'successful' : 'failed'}: ${resolutionResult}`);
+ logger.info(`${success ? '': ''} Auto-resolution ${success ? 'successful': 'failed'}: ${resolutionResult}`);
 
     } catch (error) {
       logger.error({ err: error }, 'Auto-resolution failed:');

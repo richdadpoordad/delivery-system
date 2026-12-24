@@ -275,7 +275,7 @@ export default function Navbar() {
                   onClick={() => setOpen(false)}
                   className="w-full py-2.5 rounded-xl text-sm font-bold text-center bg-[#7a1c44] text-white hover:bg-[#611435] transition-colors"
                 >
-                  {displayName || "Go to Dashboard"} â†’
+                  {displayName || "Go to Dashboard"} →
                 </Link>
               ) : (
                 <Link

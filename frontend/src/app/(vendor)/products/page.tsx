@@ -23,7 +23,7 @@ const initialProducts: Product[] = [
     price: 280,
     available: true,
     orders: 124,
-    icon: "ðŸ•",
+    icon: "🍕",
   },
   {
     id: "2",
@@ -32,7 +32,7 @@ const initialProducts: Product[] = [
     price: 260,
     available: true,
     orders: 98,
-    icon: "ðŸ•",
+    icon: "🍕",
   },
   {
     id: "3",
@@ -41,7 +41,7 @@ const initialProducts: Product[] = [
     price: 220,
     available: false,
     orders: 67,
-    icon: "ðŸ•",
+    icon: "🍕",
   },
   {
     id: "4",
@@ -50,7 +50,7 @@ const initialProducts: Product[] = [
     price: 80,
     available: true,
     orders: 210,
-    icon: "ðŸ¥–",
+    icon: "🥖",
   },
   {
     id: "5",
@@ -59,7 +59,7 @@ const initialProducts: Product[] = [
     price: 150,
     available: true,
     orders: 45,
-    icon: "ðŸ¥—",
+    icon: "🥗",
   },
   {
     id: "6",
@@ -68,7 +68,7 @@ const initialProducts: Product[] = [
     price: 40,
     available: true,
     orders: 310,
-    icon: "ðŸ¥¤",
+    icon: "🥤",
   },
   {
     id: "7",
@@ -77,7 +77,7 @@ const initialProducts: Product[] = [
     price: 120,
     available: false,
     orders: 33,
-    icon: "ðŸ°",
+    icon: "🍰",
   },
 ];
 
@@ -105,7 +105,7 @@ export default function VendorProductsPage() {
       category: "",
       price: 0,
       available: true,
-      icon: "ðŸ½ï¸",
+      icon: "🍽️",
     });
     setShowModal(true);
   }
@@ -148,26 +148,26 @@ export default function VendorProductsPage() {
           <StatCard
             label="Total Products"
             value={products.length}
-            icon="ðŸ½ï¸"
+            icon="🍽️"
             color="violet"
           />
           <StatCard
             label="Available"
             value={products.filter((p) => p.available).length}
-            icon="âœ…"
+            icon="✅"
             color="emerald"
             trend={{ value: "2 new", up: true }}
           />
           <StatCard
             label="Unavailable"
             value={products.filter((p) => !p.available).length}
-            icon="â¸ï¸"
+            icon="⏸️"
             color="amber"
           />
           <StatCard
             label="Total Orders"
             value={products.reduce((s, p) => s + p.orders, 0)}
-            icon="ðŸ“¦"
+            icon="📦"
             color="pink"
             trend={{ value: "18%", up: true }}
           />
@@ -178,12 +178,12 @@ export default function VendorProductsPage() {
           <div className="px-6 py-4 border-b border-gray-800 flex items-center gap-4">
             <div className="relative flex-1 max-w-sm">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                ðŸ”
+                🔍
               </span>
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search productsâ€¦"
+                placeholder="Search products…"
                 className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-700 bg-gray-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:border-emerald-400 transition-all"
               />
             </div>
@@ -262,7 +262,7 @@ export default function VendorProductsPage() {
                           }}
                           className="p-1.5 rounded-lg text-gray-400 hover:text-emerald-400 hover:bg-gray-800 transition-colors text-sm"
                         >
-                          âœï¸
+                          ✏️
                         </button>
                         <button
                           onClick={() =>
@@ -270,7 +270,7 @@ export default function VendorProductsPage() {
                           }
                           className="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-gray-800 transition-colors text-sm"
                         >
-                          ðŸ—‘ï¸
+                          🗑️
                         </button>
                       </div>
                     </td>
@@ -282,7 +282,7 @@ export default function VendorProductsPage() {
         </div>
       </div>
 
-      {/* â”€â”€ Add/Edit modal â”€â”€ */}
+      {/* ── Add/Edit modal ── */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
           <div className="bg-gray-900 rounded-3xl shadow-2xl w-full max-w-md p-8 space-y-5">
@@ -294,7 +294,7 @@ export default function VendorProductsPage() {
                 onClick={() => setShowModal(false)}
                 className="p-2 rounded-xl hover:bg-gray-800 text-gray-400 transition-colors"
               >
-                âœ•
+                ✕
               </button>
             </div>
 
@@ -309,7 +309,7 @@ export default function VendorProductsPage() {
                 label: "Category",
                 key: "category",
                 type: "text",
-                placeholder: "e.g. Pizza, Drinksâ€¦",
+                placeholder: "e.g. Pizza, Drinks…",
               },
               {
                 label: "Price (ETB)",
@@ -321,7 +321,7 @@ export default function VendorProductsPage() {
                 label: "Icon/Emoji",
                 key: "icon",
                 type: "text",
-                placeholder: "ðŸ•",
+                placeholder: "🍕",
               },
             ].map((f) => (
               <div key={f.key}>

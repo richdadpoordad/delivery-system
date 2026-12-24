@@ -59,7 +59,7 @@ export class ChapaService {
   constructor() {
     this.secretKey = env.CHAPA_SECRET_KEY || '';
     if (!this.secretKey) {
-      logger.warn('[ChapaService] ⚠️ CHAPA_SECRET_KEY not configured - payment will not work');
+ logger.warn('[ChapaService] CHAPA_SECRET_KEY not configured - payment will not work');
     }
   }
 
@@ -69,7 +69,7 @@ export class ChapaService {
    */
   async initializePayment(params: ChapaInitializePaymentParams): Promise<string> {
     try {
-      logger.info(`[ChapaService] 💳 Initializing payment for ${params.email} - Amount: ${params.amount} ${params.currency}`);
+ logger.info(`[ChapaService] Initializing payment for ${params.email} - Amount: ${params.amount} ${params.currency}`);
 
       const response = await axios.post<ChapaInitializeResponse>(
         `${this.apiUrl}/transaction/initialize`,
@@ -98,13 +98,13 @@ export class ChapaService {
       );
 
       if (response.data.status === 'success' && response.data.data.checkout_url) {
-        logger.info(`[ChapaService] ✅ Payment initialized - TX Ref: ${params.txRef}`);
+ logger.info(`[ChapaService] Payment initialized - TX Ref: ${params.txRef}`);
         return response.data.data.checkout_url;
       }
 
       throw new Error(`Chapa initialization failed: ${response.data.message}`);
     } catch (error: any) {
-      logger.error(`[ChapaService] ❌ Payment initialization failed:`, error.response?.data || error.message);
+ logger.error(`[ChapaService] Payment initialization failed:`, error.response?.data || error.message);
       throw new Error(error.response?.data?.message || 'Payment initialization failed. Please try again.');
     }
   }
@@ -115,7 +115,7 @@ export class ChapaService {
    */
   async verifyPayment(txRef: string): Promise<ChapaVerifyResponse['data']> {
     try {
-      logger.info(`[ChapaService] 🔍 Verifying payment - TX Ref: ${txRef}`);
+ logger.info(`[ChapaService] Verifying payment - TX Ref: ${txRef}`);
 
       const response = await axios.get<ChapaVerifyResponse>(
         `${this.apiUrl}/transaction/verify/${txRef}`,
@@ -129,13 +129,13 @@ export class ChapaService {
 
       if (response.data.status === 'success') {
         const paymentStatus = response.data.data.status;
-        logger.info(`[ChapaService] ✅ Payment verified - Status: ${paymentStatus}`);
+ logger.info(`[ChapaService] Payment verified - Status: ${paymentStatus}`);
         return response.data.data;
       }
 
       throw new Error(`Payment verification failed: ${response.data.message}`);
     } catch (error: any) {
-      logger.error(`[ChapaService] ❌ Payment verification failed:`, error.response?.data || error.message);
+ logger.error(`[ChapaService] Payment verification failed:`, error.response?.data || error.message);
       throw new Error(error.response?.data?.message || 'Payment verification failed');
     }
   }

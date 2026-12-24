@@ -20,17 +20,17 @@ export default function VendorDashboard() {
       <PageHeader
         title="Vendor Dashboard"
         description="Manage your store and track your performance"
-        icon="ðŸª"
+        icon="🏪"
         actions={
           <>
             <Link
               href="/products/new"
               className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-xl font-bold shadow-lg transition-all hover:scale-105"
             >
-              âž• Add Product
+              ➕ Add Product
             </Link>
             <button className="px-4 py-3 bg-white border-2 border-slate-200 text-slate-900 rounded-xl font-medium hover:bg-slate-50:bg-slate-700 transition-all">
-              ðŸ“Š View Analytics
+              📊 View Analytics
             </button>
           </>
         }
@@ -41,22 +41,22 @@ export default function VendorDashboard() {
         <StatsCard
           title="Today's Revenue"
           value="2,450 ETB"
-          icon="ðŸ’°"
+          icon="💰"
           color="green"
           trend={{ value: 15.3, label: "vs yesterday", isPositive: true }}
         />
         <StatsCard
           title="Pending Orders"
           value={8}
-          icon="ðŸ“¦"
+          icon="📦"
           color="orange"
           trend={{ value: 3, label: "new orders", isPositive: true }}
         />
-        <StatsCard title="Total Products" value={45} icon="ðŸŽ" color="purple" />
+        <StatsCard title="Total Products" value={45} icon="🍎" color="purple" />
         <StatsCard
           title="Store Rating"
           value="4.8"
-          icon="â­"
+          icon="⭐"
           color="blue"
           trend={{ value: 0.2, label: "vs last week", isPositive: true }}
         />
@@ -69,25 +69,25 @@ export default function VendorDashboard() {
           {[
             {
               label: "View Orders",
-              icon: "ðŸ“¦",
+              icon: "📦",
               href: "/orders",
               color: "blue",
             },
             {
               label: "Manage Products",
-              icon: "ðŸŽ",
+              icon: "🍎",
               href: "/products",
               color: "emerald",
             },
             {
               label: "View Reviews",
-              icon: "â­",
+              icon: "⭐",
               href: "/vendor/reviews",
               color: "yellow",
             },
             {
               label: "Store Settings",
-              icon: "âš™ï¸",
+              icon: "⚙️",
               href: "/vendor/settings",
               color: "purple",
             },
@@ -112,7 +112,7 @@ export default function VendorDashboard() {
             href="/orders"
             className="text-purple-600 hover:text-purple-500 font-medium text-sm"
           >
-            View All â†’
+            View All →
           </Link>
         </div>
 
@@ -149,14 +149,14 @@ export default function VendorDashboard() {
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold shadow-lg">
-                  ðŸ“¦
+                  📦
                 </div>
                 <div>
                   <p className="font-mono text-sm font-bold text-slate-900">
                     {order.id}
                   </p>
                   <p className="text-sm text-slate-600">
-                    {order.customer} â€¢ {order.items} items â€¢ {order.time}
+                    {order.customer} • {order.items} items • {order.time}
                   </p>
                 </div>
               </div>
@@ -176,7 +176,7 @@ export default function VendorDashboard() {
                   </span>
                 </div>
                 <button className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-medium text-sm transition-all">
-                  Process â†’
+                  Process →
                 </button>
               </div>
             </div>
@@ -197,15 +197,15 @@ export default function VendorDashboard() {
                 name: "Fresh Strawberries",
                 sold: 145,
                 revenue: 28900,
-                icon: "ðŸ“",
+                icon: "🍓",
               },
               {
                 name: "Organic Blueberries",
                 sold: 98,
                 revenue: 24500,
-                icon: "ðŸ«",
+                icon: "🫐",
               },
-              { name: "Ripe Bananas", sold: 220, revenue: 11000, icon: "ðŸŒ" },
+              { name: "Ripe Bananas", sold: 220, revenue: 11000, icon: "🍌" },
             ].map((product, index) => (
               <div
                 key={product.name}
@@ -217,7 +217,7 @@ export default function VendorDashboard() {
                 <div className="flex-1">
                   <p className="font-semibold text-slate-900">{product.name}</p>
                   <p className="text-sm text-slate-500">
-                    {product.sold} sold â€¢ {product.revenue.toLocaleString()} ETB
+                    {product.sold} sold • {product.revenue.toLocaleString()} ETB
                   </p>
                 </div>
                 <div className="text-2xl font-bold text-purple-600">
@@ -265,7 +265,7 @@ export default function VendorDashboard() {
                   <div className="flex items-center gap-1">
                     {Array.from({ length: review.rating }).map((_, i) => (
                       <span key={i} className="text-yellow-500">
-                        â­
+                        ⭐
                       </span>
                     ))}
                   </div>
