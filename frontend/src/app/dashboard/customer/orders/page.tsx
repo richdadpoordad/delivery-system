@@ -23,20 +23,20 @@ const STATUS_TO_UI: Record<string, CustomerOrder["status"]> = {
 };
 
 const statusConfig = {
-  pending: { label: "Order Placed", color: "slate", icon: "🕐" },
-  confirmed: { label: "Confirmed", color: "blue", icon: "✅" },
-  preparing: { label: "Preparing", color: "amber", icon: "👨‍🍳" },
-  delivering: { label: "On the Way", color: "indigo", icon: "🚗" },
-  delivered: { label: "Delivered", color: "emerald", icon: "📦" },
-  cancelled: { label: "Cancelled", color: "rose", icon: "❌" },
-  unknown: { label: "Status unavailable", color: "slate", icon: "❔" },
+  pending: { label: "Order Placed", color: "slate", icon: "" },
+  confirmed: { label: "Confirmed", color: "blue", icon: "" },
+  preparing: { label: "Preparing", color: "amber", icon: "" },
+  delivering: { label: "On the Way", color: "indigo", icon: "" },
+  delivered: { label: "Delivered", color: "emerald", icon: "" },
+  cancelled: { label: "Cancelled", color: "rose", icon: "" },
+  unknown: { label: "Status unavailable", color: "slate", icon: "" },
 };
 
 export default function OrdersPage() {
   const router = useRouter();
   const openOrderChat = async (orderId: string) => {
     try {
-      await apiFetch('/api/messages/orders/' + orderId, { method: 'POST', credentials: 'include' });
+      await apiFetch('/api/messages/orders/'+ orderId, { method: 'POST', credentials: 'include' });
     } catch {}
     router.push('/dashboard/customer/messages');
   };
@@ -68,7 +68,7 @@ export default function OrdersPage() {
           return {
             id: o.id,
             vendor: o.vendor?.storeName || "Vendor information unavailable",
-            vendorImage: "🏪",
+            vendorImage: "",
             status: STATUS_TO_UI[o.status] || "unknown",
             items: Array.isArray(o.items)
               ? o.items.map((i: any) => `${i.qty || 1}x ${i.product?.name || "Item"}`)
@@ -121,7 +121,7 @@ export default function OrdersPage() {
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
         <div className="max-w-5xl">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">📦 My Orders</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5"> My Orders</h1>
 
           {/* Filter Tabs */}
           <div className="flex gap-3 mb-6">
@@ -163,7 +163,7 @@ export default function OrdersPage() {
             </div>
           ) : null}
           {error && (
-            <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            <div role="alert"className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
               {error}
             </div>
           )}
@@ -200,7 +200,7 @@ export default function OrdersPage() {
                   <div className="mb-4 p-3 bg-slate-50 rounded-xl">
                     <p className="text-sm text-slate-700">
                       {order.items.slice(0, 2).join(", ")}
-                      {order.items.length > 2 && ` +${order.items.length - 2} more`}
+                      {order.items.length > 2 && `+${order.items.length - 2} more`}
                     </p>
                     <p className="text-xs text-slate-500 mt-1">{order.itemCount} items</p>
                   </div>
@@ -217,7 +217,7 @@ export default function OrdersPage() {
                           href="/dashboard/customer/tracking"
                           className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700"
                         >
-                          📍 Track
+                           Track
                         </Link>)}
                       </div>
                     </div>
@@ -237,7 +237,7 @@ export default function OrdersPage() {
                             href="/dashboard/customer/reorder"
                             className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-colors"
                           >
-                            🔄 Reorder
+                             Reorder
                           </Link>
                           <Link
                             href="/dashboard/customer/reviews"
@@ -255,19 +255,19 @@ export default function OrdersPage() {
                             href="/dashboard/customer/tracking"
                             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors"
                           >
-                            📍 Track
+                             Track
                           </Link>
                         </>
                       )}
 
                       {["pending", "confirmed"].includes(order.status) && (
                         <button className="px-4 py-2 bg-rose-100 hover:bg-rose-200 text-rose-600 rounded-lg font-semibold transition-colors">
-                          ❌ Cancel
+                           Cancel
                         </button>
                       )}
 
                       <button className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold transition-colors">
-                        📄 Receipt
+                         Receipt
                         </button>
                     </div>
                   </div>
@@ -279,7 +279,7 @@ export default function OrdersPage() {
           {/* Empty State */}
           {filteredOrders.length === 0 && (
             <div className="bg-white rounded-3xl p-12 text-center shadow-2xl">
-              <p className="text-7xl mb-4">📦</p>
+              <p className="text-7xl mb-4"></p>
               <h3 className="text-2xl font-bold text-slate-900 mb-2">No orders found</h3>
               <p className="text-slate-600 mb-6">Start ordering from your favorite vendors!</p>
               <Link

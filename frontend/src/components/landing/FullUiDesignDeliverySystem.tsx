@@ -112,7 +112,7 @@ export default function FullUiDesignDeliverySystem() {
             {/* Header */}
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-cyan-400 font-semibold text-xs tracking-wider uppercase font-display">
-                <span className="text-sm">🌐</span>
+                <span className="text-sm"></span>
                 <span>Strategy & Governance</span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">01</span>
@@ -133,13 +133,13 @@ export default function FullUiDesignDeliverySystem() {
                 <div className="w-0.5 h-3 bg-slate-700" />
                 <div className="grid grid-cols-3 gap-1.5 w-full">
                   <div className="p-1.5 text-center rounded bg-slate-900 border border-slate-800 text-[9px] font-mono text-slate-300">
-                    💻 Web
+                     Web
                   </div>
                   <div className="p-1.5 text-center rounded bg-slate-900 border border-slate-800 text-[9px] font-mono text-slate-300">
-                    🍎 iOS
+                     iOS
                   </div>
                   <div className="p-1.5 text-center rounded bg-slate-900 border border-slate-800 text-[9px] font-mono text-slate-300">
-                    🤖 Android
+                     Android
                   </div>
                 </div>
                 <div className="w-0.5 h-2 bg-slate-700" />
@@ -203,7 +203,7 @@ export default function FullUiDesignDeliverySystem() {
             {/* Header */}
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-orange-400 font-semibold text-xs tracking-wider uppercase font-display">
-                <span className="text-sm">📐</span>
+                <span className="text-sm"></span>
                 <span>Foundations</span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">02</span>
@@ -348,7 +348,7 @@ export default function FullUiDesignDeliverySystem() {
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-sky-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-sky-400 font-semibold text-xs tracking-wider uppercase font-display">
-                <span className="text-sm">🗃️</span>
+                <span className="text-sm"></span>
                 <span>Asset Libraries</span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">03</span>
@@ -365,7 +365,7 @@ export default function FullUiDesignDeliverySystem() {
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-2 text-center text-slate-300">
-                {["📦", "🔍", "⚙️", "🔔", "🛒", "⚡", "🛡️", "📊"].map(
+                {["", "", "", "", "", "", "", ""].map(
                   (icon, idx) => (
                     <div
                       key={idx}
@@ -389,7 +389,7 @@ export default function FullUiDesignDeliverySystem() {
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-2 text-center">
-                {["🏠", "💳", "📍", "👥", "⭐", "❤️", "📁", "🚀"].map(
+                {["", "", "", "", "⭐", "", "", ""].map(
                   (icon, idx) => (
                     <div
                       key={idx}
@@ -413,7 +413,7 @@ export default function FullUiDesignDeliverySystem() {
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-2 text-center">
-                {["🍔", "🍕", "☕", "🍗", "🧃", "🍨", "🍱", "🥐"].map(
+                {["", "", "", "", "", "", "", ""].map(
                   (icon, idx) => (
                     <div
                       key={idx}
@@ -436,10 +436,10 @@ export default function FullUiDesignDeliverySystem() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="h-14 rounded-lg bg-gradient-to-br from-cyan-950/40 to-slate-900 border border-cyan-500/20 flex items-center justify-center text-[10px] text-cyan-300">
-                  📱 App UI
+                   App UI
                 </div>
                 <div className="h-14 rounded-lg bg-gradient-to-br from-purple-950/40 to-slate-900 border border-purple-500/20 flex items-center justify-center text-[10px] text-purple-300">
-                  🛵 Tracking
+                   Tracking
                 </div>
               </div>
             </div>
@@ -451,7 +451,7 @@ export default function FullUiDesignDeliverySystem() {
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-purple-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-purple-400 font-semibold text-xs tracking-wider uppercase font-display">
-                <span className="text-sm">🧩</span>
+                <span className="text-sm"></span>
                 <span>Component Arch</span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">04</span>
@@ -568,7 +568,7 @@ export default function FullUiDesignDeliverySystem() {
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-blue-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-blue-400 font-semibold text-xs tracking-wider uppercase font-display">
-                <span className="text-sm">⚡</span>
+                <span className="text-sm"></span>
                 <span>Prototyping</span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">05</span>
@@ -586,7 +586,7 @@ export default function FullUiDesignDeliverySystem() {
               </div>
               <div className="flex flex-col items-center gap-1.5 py-1">
                 <div className="w-6 h-6 rounded-full bg-blue-500/20 border border-blue-400 flex items-center justify-center text-[10px] text-blue-300">
-                  👤
+                  
                 </div>
                 <div className="w-0.5 h-2 bg-slate-700" />
                 <div className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[8px] text-slate-300">
@@ -618,7 +618,7 @@ export default function FullUiDesignDeliverySystem() {
               <div className="grid grid-cols-3 gap-1.5 text-center">
                 {/* SVG Curve 1: Linear */}
                 <div className="p-1 rounded bg-slate-900 border border-slate-800">
-                  <svg className="w-full h-8" viewBox="0 0 40 30">
+                  <svg className="w-full h-8"viewBox="0 0 40 30">
                     <line
                       x1="5"
                       y1="25"
@@ -634,7 +634,7 @@ export default function FullUiDesignDeliverySystem() {
                 </div>
                 {/* SVG Curve 2: Ease In */}
                 <div className="p-1 rounded bg-slate-900 border border-slate-800">
-                  <svg className="w-full h-8" viewBox="0 0 40 30">
+                  <svg className="w-full h-8"viewBox="0 0 40 30">
                     <path
                       d="M5,25 Q20,25 35,5"
                       fill="none"
@@ -648,7 +648,7 @@ export default function FullUiDesignDeliverySystem() {
                 </div>
                 {/* SVG Curve 3: Ease Out */}
                 <div className="p-1 rounded bg-slate-900 border border-slate-800">
-                  <svg className="w-full h-8" viewBox="0 0 40 30">
+                  <svg className="w-full h-8"viewBox="0 0 40 30">
                     <path
                       d="M5,25 Q5,5 35,5"
                       fill="none"
@@ -687,7 +687,7 @@ export default function FullUiDesignDeliverySystem() {
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-pink-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-pink-400 font-semibold text-xs tracking-wider uppercase font-display">
-                <span className="text-sm">♿</span>
+                <span className="text-sm"></span>
                 <span>A11y Compliance</span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">06</span>
@@ -705,19 +705,19 @@ export default function FullUiDesignDeliverySystem() {
               </div>
               <div className="space-y-1.5 text-[9px] text-slate-300">
                 <div className="flex items-center gap-2">
-                  <span className="text-[#9d174d]">☑</span>
+                  <span className="text-[#9d174d]"></span>
                   <span>WCAG 2.2 AA Color Contrast</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[#9d174d]">☑</span>
+                  <span className="text-[#9d174d]"></span>
                   <span>Screen Reader Semantic Flow</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[#9d174d]">☑</span>
+                  <span className="text-[#9d174d]"></span>
                   <span>Keyboard Focus Ring Guides</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[#9d174d]">☑</span>
+                  <span className="text-[#9d174d]"></span>
                   <span>Motion Reduce Compliance</span>
                 </div>
               </div>
@@ -772,7 +772,7 @@ export default function FullUiDesignDeliverySystem() {
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-orange-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-orange-400 font-semibold text-xs tracking-wider uppercase font-display">
-                <span className="text-sm">💻</span>
+                <span className="text-sm"></span>
                 <span>Dev Handoff</span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">07</span>
@@ -821,11 +821,11 @@ export default function FullUiDesignDeliverySystem() {
                   <span className="text-purple-400">"component"</span>: &#123;
                 </div>
                 <div className="pl-4">
-                  <span className="text-cyan-400">"token"</span>:{" "}
+                  <span className="text-cyan-400">"token"</span>:{""}
                   <span className="text-orange-400">"#38bdf8"</span>,
                 </div>
                 <div className="pl-4">
-                  <span className="text-cyan-400">"type"</span>:{" "}
+                  <span className="text-cyan-400">"type"</span>:{""}
                   <span className="text-[#9d174d]">"cyber-cyan"</span>
                 </div>
                 <div className="pl-2">&#125;</div>
@@ -845,11 +845,11 @@ export default function FullUiDesignDeliverySystem() {
               </div>
               <div className="space-y-1 text-[9px] font-mono">
                 <div className="p-1.5 rounded bg-slate-900 border border-slate-800 flex items-center justify-between text-slate-300">
-                  <span>📕 Storybook</span>
+                  <span> Storybook</span>
                   <span className="text-[#9d174d]">v8.2 Ready</span>
                 </div>
                 <div className="p-1.5 rounded bg-slate-900 border border-slate-800 flex items-center justify-between text-slate-300">
-                  <span>🌿 Git Branch</span>
+                  <span> Git Branch</span>
                   <span className="text-cyan-400">main: synced</span>
                 </div>
               </div>
@@ -862,7 +862,7 @@ export default function FullUiDesignDeliverySystem() {
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-rose-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-rose-400 font-semibold text-xs tracking-wider uppercase font-display">
-                <span className="text-sm">🛡️</span>
+                <span className="text-sm"></span>
                 <span>Maintenance & QA</span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">08</span>

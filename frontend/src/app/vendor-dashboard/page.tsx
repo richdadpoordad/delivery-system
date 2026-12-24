@@ -20,17 +20,17 @@ export default function VendorDashboard() {
       <PageHeader
         title="Vendor Dashboard"
         description="Manage your store and track your performance"
-        icon="🏪"
+        icon=""
         actions={
           <>
             <Link
               href="/products/new"
               className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-xl font-bold shadow-lg transition-all hover:scale-105"
             >
-              ➕ Add Product
+               Add Product
             </Link>
             <button className="px-4 py-3 bg-white border-2 border-slate-200 text-slate-900 rounded-xl font-medium hover:bg-slate-50:bg-slate-700 transition-all">
-              📊 View Analytics
+               View Analytics
             </button>
           </>
         }
@@ -41,18 +41,18 @@ export default function VendorDashboard() {
         <StatsCard
           title="Today's Revenue"
           value="2,450 ETB"
-          icon="💰"
+          icon=""
           color="green"
           trend={{ value: 15.3, label: "vs yesterday", isPositive: true }}
         />
         <StatsCard
           title="Pending Orders"
           value={8}
-          icon="📦"
+          icon=""
           color="orange"
           trend={{ value: 3, label: "new orders", isPositive: true }}
         />
-        <StatsCard title="Total Products" value={45} icon="🍎" color="purple" />
+        <StatsCard title="Total Products"value={45} icon=""color="purple" />
         <StatsCard
           title="Store Rating"
           value="4.8"
@@ -69,13 +69,13 @@ export default function VendorDashboard() {
           {[
             {
               label: "View Orders",
-              icon: "📦",
+              icon: "",
               href: "/orders",
               color: "blue",
             },
             {
               label: "Manage Products",
-              icon: "🍎",
+              icon: "",
               href: "/products",
               color: "emerald",
             },
@@ -87,7 +87,7 @@ export default function VendorDashboard() {
             },
             {
               label: "Store Settings",
-              icon: "⚙️",
+              icon: "",
               href: "/vendor/settings",
               color: "purple",
             },
@@ -149,7 +149,7 @@ export default function VendorDashboard() {
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold shadow-lg">
-                  📦
+                  
                 </div>
                 <div>
                   <p className="font-mono text-sm font-bold text-slate-900">
@@ -197,15 +197,15 @@ export default function VendorDashboard() {
                 name: "Fresh Strawberries",
                 sold: 145,
                 revenue: 28900,
-                icon: "🍓",
+                icon: "",
               },
               {
                 name: "Organic Blueberries",
                 sold: 98,
                 revenue: 24500,
-                icon: "🫐",
+                icon: "",
               },
-              { name: "Ripe Bananas", sold: 220, revenue: 11000, icon: "🍌" },
+              { name: "Ripe Bananas", sold: 220, revenue: 11000, icon: "" },
             ].map((product, index) => (
               <div
                 key={product.name}

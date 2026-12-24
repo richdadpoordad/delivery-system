@@ -22,7 +22,7 @@ function GoogleCallbackContent() {
       <div className="min-h-screen flex items-center justify-center bg-white px-4">
         <div className="text-center space-y-6 max-w-sm">
           <div className="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center text-4xl mx-auto">
-            ⚠️
+            
           </div>
           <h1 className="font-display font-bold text-2xl text-gray-900">
             Authentication Failed

@@ -57,7 +57,7 @@ export default function SearchPage() {
               <div className="mt-6">
                 {!searchQuery ? (
                   <div className="text-center py-12 text-slate-500">
-                    <p className="text-6xl mb-4">🔍</p>
+                    <p className="text-6xl mb-4"></p>
                     <p className="text-lg font-semibold">Start searching</p>
                     <p className="text-sm">Find products from live vendor catalogs</p>
                   </div>
@@ -70,14 +70,14 @@ export default function SearchPage() {
                     {results.map((p) => (
                       <div key={p.id} className="rounded-xl border border-slate-200 p-4 flex items-center gap-4">
                         <div className="w-14 h-14 rounded-lg bg-slate-100 flex items-center justify-center text-xl">
-                          {p.imageUrl ? <img loading="lazy" decoding="async" src={p.imageUrl} alt={p.name} className="w-full h-full object-cover rounded-lg" /> : "🍽️"}
+                          {p.imageUrl ? <img loading="lazy"decoding="async"src={p.imageUrl} alt={p.name} className="w-full h-full object-cover rounded-lg" /> : ""}
                         </div>
                         <div className="flex-1">
                           <div className="font-bold text-slate-900">{p.name}</div>
                           <div className="text-xs text-slate-500">{p.vendor?.storeName || "Vendor"}</div>
                           <div className="text-indigo-600 font-semibold text-sm">ETB {p.discountPrice ?? p.price}</div>
                         </div>
-                        <Link href="/dashboard/customer/browse" className="text-xs font-semibold text-indigo-600 hover:underline">
+                        <Link href="/dashboard/customer/browse"className="text-xs font-semibold text-indigo-600 hover:underline">
                           View
                         </Link>
                       </div>

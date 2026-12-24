@@ -23,7 +23,7 @@ export default function Testimonials() {
             <div className="flex gap-1">
               {Array.from({ length: 5 }).map((_, j) => (
                 <span key={j} className={`text-base ${j < t.rating ? "text-yellow-400" : "text-gray-400"}`}>
-                  ★
+                  
                 </span>
               ))}
             </div>

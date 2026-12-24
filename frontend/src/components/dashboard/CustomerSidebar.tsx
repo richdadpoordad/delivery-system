@@ -16,12 +16,12 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { id: "home", label: "Home", icon: "🏠", href: "/dashboard/customer" },
-  { id: "browse", label: "Browse", icon: "🛍️", href: "/dashboard/customer/browse" },
+  { id: "home", label: "Home", icon: "", href: "/dashboard/customer" },
+  { id: "browse", label: "Browse", icon: "", href: "/dashboard/customer/browse" },
   {
     id: "cart",
     label: "Cart & Checkout",
-    icon: "🛒",
+    icon: "",
     href: "/dashboard/customer/cart",
     badge: 2,
     badgeStyle: "pink",
@@ -29,27 +29,27 @@ const navItems: NavItem[] = [
   {
     id: "orders",
     label: "My Orders",
-    icon: "📦",
+    icon: "",
     href: "/dashboard/customer/orders",
     badge: "1 Active",
     badgeStyle: "emerald",
   },
-  { id: "tracking", label: "Tracking", icon: "📍", href: "/dashboard/customer/tracking" },
-  { id: "addresses", label: "Addresses", icon: "🏡", href: "/dashboard/customer/addresses" },
-  { id: "payments", label: "Payments", icon: "💳", href: "/dashboard/customer/payments" },
-  { id: "offers", label: "Offers", icon: "🎁", href: "/dashboard/customer/offers" },
+  { id: "tracking", label: "Tracking", icon: "", href: "/dashboard/customer/tracking" },
+  { id: "addresses", label: "Addresses", icon: "", href: "/dashboard/customer/addresses" },
+  { id: "payments", label: "Payments", icon: "", href: "/dashboard/customer/payments" },
+  { id: "offers", label: "Offers", icon: "", href: "/dashboard/customer/offers" },
   {
     id: "messages",
     label: "Messages & Support",
-    icon: "💬",
+    icon: "",
     href: "/dashboard/customer/messages",
     badge: 1,
     badgeStyle: "pink",
   },
-  { id: "notifications", label: "Notifications", icon: "🔔", href: "/dashboard/customer/notifications" },
+  { id: "notifications", label: "Notifications", icon: "", href: "/dashboard/customer/notifications" },
   { id: "reviews", label: "Reviews", icon: "⭐", href: "/dashboard/customer/reviews" },
-  { id: "favorites", label: "Favorites", icon: "❤️", href: "/dashboard/customer/favorites" },
-  { id: "profile", label: "Profile & Settings", icon: "👤", href: "/dashboard/customer/profile" },
+  { id: "favorites", label: "Favorites", icon: "", href: "/dashboard/customer/favorites" },
+  { id: "profile", label: "Profile & Settings", icon: "", href: "/dashboard/customer/profile" },
 ];
 
 export default function CustomerSidebar() {
@@ -85,8 +85,8 @@ export default function CustomerSidebar() {
         className="fixed bottom-6 right-6 z-50 lg:hidden w-12 h-12 rounded-full bg-[#7a1c44] hover:bg-[#611435] text-white shadow-lg flex items-center justify-center transition-transform active:scale-95"
         aria-label="Toggle menu"
       >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+        <svg className="w-5 h-5"fill="none"stroke="currentColor"viewBox="0 0 24 24">
+          <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
 
@@ -98,8 +98,8 @@ export default function CustomerSidebar() {
       >
         {/* Brand Header */}
         <div className="px-5 h-16 flex items-center border-b border-slate-100 shrink-0">
-          <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-            <img loading="lazy" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-9 w-9 rounded-xl object-contain bg-white" />
+          <Link href="/"className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+            <img loading="lazy"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-9 w-9 rounded-xl object-contain bg-white" />
             <div>
               <p className="font-bold text-base text-slate-900 leading-tight">Berry Delivery</p>
               <p className="text-[11px] text-slate-500 font-medium">Customer Dashboard</p>

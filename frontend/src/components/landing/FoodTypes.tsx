@@ -13,18 +13,18 @@ interface FoodType {
 }
 
 const foodTypes: FoodType[] = [
-  { id: "traditional", name: "Ethiopian", icon: "🍲", image: "https://images.unsplash.com/photo-1596797038530-2c107229654b?w=300&auto=format&fit=crop&q=85", description: "Traditional injera, doro wat", vendorCount: 120 },
-  { id: "fast-food", name: "Fast Food", icon: "🍔", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&auto=format&fit=crop&q=85", description: "Burgers, pizzas", vendorCount: 85 },
-  { id: "coffee", name: "Coffee", icon: "☕", image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&auto=format&fit=crop&q=85", description: "Premium Ethiopian coffee", vendorCount: 45 },
-  { id: "healthy", name: "Healthy", icon: "🥗", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&auto=format&fit=crop&q=85", description: "Fresh salads, smoothies", vendorCount: 60 },
-  { id: "desserts", name: "Desserts", icon: "🍰", image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=300&auto=format&fit=crop&q=85", description: "Cakes, pastries", vendorCount: 50 },
-  { id: "groceries", name: "Groceries", icon: "🛒", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&auto=format&fit=crop&q=85", description: "Vegetables, fruits", vendorCount: 95 },
-  { id: "seafood", name: "Seafood", icon: "🐟", image: "https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?w=300&auto=format&fit=crop&q=85", description: "Fresh fish dishes", vendorCount: 35 },
-  { id: "drinks", name: "Beverages", icon: "🥤", image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300&auto=format&fit=crop&q=85", description: "Juices, smoothies", vendorCount: 70 },
-  { id: "pizza", name: "Pizza", icon: "🍕", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&auto=format&fit=crop&q=85", description: "Italian style pizzas", vendorCount: 55 },
-  { id: "chicken", name: "Chicken", icon: "🍗", image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=300&auto=format&fit=crop&q=85", description: "Grilled chicken dishes", vendorCount: 40 },
-  { id: "sushi", name: "Sushi", icon: "🍣", image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=300&auto=format&fit=crop&q=85", description: "Japanese sushi rolls", vendorCount: 25 },
-  { id: "breakfast", name: "Breakfast", icon: "🍳", image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=300&auto=format&fit=crop&q=85", description: "Morning breakfast items", vendorCount: 65 },
+  { id: "traditional", name: "Ethiopian", icon: "", image: "https://images.unsplash.com/photo-1596797038530-2c107229654b?w=300&auto=format&fit=crop&q=85", description: "Traditional injera, doro wat", vendorCount: 120 },
+  { id: "fast-food", name: "Fast Food", icon: "", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&auto=format&fit=crop&q=85", description: "Burgers, pizzas", vendorCount: 85 },
+  { id: "coffee", name: "Coffee", icon: "", image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&auto=format&fit=crop&q=85", description: "Premium Ethiopian coffee", vendorCount: 45 },
+  { id: "healthy", name: "Healthy", icon: "", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&auto=format&fit=crop&q=85", description: "Fresh salads, smoothies", vendorCount: 60 },
+  { id: "desserts", name: "Desserts", icon: "", image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=300&auto=format&fit=crop&q=85", description: "Cakes, pastries", vendorCount: 50 },
+  { id: "groceries", name: "Groceries", icon: "", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&auto=format&fit=crop&q=85", description: "Vegetables, fruits", vendorCount: 95 },
+  { id: "seafood", name: "Seafood", icon: "", image: "https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?w=300&auto=format&fit=crop&q=85", description: "Fresh fish dishes", vendorCount: 35 },
+  { id: "drinks", name: "Beverages", icon: "", image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300&auto=format&fit=crop&q=85", description: "Juices, smoothies", vendorCount: 70 },
+  { id: "pizza", name: "Pizza", icon: "", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&auto=format&fit=crop&q=85", description: "Italian style pizzas", vendorCount: 55 },
+  { id: "chicken", name: "Chicken", icon: "", image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=300&auto=format&fit=crop&q=85", description: "Grilled chicken dishes", vendorCount: 40 },
+  { id: "sushi", name: "Sushi", icon: "", image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=300&auto=format&fit=crop&q=85", description: "Japanese sushi rolls", vendorCount: 25 },
+  { id: "breakfast", name: "Breakfast", icon: "", image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=300&auto=format&fit=crop&q=85", description: "Morning breakfast items", vendorCount: 65 },
 ];
 
 export default function FoodTypes() {
@@ -42,7 +42,7 @@ export default function FoodTypes() {
   };
 
   return (
-    <section id="food-types" className="py-16 sm:py-24 bg-gradient-to-br from-white via-emerald-50 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <section id="food-types"className="py-16 sm:py-24 bg-gradient-to-br from-white via-emerald-50 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
@@ -57,7 +57,7 @@ export default function FoodTypes() {
           {foodTypes.map((food) => (
             <div key={food.id} onClick={() => setSelectedFood(food)} className="group relative cursor-pointer">
               <div className="relative aspect-square rounded-lg overflow-hidden bg-white dark:bg-slate-900 shadow-sm hover:shadow-lg transition-all duration-300 group-hover:scale-105 border border-slate-200 dark:border-slate-700 hover:border-[#074868]">
-                <img loading="lazy" decoding="async" src={food.image} alt={food.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                <img loading="lazy"decoding="async"src={food.image} alt={food.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#074868]/75 via-[#074868]/20 to-transparent" />
                 <button
                   onClick={(e) => toggleFavorite(e, food.id)}
@@ -65,7 +65,7 @@ export default function FoodTypes() {
                   aria-label={favorites.has(food.id) ? "Remove favorite" : "Add favorite"}
                 >
                   <span className={favorites.has(food.id) ? "text-red-500 text-xs" : "text-slate-400 hover:text-red-500 text-xs"}>
-                    {favorites.has(food.id) ? "♥" : "♡"}
+                    {favorites.has(food.id) ? "" : ""}
                   </span>
                 </button>
                 <div className="absolute bottom-0 left-0 right-0 p-2">
@@ -80,11 +80,11 @@ export default function FoodTypes() {
         </div>
 
         {selectedFood && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" onClick={() => setSelectedFood(null)}>
-            <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"onClick={() => setSelectedFood(null)}>
+            <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden"onClick={(e) => e.stopPropagation()}>
               <div className="grid md:grid-cols-2">
                 <div className="p-6 sm:p-8 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800">
-                  <button onClick={() => setSelectedFood(null)} className="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 backdrop-blur flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-110 transition-transform" aria-label="Close">×</button>
+                  <button onClick={() => setSelectedFood(null)} className="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 backdrop-blur flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-110 transition-transform"aria-label="Close">×</button>
                   <div className="mt-8">
                     <div className="text-5xl mb-4">{selectedFood.icon}</div>
                     <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-3">Start Ordering</h3>
@@ -92,24 +92,24 @@ export default function FoodTypes() {
                       Register or login to browse {selectedFood.vendorCount} {selectedFood.name} restaurants and place your first order.
                     </p>
                     <div className="space-y-3">
-                      <Link href="/register" onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-[#074868] hover:bg-[#053752] text-white font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2">
+                      <Link href="/register"onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-[#074868] hover:bg-[#053752] text-white font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2">
                         <span>Create Account</span>
                       </Link>
-                      <Link href="/login" onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-base border-2 border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2">
+                      <Link href="/login"onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-base border-2 border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2">
                         <span>Sign In</span>
                       </Link>
                     </div>
                     <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700">
                       <div className="flex items-center gap-4">
-                        <Link href="/register" onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#1976d2] dark:text-sky-400 hover:underline transition-colors">Register</Link>
+                        <Link href="/register"onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#1976d2] dark:text-sky-400 hover:underline transition-colors">Register</Link>
                         <span className="text-gray-400">|</span>
-                        <Link href="/login" onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#1976d2] dark:text-sky-400 hover:underline transition-colors">Login</Link>
+                        <Link href="/login"onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#1976d2] dark:text-sky-400 hover:underline transition-colors">Login</Link>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div className="relative h-64 md:h-auto">
-                  <img loading="lazy" decoding="async" src={selectedFood.image} alt={selectedFood.name} className="w-full h-full object-cover" />
+                  <img loading="lazy"decoding="async"src={selectedFood.image} alt={selectedFood.name} className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#074868]/70 via-[#074868]/20 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
                     <div className="text-5xl mb-2">{selectedFood.icon}</div>

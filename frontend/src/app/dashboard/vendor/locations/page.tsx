@@ -95,7 +95,7 @@ export default function VendorLocationsPage() {
                     {b.isPrimary && <span className="ml-2 text-[10px] text-emerald-600 font-bold">MAIN</span>}
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    📍 {[b.address, b.city].filter(Boolean).join(", ") || "Address not set"}
+                     {[b.address, b.city].filter(Boolean).join(", ") || "Address not set"}
                   </p>
                 </div>
                 <button

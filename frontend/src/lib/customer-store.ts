@@ -99,7 +99,7 @@ export function placeCustomerOrder(input: {
   const newOrder: CustomerOrder = {
     id: input.id || `BRY-${Math.floor(1000 + Math.random() * 9000)}`,
     vendor: input.items[0]?.vendor || "Berry Partner Store",
-    vendorImage: input.items[0]?.image || "🛍️",
+    vendorImage: input.items[0]?.image || "",
     status: input.status || "confirmed",
     items: input.items.map((i) => `${i.name} x${i.quantity}`),
     itemCount: input.items.reduce((s, i) => s + i.quantity, 0),

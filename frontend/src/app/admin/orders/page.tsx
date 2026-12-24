@@ -271,11 +271,11 @@ export default function AdminOrdersPage() {
                 className="text-white p-2 hover:bg-white/10 rounded-lg transition-colors touch-target"
                 aria-label="Back to dashboard"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                <svg className="w-6 h-6"fill="none"stroke="currentColor"viewBox="0 0 24 24">
+                  <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M15 19l-7-7 7-7" />
                 </svg>
               </button>
-              <h1 className="text-xl sm:text-2xl font-bold text-white">📦 Order Management</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-white"> Order Management</h1>
             </div>
           </div>
         </div>
@@ -320,7 +320,7 @@ export default function AdminOrdersPage() {
                   <div className="flex items-center gap-3 mb-2">
                     <span className="font-mono text-sm font-bold text-gray-900">#{order.trackingCode}</span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(order.status)}`}>
-                      {order.status.replace(/_/g, ' ')}
+                      {order.status.replace(/_/g, '')}
                     </span>
                   </div>
                   
@@ -339,7 +339,7 @@ export default function AdminOrdersPage() {
                     {order.driver && (
                       <div>
                         <p className="text-gray-600">Assigned Driver</p>
-                        <p className="font-medium text-green-600">✓ {order.driver.fullName}</p>
+                        <p className="font-medium text-green-600"> {order.driver.fullName}</p>
                         <p className="text-gray-500 text-xs">{order.driver.phone}</p>
                       </div>
                     )}
@@ -379,7 +379,7 @@ export default function AdminOrdersPage() {
                       }}
                       className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition-colors text-sm"
                     >
-                      🚗 Assign Driver
+                       Assign Driver
                     </button>
                   )}
                   
@@ -389,14 +389,14 @@ export default function AdminOrdersPage() {
                         onClick={() => unassignDriver(order.id)}
                         className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium transition-colors text-sm"
                       >
-                        ✕ Unassign Driver
+                         Unassign Driver
                       </button>
                       
                       <button
                         onClick={() => viewTracking(order.id)}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors text-sm"
                       >
-                        📍 View Tracking
+                         View Tracking
                       </button>
                     </>
                   )}
@@ -413,7 +413,7 @@ export default function AdminOrdersPage() {
                         className="w-full px-4 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors"
                         defaultValue=""
                       >
-                        <option value="" disabled>Change Status</option>
+                        <option value=""disabled>Change Status</option>
                         <option value="PENDING">Pending</option>
                         <option value="CONFIRMED">Confirmed</option>
                         <option value="PREPARING">Preparing</option>
@@ -450,8 +450,8 @@ export default function AdminOrdersPage() {
                   }}
                   className="text-gray-400 hover:text-gray-600"
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <svg className="w-6 h-6"fill="none"stroke="currentColor"viewBox="0 0 24 24">
+                    <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
@@ -476,8 +476,8 @@ export default function AdminOrdersPage() {
                           <p className="font-semibold">{driver.fullName}</p>
                           <p className="text-sm text-gray-600">{driver.phone}</p>
                           <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
-                            <span>🚗 {driver.driver.vehicleType}</span>
-                            <span>📋 {driver.driver.totalDeliveries} deliveries</span>
+                            <span> {driver.driver.vehicleType}</span>
+                            <span> {driver.driver.totalDeliveries} deliveries</span>
                             <span>⭐ {driver.driver.rating.toFixed(1)}</span>
                             <span className="text-orange-600 font-semibold">
                               {driver._count.ordersAsDriver} active
@@ -511,8 +511,8 @@ export default function AdminOrdersPage() {
                   }}
                   className="text-gray-400 hover:text-gray-600"
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <svg className="w-6 h-6"fill="none"stroke="currentColor"viewBox="0 0 24 24">
+                    <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
@@ -523,7 +523,7 @@ export default function AdminOrdersPage() {
                 
                 {trackingData.currentLocation && (
                   <div className="mt-4 p-4 bg-green-50 rounded-lg">
-                    <p className="font-semibold text-green-800">📍 Current Location</p>
+                    <p className="font-semibold text-green-800"> Current Location</p>
                     <p className="text-sm text-green-700">
                       Lat: {trackingData.currentLocation.latitude.toFixed(6)}, 
                       Lng: {trackingData.currentLocation.longitude.toFixed(6)}
@@ -541,7 +541,7 @@ export default function AdminOrdersPage() {
                         {new Date(point.recordedAt).toLocaleString()}
                       </p>
                       <p className="text-gray-600">
-                        📍 {point.latitude.toFixed(6)}, {point.longitude.toFixed(6)}
+                         {point.latitude.toFixed(6)}, {point.longitude.toFixed(6)}
                       </p>
                       {point.speed && (
                         <p className="text-gray-500">Speed: {point.speed.toFixed(1)} km/h</p>

@@ -154,7 +154,7 @@ async function findUserByIdentifier(identifier: string): Promise<CachedUser | nu
       const isEmail = cleanId.includes('@');
       const isPhone = cleanId.startsWith('+') || /^[0-9]/.test(cleanId);
       const where = isEmail
-        ? { email: { equals: cleanId, mode: 'insensitive' as const } }
+        ? { email: { equals: cleanId, mode: 'insensitive'as const } }
         : isPhone
           ? { phone: cleanId }
           : { id: cleanId };
@@ -226,7 +226,7 @@ export function normalizeEthiopianPhone(rawPhone?: string): { valid: boolean; no
     cleaned = cleaned.substring(1);
   }
 
-  // ✅ STRICT Ethiopian phone validation
+  //  STRICT Ethiopian phone validation
   // Must be 9 digits starting with 7, 9, or 1 (Ethiopian mobile/landline)
   // Examples: 
   // - Mobile: 911234567, 912345678, 913456789 (Ethio Telecom)
@@ -296,7 +296,7 @@ export async function register(input: RegisterInput) {
     normalizedPhone = `nop_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
   }
   
-  // Email identity is decided first: "account already exists" must win over a
+  // Email identity is decided first: "account already exists"must win over a
   // duplicate-phone complaint, otherwise the same person re-registering sees the
   // wrong message.
   //
@@ -406,7 +406,7 @@ export async function register(input: RegisterInput) {
   memoryUsers.set(`phone:${normalizedPhone}`, createdUser);
 
   // The account stays unusable until the emailed code is entered, so no session
-  // tokens are issued here — `verifyRegistration` does that.
+  // tokens are issued here — `verifyRegistration`does that.
   const issued = await OtpService.issueOtp(normalizedEmail, 'register');
   let emailDeliveryFailed = false;
   try {
@@ -1355,7 +1355,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
   if (type === 'register') {
     if (user) {
       // User already exists - they should use login instead
-      throw new AppError(409, 'This Google account is already registered. Please use "Login with Google" instead.');
+      throw new AppError(409, 'This Google account is already registered. Please use "Login with Google"instead.');
     }
 
     // Create new user with PENDING role for role selection
@@ -1402,7 +1402,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
   else {
     if (!user) {
       // User doesn't exist - they should register first
-      throw new AppError(404, 'No account found with this Google account. Please use "Sign up with Google" to create an account first.');
+      throw new AppError(404, 'No account found with this Google account. Please use "Sign up with Google"to create an account first.');
     }
 
     if (!user.isActive) {

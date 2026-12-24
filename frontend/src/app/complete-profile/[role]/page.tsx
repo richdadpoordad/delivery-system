@@ -265,7 +265,7 @@ function EyebrowFreeHeading({ title, note }: { title: string; note: string }) {
 function VerifiedChip({ children }: { children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-      <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <svg className="h-3 w-3"viewBox="0 0 20 20"fill="currentColor"aria-hidden="true">
         <path
           fillRule="evenodd"
           d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0L3.3 9.7a1 1 0 111.4-1.4l3.8 3.8 6.8-6.8a1 1 0 011.4 0z"
@@ -280,9 +280,9 @@ function VerifiedChip({ children }: { children: React.ReactNode }) {
 /** Woven tibeb band: the only divider between field groups; fills when the group is done. */
 function TibebDivider({ complete }: { complete: boolean }) {
   return (
-    <div className="my-6" aria-hidden="true">
-      <svg viewBox="0 0 400 8" preserveAspectRatio="none" className="h-2 w-full">
-        <line x1="0" y1="4" x2="400" y2="4" stroke="#e2e8f0" strokeWidth="1" />
+    <div className="my-6"aria-hidden="true">
+      <svg viewBox="0 0 400 8"preserveAspectRatio="none"className="h-2 w-full">
+        <line x1="0"y1="4"x2="400"y2="4"stroke="#e2e8f0"strokeWidth="1" />
         <polyline
           points="0,4 10,1 20,7 30,1 40,7 50,1 60,7 70,1 80,7 90,1 100,7 110,1 120,7 130,1 140,7 150,1 160,7 170,1 180,7 190,1 200,7 210,1 220,7 230,1 240,7 250,1 260,7 270,1 280,7 290,1 300,7 310,1 320,7 330,1 340,7 350,1 360,7 370,1 380,7 390,1 400,4"
           fill="none"
@@ -394,7 +394,7 @@ function OtpStrip({
         </button>
       </div>
 
-      <div className="mt-3 flex items-center gap-2" role="group" aria-label="Verification code">
+      <div className="mt-3 flex items-center gap-2"role="group"aria-label="Verification code">
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -425,7 +425,7 @@ function OtpStrip({
       </div>
 
       {error ? (
-        <p className="mt-2 text-[11px] font-semibold text-red-600" role="alert">
+        <p className="mt-2 text-[11px] font-semibold text-red-600"role="alert">
           {error}
         </p>
       ) : null}
@@ -839,7 +839,7 @@ export default function VendorPersonalInfoPage() {
   const composedName = [form.firstName, form.fatherName, form.grandfatherName]
     .map((part) => part.trim())
     .filter(Boolean)
-    .join(" ");
+    .join("");
 
   if (loading) {
     return (
@@ -866,9 +866,9 @@ export default function VendorPersonalInfoPage() {
           long form scrolls beneath it. */}
       <header className="sticky top-0 z-40 border-b border-line bg-surface-card">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/"className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-berry text-sm text-white">
-              🍇
+              
             </span>
             <span className="font-display text-base font-bold tracking-tight text-ink">
               Berry <span className="text-ink-faint">Delivery</span>
@@ -880,7 +880,7 @@ export default function VendorPersonalInfoPage() {
         </div>
 
         {/* Progress of the record itself, not decoration. */}
-        <div className="h-[3px] w-full bg-line" aria-hidden="true">
+        <div className="h-[3px] w-full bg-line"aria-hidden="true">
           <div
             className="h-full bg-berry transition-[width] duration-300 ease-out"
             style={{ width: `${(completedSections / SECTIONS.length) * 100}%` }}
@@ -892,7 +892,7 @@ export default function VendorPersonalInfoPage() {
         <div className="grid items-start gap-6 lg:grid-cols-[264px_minmax(0,1fr)]">
           {/* Dossier rail: navigation + progress in one object */}
           {/* Offset clears the pinned header (56px + 3px progress + gutter). */}
-          <nav aria-label="Sections" className="lg:sticky lg:top-[76px]">
+          <nav aria-label="Sections"className="lg:sticky lg:top-[76px]">
             <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
               <ul className="space-y-1">
                 {SECTIONS.map((section, index) => {
@@ -924,7 +924,7 @@ export default function VendorPersonalInfoPage() {
                           )}
                           aria-hidden="true"
                         >
-                          {state.complete ? "✓" : index + 1}
+                          {state.complete ? "" : index + 1}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold">
@@ -1042,7 +1042,7 @@ export default function VendorPersonalInfoPage() {
                     />
                   </FieldShell>
 
-                  <FieldShell id="gender" label="Gender" optional>
+                  <FieldShell id="gender"label="Gender"optional>
                     <select
                       id="gender"
                       value={form.gender}
@@ -1216,7 +1216,7 @@ export default function VendorPersonalInfoPage() {
                 <TibebDivider complete={sectionState(SECTIONS[2]).complete} />
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FieldShell id="region" label="Region" error={visibleErrors.region}>
+                  <FieldShell id="region"label="Region"error={visibleErrors.region}>
                     <input
                       id="region"
                       placeholder="Addis Ababa"
@@ -1226,7 +1226,7 @@ export default function VendorPersonalInfoPage() {
                       className={inputClass(Boolean(visibleErrors.region))}
                     />
                   </FieldShell>
-                  <FieldShell id="city" label="City" error={visibleErrors.city}>
+                  <FieldShell id="city"label="City"error={visibleErrors.city}>
                     <input
                       id="city"
                       placeholder="Addis Ababa"
@@ -1236,7 +1236,7 @@ export default function VendorPersonalInfoPage() {
                       className={inputClass(Boolean(visibleErrors.city))}
                     />
                   </FieldShell>
-                  <FieldShell id="subCity" label="Sub-city" error={visibleErrors.subCity}>
+                  <FieldShell id="subCity"label="Sub-city"error={visibleErrors.subCity}>
                     <input
                       id="subCity"
                       placeholder="Bole"
@@ -1246,7 +1246,7 @@ export default function VendorPersonalInfoPage() {
                       className={inputClass(Boolean(visibleErrors.subCity))}
                     />
                   </FieldShell>
-                  <FieldShell id="woreda" label="Woreda" error={visibleErrors.woreda}>
+                  <FieldShell id="woreda"label="Woreda"error={visibleErrors.woreda}>
                     <input
                       id="woreda"
                       placeholder="Woreda 05"
@@ -1256,7 +1256,7 @@ export default function VendorPersonalInfoPage() {
                       className={inputClass(Boolean(visibleErrors.woreda))}
                     />
                   </FieldShell>
-                  <FieldShell id="houseNumber" label="House number" error={visibleErrors.houseNumber}>
+                  <FieldShell id="houseNumber"label="House number"error={visibleErrors.houseNumber}>
                     <input
                       id="houseNumber"
                       placeholder="New / old house number"
@@ -1478,16 +1478,16 @@ function PhotoWell({
       >
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img loading="lazy" decoding="async" src={url} alt="Profile photo preview" className="h-full w-full object-cover" />
+          <img loading="lazy"decoding="async"src={url} alt="Profile photo preview"className="h-full w-full object-cover" />
         ) : (
-          <svg viewBox="0 0 100 125" className="h-full w-full p-3" aria-hidden="true">
-            <rect x="0" y="0" width="100" height="125" fill="none" />
-            <g stroke="#7a1c44" strokeOpacity="0.35" fill="none">
-              <ellipse cx="50" cy="52" rx="24" ry="30" strokeDasharray="3 3" />
-              <line x1="18" y1="44" x2="82" y2="44" strokeDasharray="2 4" />
-              <circle cx="50" cy="44" r="18" />
+          <svg viewBox="0 0 100 125"className="h-full w-full p-3"aria-hidden="true">
+            <rect x="0"y="0"width="100"height="125"fill="none" />
+            <g stroke="#7a1c44"strokeOpacity="0.35"fill="none">
+              <ellipse cx="50"cy="52"rx="24"ry="30"strokeDasharray="3 3" />
+              <line x1="18"y1="44"x2="82"y2="44"strokeDasharray="2 4" />
+              <circle cx="50"cy="44"r="18" />
               <path d="M28 92c6-14 16-20 22-20s16 6 22 20" />
-              <path d="M8 8h10M8 8v10M92 8H82M92 8v10M8 117h10M8 117v-10M92 117H82M92 117v-10" strokeOpacity="0.5" />
+              <path d="M8 8h10M8 8v10M92 8H82M92 8v10M8 117h10M8 117v-10M92 117H82M92 117v-10"strokeOpacity="0.5" />
             </g>
           </svg>
         )}
@@ -1544,14 +1544,14 @@ function IdHalves({
         {doc ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img loading="lazy" decoding="async"
+            <img loading="lazy"decoding="async"
               src={doc.preview}
               alt={`${label} of national ID preview`}
               className="h-full w-full object-cover grayscale"
             />
-            <span className="absolute inset-0 bg-[#7a1c44]/35" aria-hidden="true" />
+            <span className="absolute inset-0 bg-[#7a1c44]/35"aria-hidden="true" />
             <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[#7a1c44]">
-              <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <svg className="h-3 w-3"viewBox="0 0 20 20"fill="currentColor"aria-hidden="true">
                 <path
                   fillRule="evenodd"
                   d="M10 1a4 4 0 00-4 4v3H5a2 2 0 00-2 2v7a2 2 0 002 2h10a2 2 0 002-2v-7a2 2 0 00-2-2h-1V5a4 4 0 00-4-4zm2 7V5a2 2 0 10-4 0v3h4z"
@@ -1571,8 +1571,8 @@ function IdHalves({
               viewBox="0 0 24 24"
               aria-hidden="true"
             >
-              <rect x="3" y="6" width="18" height="12" rx="2" />
-              <circle cx="8.5" cy="12" r="1.6" />
+              <rect x="3"y="6"width="18"height="12"rx="2" />
+              <circle cx="8.5"cy="12"r="1.6" />
               <path d="M13 10h4M13 13h4" />
             </svg>
             <span className="text-[11px] font-semibold text-slate-500">Add {label.toLowerCase()}</span>
@@ -1621,9 +1621,9 @@ function SealedSummary({ data }: { data: any }) {
     <div className="min-h-screen bg-white text-slate-900">
       <header className="sticky top-0 z-40 border-b border-line bg-surface-card">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/"className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-berry text-sm text-white">
-              🍇
+              
             </span>
             <span className="font-display text-base font-bold tracking-tight text-ink">
               Berry <span className="text-ink-faint">Delivery</span>
@@ -1638,7 +1638,7 @@ function SealedSummary({ data }: { data: any }) {
           <div className="flex items-center gap-4">
             {data.profilePhotoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img loading="lazy" decoding="async"
+              <img loading="lazy"decoding="async"
                 src={data.profilePhotoUrl}
                 alt="Profile photo"
                 className="h-20 w-16 rounded-xl object-cover"
@@ -1648,7 +1648,7 @@ function SealedSummary({ data }: { data: any }) {
               <h1 className="font-display text-2xl font-bold tracking-tight">{data.fullName}</h1>
               <p className="mt-1 text-sm text-slate-500">
                 Vendor identity record submitted
-                {data.submittedAt ? ` on ${new Date(data.submittedAt).toLocaleDateString()}` : ""}
+                {data.submittedAt ? `on ${new Date(data.submittedAt).toLocaleDateString()}` : ""}
               </p>
             </div>
           </div>

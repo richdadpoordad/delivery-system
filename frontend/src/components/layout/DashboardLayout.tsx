@@ -31,44 +31,44 @@ export default function DashboardLayout({
 
   const navigationByRole: Record<string, NavItem[]> = {
     admin: [
-      { label: "Dashboard", icon: "📊", href: "/admin" },
-      { label: "Orders", icon: "📦", href: "/admin/orders" },
-      { label: "Users", icon: "👥", href: "/admin/users" },
-      { label: "Couriers", icon: "🚚", href: "/admin/couriers" },
-      { label: "Analytics", icon: "📈", href: "/admin/analytics" },
-      { label: "Finance", icon: "💰", href: "/admin/finance" },
-      { label: "Audit Logs", icon: "📋", href: "/admin/audit" },
-      { label: "Settings", icon: "⚙️", href: "/admin/settings" },
+      { label: "Dashboard", icon: "", href: "/admin" },
+      { label: "Orders", icon: "", href: "/admin/orders" },
+      { label: "Users", icon: "", href: "/admin/users" },
+      { label: "Couriers", icon: "", href: "/admin/couriers" },
+      { label: "Analytics", icon: "", href: "/admin/analytics" },
+      { label: "Finance", icon: "", href: "/admin/finance" },
+      { label: "Audit Logs", icon: "", href: "/admin/audit" },
+      { label: "Settings", icon: "", href: "/admin/settings" },
     ],
     customer: [
-      { label: "Dashboard", icon: "🏠", href: "/dashboard" },
-      { label: "Browse", icon: "🛍️", href: "/dashboard/browse" },
-      { label: "Cart", icon: "🛒", href: "/dashboard/cart", badge: "3" },
-      { label: "Orders", icon: "📦", href: "/dashboard/orders" },
-      { label: "Favorites", icon: "❤️", href: "/dashboard/favorites" },
-      { label: "Profile", icon: "👤", href: "/dashboard/profile" },
-      { label: "Settings", icon: "⚙️", href: "/dashboard/settings" },
+      { label: "Dashboard", icon: "", href: "/dashboard" },
+      { label: "Browse", icon: "", href: "/dashboard/browse" },
+      { label: "Cart", icon: "", href: "/dashboard/cart", badge: "3" },
+      { label: "Orders", icon: "", href: "/dashboard/orders" },
+      { label: "Favorites", icon: "", href: "/dashboard/favorites" },
+      { label: "Profile", icon: "", href: "/dashboard/profile" },
+      { label: "Settings", icon: "", href: "/dashboard/settings" },
     ],
     vendor: [
-      { label: "Dashboard", icon: "🏪", href: "/vendor-dashboard" },
-      { label: "Products", icon: "🍎", href: "/products" },
-      { label: "Orders", icon: "📦", href: "/orders" },
-      { label: "Analytics", icon: "📈", href: "/vendor/analytics" },
+      { label: "Dashboard", icon: "", href: "/vendor-dashboard" },
+      { label: "Products", icon: "", href: "/products" },
+      { label: "Orders", icon: "", href: "/orders" },
+      { label: "Analytics", icon: "", href: "/vendor/analytics" },
       { label: "Reviews", icon: "⭐", href: "/vendor/reviews" },
-      { label: "Settings", icon: "⚙️", href: "/vendor/settings" },
+      { label: "Settings", icon: "", href: "/vendor/settings" },
     ],
     driver: [
-      { label: "Dashboard", icon: "🚚", href: "/driver-dashboard" },
+      { label: "Dashboard", icon: "", href: "/driver-dashboard" },
       {
         label: "Active Orders",
-        icon: "🔥",
+        icon: "",
         href: "/driver/active",
         badge: "2",
       },
-      { label: "History", icon: "📋", href: "/driver/history" },
-      { label: "Earnings", icon: "💰", href: "/driver/earnings" },
-      { label: "Profile", icon: "👤", href: "/driver/profile" },
-      { label: "Settings", icon: "⚙️", href: "/driver/settings" },
+      { label: "History", icon: "", href: "/driver/history" },
+      { label: "Earnings", icon: "", href: "/driver/earnings" },
+      { label: "Profile", icon: "", href: "/driver/profile" },
+      { label: "Settings", icon: "", href: "/driver/settings" },
     ],
   };
 
@@ -122,9 +122,9 @@ export default function DashboardLayout({
         {/* Logo */}
         <div className="flex items-center justify-between h-20 px-6 border-b border-blue-500/30">
           {sidebarOpen ? (
-            <Link href="/" className="flex items-center gap-3 group">
+            <Link href="/"className="flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition-transform">
-                🍇
+                
               </div>
               <div className="flex flex-col">
                 <span className="font-bold text-white text-lg leading-tight">
@@ -137,7 +137,7 @@ export default function DashboardLayout({
             </Link>
           ) : (
             <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-2xl shadow-lg mx-auto">
-              🍇
+              
             </div>
           )}
         </div>
@@ -284,7 +284,7 @@ export default function DashboardLayout({
                       href="/dashboard/profile"
                       className="flex items-center gap-3 px-4 py-3 hover:bg-slate-100:bg-slate-700 transition-colors"
                     >
-                      <span className="text-xl">👤</span>
+                      <span className="text-xl"></span>
                       <span className="text-sm font-medium text-slate-700">
                         Profile
                       </span>
@@ -293,7 +293,7 @@ export default function DashboardLayout({
                       href="/dashboard/settings"
                       className="flex items-center gap-3 px-4 py-3 hover:bg-slate-100:bg-slate-700 transition-colors"
                     >
-                      <span className="text-xl">⚙️</span>
+                      <span className="text-xl"></span>
                       <span className="text-sm font-medium text-slate-700">
                         Settings
                       </span>
@@ -303,7 +303,7 @@ export default function DashboardLayout({
                       onClick={handleLogout}
                       className="w-full flex items-center gap-3 px-4 py-3 hover:bg-red-50:bg-red-950/20 transition-colors text-red-600"
                     >
-                      <span className="text-xl">🚪</span>
+                      <span className="text-xl"></span>
                       <span className="text-sm font-medium">Logout</span>
                     </button>
                   </div>

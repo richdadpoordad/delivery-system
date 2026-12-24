@@ -23,7 +23,7 @@ const initialProducts: Product[] = [
     price: 280,
     available: true,
     orders: 124,
-    icon: "🍕",
+    icon: "",
   },
   {
     id: "2",
@@ -32,7 +32,7 @@ const initialProducts: Product[] = [
     price: 260,
     available: true,
     orders: 98,
-    icon: "🍕",
+    icon: "",
   },
   {
     id: "3",
@@ -41,7 +41,7 @@ const initialProducts: Product[] = [
     price: 220,
     available: false,
     orders: 67,
-    icon: "🍕",
+    icon: "",
   },
   {
     id: "4",
@@ -50,7 +50,7 @@ const initialProducts: Product[] = [
     price: 80,
     available: true,
     orders: 210,
-    icon: "🥖",
+    icon: "",
   },
   {
     id: "5",
@@ -59,7 +59,7 @@ const initialProducts: Product[] = [
     price: 150,
     available: true,
     orders: 45,
-    icon: "🥗",
+    icon: "",
   },
   {
     id: "6",
@@ -68,7 +68,7 @@ const initialProducts: Product[] = [
     price: 40,
     available: true,
     orders: 310,
-    icon: "🥤",
+    icon: "",
   },
   {
     id: "7",
@@ -77,7 +77,7 @@ const initialProducts: Product[] = [
     price: 120,
     available: false,
     orders: 33,
-    icon: "🍰",
+    icon: "",
   },
 ];
 
@@ -105,7 +105,7 @@ export default function VendorProductsPage() {
       category: "",
       price: 0,
       available: true,
-      icon: "🍽️",
+      icon: "",
     });
     setShowModal(true);
   }
@@ -148,26 +148,26 @@ export default function VendorProductsPage() {
           <StatCard
             label="Total Products"
             value={products.length}
-            icon="🍽️"
+            icon=""
             color="violet"
           />
           <StatCard
             label="Available"
             value={products.filter((p) => p.available).length}
-            icon="✅"
+            icon=""
             color="emerald"
             trend={{ value: "2 new", up: true }}
           />
           <StatCard
             label="Unavailable"
             value={products.filter((p) => !p.available).length}
-            icon="⏸️"
+            icon="⏸"
             color="amber"
           />
           <StatCard
             label="Total Orders"
             value={products.reduce((s, p) => s + p.orders, 0)}
-            icon="📦"
+            icon=""
             color="pink"
             trend={{ value: "18%", up: true }}
           />
@@ -178,7 +178,7 @@ export default function VendorProductsPage() {
           <div className="px-6 py-4 border-b border-gray-800 flex items-center gap-4">
             <div className="relative flex-1 max-w-sm">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                🔍
+                
               </span>
               <input
                 value={search}
@@ -262,7 +262,7 @@ export default function VendorProductsPage() {
                           }}
                           className="p-1.5 rounded-lg text-gray-400 hover:text-emerald-400 hover:bg-gray-800 transition-colors text-sm"
                         >
-                          ✏️
+                          
                         </button>
                         <button
                           onClick={() =>
@@ -270,7 +270,7 @@ export default function VendorProductsPage() {
                           }
                           className="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-gray-800 transition-colors text-sm"
                         >
-                          🗑️
+                          
                         </button>
                       </div>
                     </td>
@@ -294,7 +294,7 @@ export default function VendorProductsPage() {
                 onClick={() => setShowModal(false)}
                 className="p-2 rounded-xl hover:bg-gray-800 text-gray-400 transition-colors"
               >
-                ✕
+                
               </button>
             </div>
 
@@ -321,7 +321,7 @@ export default function VendorProductsPage() {
                 label: "Icon/Emoji",
                 key: "icon",
                 type: "text",
-                placeholder: "🍕",
+                placeholder: "",
               },
             ].map((f) => (
               <div key={f.key}>

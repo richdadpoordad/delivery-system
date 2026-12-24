@@ -62,7 +62,7 @@ export default function VendorHeader() {
           </div>
           <div className="flex items-center gap-2 text-sm">
             <TrendingUp className="w-4 h-4 text-amber-600" />
-            <span className="font-semibold text-amber-700">{stats.rating}★</span>
+            <span className="font-semibold text-amber-700">{stats.rating}</span>
           </div>
         </div>
 
@@ -76,7 +76,7 @@ export default function VendorHeader() {
             <Search className="w-5 h-5 text-slate-600" />
           </button>
 
-          <Link href="/dashboard/vendor/messages" className="relative p-2 hover:bg-slate-100 rounded-lg transition-colors" title="Messages">
+          <Link href="/dashboard/vendor/messages"className="relative p-2 hover:bg-slate-100 rounded-lg transition-colors"title="Messages">
             <span className="text-slate-600 text-base">??</span>
             {messageCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{messageCount > 99 ? '99+' : messageCount}</span>}
           </Link>

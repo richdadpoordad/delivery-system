@@ -12,16 +12,16 @@ const cartItems = [
     size: "Large",
     price: 280,
     qty: 1,
-    icon: "🍕",
+    icon: "",
   },
-  { id: "2", name: "Garlic Bread", size: "x2", price: 80, qty: 2, icon: "🥖" },
+  { id: "2", name: "Garlic Bread", size: "x2", price: 80, qty: 2, icon: "" },
   {
     id: "3",
     name: "Coca-Cola 500ml",
     size: "x1",
     price: 40,
     qty: 1,
-    icon: "🥤",
+    icon: "",
   },
 ];
 
@@ -29,28 +29,28 @@ const paymentMethods = [
   {
     id: "telebirr",
     label: "Telebirr",
-    icon: "📱",
+    icon: "",
     sub: "Ethio Telecom mobile wallet",
     color: "cyan",
   },
   {
     id: "cbe",
     label: "CBE Birr",
-    icon: "🏦",
+    icon: "",
     sub: "Commercial Bank of Ethiopia",
     color: "purple",
   },
   {
     id: "chapa",
     label: "Chapa",
-    icon: "💳",
+    icon: "",
     sub: "Visa · Mastercard · Local",
     color: "orange",
   },
   {
     id: "cod",
     label: "Cash on Delivery",
-    icon: "💵",
+    icon: "",
     sub: "Pay when you receive",
     color: "emerald",
   },
@@ -83,7 +83,7 @@ export default function CheckoutPage() {
         />
         <div className="flex flex-col items-center justify-center min-h-[70vh] p-6 text-center gap-5">
           <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-4xl shadow-2xl shadow-emerald-500/30">
-            🎉
+            
           </div>
           <div>
             <h2 className="font-display font-bold text-2xl text-white mb-2">
@@ -135,7 +135,7 @@ export default function CheckoutPage() {
           <div className="bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-800 shadow-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-800">
               <h2 className="font-display font-semibold text-white text-sm flex items-center gap-2">
-                🛒 Cart{" "}
+                 Cart{""}
                 <span className="text-[11px] font-mono text-gray-400">
                   ({cartItems.length} items · Firehouse Pizza)
                 </span>
@@ -180,7 +180,7 @@ export default function CheckoutPage() {
           {/* Delivery address */}
           <div className="bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-800 shadow-lg p-6 space-y-3">
             <h2 className="font-display font-semibold text-white text-sm">
-              📍 Delivery Address
+               Delivery Address
             </h2>
             <input
               value={address}
@@ -199,7 +199,7 @@ export default function CheckoutPage() {
           {/* Payment methods */}
           <div className="bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-800 shadow-lg p-6 space-y-3">
             <h2 className="font-display font-semibold text-white text-sm">
-              💳 Payment Method
+               Payment Method
             </h2>
             <div className="space-y-2">
               {paymentMethods.map((pm) => (
@@ -319,7 +319,7 @@ export default function CheckoutPage() {
                       fill="currentColor"
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                     />
-                  </svg>{" "}
+                  </svg>{""}
                   Dispatching order…
                 </>
               ) : (
@@ -328,7 +328,7 @@ export default function CheckoutPage() {
             </button>
 
             <p className="text-center text-[11px] text-gray-500 font-mono flex items-center justify-center gap-1">
-              🔒 TLS 1.3 · AES-256 · Berry Pay
+               TLS 1.3 · AES-256 · Berry Pay
             </p>
           </div>
         </div>

@@ -118,7 +118,7 @@ export default function ActiveDeliveryPage() {
           {statusMsg && (
             <div className="p-3.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold flex items-center justify-between">
               <span>{statusMsg}</span>
-              <button onClick={() => setStatusMsg(null)} className="font-bold">✕</button>
+              <button onClick={() => setStatusMsg(null)} className="font-bold"></button>
             </div>
           )}
 
@@ -171,7 +171,7 @@ export default function ActiveDeliveryPage() {
                     </div>
                     <div>
                       <p className="text-sm font-semibold opacity-90">Current Status</p>
-                      <p className="text-2xl font-bold">{activeOrder.status.replace(/_/g, ' ')}</p>
+                      <p className="text-2xl font-bold">{activeOrder.status.replace(/_/g, '')}</p>
                     </div>
                   </div>
                   <div className="text-right">

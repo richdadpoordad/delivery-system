@@ -44,7 +44,7 @@ export default function ReorderPage() {
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
           <div className="max-w-4xl">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">🔄 Reorder</h1>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5"> Reorder</h1>
             <div className="space-y-4">
               {loading ? (
                 <div className="bg-white rounded-2xl p-10 text-center text-sm text-slate-500">Loading orders…</div>

@@ -93,17 +93,17 @@ export default function FavoritesPage() {
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Favorites</h1>
               <p className="text-sm text-slate-500 mt-1">Saved products (synced to your account).</p>
             </div>
-            <Link href="/dashboard/customer/browse" className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Browse products</Link>
+            <Link href="/dashboard/customer/browse"className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Browse products</Link>
           </div>
 
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">{Array.from({length:6}).map((_,i)=><div key={i} className="h-44 rounded-2xl bg-slate-100 animate-pulse" />)}</div>
           ) : favorites.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3">❤</div>
+              <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3"></div>
               <h2 className="font-semibold">No favorites yet</h2>
               <p className="mt-2 text-sm text-slate-500">Save products you like while browsing. Your favorites will appear here.</p>
-              <Link href="/dashboard/customer/browse" className="inline-flex mt-5 px-5 py-2.5 rounded-xl bg-[#7a1c44] text-white text-sm font-bold">Find food</Link>
+              <Link href="/dashboard/customer/browse"className="inline-flex mt-5 px-5 py-2.5 rounded-xl bg-[#7a1c44] text-white text-sm font-bold">Find food</Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -111,7 +111,7 @@ export default function FavoritesPage() {
                 const img = p.imageUrl || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600";
                 return (
                   <div key={p.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="h-40 bg-slate-100"><img src={img} alt={p.name} className="w-full h-full object-cover" onError={(e)=>{ (e.currentTarget as HTMLImageElement).src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600'; }} /></div>
+                    <div className="h-40 bg-slate-100"><img src={img} alt={p.name} className="w-full h-full object-cover"onError={(e)=>{ (e.currentTarget as HTMLImageElement).src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600'; }} /></div>
                     <div className="p-4">
                       <p className="text-[11px] text-slate-500">{p.vendor?.storeName || "Vendor"}</p>
                       <h3 className="font-semibold text-slate-900 mt-0.5 line-clamp-1">{p.name}</h3>
@@ -120,7 +120,7 @@ export default function FavoritesPage() {
                         <span className={`text-[11px] px-2 py-1 rounded-full ${p.isAvailable ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{p.isAvailable ? "Available" : "Unavailable"}</span>
                       </div>
                       <div className="mt-4 flex gap-2">
-                        <Link href="/dashboard/customer/browse" className="flex-1 text-center px-3 py-2 rounded-lg bg-[#7a1c44] text-white text-xs font-bold">Order</Link>
+                        <Link href="/dashboard/customer/browse"className="flex-1 text-center px-3 py-2 rounded-lg bg-[#7a1c44] text-white text-xs font-bold">Order</Link>
                         <button onClick={() => removeFavorite(p.id)} className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Remove</button>
                       </div>
                     </div>

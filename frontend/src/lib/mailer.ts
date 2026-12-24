@@ -21,10 +21,10 @@ export async function sendOtpEmail({ to, name, subject, otp, type }: SendEmailOp
   const userName = name || 'User';
 
   console.log('\n════════════════════════════════════════════════════════════════');
-  console.log(`📨 [DELIVERY SYSTEM PROJECT ${type} OTP DISPATCH]`);
-  console.log(`👤 Recipient: ${userName} <${cleanEmail}>`);
-  console.log(`📌 Subject: ${subject}`);
-  console.log(`🔑 6-Digit OTP Code: [ ${otp} ] (Valid for 10 minutes)`);
+  console.log(` [DELIVERY SYSTEM PROJECT ${type} OTP DISPATCH]`);
+  console.log(`Recipient: ${userName} <${cleanEmail}>`);
+  console.log(`Subject: ${subject}`);
+  console.log(`6-Digit OTP Code: [ ${otp} ] (Valid for 10 minutes)`);
   console.log('════════════════════════════════════════════════════════════════\n');
 
   // Cache in global memory store for verify-registration and latest-otp retrieval
@@ -62,14 +62,14 @@ export async function sendOtpEmail({ to, name, subject, otp, type }: SendEmailOp
       });
 
       if (res.ok) {
-        console.log(`✅ [Delivery System Melese] Sent email via Resend to ${cleanEmail}`);
+        console.log(` [Delivery System Melese] Sent email via Resend to ${cleanEmail}`);
         return { delivered: true, provider: 'resend', previewOtp: otp };
       } else {
         const errorText = await res.text();
-        console.warn(`⚠️ [Delivery System Melese] Resend API error:`, errorText);
+        console.warn(` [Delivery System Melese] Resend API error:`, errorText);
       }
     } catch (err: any) {
-      console.warn(`⚠️ [Delivery System Melese] Failed to dispatch via Resend:`, err.message);
+      console.warn(` [Delivery System Melese] Failed to dispatch via Resend:`, err.message);
     }
   }
 
@@ -112,7 +112,7 @@ function generateEmailHtml(name: string, email: string, otp: string, type: 'REGI
     <body>
       <div class="container">
         <div class="header">
-          <h1>📦 Delivery System Melese</h1>
+          <h1> Delivery System Melese</h1>
           <p>${heading}</p>
         </div>
         <div class="content">

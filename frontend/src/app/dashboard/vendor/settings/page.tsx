@@ -158,7 +158,7 @@ export default function VendorSettingsPage() {
           >
             {saving ? "Saving…" : "Save Changes"}
           </button>
-          {saved && <span className="text-xs font-semibold text-emerald-600">✓ Settings saved!</span>}
+          {saved && <span className="text-xs font-semibold text-emerald-600"> Settings saved!</span>}
         </div>
       </form>
     </VendorShell>

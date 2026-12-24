@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { dashboardPath, isPendingRole } from '@/lib/dashboard-path';
 
 const COOKIE_NAME = 'access_token';

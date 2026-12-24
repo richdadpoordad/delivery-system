@@ -129,7 +129,7 @@ export default function AdminCouriersPage() {
               : "bg-rose-950/90 border-rose-500/50 text-rose-200"
           }`}
         >
-          <span>{toastMessage.type === "success" ? "✅" : "⚠️"}</span>
+          <span>{toastMessage.type === "success" ? "" : ""}</span>
           <span>{toastMessage.text}</span>
         </div>
       )}
@@ -138,9 +138,9 @@ export default function AdminCouriersPage() {
       <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/dashboard/admin" className="flex items-center gap-2.5">
+            <Link href="/dashboard/admin"className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center text-lg text-white shadow-md">
-                🛵
+                
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
@@ -160,7 +160,7 @@ export default function AdminCouriersPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100:bg-slate-800 transition-all shadow-sm active:scale-95"
             >
               <span className={`text-sm ${refreshing ? "animate-spin" : ""}`}>
-                🔄
+                
               </span>
               <span className="hidden md:inline">
                 {refreshing ? "Syncing…" : "Refresh"}
@@ -186,7 +186,7 @@ export default function AdminCouriersPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-blue-100">
-                    🛵
+                    
                   </span>
                   <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
                     Total Fleet
@@ -203,7 +203,7 @@ export default function AdminCouriersPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-emerald-100">
-                    🟢
+                    
                   </span>
                   <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
                     Online Now
@@ -220,7 +220,7 @@ export default function AdminCouriersPage() {
               <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-amber-100">
-                    📦
+                    
                   </span>
                   <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
                     On Delivery
@@ -321,7 +321,7 @@ export default function AdminCouriersPage() {
                           <span
                             className={`px-2 py-1 rounded-md text-xs font-bold uppercase ${statusColors[courier.status]}`}
                           >
-                            {courier.status.replace("_", " ")}
+                            {courier.status.replace("_", "")}
                           </span>
                         </td>
                         <td className="py-3 px-4">
@@ -358,7 +358,7 @@ export default function AdminCouriersPage() {
                                   : "Set Online"
                               }
                             >
-                              {courier.status === "ONLINE" ? "🔴" : "🟢"}
+                              {courier.status === "ONLINE" ? "" : ""}
                             </button>
                           </div>
                         </td>

@@ -45,7 +45,7 @@ export default function AdminSettingsPage() {
               : "bg-rose-950/90 border-rose-500/50 text-rose-200"
           }`}
         >
-          <span>{toastMessage.type === "success" ? "✅" : "⚠️"}</span>
+          <span>{toastMessage.type === "success" ? "" : ""}</span>
           <span>{toastMessage.text}</span>
         </div>
       )}
@@ -54,13 +54,13 @@ export default function AdminSettingsPage() {
       <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/dashboard/admin" className="flex items-center gap-2.5">
+            <Link href="/dashboard/admin"className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-700 flex items-center justify-center text-lg text-white shadow-md">
-                ⚙️
+                
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
-                  System{" "}
+                  System{""}
                   <span className="text-slate-600 font-bold">Settings</span>
                 </span>
                 <span className="text-[11px] text-slate-400 font-medium">
@@ -287,10 +287,10 @@ export default function AdminSettingsPage() {
 
           <div className="space-y-4">
             {[
-              { name: "Telebirr", status: "Active", icon: "📱" },
-              { name: "CBE Birr", status: "Active", icon: "🏦" },
-              { name: "Chapa", status: "Active", icon: "💳" },
-              { name: "SantimPay", status: "Inactive", icon: "💰" },
+              { name: "Telebirr", status: "Active", icon: "" },
+              { name: "CBE Birr", status: "Active", icon: "" },
+              { name: "Chapa", status: "Active", icon: "" },
+              { name: "SantimPay", status: "Inactive", icon: "" },
             ].map((gateway) => (
               <div
                 key={gateway.name}
