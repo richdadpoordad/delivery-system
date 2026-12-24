@@ -37,12 +37,12 @@ const dbUser = await prisma.user.create({
   data: {
     id: userId,
     name: resolvedName,
-    fullName: resolvedName,     // ✅ Added
+    fullName: resolvedName,     //  Added
     email: normalizedEmail,
     phone: normalizedPhone,
     passwordHash,
-    role,                        // ✅ Uses CUSTOMER by default
-    isActive: true,              // ✅ Active immediately
+    role,                        //  Uses CUSTOMER by default
+    isActive: true,              //  Active immediately
     isEmailVerified: false,      // Can verify later (optional)
   },
 });
@@ -52,7 +52,7 @@ const dbUser = await prisma.user.create({
 ```typescript
 // Before: (blocking)
 const otp = EmailService.generateOtp();
-await EmailService.sendRegistrationOtp(email, name, otp); // ❌ Blocks registration
+await EmailService.sendRegistrationOtp(email, name, otp); //  Blocks registration
 
 // After: (non-blocking)
 try {
@@ -70,7 +70,7 @@ try {
 return {
   message: `Account created successfully! Welcome to Berry Delivery, ${name}!`,
   user: { id, name, email, phone, role, isActive: true },
-  redirectTo: getRoleRedirectPath(role), // ✅ Direct dashboard redirect
+  redirectTo: getRoleRedirectPath(role), //  Direct dashboard redirect
   accessToken,
   refreshToken,
 };
@@ -98,11 +98,11 @@ function getRoleRedirectPath(role: Role): string {
 ```typescript
 // Before:
 sessionStorage.setItem("reg_pending", JSON.stringify({ email, fullName }));
-window.location.href = `/verify-email?email=${email}`; // ❌ Goes to OTP page
+window.location.href = `/verify-email?email=${email}`; //  Goes to OTP page
 
 // After:
 const redirectPath = data.data?.redirectTo || '/dashboard/customer';
-window.location.href = redirectPath; // ✅ Goes directly to dashboard
+window.location.href = redirectPath; //  Goes directly to dashboard
 ```
 
 #### 2. Send Role with Registration
@@ -116,7 +116,7 @@ const res = await fetch("/api/auth/register", {
     email: form.email,
     phone: form.phone,
     password: form.password,
-    role: "CUSTOMER", // ✅ Explicitly set role
+    role: "CUSTOMER", //  Explicitly set role
   }),
 });
 ```
@@ -166,7 +166,7 @@ const res = await fetch("/api/auth/register", {
                     │
                     ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                 ✅ User Logged In!                          │
+│                  User Logged In!                          │
 │  - Dashboard loads immediately                              │
 │  - Full access to all features                              │
 │  - Can browse, order, track deliveries                      │
@@ -176,23 +176,23 @@ const res = await fetch("/api/auth/register", {
 
 ## Benefits
 
-### 1. **Speed** ⚡
+### 1. **Speed** 
 - **Before**: 30-60 seconds (wait for OTP email, enter code, select role)
 - **After**: 2-3 seconds (direct registration and login)
 
-### 2. **User Experience** 😊
+### 2. **User Experience** 
 - No confusing OTP verification step
 - No need to check email during registration
 - Instant access to the platform
 - Less friction, higher conversion rate
 
-### 3. **Reliability** 🛡️
+### 3. **Reliability** 
 - No dependency on email delivery speed
 - Works even if SMTP server is slow/down
-- No "OTP expired" errors
-- No "didn't receive OTP" support tickets
+- No "OTP expired"errors
+- No "didn't receive OTP"support tickets
 
-### 4. **Data Integrity** 📊
+### 4. **Data Integrity** 
 - All user data saved immediately
 - No incomplete registrations
 - No PENDING users stuck in limbo
@@ -200,7 +200,7 @@ const res = await fetch("/api/auth/register", {
 
 ## Security Considerations
 
-### Still Secure ✅
+### Still Secure 
 1. **Password hashing**: 12 rounds of bcrypt (very strong)
 2. **Email validation**: Format checked on frontend and backend
 3. **Phone validation**: Ethiopian phone format validated
@@ -210,7 +210,7 @@ const res = await fetch("/api/auth/register", {
 
 ### Email Verification
 - **Status**: Optional feature
-- **Can be added later**: "Verify your email" banner in dashboard
+- **Can be added later**: "Verify your email"banner in dashboard
 - **Not required for**: Basic functionality (browsing, ordering)
 - **May be required for**: Special features (vendor registration, driver applications)
 
@@ -233,10 +233,10 @@ const res = await fetch("/api/auth/register", {
 3. **Click "Create Account"**
 
 4. **Expected Result**:
-   ✅ Redirected to `/dashboard/customer` immediately
-   ✅ User can access all customer features
-   ✅ No OTP verification step
-   ✅ No role selection step
+    Redirected to `/dashboard/customer`immediately
+    User can access all customer features
+    No OTP verification step
+    No role selection step
 
 ### Test Database
 
@@ -284,7 +284,7 @@ WHERE role = 'PENDING';
 -- Find incomplete registrations
 SELECT email, role, "isActive", "isEmailVerified", "createdAt"
 FROM "User"
-WHERE "fullName" IS NULL
+WHERE "fullName"IS NULL
    OR "fullName" = ''
    OR role = 'PENDING';
 
@@ -333,7 +333,7 @@ window.location.href = `/verify-email?email=${email}`;
 
 ## Status
 
-✅ **Registration flow optimized and working**
+ **Registration flow optimized and working**
 
 - New users register instantly
 - No OTP verification blocking registration
@@ -344,7 +344,7 @@ window.location.href = `/verify-email?email=${email}`;
 
 ## Next Steps
 
-1. Test registration flow on `/register` page
+1. Test registration flow on `/register`page
 2. Verify user data is saved completely in database
 3. Check dashboard loads immediately after registration
 4. Test with multiple users to ensure no conflicts

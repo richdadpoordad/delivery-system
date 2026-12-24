@@ -1,12 +1,12 @@
 # Brevo Email Setup - Complete Guide
 
-## ✅ Configuration Complete!
+##  Configuration Complete!
 
 Your Berry Delivery system is now configured to send OTP emails via **Brevo (formerly Sendinblue)**.
 
 ---
 
-## 📧 Current Configuration
+##  Current Configuration
 
 ### Primary Method: Brevo API (HTTPS - Most Reliable)
 ```bash
@@ -23,11 +23,11 @@ BREVO_SMTP_KEY="ExrTXMkjmc5ESCxn6..."
 
 ---
 
-## 🔄 How It Works
+##  How It Works
 
 ### Email Sending Priority:
 
-1. **Brevo API (HTTPS - Port 443)** ✅ Primary
+1. **Brevo API (HTTPS - Port 443)**  Primary
    - Most reliable (never blocked by ISP/firewall)
    - Fastest delivery
    - Best deliverability
@@ -45,7 +45,7 @@ BREVO_SMTP_KEY="ExrTXMkjmc5ESCxn6..."
 
 ---
 
-## 🧪 Test Your Email Setup
+##  Test Your Email Setup
 
 ### Method 1: Register New Account
 
@@ -61,9 +61,9 @@ BREVO_SMTP_KEY="ExrTXMkjmc5ESCxn6..."
    - Password: `Password123!`
 
 3. **Submit & Check Email:**
-   - ✅ 6-digit OTP should arrive within seconds
-   - ✅ Subject: "Verify Your Email - Delivery System Melese"
-   - ✅ From: "Berry Delivery <melesemuche70@gmail.com>"
+   -  6-digit OTP should arrive within seconds
+   -  Subject: "Verify Your Email - Delivery System Melese"
+   -  From: "Berry Delivery <melesemuche70@gmail.com>"
 
 ### Method 2: Backend Test Script
 
@@ -80,9 +80,9 @@ async function testEmail() {
   
   try {
     await EmailService.sendRegistrationOtp(testEmail, 'Test User', otp);
-    console.log('✅ Email sent successfully!');
+    console.log('Email sent successfully!');
   } catch (error) {
-    console.error('❌ Email failed:', error);
+    console.error('Email failed:', error);
   }
   process.exit(0);
 }
@@ -100,12 +100,12 @@ npx ts-node test-email.ts
 
 When someone registers, backend should show:
 ```
-[EmailService] ✅ Email sent via Brevo HTTPS API to user@example.com
+[EmailService]  Email sent via Brevo HTTPS API to user@example.com
 ```
 
 ---
 
-## 🎯 Expected Behavior
+##  Expected Behavior
 
 ### Registration Flow:
 
@@ -122,7 +122,7 @@ User enters OTP on /verify-email page
        ↓
 Backend validates OTP (bcrypt compare)
        ↓
-✅ Email verified, account activated
+ Email verified, account activated
 ```
 
 ### Email Content:
@@ -141,7 +141,7 @@ To: user@example.com
 
 ---
 
-## 🔧 Troubleshooting
+##  Troubleshooting
 
 ### Issue 1: "Email service is not configured"
 
@@ -175,7 +175,7 @@ npm run dev
 1. Go to: https://app.brevo.com/settings/keys/api
 2. Verify your API key is active
 3. Copy the key exactly (no spaces)
-4. Update `.env` and restart backend
+4. Update `.env`and restart backend
 
 **Check Brevo Account:**
 1. Login: https://app.brevo.com
@@ -201,7 +201,7 @@ curl -X POST https://api.brevo.com/v3/smtp/email \
 
 **Check Spam Folder:**
 - Brevo emails sometimes go to spam initially
-- Mark as "Not Spam" to train filter
+- Mark as "Not Spam"to train filter
 
 **Check Brevo Dashboard:**
 1. Go to: https://app.brevo.com/camp/lists/stats
@@ -240,19 +240,19 @@ curl -X POST https://api.brevo.com/v3/smtp/email \
 - After 10 minutes, must request new OTP
 
 **Solution:**
-- Click "Resend OTP" button
+- Click "Resend OTP"button
 - New OTP will be generated and sent
 
 ---
 
-## 📊 Brevo Account Limits
+##  Brevo Account Limits
 
 ### Free Tier:
-- ✅ 300 emails per day
-- ✅ Unlimited contacts
-- ✅ Email templates
-- ✅ SMTP & API access
-- ⚠️ Brevo branding in emails
+-  300 emails per day
+-  Unlimited contacts
+-  Email templates
+-  SMTP & API access
+-  Brevo branding in emails
 
 ### Paid Tiers:
 - More daily emails
@@ -272,7 +272,7 @@ curl -X POST https://api.brevo.com/v3/smtp/email \
 
 ---
 
-## 🎨 Email Templates
+##  Email Templates
 
 ### Registration OTP Email
 
@@ -301,7 +301,7 @@ curl -X POST https://api.brevo.com/v3/smtp/email \
 
 ---
 
-## 🔐 Security Features
+##  Security Features
 
 ### OTP Security:
 
@@ -329,23 +329,23 @@ curl -X POST https://api.brevo.com/v3/smtp/email \
 
 ---
 
-## 📈 Monitoring
+##  Monitoring
 
 ### Check Email Service Status:
 
 **Backend Logs:**
 ```bash
 # Successful send
-[EmailService] ✅ Email sent via Brevo HTTPS API to user@example.com
+[EmailService]  Email sent via Brevo HTTPS API to user@example.com
 
 # API fallback
-[EmailService] ⚠️ Brevo API failed; trying SMTP...
+[EmailService]  Brevo API failed; trying SMTP...
 
 # SMTP fallback
-[EmailService] ✅ Email sent to user@example.com (MessageID: <...>)
+[EmailService]  Email sent to user@example.com (MessageID: <...>)
 
 # Error
-[EmailService] ❌ Failed to send email: Invalid API key
+[EmailService]  Failed to send email: Invalid API key
 ```
 
 **Brevo Dashboard:**
@@ -355,7 +355,7 @@ curl -X POST https://api.brevo.com/v3/smtp/email \
 
 ---
 
-## 🚀 Production Checklist
+##  Production Checklist
 
 Before deploying to production:
 
@@ -372,7 +372,7 @@ Before deploying to production:
 
 ---
 
-## 🔄 Switching to Gmail (Alternative)
+##  Switching to Gmail (Alternative)
 
 If you prefer Gmail over Brevo:
 
@@ -408,7 +408,7 @@ npm run dev
 
 ---
 
-## 📚 Resources
+##  Resources
 
 - **Brevo Dashboard:** https://app.brevo.com
 - **Brevo API Docs:** https://developers.brevo.com
@@ -417,7 +417,7 @@ npm run dev
 
 ---
 
-## ✅ Verification Steps
+##  Verification Steps
 
 To verify everything is working:
 
@@ -443,7 +443,7 @@ To verify everything is working:
 
 4. **Backend Logs:**
    ```
-   [EmailService] ✅ Email sent via Brevo HTTPS API to your-email@example.com
+   [EmailService]  Email sent via Brevo HTTPS API to your-email@example.com
    ```
 
 5. **Email Received:**
@@ -454,15 +454,15 @@ To verify everything is working:
 
 ---
 
-## 🎉 Summary
+##  Summary
 
-✅ **Brevo API Configured** - Primary email method  
-✅ **SMTP Fallback** - If API fails  
-✅ **Gmail Alternative** - Commented out, ready if needed  
-✅ **Professional Templates** - Beautiful HTML emails  
-✅ **Secure OTP System** - Hashed, expiring, rate-limited  
-✅ **Multi-tier Fallback** - Redis → Memory → Fallback providers  
+ **Brevo API Configured** - Primary email method  
+ **SMTP Fallback** - If API fails  
+ **Gmail Alternative** - Commented out, ready if needed  
+ **Professional Templates** - Beautiful HTML emails  
+ **Secure OTP System** - Hashed, expiring, rate-limited  
+ **Multi-tier Fallback** - Redis → Memory → Fallback providers  
 
-**Your email system is production-ready! 🚀**
+**Your email system is production-ready! **
 
 Test by registering a new account - OTP will be sent via Brevo!

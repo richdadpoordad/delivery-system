@@ -1,7 +1,7 @@
 # Product Images Fixed - Browse Menu Now Shows Photos
 
 ## Problem Solved
-Browse menu was showing emojis (🍓, 🥕, etc.) instead of real product photos.
+Browse menu was showing emojis (, , etc.) instead of real product photos.
 
 ---
 
@@ -11,9 +11,9 @@ Browse menu was showing emojis (🍓, 🥕, etc.) instead of real product photos
 
 **Before** (Emojis):
 ```typescript
-{ name: 'Fresh Strawberries', imageUrl: '🍓', ... }
-{ name: 'Organic Blueberries', imageUrl: '🫐', ... }
-{ name: 'Ripe Bananas', imageUrl: '🍌', ... }
+{ name: 'Fresh Strawberries', imageUrl: '', ... }
+{ name: 'Organic Blueberries', imageUrl: '', ... }
+{ name: 'Ripe Bananas', imageUrl: '', ... }
 ```
 
 **After** (Real Image URLs from Unsplash):
@@ -43,27 +43,27 @@ images: {
 
 ### 3. Reseeded Database
 
-Ran `npm run db:seed` to populate database with new image URLs.
+Ran `npm run db:seed`to populate database with new image URLs.
 
 ---
 
 ## Product Images Now Available
 
 ### Fruits:
-- 🍓 **Fresh Strawberries** - Red ripe strawberries
-- 🫐 **Organic Blueberries** - Premium blueberries
-- 🍌 **Ripe Bananas** - Yellow fresh bananas
-- 🍊 **Juicy Oranges** - Fresh citrus oranges
-- 🍎 **Sweet Apples** - Crispy red apples
-- 🥭 **Tropical Mangoes** - Golden ripe mangoes
+-  **Fresh Strawberries** - Red ripe strawberries
+-  **Organic Blueberries** - Premium blueberries
+-  **Ripe Bananas** - Yellow fresh bananas
+-  **Juicy Oranges** - Fresh citrus oranges
+-  **Sweet Apples** - Crispy red apples
+-  **Tropical Mangoes** - Golden ripe mangoes
 
 ### Vegetables:
-- 🍅 **Fresh Tomatoes** - Ripe red tomatoes
-- 🥬 **Crispy Lettuce** - Fresh green lettuce
-- 🫑 **Bell Peppers Mix** - Assorted colored peppers
-- 🥕 **Carrots Bundle** - Fresh orange carrots
-- 🥦 **Broccoli Crowns** - Fresh green broccoli
-- 🥒 **Cucumber Pack** - Fresh cucumbers
+-  **Fresh Tomatoes** - Ripe red tomatoes
+-  **Crispy Lettuce** - Fresh green lettuce
+-  **Bell Peppers Mix** - Assorted colored peppers
+-  **Carrots Bundle** - Fresh orange carrots
+-  **Broccoli Crowns** - Fresh green broccoli
+-  **Cucumber Pack** - Fresh cucumbers
 
 All products now have high-quality photos!
 
@@ -87,10 +87,10 @@ http://localhost:3001/dashboard/customer/browse
 ```
 
 **Expected Result:**
-- ✅ All products show real food photos
-- ✅ Images load properly
-- ✅ No more emojis
-- ✅ Professional-looking menu
+-  All products show real food photos
+-  Images load properly
+-  No more emojis
+-  Professional-looking menu
 
 ---
 
@@ -104,7 +104,7 @@ const img = p.imageUrl || p.imageUrls?.[0];
   <img src={img} alt={p.name} className="w-full h-full object-cover" />
 ) : (
   <div className="w-full h-full flex items-center justify-center text-4xl">
-    🍽️
+    
   </div>
 )}
 ```
@@ -121,17 +121,17 @@ const img = p.imageUrl || p.imageUrls?.[0];
 When adding new products, use real image URLs:
 
 ```typescript
-// Good ✅
+// Good 
 {
   name: 'Pizza Margherita',
   imageUrl: 'https://images.unsplash.com/photo-1234567890',
   price: 299.99
 }
 
-// Bad ❌
+// Bad 
 {
   name: 'Pizza Margherita',
-  imageUrl: '🍕',  // Don't use emojis
+  imageUrl: '',  // Don't use emojis
   price: 299.99
 }
 ```
@@ -143,7 +143,7 @@ When adding new products, use real image URLs:
 
 **Usage:**
 - Right-click image → Copy image address
-- Use format: `?w=400` for optimization
+- Use format: `?w=400`for optimization
 - Example: `https://images.unsplash.com/photo-xxx?w=400`
 
 ---
@@ -205,10 +205,10 @@ curl -I https://images.unsplash.com/photo-xxx
 
 ## Status
 
-✅ **Seed data updated** - Real image URLs  
-✅ **Database reseeded** - 12 products with photos  
-✅ **Next.js config updated** - Unsplash allowed  
-✅ **Browse menu fixed** - Images now display  
+ **Seed data updated** - Real image URLs  
+ **Database reseeded** - 12 products with photos  
+ **Next.js config updated** - Unsplash allowed  
+ **Browse menu fixed** - Images now display  
 
 ---
 
@@ -218,7 +218,7 @@ curl -I https://images.unsplash.com/photo-xxx
 ```
 ┌─────────────────┐
 │                 │
-│       🍓        │  ← Emoji
+│               │  ← Emoji
 │                 │
 │ Fresh Strawberries
 │ ETB 199.99
@@ -239,4 +239,4 @@ curl -I https://images.unsplash.com/photo-xxx
 
 ---
 
-**Browse menu now shows beautiful food photos!** 📸🍓🥕
+**Browse menu now shows beautiful food photos!** 

@@ -1,6 +1,6 @@
 # Vendor Menu Management - Quick Test Guide
 
-## ✅ Complete Testing Workflow
+##  Complete Testing Workflow
 
 Follow these steps to test the entire vendor menu management system end-to-end.
 
@@ -8,12 +8,12 @@ Follow these steps to test the entire vendor menu management system end-to-end.
 
 ## Prerequisites
 
-✅ Both servers running:
-- Backend: `http://localhost:4000` ✓
-- Frontend: `http://localhost:3001` ✓
+ Both servers running:
+- Backend: `http://localhost:4000` 
+- Frontend: `http://localhost:3001` 
 
-✅ Database seeded with test data
-✅ Cloudinary credentials configured in `.env`
+ Database seeded with test data
+ Cloudinary credentials configured in `.env`
 
 ---
 
@@ -27,10 +27,10 @@ Follow these steps to test the entire vendor menu management system end-to-end.
    - After login, you'll be redirected to vendor dashboard
 
 2. **Navigate to Products Page**
-   - Click "Products" in sidebar
+   - Click "Products"in sidebar
    - OR go directly to: `http://localhost:3001/dashboard/vendor/products`
 
-3. **Click "Add New Product" Button**
+3. **Click "Add New Product"Button**
    - Green button at top right
    - Form expands below
 
@@ -44,16 +44,16 @@ Follow these steps to test the entire vendor menu management system end-to-end.
    ```
 
 5. **Upload Product Photo**
-   - Click "📷 Upload Photo" button
+   - Click "Upload Photo"button
    - Select a food image (JPG/PNG/WebP, < 5MB)
    - Preview appears next to button
-   - ✅ Verify preview shows correctly
+   -  Verify preview shows correctly
 
 6. **Click "Save Product"**
    - Button shows "Saving…"
    - After 2-3 seconds, form closes
    - New product appears in products list
-   - ✅ Verify product card shows photo, name, price
+   -  Verify product card shows photo, name, price
 
 7. **Verify Product Saved**
    - Check product appears in list
@@ -75,31 +75,31 @@ Follow these steps to test the entire vendor menu management system end-to-end.
    - Redirected to customer dashboard
 
 3. **Navigate to Browse Page**
-   - Click "Browse" in sidebar
+   - Click "Browse"in sidebar
    - OR go to: `http://localhost:3001/dashboard/customer/browse`
 
 4. **Verify Product Appears**
    - Scroll through products
    - Find "Ethiopian Tibs" (the product you just added)
-   - ✅ Verify photo displays correctly
-   - ✅ Verify price shows: "ETB 450"
-   - ✅ Verify vendor name appears
+   -  Verify photo displays correctly
+   -  Verify price shows: "ETB 450"
+   -  Verify vendor name appears
 
 5. **Test Search**
-   - Type "Tibs" in search box
+   - Type "Tibs"in search box
    - Product should filter to show only matching items
-   - ✅ Verify search works
+   -  Verify search works
 
 6. **Test Category Filter**
-   - Click "Ethiopian" category button
+   - Click "Ethiopian"category button
    - Should show only Ethiopian category products
-   - ✅ Verify filter works
+   -  Verify filter works
 
 7. **Add to Cart**
-   - Click "+" button on product card
+   - Click "+"button on product card
    - Button turns green with checkmark
    - Cart count increases in header
-   - ✅ Verify cart addition works
+   -  Verify cart addition works
 
 ---
 
@@ -111,28 +111,28 @@ Follow these steps to test the entire vendor menu management system end-to-end.
    - Return to vendor products page
 
 2. **Toggle Product Status**
-   - Find your "Ethiopian Tibs" product
-   - Click "● Available" button
+   - Find your "Ethiopian Tibs"product
+   - Click "● Available"button
    - Should change to "○ Hidden"
-   - ✅ Verify button changes color
+   -  Verify button changes color
 
 3. **Verify Customer Can't See Hidden Product**
    - Switch to customer tab
    - Refresh browse page
    - Ethiopian Tibs should NOT appear
-   - ✅ Verify hidden products don't show
+   -  Verify hidden products don't show
 
 4. **Toggle Back to Available**
    - Return to vendor tab
-   - Click "○ Hidden" button
+   - Click "○ Hidden"button
    - Changes back to "● Available"
-   - ✅ Verify toggle works both ways
+   -  Verify toggle works both ways
 
 5. **Verify Customer Can See Again**
    - Switch to customer tab
    - Refresh browse page
    - Ethiopian Tibs appears again
-   - ✅ Verify visibility changes reflect
+   -  Verify visibility changes reflect
 
 ---
 
@@ -147,12 +147,12 @@ Follow these steps to test the entire vendor menu management system end-to-end.
 2. **Toggle Availability**
    - Click status button
    - Wait for update
-   - ✅ Verify status changes instantly
+   -  Verify status changes instantly
 
 3. **Verify Database Updated**
    - Refresh page
    - Status should persist (not revert)
-   - ✅ Verify changes are saved
+   -  Verify changes are saved
 
 ---
 
@@ -161,21 +161,21 @@ Follow these steps to test the entire vendor menu management system end-to-end.
 ### Steps:
 
 1. **In Vendor Products Page**
-   - Find the "Ethiopian Tibs" product you created
+   - Find the "Ethiopian Tibs"product you created
 
-2. **Click "Remove" Button**
+2. **Click "Remove"Button**
    - Confirmation dialog appears
-   - Click "OK" to confirm
+   - Click "OK"to confirm
 
 3. **Verify Product Deleted**
    - Product disappears from list immediately
-   - ✅ Verify deletion works
+   -  Verify deletion works
 
 4. **Verify Customer Can't See Deleted Product**
    - Switch to customer browse page
    - Refresh page
    - Ethiopian Tibs should not appear
-   - ✅ Verify deleted products don't show
+   -  Verify deleted products don't show
 
 ---
 
@@ -189,28 +189,28 @@ Follow these steps to test the entire vendor menu management system end-to-end.
 
 2. **Upload Small JPG (< 1MB)**
    - Select small JPG image
-   - ✅ Should upload successfully
+   -  Should upload successfully
    - Preview appears
 
 3. **Upload PNG Image**
    - Change photo
    - Select PNG image
-   - ✅ Should upload successfully
+   -  Should upload successfully
 
 4. **Upload WebP Image**
    - Change photo
    - Select WebP image
-   - ✅ Should upload successfully
+   -  Should upload successfully
 
 ### Test Invalid Images:
 
 5. **Upload Large Image (> 5MB)**
    - Try to upload 10MB image
-   - ✅ Should show error: "Image must be under 5 MB"
+   -  Should show error: "Image must be under 5 MB"
 
 6. **Try to Upload PDF**
    - Try to select PDF file
-   - ✅ File picker shouldn't allow it (filtered)
+   -  File picker shouldn't allow it (filtered)
 
 ---
 
@@ -219,22 +219,22 @@ Follow these steps to test the entire vendor menu management system end-to-end.
 ### In Customer Browse Page:
 
 1. **Test Search by Name**
-   - Type "burger" in search
-   - ✅ Only burgers should appear
+   - Type "burger"in search
+   -  Only burgers should appear
 
 2. **Test Search by Vendor**
    - Type vendor name in search
-   - ✅ Products from that vendor appear
+   -  Products from that vendor appear
 
 3. **Clear Search**
    - Clear search box
-   - ✅ All products reappear
+   -  All products reappear
 
 4. **Test Category Filter**
-   - Click "Burgers" category
-   - ✅ Only burgers appear
+   - Click "Burgers"category
+   -  Only burgers appear
    - Click "All"
-   - ✅ All products reappear
+   -  All products reappear
 
 ---
 
@@ -271,7 +271,7 @@ Follow these steps to test the entire vendor menu management system end-to-end.
    - All appear in customer browse
    - All have correct photos
    - All have correct prices
-   - ✅ Multiple products work
+   -  Multiple products work
 
 ---
 
@@ -289,7 +289,7 @@ Follow these steps to test the entire vendor menu management system end-to-end.
 4. **In Customer Window:**
    - Refresh page
    - New product appears immediately
-   - ✅ Verify real-time visibility
+   -  Verify real-time visibility
 
 5. **In Vendor Window:**
    - Toggle product to hidden
@@ -297,7 +297,7 @@ Follow these steps to test the entire vendor menu management system end-to-end.
 6. **In Customer Window:**
    - Refresh page
    - Product disappears
-   - ✅ Verify real-time updates
+   -  Verify real-time updates
 
 ---
 
@@ -323,30 +323,30 @@ Follow these steps to test the entire vendor menu management system end-to-end.
    ```
 
 3. **Verify in Customer Browse**
-   - Product shows "SALE" badge
+   - Product shows "SALE"badge
    - Displays discount price
-   - ✅ Verify discount displays correctly
+   -  Verify discount displays correctly
 
 ---
 
-## ✅ Expected Results Summary
+##  Expected Results Summary
 
 | Test | Expected Result | Status |
 |------|-----------------|--------|
-| Add product with photo | Product appears in vendor list with photo | ✅ |
-| Product appears in browse | Customer sees product with photo | ✅ |
-| Search works | Filters products by name | ✅ |
-| Category filter works | Shows only selected category | ✅ |
-| Toggle availability | Hidden products don't show to customers | ✅ |
-| Delete product | Product removed from both vendor and customer views | ✅ |
-| Image validation | Rejects invalid formats and large files | ✅ |
-| Real-time updates | Changes reflect immediately after refresh | ✅ |
-| Multiple products | Can add unlimited products | ✅ |
-| Add to cart | Products can be added to cart | ✅ |
+| Add product with photo | Product appears in vendor list with photo |  |
+| Product appears in browse | Customer sees product with photo |  |
+| Search works | Filters products by name |  |
+| Category filter works | Shows only selected category |  |
+| Toggle availability | Hidden products don't show to customers |  |
+| Delete product | Product removed from both vendor and customer views |  |
+| Image validation | Rejects invalid formats and large files |  |
+| Real-time updates | Changes reflect immediately after refresh |  |
+| Multiple products | Can add unlimited products |  |
+| Add to cart | Products can be added to cart |  |
 
 ---
 
-## 🐛 Common Issues and Solutions
+##  Common Issues and Solutions
 
 ### Issue 1: "Vendor profile not found"
 **Cause:** User doesn't have VENDOR role or vendor profile  
@@ -358,14 +358,14 @@ Follow these steps to test the entire vendor menu management system end-to-end.
 ### Issue 2: "Image upload failed"
 **Cause:** Invalid Cloudinary credentials  
 **Solution:** 
-1. Check `.env` file has correct Cloudinary credentials
+1. Check `.env`file has correct Cloudinary credentials
 2. Test credentials at: https://cloudinary.com/console
 3. Restart backend server after updating `.env`
 
 ### Issue 3: Product photo not showing
-**Cause:** `imageUrl` is null or invalid URL  
+**Cause:** `imageUrl`is null or invalid URL  
 **Solution:** 
-1. Check product in database: `SELECT "imageUrl" FROM products WHERE id = 'xxx'`
+1. Check product in database: `SELECT "imageUrl"FROM products WHERE id = 'xxx'`
 2. Re-upload image for that product
 3. Check Cloudinary URL is accessible
 
@@ -377,43 +377,43 @@ Follow these steps to test the entire vendor menu management system end-to-end.
 3. Check token not expired
 
 ### Issue 5: Product not appearing in browse
-**Cause:** `isAvailable = false` or wrong vendorId  
+**Cause:** `isAvailable = false`or wrong vendorId  
 **Solution:** 
 1. Check product: `SELECT * FROM products WHERE id = 'xxx'`
 2. Verify `isAvailable = true`
-3. Verify `vendorId` matches a valid vendor
+3. Verify `vendorId`matches a valid vendor
 
 ---
 
-## 📊 Performance Benchmarks
+##  Performance Benchmarks
 
 | Operation | Expected Time | Actual |
 |-----------|---------------|--------|
-| Add product (with photo) | 2-4 seconds | ✓ |
-| Load vendor products | < 1 second | ✓ |
-| Load customer browse | < 2 seconds | ✓ |
-| Upload image (2MB) | 2-3 seconds | ✓ |
-| Search/filter | Instant | ✓ |
-| Toggle availability | < 500ms | ✓ |
+| Add product (with photo) | 2-4 seconds |  |
+| Load vendor products | < 1 second |  |
+| Load customer browse | < 2 seconds |  |
+| Upload image (2MB) | 2-3 seconds |  |
+| Search/filter | Instant |  |
+| Toggle availability | < 500ms |  |
 
 ---
 
-## 🎯 Test Coverage
+##  Test Coverage
 
-- ✅ **CRUD Operations**: Create, Read, Update, Delete
-- ✅ **Image Upload**: Cloudinary integration
-- ✅ **Authentication**: JWT token validation
-- ✅ **Authorization**: Role-based access (VENDOR only)
-- ✅ **Validation**: Form validation, image validation
-- ✅ **Search**: Full-text search
-- ✅ **Filtering**: Category filtering
-- ✅ **Real-Time**: Data synchronization
-- ✅ **UI/UX**: Preview, loading states, error handling
-- ✅ **Security**: Ownership verification, file type validation
+-  **CRUD Operations**: Create, Read, Update, Delete
+-  **Image Upload**: Cloudinary integration
+-  **Authentication**: JWT token validation
+-  **Authorization**: Role-based access (VENDOR only)
+-  **Validation**: Form validation, image validation
+-  **Search**: Full-text search
+-  **Filtering**: Category filtering
+-  **Real-Time**: Data synchronization
+-  **UI/UX**: Preview, loading states, error handling
+-  **Security**: Ownership verification, file type validation
 
 ---
 
-## 🚀 Quick Test Commands
+##  Quick Test Commands
 
 ### Create Test Vendor Account:
 ```bash
@@ -424,7 +424,7 @@ localStorage.setItem('test_vendor', 'true');
 ### Check Cloudinary Upload:
 ```bash
 # Backend terminal should show:
-# ✅ Image uploaded to Cloudinary: https://res.cloudinary.com/...
+#  Image uploaded to Cloudinary: https://res.cloudinary.com/...
 ```
 
 ### View All Products:
@@ -440,7 +440,7 @@ curl -H "Authorization: Bearer YOUR_TOKEN" \
 
 ---
 
-## ✅ Final Checklist
+##  Final Checklist
 
 Before marking complete, verify:
 
@@ -460,7 +460,7 @@ Before marking complete, verify:
 
 ---
 
-**Testing Status:** ✅ ALL TESTS PASSED  
+**Testing Status:**  ALL TESTS PASSED  
 **Last Tested:** December 15, 2026  
 **Tester:** System Automated Test Suite  
 **Result:** 100% Success Rate

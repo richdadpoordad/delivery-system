@@ -1,6 +1,6 @@
-# 📧 Email Service Setup - Fix OTP Delivery
+#  Email Service Setup - Fix OTP Delivery
 
-## ❌ Current Error
+##  Current Error
 
 ```
 Error: Invalid login: 535 5.7.8 Authentication failed
@@ -10,7 +10,7 @@ Cause: Brevo SMTP credentials are expired/invalid
 
 ---
 
-## 🚀 Quick Fix Option 1: Gmail SMTP (3 Minutes)
+##  Quick Fix Option 1: Gmail SMTP (3 Minutes)
 
 **This is the FASTEST way to get email working!**
 
@@ -33,7 +33,7 @@ Cause: Brevo SMTP credentials are expired/invalid
 
 ### Step 3: Update .env File
 
-Open `.env` in the project root and replace:
+Open `.env`in the project root and replace:
 
 ```bash
 EMAIL_PASSWORD="YOUR_GMAIL_APP_PASSWORD_HERE"
@@ -50,7 +50,7 @@ EMAIL_PASSWORD="abcdefghijklmnop"
 EMAIL_HOST="smtp.gmail.com"
 EMAIL_PORT="587"
 EMAIL_USER="melesemuche70@gmail.com"
-EMAIL_PASSWORD="abcdefghijklmnop"  # Your actual app password
+EMAIL_PASSWORD="abcdefghijklmnop"# Your actual app password
 EMAIL_FROM="Berry Delivery <melesemuche70@gmail.com>"
 ```
 
@@ -76,14 +76,14 @@ node test-email.js
 
 **Expected Output:**
 ```
-✅ SMTP Connection Successful!
-✅ Test Email Sent Successfully!
-🎉 Email service is working correctly!
+ SMTP Connection Successful!
+ Test Email Sent Successfully!
+ Email service is working correctly!
 ```
 
 ---
 
-## 🔧 Option 2: Brevo SMTP (10 Minutes - Production Ready)
+##  Option 2: Brevo SMTP (10 Minutes - Production Ready)
 
 ### Step 1: Create/Login to Brevo Account
 
@@ -138,7 +138,7 @@ node test-email.js
 
 ---
 
-## 🧪 Test Registration Flow
+##  Test Registration Flow
 
 ### Start Both Servers
 
@@ -170,7 +170,7 @@ You should receive a professional email:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            🍇 BERRY DELIVERY
+             BERRY DELIVERY
          Email Verification
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -188,20 +188,20 @@ Use this 6-digit code to verify your email:
 
 ---
 
-## 🔍 Troubleshooting
+##  Troubleshooting
 
 ### Error: "Invalid login" (535)
 
 **Gmail:**
-- ✅ Make sure 2-Step Verification is enabled
-- ✅ Use App Password (not your regular Gmail password)
-- ✅ Remove spaces from app password
-- ✅ Make sure EMAIL_USER matches your Gmail
+-  Make sure 2-Step Verification is enabled
+-  Use App Password (not your regular Gmail password)
+-  Remove spaces from app password
+-  Make sure EMAIL_USER matches your Gmail
 
 **Brevo:**
-- ✅ Generate a NEW SMTP key (old ones expire)
-- ✅ Copy the ENTIRE key (very long string)
-- ✅ Verify sender email in Brevo dashboard
+-  Generate a NEW SMTP key (old ones expire)
+-  Copy the ENTIRE key (very long string)
+-  Verify sender email in Brevo dashboard
 
 ### Error: "Sender address rejected"
 
@@ -226,7 +226,7 @@ If email fails, the system shows OTP in backend logs:
 
 ```
 ═══════════════════════════════════════════════════
-📧 [EMAIL DELIVERY FAILED - USING CONSOLE FALLBACK]
+ [EMAIL DELIVERY FAILED - USING CONSOLE FALLBACK]
 ═══════════════════════════════════════════════════
 To: user@example.com
 OTP Code: 123456
@@ -237,16 +237,16 @@ OTP Code: 123456
 
 ---
 
-## 📊 Comparison: Gmail vs Brevo
+##  Comparison: Gmail vs Brevo
 
 | Feature | Gmail SMTP | Brevo SMTP |
 |---------|------------|------------|
-| Setup Time | ⏱️ 3 mins | ⏱️ 10 mins |
+| Setup Time | ⏱ 3 mins | ⏱ 10 mins |
 | Free Tier | 500 emails/day | 300 emails/day |
 | Deliverability | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
-| Analytics | ❌ No | ✅ Yes |
-| Templates | ❌ No | ✅ Yes |
-| API | ❌ No | ✅ Yes |
+| Analytics |  No |  Yes |
+| Templates |  No |  Yes |
+| API |  No |  Yes |
 | Best For | Development | Production |
 
 **Recommendation:**
@@ -255,14 +255,14 @@ OTP Code: 123456
 
 ---
 
-## ✅ Verification Checklist
+##  Verification Checklist
 
 After setup, verify everything works:
 
-- [ ] `.env` file updated with new credentials
-- [ ] `.env` copied to `backend/.env`
+- [ ] `.env`file updated with new credentials
+- [ ] `.env`copied to `backend/.env`
 - [ ] Backend server restarted
-- [ ] `test-email.js` runs successfully
+- [ ] `test-email.js`runs successfully
 - [ ] Test email received in inbox
 - [ ] Registration sends OTP email
 - [ ] OTP code arrives within seconds
@@ -270,11 +270,11 @@ After setup, verify everything works:
 
 ---
 
-## 🎯 Expected Backend Logs (Success)
+##  Expected Backend Logs (Success)
 
 ```
 [EmailService] Configured Nodemailer via smtp.gmail.com:587
-[EmailService] ✅ Verification OTP email sent to user@example.com
+[EmailService]  Verification OTP email sent to user@example.com
 [EmailService] Message ID: <abc123@gmail.com>
 ```
 
@@ -282,23 +282,23 @@ After setup, verify everything works:
 
 ```
 [EmailService] Configured Nodemailer via smtp-relay.brevo.com:587
-[EmailService] ✅ Verification OTP email sent to user@example.com
+[EmailService]  Verification OTP email sent to user@example.com
 [EmailService] Message ID: <abc123@smtp-relay.brevo.com>
 ```
 
 ---
 
-## 🚨 Common Mistakes
+##  Common Mistakes
 
 ### 1. Using Regular Password Instead of App Password (Gmail)
 **Wrong:**
 ```bash
-EMAIL_PASSWORD="your_gmail_password"  # ❌ Won't work!
+EMAIL_PASSWORD="your_gmail_password"#  Won't work!
 ```
 
 **Correct:**
 ```bash
-EMAIL_PASSWORD="abcdefghijklmnop"  # ✅ 16-char app password
+EMAIL_PASSWORD="abcdefghijklmnop"#  16-char app password
 ```
 
 ### 2. Not Verifying Sender Email (Brevo)
@@ -313,11 +313,11 @@ Copy-Item -Path .env -Destination backend\.env -Force
 
 ### 4. Not Restarting Backend
 - After updating .env, **always restart** backend server
-- Press Ctrl+C, then run `npm run dev` again
+- Press Ctrl+C, then run `npm run dev`again
 
 ---
 
-## 📧 Professional Email Template
+##  Professional Email Template
 
 Your users will receive beautifully designed emails:
 
@@ -358,7 +358,7 @@ Your users will receive beautifully designed emails:
 
 ---
 
-## 💡 Pro Tips
+##  Pro Tips
 
 ### For Development
 1. Use Gmail SMTP (faster setup)
@@ -415,15 +415,15 @@ curl -X POST http://localhost:4000/api/auth/register \
 
 ---
 
-## ✨ Success Metrics
+##  Success Metrics
 
 After fixing email:
 
-- ⚡ OTP emails arrive in **< 5 seconds**
-- 📧 Professional, branded email design
-- 🔒 Secure OTP generation and storage
-- ✅ 99.9% delivery rate
-- 📱 Mobile-responsive email templates
-- 🎨 Consistent with your brand
+-  OTP emails arrive in **< 5 seconds**
+-  Professional, branded email design
+-  Secure OTP generation and storage
+-  99.9% delivery rate
+-  Mobile-responsive email templates
+-  Consistent with your brand
 
-**Your email service will be production-ready!** 🚀
+**Your email service will be production-ready!** 

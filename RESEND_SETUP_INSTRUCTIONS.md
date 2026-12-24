@@ -1,6 +1,6 @@
-# ✅ Resend Email Setup - Quick Start Guide
+#  Resend Email Setup - Quick Start Guide
 
-## 🚀 Complete Setup in 3 Minutes
+##  Complete Setup in 3 Minutes
 
 Follow these steps to enable email OTP verification with Resend.
 
@@ -11,7 +11,7 @@ Follow these steps to enable email OTP verification with Resend.
 1. Go to: **https://resend.com/signup**
 2. Sign up with your email (GitHub/Google login available)
 3. Verify your email address
-4. ✅ Done! No credit card required
+4.  Done! No credit card required
 
 **Free Tier Includes:**
 - 100 emails per day
@@ -28,13 +28,13 @@ Follow these steps to enable email OTP verification with Resend.
 4. Select permission: **Sending access**
 5. Click "**Create**"
 6. **Copy the API key** (starts with `re_`)
-   - ⚠️ **Important:** Save it now! You won't see it again.
+   -  **Important:** Save it now! You won't see it again.
 
 ---
 
 ## Step 3: Update .env File
 
-Open your `.env` file and update these lines:
+Open your `.env`file and update these lines:
 
 ```env
 # BEFORE (placeholder):
@@ -83,20 +83,20 @@ npm run dev
 
 **You should see:**
 ```
-✅ Berry Delivery API running on http://localhost:4000
+ Berry Delivery API running on http://localhost:4000
 [EmailService] Email service configured with Resend
 ```
 
 ---
 
-## ✅ Verify Setup is Working
+##  Verify Setup is Working
 
 ### Test 1: Check Backend Logs
 
 After restarting backend, look for:
 ```
-✅ PostgreSQL database connected
-✅ Berry Delivery API running on http://localhost:4000
+ PostgreSQL database connected
+ Berry Delivery API running on http://localhost:4000
 ```
 
 ### Test 2: Register New User
@@ -119,11 +119,11 @@ After restarting backend, look for:
 2. Copy 6-digit OTP code
 3. Enter OTP in verification screen
 4. Click "Verify"
-5. ✅ You should be logged in!
+5.  You should be logged in!
 
 ---
 
-## 📧 What Emails Are Sent?
+##  What Emails Are Sent?
 
 ### 1. Registration OTP Email
 
@@ -166,16 +166,16 @@ If you didn't request this, ignore this email.
 
 ---
 
-## 🔧 Configuration Details
+##  Configuration Details
 
 ### Environment Variables
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `RESEND_API_KEY` | ✅ Yes | - | Your Resend API key |
-| `EMAIL_FROM` | ✅ Yes | `onboarding@resend.dev` | Sender email address |
-| `OTP_SECRET` | ⚠️ Optional | Auto-generated | OTP encryption key |
-| `OTP_EXPIRES_IN_SECONDS` | ⚠️ Optional | `600` | OTP validity (10 min) |
+| `RESEND_API_KEY` |  Yes | - | Your Resend API key |
+| `EMAIL_FROM` |  Yes | `onboarding@resend.dev` | Sender email address |
+| `OTP_SECRET` |  Optional | Auto-generated | OTP encryption key |
+| `OTP_EXPIRES_IN_SECONDS` |  Optional | `600` | OTP validity (10 min) |
 
 ### Email Sender Address
 
@@ -193,7 +193,7 @@ EMAIL_FROM=noreply@yourdomain.com
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
 ### Issue 1: "Email service not configured"
 
@@ -203,10 +203,10 @@ Email service not configured. Please set RESEND_API_KEY in .env file.
 ```
 
 **Solution:**
-1. Check `.env` file has `RESEND_API_KEY`
+1. Check `.env`file has `RESEND_API_KEY`
 2. Ensure API key starts with `re_`
-3. No quotes around the value: `RESEND_API_KEY=re_abc123` ✅
-4. Not: `RESEND_API_KEY="re_abc123"` ❌
+3. No quotes around the value: `RESEND_API_KEY=re_abc123` 
+4. Not: `RESEND_API_KEY="re_abc123"` 
 5. Restart backend server
 
 ---
@@ -222,7 +222,7 @@ Email service authentication failed. Please verify RESEND_API_KEY
 1. API key is invalid or expired
 2. Go to: https://resend.com/api-keys
 3. Create new API key
-4. Update `.env` file
+4. Update `.env`file
 5. Restart backend
 
 ---
@@ -275,7 +275,7 @@ Email rate limit exceeded. Please try again later.
 
 ---
 
-## 📊 Monitor Email Delivery
+##  Monitor Email Delivery
 
 ### Resend Dashboard
 
@@ -297,17 +297,17 @@ Email rate limit exceeded. Please try again later.
 
 ---
 
-## 🔐 Security Best Practices
+##  Security Best Practices
 
 ### Protect Your API Key
 
-✅ **DO:**
-- Store in `.env` file only
-- Add `.env` to `.gitignore`
+ **DO:**
+- Store in `.env`file only
+- Add `.env`to `.gitignore`
 - Use different keys for dev/prod
 - Rotate keys periodically (every 90 days)
 
-❌ **DON'T:**
+ **DON'T:**
 - Commit API key to Git
 - Share API key publicly
 - Hardcode in source code
@@ -328,7 +328,7 @@ OTP_SECRET=new_generated_secret_here
 
 ---
 
-## 📈 Scaling to Production
+##  Scaling to Production
 
 ### When to Upgrade from Free Tier?
 
@@ -343,7 +343,7 @@ Upgrade if you need:
 
 - [ ] Get production Resend API key
 - [ ] Verify custom domain in Resend
-- [ ] Update `EMAIL_FROM` to your domain
+- [ ] Update `EMAIL_FROM`to your domain
 - [ ] Set up webhook for delivery notifications
 - [ ] Monitor Resend dashboard daily
 - [ ] Set up alerts for failures
@@ -352,7 +352,7 @@ Upgrade if you need:
 
 ---
 
-## 🎯 Quick Reference
+##  Quick Reference
 
 ### Resend Links
 
@@ -375,7 +375,7 @@ Emails are sent with:
 
 ---
 
-## ✅ Final Checklist
+##  Final Checklist
 
 Before going live:
 
@@ -392,7 +392,7 @@ Before going live:
 
 ---
 
-## 🎉 You're All Set!
+##  You're All Set!
 
 Your Berry Delivery system is now configured with Resend email service.
 
@@ -402,7 +402,7 @@ Your Berry Delivery system is now configured with Resend email service.
 2. Fill in form with real email
 3. Check inbox for OTP
 4. Enter OTP code
-5. ✅ Account verified!
+5.  Account verified!
 ```
 
 **Need Help?**
@@ -415,4 +415,4 @@ Your Berry Delivery system is now configured with Resend email service.
 **Last Updated:** December 16, 2026  
 **Version:** 2.2.0  
 **Setup Time:** 3 minutes  
-**Status:** ✅ Production Ready
+**Status:**  Production Ready

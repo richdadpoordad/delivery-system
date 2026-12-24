@@ -1,6 +1,6 @@
 # Frontend Development Scripts
 
-## 🚀 Quick Start
+##  Quick Start
 
 ```bash
 # Start development server (automatically kills port conflicts)
@@ -10,13 +10,13 @@ npm run dev
 npm run dev:clean
 ```
 
-## 📜 Available Scripts
+##  Available Scripts
 
 ### `npm run dev`
 Starts the Next.js development server on port 3001.
-- ✅ Automatically kills any process using port 3001
-- ✅ Cleans development cache (.next folder)
-- ✅ Starts the server fresh
+-  Automatically kills any process using port 3001
+-  Cleans development cache (.next folder)
+-  Starts the server fresh
 
 ### `npm run kill-port`
 Kills any process using port 3001.
@@ -48,7 +48,7 @@ Runs TypeScript type checking and ESLint.
 npm run lint
 ```
 
-## 🛠️ Manual Port Management
+##  Manual Port Management
 
 ### Kill specific port (Node.js script - cross-platform)
 ```bash
@@ -60,7 +60,7 @@ node scripts/kill-port.js 3001
 .\scripts\start-dev.ps1
 ```
 
-## ❌ Troubleshooting
+##  Troubleshooting
 
 ### "Port 3001 is already in use"
 
@@ -100,7 +100,7 @@ npm run clean
 next dev -p 3002
 ```
 
-## 🔧 Development Tips
+##  Development Tips
 
 ### Hot Reload Issues
 If hot reload stops working:
@@ -121,18 +121,18 @@ Check for TypeScript errors before building:
 npm run lint
 ```
 
-## 📁 Script Files
+##  Script Files
 
-- `kill-port.js` - Cross-platform script to kill process on specific port
-- `start-dev.ps1` - PowerShell script for Windows (alternative)
-- `clean-dev.js` - Cleans .next cache folder
+- `kill-port.js`- Cross-platform script to kill process on specific port
+- `start-dev.ps1`- PowerShell script for Windows (alternative)
+- `clean-dev.js`- Cleans .next cache folder
 
-## 🌐 Server URLs
+##  Server URLs
 
 - **Development**: http://localhost:3001
 - **Production**: Depends on deployment (Vercel: auto-assigned)
 
-## 🔗 Related
+##  Related
 
 - Backend runs on port 4000
 - API endpoints: http://localhost:4000/api

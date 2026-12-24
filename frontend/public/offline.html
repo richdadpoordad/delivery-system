@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport"content="width=device-width, initial-scale=1.0">
   <title>Offline - Berry Delivery</title>
   <style>
     * {
@@ -88,7 +88,7 @@
       position: relative;
     }
     .tips li:before {
-      content: '✓';
+      content: '';
       position: absolute;
       left: 0;
       color: #7a1c44;
@@ -98,10 +98,10 @@
 </head>
 <body>
   <div class="container">
-    <div class="icon">📡</div>
+    <div class="icon"></div>
     <h1>You're Offline</h1>
     <p>It looks like you've lost your internet connection. Please check your network and try again.</p>
-    <button class="retry-btn" onclick="window.location.reload()">
+    <button class="retry-btn"onclick="window.location.reload()">
       Try Again
     </button>
     

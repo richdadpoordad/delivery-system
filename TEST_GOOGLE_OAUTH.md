@@ -1,9 +1,9 @@
 # Test Google OAuth - Quick Guide
 
 ## Prerequisites
-✅ Backend server running on `http://localhost:4000`
-✅ Frontend server running on `http://localhost:3001`
-✅ Google OAuth credentials configured in `.env`
+ Backend server running on `http://localhost:4000`
+ Frontend server running on `http://localhost:3001`
+ Google OAuth credentials configured in `.env`
 
 ## Test 1: Login with Google
 
@@ -16,14 +16,14 @@
 6. You should be redirected back to the app
 
 ### Expected Results:
-✅ No SSL certificate errors in console
-✅ Successfully redirected to dashboard
-✅ User logged in with Google account
-✅ User name and email from Google displayed in profile
-✅ Google profile picture synced as avatar
+ No SSL certificate errors in console
+ Successfully redirected to dashboard
+ User logged in with Google account
+ User name and email from Google displayed in profile
+ Google profile picture synced as avatar
 
 ### What to Check in Console:
-- **Frontend**: No "unable to verify the first certificate" errors
+- **Frontend**: No "unable to verify the first certificate"errors
 - **Backend**: Should show:
   ```
   [Google OAuth] Token exchange successful
@@ -40,10 +40,10 @@
 5. You should see the role selection page
 
 ### Expected Results:
-✅ No SSL certificate errors
-✅ Redirected to role selection page
-✅ Can select role: Customer, Driver, or Vendor
-✅ After selecting role, redirected to appropriate dashboard
+ No SSL certificate errors
+ Redirected to role selection page
+ Can select role: Customer, Driver, or Vendor
+ After selecting role, redirected to appropriate dashboard
 
 ### Role Selection Flow:
 - **Customer**: → Customer dashboard
@@ -58,9 +58,9 @@
 3. Should recognize existing user and log in
 
 ### Expected Results:
-✅ No duplicate user created
-✅ Successfully logs in existing user
-✅ Profile picture updated from Google
+ No duplicate user created
+ Successfully logs in existing user
+ Profile picture updated from Google
 
 ## Common Issues & Solutions
 
@@ -71,7 +71,7 @@
   - `http://localhost:4000/api/auth/google/callback`
 
 ### Issue: "Google OAuth is not configured"
-**Solution**: Check `.env` file has valid credentials:
+**Solution**: Check `.env`file has valid credentials:
 ```env
 GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=your-client-secret
@@ -110,16 +110,16 @@ document.cookie;
 ## Success Indicators
 
 ### Frontend (Browser):
-- ✅ No console errors
-- ✅ User redirected successfully
-- ✅ User data displayed correctly
-- ✅ Auth cookies set (access_token, refresh_token)
+-  No console errors
+-  User redirected successfully
+-  User data displayed correctly
+-  Auth cookies set (access_token, refresh_token)
 
 ### Backend (Terminal):
-- ✅ No "unable to verify the first certificate" errors
-- ✅ Shows successful OAuth flow logs
-- ✅ User created/updated in database
-- ✅ Tokens generated successfully
+-  No "unable to verify the first certificate"errors
+-  Shows successful OAuth flow logs
+-  User created/updated in database
+-  Tokens generated successfully
 
 ## Test Matrix
 
@@ -136,12 +136,12 @@ document.cookie;
 
 ## After Testing
 
-Once all tests pass, mark them as ✅ in the table above.
+Once all tests pass, mark them as  in the table above.
 
 If any issues occur:
 1. Check browser console for errors
 2. Check backend terminal for error logs
-3. Verify `.env` configuration
+3. Verify `.env`configuration
 4. Ensure both servers are running
 5. Clear browser cache/cookies and retry
 
@@ -159,7 +159,7 @@ Before deploying to production:
 
 3. **Security**:
    - SSL certificate verification is enabled in production
-   - No `rejectUnauthorized: false` in production
+   - No `rejectUnauthorized: false`in production
    - Tokens properly secured with httpOnly cookies
 
 4. **Monitoring**:

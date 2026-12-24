@@ -1,32 +1,32 @@
-# 🔧 Render Deployment Error Fix
+#  Render Deployment Error Fix
 
-## ❌ The Error You Saw
+##  The Error You Saw
 
 ```
 Error: Cannot find module '/opt/render/project/src/backend/dist/index.js'
 ```
 
-## 🔍 Root Cause
+##  Root Cause
 
 The build succeeded, but:
-1. ❌ **TypeScript wasn't compiled** - No `npm run build` step
-2. ❌ **Missing dist/ folder** - `dist/index.js` doesn't exist
-3. ✅ Dependencies installed correctly
-4. ✅ Render detected Node.js correctly
+1.  **TypeScript wasn't compiled** - No `npm run build`step
+2.  **Missing dist/ folder** - `dist/index.js`doesn't exist
+3.  Dependencies installed correctly
+4.  Render detected Node.js correctly
 
-## ✅ The Fix
+##  The Fix
 
 I've updated your configuration to properly build TypeScript before starting the server.
 
 ### Updated Files:
-1. ✅ **`render.yaml`** - Now uses `bash deploy.sh`
-2. ✅ **`backend/deploy.sh`** - New deployment script
-3. ✅ **`DEPLOYMENT_GUIDE.md`** - Updated instructions
-4. ✅ **`QUICK_DEPLOYMENT_CHECKLIST.md`** - Updated checklist
+1.  **`render.yaml`** - Now uses `bash deploy.sh`
+2.  **`backend/deploy.sh`** - New deployment script
+3.  **`DEPLOYMENT_GUIDE.md`** - Updated instructions
+4.  **`QUICK_DEPLOYMENT_CHECKLIST.md`** - Updated checklist
 
 ---
 
-## 🚀 How to Deploy Now
+##  How to Deploy Now
 
 ### Option 1: Update Existing Render Service (Recommended)
 
@@ -39,7 +39,7 @@ I've updated your configuration to properly build TypeScript before starting the
    ```
 5. Scroll down and click **"Save Changes"**
 6. Go to **"Manual Deploy"** → Click **"Deploy latest commit"**
-7. ✅ Wait 2-3 minutes - should work now!
+7.  Wait 2-3 minutes - should work now!
 
 ### Option 2: Use Render Dashboard (Alternative)
 
@@ -62,9 +62,9 @@ Only if Options 1 & 2 fail:
 
 ---
 
-## 📦 What the New Deploy Script Does
+##  What the New Deploy Script Does
 
-The `backend/deploy.sh` script runs these steps in order:
+The `backend/deploy.sh`script runs these steps in order:
 
 ```bash
 1. npm install                    # Install dependencies
@@ -78,19 +78,19 @@ The `backend/deploy.sh` script runs these steps in order:
 
 ---
 
-## 🔍 Verification
+##  Verification
 
 After redeploying, check the logs should show:
 
 ```
-✅ Build successful 🎉
+ Build successful 
 ==> Deploying...
 ==> Running 'npm run start'
 
 (no MODULE_NOT_FOUND error)
 
-✅ PostgreSQL database connected
-✅ Berry Delivery API running on http://localhost:10000
+ PostgreSQL database connected
+ Berry Delivery API running on http://localhost:10000
 ```
 
 ### Test Your Deployment
@@ -107,7 +107,7 @@ Expected response:
 
 ---
 
-## 📋 Updated Render Configuration
+##  Updated Render Configuration
 
 ### render.yaml (Already Updated)
 ```yaml
@@ -125,13 +125,13 @@ services:
 ```
 
 ### Key Settings:
-- ✅ **rootDir: backend** - Correct working directory
-- ✅ **buildCommand: bash deploy.sh** - Runs full build process
-- ✅ **startCommand: npm run start** - Starts compiled dist/index.js
+-  **rootDir: backend** - Correct working directory
+-  **buildCommand: bash deploy.sh** - Runs full build process
+-  **startCommand: npm run start** - Starts compiled dist/index.js
 
 ---
 
-## 🐛 If You Still Get Errors
+##  If You Still Get Errors
 
 ### Error: "bash: deploy.sh: command not found"
 **Solution:** Make deploy.sh executable
@@ -157,48 +157,48 @@ services:
 
 ---
 
-## 📊 Build Log Comparison
+##  Build Log Comparison
 
-### ❌ Before (Failed)
+###  Before (Failed)
 ```
 ==> Running build command 'yarn'
-✅ Dependencies installed
-❌ No TypeScript compilation
+ Dependencies installed
+ No TypeScript compilation
 ==> Running 'yarn start'
-❌ Error: Cannot find module 'dist/index.js'
+ Error: Cannot find module 'dist/index.js'
 ```
 
-### ✅ After (Should Work)
+###  After (Should Work)
 ```
 ==> Running build command 'bash deploy.sh'
-✅ Installing dependencies
-✅ Generating Prisma client
-✅ Running migrations
-✅ Building TypeScript
-✅ Build complete!
+ Installing dependencies
+ Generating Prisma client
+ Running migrations
+ Building TypeScript
+ Build complete!
 ==> Running 'npm run start'
-✅ Server started successfully
+ Server started successfully
 ```
 
 ---
 
-## 🎯 Next Steps After Successful Deploy
+##  Next Steps After Successful Deploy
 
-1. ✅ Copy your Render URL (e.g., `https://berry-delivery-backend.onrender.com`)
-2. ✅ Test health endpoint
-3. ✅ Deploy frontend to Vercel
-4. ✅ Update environment variables with actual URLs
-5. ✅ Test full authentication flow
+1.  Copy your Render URL (e.g., `https://berry-delivery-backend.onrender.com`)
+2.  Test health endpoint
+3.  Deploy frontend to Vercel
+4.  Update environment variables with actual URLs
+5.  Test full authentication flow
 
 ---
 
-## 📚 Reference
+##  Reference
 
 - **Backend package.json build script:**
   ```json
   "build": "npx prisma@5.22.0 generate && tsc"
   ```
-  This compiles TypeScript → `dist/` folder
+  This compiles TypeScript → `dist/`folder
 
 - **Backend package.json start script:**
   ```json
@@ -214,13 +214,13 @@ services:
 
 ---
 
-## 🎉 Summary
+##  Summary
 
 **Problem:** TypeScript wasn't being compiled during build  
-**Solution:** Added `deploy.sh` script that runs `npm run build`  
+**Solution:** Added `deploy.sh`script that runs `npm run build`  
 **Action:** Update your Render service Build Command to `bash deploy.sh`  
 **Result:** Deployment should work now!
 
 ---
 
-**Push these changes to GitHub and redeploy!** 🚀
+**Push these changes to GitHub and redeploy!** 

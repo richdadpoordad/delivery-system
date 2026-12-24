@@ -1,8 +1,8 @@
-# 🚀 Berry Delivery - Automatic Deployment Guide
+#  Berry Delivery - Automatic Deployment Guide
 
 Complete guide to deploy your Berry Delivery system with automatic CI/CD pipeline.
 
-## 📋 Table of Contents
+##  Table of Contents
 
 1. [Overview](#overview)
 2. [Prerequisites](#prerequisites)
@@ -17,7 +17,7 @@ Complete guide to deploy your Berry Delivery system with automatic CI/CD pipelin
 
 ---
 
-## 🎯 Overview
+##  Overview
 
 **Architecture:**
 - **Frontend**: Next.js → Vercel (Auto-deploy on push to main)
@@ -29,12 +29,12 @@ Complete guide to deploy your Berry Delivery system with automatic CI/CD pipelin
 
 **Deployment Flow:**
 ```
-Push to main → GitHub Actions runs tests → Backend deploys to Render → Frontend deploys to Vercel → Done! ✅
+Push to main → GitHub Actions runs tests → Backend deploys to Render → Frontend deploys to Vercel → Done! 
 ```
 
 ---
 
-## ✅ Prerequisites
+##  Prerequisites
 
 ### Required Accounts (All Free Tier)
 - [x] GitHub account (for code hosting)
@@ -52,7 +52,7 @@ Push to main → GitHub Actions runs tests → Backend deploys to Render → Fro
 
 ---
 
-## 🚀 Quick Start (10 Minutes)
+##  Quick Start (10 Minutes)
 
 ### Step 1: Push to GitHub
 ```powershell
@@ -91,33 +91,33 @@ git push origin main
 6. Click "Deploy"
 
 ### Step 4: Setup Auto-Deploy
-GitHub Actions are already configured! Every push to `main` will:
+GitHub Actions are already configured! Every push to `main`will:
 1. Run tests and linting
 2. Trigger Render backend deployment
 3. Trigger Vercel frontend deployment
 
 ---
 
-## 🖥️ Backend Deployment (Render)
+##  Backend Deployment (Render)
 
 ### Environment Variables for Render
 
 Copy these into Render's Environment Variables section:
 
-#### 🔐 Core (Required)
+####  Core (Required)
 ```bash
 NODE_ENV=production
 PORT=10000
 ```
 
-#### 🗄️ Database (Required)
+####  Database (Required)
 ```bash
 # Get from Neon dashboard: https://neon.tech/dashboard
 DATABASE_URL=postgresql://user:password@host/database?sslmode=require
 DIRECT_URL=postgresql://user:password@host/database?sslmode=require
 ```
 
-#### 🔑 JWT Authentication (Required)
+####  JWT Authentication (Required)
 ```bash
 # Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 JWT_SECRET=your_generated_secret_here
@@ -126,13 +126,13 @@ REFRESH_TOKEN_SECRET=your_another_generated_secret_here
 REFRESH_TOKEN_EXPIRES_IN=30d
 ```
 
-#### 🌐 URLs (Required - Update After Deployment)
+####  URLs (Required - Update After Deployment)
 ```bash
 FRONTEND_URL=https://your-app.vercel.app
 WEBHOOK_BASE_URL=https://berry-delivery-backend.onrender.com
 ```
 
-#### 🔵 Google OAuth (Required)
+####  Google OAuth (Required)
 ```bash
 # Get from: https://console.cloud.google.com/apis/credentials
 GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
@@ -140,7 +140,7 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 GOOGLE_CALLBACK_URL=https://your-app.vercel.app/api/auth/google-callback
 ```
 
-#### 📧 Email - Brevo (Required)
+####  Email - Brevo (Required)
 ```bash
 # Get from: https://app.brevo.com/settings/keys/api
 BREVO_API_KEY=xkeysib-your-brevo-api-key-here
@@ -151,7 +151,7 @@ EMAIL_PASSWORD=your-brevo-smtp-password
 EMAIL_FROM=Berry Delivery <your-email@gmail.com>
 ```
 
-#### ☁️ Cloudinary (Required)
+####  Cloudinary (Required)
 ```bash
 # Get from: https://cloudinary.com/console
 CLOUDINARY_CLOUD_NAME=your_cloud_name
@@ -159,13 +159,13 @@ CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-#### ⚙️ Other Settings (Required)
+####  Other Settings (Required)
 ```bash
 ADMIN_EMAIL=your-admin-email@gmail.com
 OTP_EXPIRES_IN_SECONDS=300
 ```
 
-#### 📮 Redis (Optional)
+####  Redis (Optional)
 ```bash
 REDIS_URL=
 # Leave empty for in-memory fallback (fine for small apps)
@@ -189,11 +189,11 @@ REDIS_URL=
 
 3. **Add Environment Variables**
    - Copy all variables above
-   - Paste into "Environment" section
+   - Paste into "Environment"section
 
 4. **Enable Auto-Deploy**
    - Settings → Build & Deploy → Auto-Deploy: ON
-   - Every push to `main` auto-deploys
+   - Every push to `main`auto-deploys
 
 5. **Get Deploy Hook** (for GitHub Actions)
    ```
@@ -203,7 +203,7 @@ REDIS_URL=
 
 ---
 
-## 🌐 Frontend Deployment (Vercel)
+##  Frontend Deployment (Vercel)
 
 ### Environment Variables for Vercel
 
@@ -241,7 +241,7 @@ NEXT_PUBLIC_API_URL=https://berry-delivery-backend.onrender.com
 
 ---
 
-## 🗄️ Database Setup (Neon)
+##  Database Setup (Neon)
 
 ### Create Neon Database
 
@@ -272,9 +272,9 @@ NEXT_PUBLIC_API_URL=https://berry-delivery-backend.onrender.com
 
 ---
 
-## ⚙️ GitHub Actions CI/CD
+##  GitHub Actions CI/CD
 
-### Already Configured! ✅
+### Already Configured! 
 
 Two workflows are set up:
 
@@ -318,7 +318,7 @@ GitHub → Actions → Deploy to Production → Run workflow
 
 ---
 
-## 🔧 Post-Deployment Configuration
+##  Post-Deployment Configuration
 
 ### 1. Update Google OAuth
 
@@ -364,7 +364,7 @@ NEXT_PUBLIC_API_URL=https://berry-delivery-backend.onrender.com
 
 ---
 
-## 📊 Monitoring & Logs
+##  Monitoring & Logs
 
 ### Render Logs
 ```
@@ -416,7 +416,7 @@ curl https://berry-delivery-backend.onrender.com/health
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
 ### Backend Issues
 
@@ -505,7 +505,7 @@ npx prisma generate
 
 ---
 
-## 🎉 Success Checklist
+##  Success Checklist
 
 After deployment, verify:
 
@@ -516,12 +516,12 @@ After deployment, verify:
 - [ ] Google OAuth works
 - [ ] Product catalog loads
 - [ ] Image uploads work (Cloudinary)
-- [ ] GitHub Actions green ✅
+- [ ] GitHub Actions green 
 - [ ] Automatic deployments working
 
 ---
 
-## 📚 Additional Resources
+##  Additional Resources
 
 ### Documentation
 - [Render Docs](https://render.com/docs)
@@ -542,7 +542,7 @@ After deployment, verify:
 
 ---
 
-## 🔄 Deployment Workflow
+##  Deployment Workflow
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -583,15 +583,15 @@ After deployment, verify:
                  ▼
 ┌─────────────────────────────────────────────────────────┐
 │ 6. Both deployments complete                           │
-│    ✅ Backend live on Render                           │
-│    ✅ Frontend live on Vercel                          │
-│    ✅ Users see updated app instantly                  │
+│     Backend live on Render                           │
+│     Frontend live on Vercel                          │
+│     Users see updated app instantly                  │
 └─────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🎯 Next Steps
+##  Next Steps
 
 After successful deployment:
 
@@ -622,6 +622,6 @@ After successful deployment:
 
 ---
 
-**🎉 Congratulations! Your Berry Delivery system is now production-ready with automatic deployments!**
+** Congratulations! Your Berry Delivery system is now production-ready with automatic deployments!**
 
-Every push to `main` will automatically deploy to both Render and Vercel. Happy deploying! 🚀
+Every push to `main`will automatically deploy to both Render and Vercel. Happy deploying! 

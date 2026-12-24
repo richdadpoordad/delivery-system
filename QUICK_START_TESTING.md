@@ -1,19 +1,19 @@
-# 🧪 Quick Start Testing Guide
+#  Quick Start Testing Guide
 
 **Berry Delivery System - Version 2.0.0**
 
 ---
 
-## 🚀 System is Running!
+##  System is Running!
 
-✅ **Backend**: http://localhost:4000  
-✅ **Frontend**: http://localhost:3001  
-✅ **Database**: Neon PostgreSQL (connected)  
-✅ **AI Services**: Operational
+ **Backend**: http://localhost:4000  
+ **Frontend**: http://localhost:3001  
+ **Database**: Neon PostgreSQL (connected)  
+ **AI Services**: Operational
 
 ---
 
-## 🎯 Test the Screenshot Upload Feature
+##  Test the Screenshot Upload Feature
 
 ### Prerequisites
 You need 4 test accounts (create via registration page):
@@ -24,7 +24,7 @@ You need 4 test accounts (create via registration page):
 
 ---
 
-## 📝 Step-by-Step Testing
+##  Step-by-Step Testing
 
 ### Test 1: Complete Customer Order Flow with Screenshot
 
@@ -49,7 +49,7 @@ You need 4 test accounts (create via registration page):
    - Choose an image file (any image for testing)
    - Add optional note (e.g., "Paid via Telebirr")
    - Click "Submit Payment Proof"
-   - ✅ Success message should appear
+   -  Success message should appear
 
 5. **Verify Order Status**
    - Go to: http://localhost:3001/dashboard/customer/orders
@@ -79,7 +79,7 @@ You need 4 test accounts (create via registration page):
    - Enter any rejection reason (optional, for testing rejection later)
    - Click **"Approve Payment"** button
    - Screenshot should disappear from list
-   - ✅ Success!
+   -  Success!
 
 5. **Verify Order Updated**
    - Switch back to customer dashboard
@@ -108,7 +108,7 @@ You need 4 test accounts (create via registration page):
 
 ---
 
-## 🔄 Complete Integration Test
+##  Complete Integration Test
 
 ### Test All Dashboard Coordination
 
@@ -138,7 +138,7 @@ You need 4 test accounts (create via registration page):
 
 ---
 
-## 🧪 API Endpoint Testing
+##  API Endpoint Testing
 
 ### Test Backend APIs Directly
 
@@ -184,7 +184,7 @@ curl -X POST http://localhost:4000/api/payments/admin/screenshots/SCREENSHOT_ID/
 
 ---
 
-## 📊 Database Verification
+##  Database Verification
 
 ### Check Screenshot Records
 
@@ -213,7 +213,7 @@ ORDER BY ps.created_at DESC;
 
 ---
 
-## ✅ Verification Checklist
+##  Verification Checklist
 
 ### Frontend
 - [ ] Screenshot upload component renders correctly
@@ -260,7 +260,7 @@ ORDER BY ps.created_at DESC;
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
 ### Issue: Screenshot won't upload
 **Solutions**:
@@ -283,7 +283,7 @@ ORDER BY ps.created_at DESC;
 - Check API response
 - Refresh customer dashboard
 
-### Issue: "Unauthorized" error
+### Issue: "Unauthorized"error
 **Solutions**:
 - Clear browser cache
 - Re-login
@@ -292,7 +292,7 @@ ORDER BY ps.created_at DESC;
 
 ---
 
-## 📸 Screenshots to Take
+##  Screenshots to Take
 
 Document your testing with screenshots of:
 
@@ -309,7 +309,7 @@ Document your testing with screenshots of:
 
 ---
 
-## 🎓 Test Scenarios
+##  Test Scenarios
 
 ### Scenario 1: Happy Path (Telebirr)
 Customer orders → Pays with Telebirr → Uploads screenshot → Admin approves → Vendor prepares → Driver delivers → Customer receives
@@ -328,39 +328,39 @@ Customer orders → Selects Cash → No screenshot needed → Driver collects on
 
 ---
 
-## 📋 Final Verification
+##  Final Verification
 
 After all tests pass:
 
-1. ✅ All 4 dashboards load without errors
-2. ✅ Customer can browse and order
-3. ✅ Screenshot upload works for Telebirr/CBE
-4. ✅ Admin can verify screenshots
-5. ✅ Order status transitions correctly
-6. ✅ Vendor receives approved orders
-7. ✅ Driver can be assigned
-8. ✅ All roles coordinate properly
-9. ✅ No console errors
-10. ✅ Responsive on mobile
+1.  All 4 dashboards load without errors
+2.  Customer can browse and order
+3.  Screenshot upload works for Telebirr/CBE
+4.  Admin can verify screenshots
+5.  Order status transitions correctly
+6.  Vendor receives approved orders
+7.  Driver can be assigned
+8.  All roles coordinate properly
+9.  No console errors
+10.  Responsive on mobile
 
 ---
 
-## 🎉 Success Criteria
+##  Success Criteria
 
 Your system is **fully functional** when:
 
-- ✅ Customer can complete order with screenshot upload
-- ✅ Admin can verify payment screenshots
-- ✅ Order flows from customer → admin → vendor → driver
-- ✅ All dashboards work together seamlessly
-- ✅ No critical bugs or errors
-- ✅ UI is responsive and modern
-- ✅ Performance is fast (<2s page loads)
-- ✅ Security works (auth, authorization)
+-  Customer can complete order with screenshot upload
+-  Admin can verify payment screenshots
+-  Order flows from customer → admin → vendor → driver
+-  All dashboards work together seamlessly
+-  No critical bugs or errors
+-  UI is responsive and modern
+-  Performance is fast (<2s page loads)
+-  Security works (auth, authorization)
 
 ---
 
-## 🚀 Ready for Production
+##  Ready for Production
 
 Once all tests pass:
 
@@ -380,11 +380,11 @@ Once all tests pass:
 
 6. Monitor for 24 hours
 
-7. Celebrate! 🎉
+7. Celebrate! 
 
 ---
 
 **Testing Guide Version**: 1.0  
 **Last Updated**: December 15, 2026  
 **System Version**: 2.0.0  
-**Status**: Ready for Testing ✅
+**Status**: Ready for Testing 

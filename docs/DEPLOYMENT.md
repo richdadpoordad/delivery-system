@@ -1,10 +1,10 @@
-# 🚀 Berry Delivery - Deployment Guide
+#  Berry Delivery - Deployment Guide
 
 This guide explains how to deploy the Berry Delivery system to **Render** (backend) and **Vercel** (frontend) with automatic deployments on every push to the main branch.
 
 ---
 
-## 📋 Prerequisites
+##  Prerequisites
 
 - GitHub repository connected to Render and Vercel
 - Neon PostgreSQL database account
@@ -15,7 +15,7 @@ This guide explains how to deploy the Berry Delivery system to **Render** (backe
 
 ---
 
-## 🔧 Step 1: Deploy Backend on Render
+##  Step 1: Deploy Backend on Render
 
 ### 1.1 Create Render Account
 
@@ -124,7 +124,7 @@ Click **"Create Web Service"**. Render will:
 
 ---
 
-## 🌐 Step 2: Deploy Frontend on Vercel
+##  Step 2: Deploy Frontend on Vercel
 
 ### 2.1 Create Vercel Account
 
@@ -166,7 +166,7 @@ Click **"Deploy"**. Vercel will:
 
 ---
 
-## 🔄 Step 3: Update Environment Variables
+##  Step 3: Update Environment Variables
 
 ### 3.1 Update Render Backend
 
@@ -191,7 +191,7 @@ After Render deployment, update this environment variable in Vercel:
 
 ---
 
-## ✅ Step 4: Verify Deployment
+##  Step 4: Verify Deployment
 
 ### 4.1 Check Backend Health
 
@@ -224,9 +224,9 @@ Should proxy to the backend health endpoint.
 
 ---
 
-## 🔄 Automatic Deployment
+##  Automatic Deployment
 
-Once configured, both platforms will automatically deploy on every push to the `main` branch:
+Once configured, both platforms will automatically deploy on every push to the `main`branch:
 
 ```
 Git Push to GitHub (main)
@@ -237,30 +237,30 @@ Render auto-deploys backend
     ↓
 Vercel auto-deploys frontend
     ↓
-✅ Both services live and updated
+ Both services live and updated
 ```
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
 ### Backend Deployment Fails
 
 1. **Build Error**: Check build logs in Render
-2. **Database Connection**: Verify `DATABASE_URL` and `DIRECT_URL`
+2. **Database Connection**: Verify `DATABASE_URL`and `DIRECT_URL`
 3. **Prisma Generation**: Ensure Prisma version matches package.json
-4. **Port Conflict**: Ensure `PORT` is set to `4000`
+4. **Port Conflict**: Ensure `PORT`is set to `4000`
 
 ### Frontend Deployment Fails
 
 1. **Build Error**: Check build logs in Vercel
-2. **API Proxy**: Verify `NEXT_PUBLIC_API_URL` is correct
+2. **API Proxy**: Verify `NEXT_PUBLIC_API_URL`is correct
 3. **Environment Variables**: Ensure all required variables are set
 4. **Next.js Version**: Ensure Next.js version is compatible
 
 ### Health Check Fails
 
-1. Ensure `/health` endpoint exists in backend
+1. Ensure `/health`endpoint exists in backend
 2. Check backend is listening on correct port
 3. Verify firewall rules allow health checks
 
@@ -273,31 +273,31 @@ Vercel auto-deploys frontend
 
 ---
 
-## 📝 Environment Variables Quick Reference
+##  Environment Variables Quick Reference
 
 ### Render (Backend) - Required
-- ✅ `DATABASE_URL`
-- ✅ `DIRECT_URL`
-- ✅ `JWT_SECRET`
-- ✅ `REFRESH_TOKEN_SECRET`
-- ✅ `FRONTEND_URL` (add after Vercel deploy)
-- ✅ `WEBHOOK_BASE_URL` (add after Render deploy)
+-  `DATABASE_URL`
+-  `DIRECT_URL`
+-  `JWT_SECRET`
+-  `REFRESH_TOKEN_SECRET`
+-  `FRONTEND_URL` (add after Vercel deploy)
+-  `WEBHOOK_BASE_URL` (add after Render deploy)
 
 ### Vercel (Frontend) - Required
-- ✅ `NEXT_PUBLIC_API_URL` (add after Render deploy)
-- ✅ `NEXT_PUBLIC_FRONTEND_URL` (auto-filled)
+-  `NEXT_PUBLIC_API_URL` (add after Render deploy)
+-  `NEXT_PUBLIC_FRONTEND_URL` (auto-filled)
 
 ### Optional Services
-- 📧 Email: Brevo credentials
-- 🔐 OAuth: Google credentials
-- 💳 Payment: Chapa credentials
-- 📷 Images: Cloudinary credentials
-- 📱 SMS: Twilio/Geez credentials
-- 💰 Local Payment: Telebirr/CBE credentials
+-  Email: Brevo credentials
+-  OAuth: Google credentials
+-  Payment: Chapa credentials
+-  Images: Cloudinary credentials
+-  SMS: Twilio/Geez credentials
+-  Local Payment: Telebirr/CBE credentials
 
 ---
 
-## 🎉 Done!
+##  Done!
 
 Your Berry Delivery system is now deployed with automatic deployments on every push to GitHub!
 

@@ -8,7 +8,7 @@
 const { execSync } = require('child_process');
 const port = process.argv[2] || 3001;
 
-console.log(`🔍 Checking for processes on port ${port}...`);
+console.log(`Checking for processes on port ${port}...`);
 
 try {
   if (process.platform === 'win32') {
@@ -27,16 +27,16 @@ try {
 
     if (pids.size > 0) {
       pids.forEach(pid => {
-        console.log(`🔪 Killing process ${pid}...`);
+        console.log(`Killing process ${pid}...`);
         try {
           execSync(`taskkill /F /PID ${pid}`, { stdio: 'ignore' });
         } catch (e) {
           // Process might already be dead
         }
       });
-      console.log(`✅ Port ${port} is now free!`);
+      console.log(`Port ${port} is now free!`);
     } else {
-      console.log(`✅ Port ${port} is already free!`);
+      console.log(`Port ${port} is already free!`);
     }
   } else {
     // Unix-like systems (Linux, macOS)
@@ -46,19 +46,19 @@ try {
       
       if (pids.length > 0) {
         pids.forEach(pid => {
-          console.log(`🔪 Killing process ${pid}...`);
+          console.log(`Killing process ${pid}...`);
           execSync(`kill -9 ${pid}`, { stdio: 'ignore' });
         });
-        console.log(`✅ Port ${port} is now free!`);
+        console.log(`Port ${port} is now free!`);
       } else {
-        console.log(`✅ Port ${port} is already free!`);
+        console.log(`Port ${port} is already free!`);
       }
     } catch (e) {
-      console.log(`✅ Port ${port} is already free!`);
+      console.log(`Port ${port} is already free!`);
     }
   }
 } catch (error) {
-  console.log(`✅ Port ${port} is already free!`);
+  console.log(`Port ${port} is already free!`);
 }
 
 process.exit(0);

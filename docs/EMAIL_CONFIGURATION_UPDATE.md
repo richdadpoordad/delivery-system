@@ -5,10 +5,10 @@
 **Main Email:** `melesemuche70@gmail.com`
 
 This email is now configured as the primary email for:
-- ✅ Google OAuth authentication
-- ✅ Admin account
-- ✅ System email sender (EMAIL_FROM)
-- ✅ Email notifications and OTP delivery
+-  Google OAuth authentication
+-  Admin account
+-  System email sender (EMAIL_FROM)
+-  Email notifications and OTP delivery
 
 ## Updated Configurations
 
@@ -48,10 +48,10 @@ EMAIL_FROM="Berry Delivery <melesemuche70@gmail.com>"
 ## Removed Email Addresses
 
 The following email addresses have been removed or replaced:
-- ❌ `delivery_mele@gmail.com` → Replaced with `melesemuche70@gmail.com`
-- ❌ `melesemuche571@gmail.com` → Replaced with `melesemuche70@gmail.com`
-- ❌ `meletaka565@gmail.com` → Replaced with generic `customer@berrydelivery.com`
-- ❌ `admin@berrydelivery.com` → Replaced with `melesemuche70@gmail.com`
+-  `delivery_mele@gmail.com` → Replaced with `melesemuche70@gmail.com`
+-  `melesemuche571@gmail.com` → Replaced with `melesemuche70@gmail.com`
+-  `meletaka565@gmail.com` → Replaced with generic `customer@berrydelivery.com`
+-  `admin@berrydelivery.com` → Replaced with `melesemuche70@gmail.com`
 
 ## Admin Login Credentials
 
@@ -78,7 +78,7 @@ For Google OAuth to work with this email:
    ```
    http://localhost:3001/api/auth/google-callback
    ```
-3. **Ensure the Google account** `melesemuche70@gmail.com` is used for testing
+3. **Ensure the Google account** `melesemuche70@gmail.com`is used for testing
 
 ## Email Service Configuration
 
@@ -100,7 +100,7 @@ The system uses a 3-tier email fallback:
 
 ## Next Steps
 
-1. ✅ Email configuration updated
+1.  Email configuration updated
 2. ⏳ **Add redirect URI to Google Cloud Console**
 3. ⏳ Test Google OAuth login/register
 4. ⏳ Verify email OTP delivery works
@@ -117,16 +117,16 @@ The system uses a 3-tier email fallback:
 
 ## Important Notes
 
-⚠️ **Gmail Security:** Make sure to use an App Password (not your actual Gmail password) in production.
+ **Gmail Security:** Make sure to use an App Password (not your actual Gmail password) in production.
 
-⚠️ **Google OAuth:** The email used for Google OAuth login must match the email in your Google Cloud Console project.
+ **Google OAuth:** The email used for Google OAuth login must match the email in your Google Cloud Console project.
 
-⚠️ **Database Seed:** After updating, run `npm run seed` in the backend directory to populate the database with the new admin email.
+ **Database Seed:** After updating, run `npm run seed`in the backend directory to populate the database with the new admin email.
 
 ## Support
 
 If you encounter issues:
-1. Check `.env` file has correct email configuration
+1. Check `.env`file has correct email configuration
 2. Verify Gmail App Password is correct
 3. Confirm Google Cloud Console redirect URI is added
 4. Check backend logs for email sending errors

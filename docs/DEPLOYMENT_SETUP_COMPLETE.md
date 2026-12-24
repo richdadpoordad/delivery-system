@@ -1,6 +1,6 @@
-# 🚀 Complete Deployment Setup Guide - Berry Delivery System
+#  Complete Deployment Setup Guide - Berry Delivery System
 
-## 📋 Table of Contents
+##  Table of Contents
 1. [Prerequisites](#prerequisites)
 2. [Step 1: Deploy Backend to Render](#step-1-deploy-backend-to-render)
 3. [Step 2: Deploy Frontend to Vercel](#step-2-deploy-frontend-to-vercel)
@@ -13,14 +13,14 @@
 
 ## Prerequisites
 
-✅ GitHub account with repository: `https://github.com/richdadpoordad/delivery-system`
-✅ Vercel account: `https://vercel.com`
-✅ Render account: `https://render.com`
-✅ All environment variables ready (see below)
+ GitHub account with repository: `https://github.com/richdadpoordad/delivery-system`
+ Vercel account: `https://vercel.com`
+ Render account: `https://render.com`
+ All environment variables ready (see below)
 
 ---
 
-## 🔧 Step 1: Deploy Backend to Render
+##  Step 1: Deploy Backend to Render
 
 ### 1.1 Create New Web Service
 
@@ -94,17 +94,17 @@ REDIS_URL=
 CHAPA_SECRET_KEY=
 ```
 
-⚠️ **IMPORTANT**: Replace all `YOUR_*_HERE` placeholders with your actual credentials from your `.env` file!
+ **IMPORTANT**: Replace all `YOUR_*_HERE`placeholders with your actual credentials from your `.env`file!
 
 ### 1.3 Deploy
 
 1. Click **"Create Web Service"**
 2. Wait 5-10 minutes for build and deploy
-3. ✅ **Copy your backend URL**: `https://berry-delivery-backend.onrender.com`
+3.  **Copy your backend URL**: `https://berry-delivery-backend.onrender.com`
 
 ---
 
-## 🌐 Step 2: Deploy Frontend to Vercel
+##  Step 2: Deploy Frontend to Vercel
 
 ### 2.1 Create New Project
 
@@ -132,17 +132,17 @@ NEXT_PUBLIC_API_URL=https://berry-delivery-backend.onrender.com
 NEXT_PUBLIC_FRONTEND_URL=https://YOUR-APP.vercel.app
 ```
 
-⚠️ **Note**: Leave `NEXT_PUBLIC_FRONTEND_URL` as placeholder for now.
+ **Note**: Leave `NEXT_PUBLIC_FRONTEND_URL`as placeholder for now.
 
 ### 2.3 Deploy
 
 1. Click **"Deploy"**
 2. Wait 2-3 minutes for build
-3. ✅ **Copy your Vercel URL**: `https://berry-delivery-xxxx.vercel.app`
+3.  **Copy your Vercel URL**: `https://berry-delivery-xxxx.vercel.app`
 
 ---
 
-## 🔄 Step 3: Update Environment Variables
+##  Step 3: Update Environment Variables
 
 ### 3.1 Update Vercel Variables
 
@@ -169,7 +169,7 @@ NEXT_PUBLIC_FRONTEND_URL=https://YOUR-APP.vercel.app
 
 ---
 
-## 🔐 Step 4: Configure Google OAuth
+##  Step 4: Configure Google OAuth
 
 ### 4.1 Update Redirect URIs
 
@@ -193,16 +193,16 @@ NEXT_PUBLIC_FRONTEND_URL=https://YOUR-APP.vercel.app
 
 ---
 
-## ✅ Step 5: Test Deployment
+##  Step 5: Test Deployment
 
 ### 5.1 Test Frontend
 
 Visit: `https://berry-delivery-xxxx.vercel.app`
 
-✓ Landing page loads
-✓ Styling looks correct
-✓ No console errors
-✓ Mobile responsive header stays sticky
+ Landing page loads
+ Styling looks correct
+ No console errors
+ Mobile responsive header stays sticky
 
 ### 5.2 Test Registration
 
@@ -222,10 +222,10 @@ Visit: `https://berry-delivery-xxxx.vercel.app`
 
 Open browser DevTools (F12) → Network tab:
 
-✓ API calls go to: `https://berry-delivery-backend.onrender.com`
-✓ No CORS errors
-✓ Status 200 or 201 responses
-✓ Cookies are set properly
+ API calls go to: `https://berry-delivery-backend.onrender.com`
+ No CORS errors
+ Status 200 or 201 responses
+ Cookies are set properly
 
 ### 5.5 Test Dashboards
 
@@ -247,20 +247,20 @@ Open browser DevTools (F12) → Network tab:
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
-### Issue: "API call failed" or CORS error
+### Issue: "API call failed"or CORS error
 
 **Solution:**
-1. Check `NEXT_PUBLIC_API_URL` in Vercel matches your Render URL
-2. Verify `FRONTEND_URL` in Render matches your Vercel URL
+1. Check `NEXT_PUBLIC_API_URL`in Vercel matches your Render URL
+2. Verify `FRONTEND_URL`in Render matches your Vercel URL
 3. Check browser console for exact error message
 4. Verify backend is running: Visit `https://berry-delivery-backend.onrender.com/health`
 
 ### Issue: Google OAuth fails
 
 **Solution:**
-1. Verify `GOOGLE_CALLBACK_URL` matches: `https://YOUR-APP.vercel.app/api/auth/google-callback`
+1. Verify `GOOGLE_CALLBACK_URL`matches: `https://YOUR-APP.vercel.app/api/auth/google-callback`
 2. Check Google Console has correct redirect URI
 3. Ensure frontend URL has no trailing slash
 4. Test in incognito mode (clear cookies)
@@ -269,14 +269,14 @@ Open browser DevTools (F12) → Network tab:
 
 **Solution:**
 1. Check Brevo API key is correct
-2. Verify `ADMIN_EMAIL` exists in Render
+2. Verify `ADMIN_EMAIL`exists in Render
 3. Check email spam folder
 4. Test Brevo dashboard: https://app.brevo.com
 
 ### Issue: Database connection failed
 
 **Solution:**
-1. Verify `DATABASE_URL` is correct in Render
+1. Verify `DATABASE_URL`is correct in Render
 2. Check Neon database is active: https://neon.tech/dashboard
 3. Run migrations: Render → Manual Deploy → Add command: `npm run migrate`
 
@@ -295,7 +295,7 @@ Open browser DevTools (F12) → Network tab:
 3. Check backend logs in Render dashboard
 4. Test API directly: `https://berry-delivery-backend.onrender.com/health`
 
-### Issue: "Service Unavailable" on first load
+### Issue: "Service Unavailable"on first load
 
 **Solution:**
 Render free tier spins down after 15 minutes of inactivity.
@@ -305,7 +305,7 @@ Render free tier spins down after 15 minutes of inactivity.
 
 ---
 
-## 📊 Deployment Checklist
+##  Deployment Checklist
 
 ### Before Deployment
 - [x] All code committed to GitHub
@@ -340,7 +340,7 @@ Render free tier spins down after 15 minutes of inactivity.
 
 ---
 
-## 🎯 Quick Reference URLs
+##  Quick Reference URLs
 
 | Service | URL |
 |---------|-----|
@@ -356,7 +356,7 @@ Render free tier spins down after 15 minutes of inactivity.
 
 ---
 
-## 📞 Support
+##  Support
 
 If you encounter issues:
 
@@ -368,23 +368,23 @@ If you encounter issues:
 
 ---
 
-## ✨ Success Indicators
+##  Success Indicators
 
 Your deployment is successful when:
 
-✅ Frontend loads at your Vercel URL
-✅ Backend health check returns 200 OK
-✅ Registration sends OTP emails
-✅ Google OAuth login works
-✅ API calls succeed without CORS errors
-✅ All three dashboards load correctly
-✅ Mobile navigation works smoothly
-✅ Images upload to Cloudinary
-✅ Database queries execute properly
-✅ No console errors on any page
+ Frontend loads at your Vercel URL
+ Backend health check returns 200 OK
+ Registration sends OTP emails
+ Google OAuth login works
+ API calls succeed without CORS errors
+ All three dashboards load correctly
+ Mobile navigation works smoothly
+ Images upload to Cloudinary
+ Database queries execute properly
+ No console errors on any page
 
 ---
 
 **Deployment Date**: November 4, 2026  
 **Version**: 1.0.0  
-**Status**: 🟢 Ready for Production
+**Status**:  Ready for Production
