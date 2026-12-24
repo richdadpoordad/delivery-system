@@ -214,13 +214,31 @@ export default function LoginPage() {
     sessionStorage.clear();
 
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password }),
-        credentials: "include",
-      });
-      const data = await res.json();
+      const doLogin = () =>
+        fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), password }),
+          credentials: "include",
+        });
+
+      let res = await doLogin();
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        await new Promise((r) => setTimeout(r, 1500));
+        res = await doLogin();
+      }
+
+      const raw = await res.text();
+      let data: any = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error(
+          res.status >= 500
+            ? "Server is waking up or temporarily unavailable. Please try again in a few seconds."
+            : "Unexpected server response. Please try again."
+        );
+      }
       if (!res.ok) throw new Error(data.message ?? "Invalid email or password.");
 
       const user = data.user || data.data?.user;

@@ -56,8 +56,9 @@ export async function proxyToBackend(opts: ProxyOptions) {
   }
 
   try {
+    const isServerless = Boolean(process.env.VERCEL || process.env.NODE_ENV === 'production');
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 60000);
+    const timeoutId = setTimeout(() => controller.abort(), isServerless ? 8500 : 30000);
     const fetchOpts: RequestInit = {
       method: opts.method,
       headers,
@@ -69,7 +70,7 @@ export async function proxyToBackend(opts: ProxyOptions) {
     const targets = url.includes('://localhost:')
       ? [url, url.replace('://localhost:', '://127.0.0.1:')]
       : [url];
-    const retryDelaysMs = [400, 800, 1500, 2500];
+    const retryDelaysMs = isServerless ? [350, 750] : [400, 800, 1500, 2500];
     let lastErr: any = null;
 
     try {
