@@ -1,10 +1,10 @@
-# 🚀 Berry Delivery Backend - Quick Start Commands
+#  Berry Delivery Backend - Quick Start Commands
 
-> **Status:** ✅ Backend Running | ✅ Database Connected (Neon) | ✅ Prisma 5.22.0
+> **Status:**  Backend Running |  Database Connected (Neon) |  Prisma 5.22.0
 
 ---
 
-## 🎯 Quick Start (Backend Already Running!)
+##  Quick Start (Backend Already Running!)
 
 The backend is **already running** on **http://localhost:4000**
 
@@ -21,28 +21,28 @@ npm run dev
 
 ---
 
-## 📦 Initial Setup Commands (Already Done!)
+##  Initial Setup Commands (Already Done!)
 
 These were already executed successfully:
 
 ```powershell
-# 1. Install dependencies ✅
+# 1. Install dependencies 
 cd backend
 npm install
 
-# 2. Generate Prisma Client ✅
+# 2. Generate Prisma Client 
 npx prisma generate
 
-# 3. Run database migrations ✅
+# 3. Run database migrations 
 npx prisma migrate deploy
 
-# 4. Seed database with test data ✅
+# 4. Seed database with test data 
 npm run db:seed
 ```
 
 ---
 
-## 🔐 Test Credentials
+##  Test Credentials
 
 ```
 Admin:       admin@berrydelivery.com
@@ -56,7 +56,7 @@ Password:    Password123!
 
 ---
 
-## 🛠️ Available NPM Scripts
+##  Available NPM Scripts
 
 ```powershell
 # Development
@@ -76,7 +76,7 @@ npm run seed             # Alias for db:seed
 
 ---
 
-## 🗄️ Database Commands
+##  Database Commands
 
 ```powershell
 # Generate Prisma Client
@@ -100,7 +100,7 @@ npm run db:seed
 
 ---
 
-## 🌐 API Endpoints
+##  API Endpoints
 
 ### Base URL
 ```
@@ -108,49 +108,49 @@ http://localhost:4000/api
 ```
 
 ### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login
-- `POST /api/auth/logout` - Logout
-- `POST /api/auth/refresh` - Refresh token
-- `POST /api/auth/verify-email` - Verify email OTP
+- `POST /api/auth/register`- Register new user
+- `POST /api/auth/login`- Login
+- `POST /api/auth/logout`- Logout
+- `POST /api/auth/refresh`- Refresh token
+- `POST /api/auth/verify-email`- Verify email OTP
 
 ### Admin Dashboard (60+ endpoints)
-- `GET /api/admin/dashboard` - Dashboard stats
-- `GET /api/admin/orders` - List all orders
-- `GET /api/admin/orders/:id` - Order details
-- `PUT /api/admin/orders/:id/status` - Update order status
-- `POST /api/admin/orders/:id/assign-driver` - Assign driver
-- `POST /api/admin/orders/:id/cancel` - Cancel order
-- `POST /api/admin/orders/:id/refund` - Process refund
+- `GET /api/admin/dashboard`- Dashboard stats
+- `GET /api/admin/orders`- List all orders
+- `GET /api/admin/orders/:id`- Order details
+- `PUT /api/admin/orders/:id/status`- Update order status
+- `POST /api/admin/orders/:id/assign-driver`- Assign driver
+- `POST /api/admin/orders/:id/cancel`- Cancel order
+- `POST /api/admin/orders/:id/refund`- Process refund
 
 **Vendors:**
-- `GET /api/admin/vendors` - List vendors
-- `GET /api/admin/vendors/:id` - Vendor details
-- `PUT /api/admin/vendors/:id/status` - Update status
-- `PUT /api/admin/vendors/:id/featured` - Toggle featured
-- `PUT /api/admin/vendors/:id/commission` - Update commission
+- `GET /api/admin/vendors`- List vendors
+- `GET /api/admin/vendors/:id`- Vendor details
+- `PUT /api/admin/vendors/:id/status`- Update status
+- `PUT /api/admin/vendors/:id/featured`- Toggle featured
+- `PUT /api/admin/vendors/:id/commission`- Update commission
 
 **Products:**
-- `GET /api/admin/products` - List products
-- `POST /api/admin/products/:id/approve` - Approve product
-- `POST /api/admin/products/:id/flag` - Flag product
-- `DELETE /api/admin/products/:id` - Delete product
+- `GET /api/admin/products`- List products
+- `POST /api/admin/products/:id/approve`- Approve product
+- `POST /api/admin/products/:id/flag`- Flag product
+- `DELETE /api/admin/products/:id`- Delete product
 
 **Drivers:**
-- `GET /api/admin/drivers` - List drivers
-- `GET /api/admin/drivers/:id` - Driver details
-- `PUT /api/admin/drivers/:id/status` - Update status
+- `GET /api/admin/drivers`- List drivers
+- `GET /api/admin/drivers/:id`- Driver details
+- `PUT /api/admin/drivers/:id/status`- Update status
 
 **Analytics:**
-- `GET /api/admin/analytics/revenue` - Revenue analytics
-- `GET /api/admin/analytics/orders` - Order analytics
-- `GET /api/admin/analytics/users` - User analytics
+- `GET /api/admin/analytics/revenue`- Revenue analytics
+- `GET /api/admin/analytics/orders`- Order analytics
+- `GET /api/admin/analytics/users`- User analytics
 
 ... and 40+ more endpoints!
 
 ---
 
-## 🔍 Check Backend Status
+##  Check Backend Status
 
 ```powershell
 # Check if backend is running
@@ -162,13 +162,13 @@ start http://localhost:4000/api/health
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
 ### Prisma Version Mismatch Error
 
 **Error:**
 ```
-✘ [CLI.UNKNOWN_COMMAND] No command registered for `generate`
+ [CLI.UNKNOWN_COMMAND] No command registered for `generate`
 ```
 
 **Solution:** This happens when Prisma 8 (RC) is installed instead of Prisma 5.
@@ -245,7 +245,7 @@ npx prisma studio
 
 ---
 
-## 📊 Database Info
+##  Database Info
 
 **Provider:** Neon PostgreSQL (Cloud)  
 **Location:** US East 2 (AWS)  
@@ -259,15 +259,15 @@ DIRECT_URL="postgresql://neondb_owner:<YOUR_NEON_PASSWORD>@ep-lively-night-b4w90
 ```
 
 **Seed Data:**
-- ✅ 11 test users (1 admin, 1 dispatcher, 4 customers, 3 drivers, 2 vendors)
-- ✅ 2 vendors (Addis Fresh Farm, Yohannes Organic Garden)
-- ✅ 3 drivers (AA-001-AA, AA-002-AA, AA-003-AA)
-- ✅ 12 products (fruits & vegetables)
-- ✅ 5 sample orders (various statuses)
+-  11 test users (1 admin, 1 dispatcher, 4 customers, 3 drivers, 2 vendors)
+-  2 vendors (Addis Fresh Farm, Yohannes Organic Garden)
+-  3 drivers (AA-001-AA, AA-002-AA, AA-003-AA)
+-  12 products (fruits & vegetables)
+-  5 sample orders (various statuses)
 
 ---
 
-## 🎯 Next Steps
+##  Next Steps
 
 ### 1. Start Frontend (In New Terminal)
 ```powershell
@@ -299,7 +299,7 @@ curl http://localhost:4000/api/admin/dashboard
 
 ---
 
-## 📝 Important Notes
+##  Important Notes
 
 1. **Prisma Version:** We use Prisma 5.22.0 (not Prisma 8 RC)
    - Commands: `npx prisma generate`, `npx prisma migrate`
@@ -323,16 +323,16 @@ curl http://localhost:4000/api/admin/dashboard
 
 ---
 
-## 🎉 Summary
+##  Summary
 
-✅ **Prisma 5.22.0** installed (downgraded from Prisma 8 RC)  
-✅ **Prisma Client** generated successfully  
-✅ **Migrations** deployed to Neon database  
-✅ **Database** seeded with 11 users, 12 products, 5 orders  
-✅ **Backend** running on http://localhost:4000  
-✅ **60+ Admin API endpoints** ready to use  
+ **Prisma 5.22.0** installed (downgraded from Prisma 8 RC)  
+ **Prisma Client** generated successfully  
+ **Migrations** deployed to Neon database  
+ **Database** seeded with 11 users, 12 products, 5 orders  
+ **Backend** running on http://localhost:4000  
+ **60+ Admin API endpoints** ready to use  
 
-**You're all set! 🚀**
+**You're all set! **
 
 ---
 
@@ -341,7 +341,7 @@ curl http://localhost:4000/api/admin/dashboard
 If you encounter any issues:
 
 1. Check this document first
-2. Verify `.env` file has correct Neon credentials
+2. Verify `.env`file has correct Neon credentials
 3. Ensure Prisma 5.22.0 is installed: `npx prisma --version`
 4. Check backend logs in terminal
 5. Test database connection: `npx prisma db execute --stdin <<< "SELECT 1"`

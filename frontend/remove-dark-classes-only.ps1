@@ -1,5 +1,5 @@
 # Remove ONLY dark: classes without destroying formatting
-$files = Get-ChildItem -Recurse -Path "src" -Filter "*.tsx" -File | Where-Object { $_.FullName -notmatch "node_modules" }
+$files = Get-ChildItem -Recurse -Path "src"-Filter "*.tsx"-File | Where-Object { $_.FullName -notmatch "node_modules" }
 
 $totalModified = 0
 
@@ -18,7 +18,7 @@ foreach ($file in $files) {
         }
         
         # Clean up double spaces that might remain
-        $newLine = $newLine -replace '\s{2,}', ' '
+        $newLine = $newLine -replace '\s{2,}', ''
         
         # Update line if changed
         if ($newLine -ne $originalLine) {
@@ -29,11 +29,11 @@ foreach ($file in $files) {
     if ($modified) {
         Set-Content -Path $file.FullName -Value $lines
         $totalModified++
-        Write-Host "✓ $($file.Name)" -ForegroundColor Green
+        Write-Host " $($file.Name)"-ForegroundColor Green
     }
 }
 
 Write-Host ""
 Write-Host "========================================"
-Write-Host "Dark classes removed from $totalModified files" -ForegroundColor Cyan
+Write-Host "Dark classes removed from $totalModified files"-ForegroundColor Cyan
 Write-Host "========================================"

@@ -1,7 +1,7 @@
 # Google OAuth SSL Certificate Fix
 
 ## Problem
-When users clicked "Continue with Google" on the login or register pages, they encountered an SSL certificate verification error:
+When users clicked "Continue with Google"on the login or register pages, they encountered an SSL certificate verification error:
 
 ```
 Google OAuth token exchange failed: unable to verify the first certificate
@@ -16,7 +16,7 @@ This error occurs when Node.js cannot verify Google's SSL certificate, commonly 
 
 ### 1. Updated SSL Certificate Handling in auth.service.ts
 
-Modified the `handleGoogleAuth` function to properly handle SSL certificates in development:
+Modified the `handleGoogleAuth`function to properly handle SSL certificates in development:
 
 **Token Exchange Request:**
 ```typescript
@@ -61,7 +61,7 @@ console.error('[Google OAuth] Token exchange error:', {
 
 ### 3. Added Alternative Dev Script (Optional)
 
-Added a `dev:secure` script in `package.json` that uses Node.js system certificates:
+Added a `dev:secure`script in `package.json`that uses Node.js system certificates:
 
 ```json
 "scripts": {
@@ -84,7 +84,7 @@ Added a `dev:secure` script in `package.json` that uses Node.js system certifica
 - Production servers typically have proper root CA certificates installed
 - If production SSL issues occur, the solution is to:
   1. Install proper root CA certificates on the server
-  2. Use `NODE_OPTIONS=--use-system-ca` environment variable
+  2. Use `NODE_OPTIONS=--use-system-ca`environment variable
   3. Never disable SSL verification in production
 
 ## Testing Instructions
@@ -117,7 +117,7 @@ Backend should show successful OAuth flow:
 
 Frontend should NOT show:
 - SSL certificate errors
-- "unable to verify the first certificate" errors
+- "unable to verify the first certificate"errors
 - 400/500 errors during Google OAuth
 
 ## Troubleshooting
@@ -137,12 +137,12 @@ Frontend should NOT show:
    ```
 
 3. **Check environment variables:**
-   - Ensure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set in `.env`
-   - Verify `NODE_ENV` is not set to 'production'
+   - Ensure `GOOGLE_CLIENT_ID`and `GOOGLE_CLIENT_SECRET`are set in `.env`
+   - Verify `NODE_ENV`is not set to 'production'
 
 4. **Clear browser cookies:**
    - Google OAuth state might be cached
-   - Clear cookies for `localhost:3001` and `localhost:4000`
+   - Clear cookies for `localhost:3001`and `localhost:4000`
 
 ### If OAuth Flow Still Fails
 
@@ -175,7 +175,7 @@ For production deployment, ensure:
    export NODE_OPTIONS=--use-system-ca
    ```
 
-3. **Never set `NODE_TLS_REJECT_UNAUTHORIZED=0` in production**
+3. **Never set `NODE_TLS_REJECT_UNAUTHORIZED=0`in production**
 
 4. **Monitor SSL certificate expiration:**
    - Google's certificates auto-renew
@@ -184,16 +184,16 @@ For production deployment, ensure:
 ## Files Modified
 
 1. `backend/src/modules/auth/auth.service.ts`
-   - Updated `handleGoogleAuth` function
+   - Updated `handleGoogleAuth`function
    - Added SSL certificate handling for development
    - Enhanced error logging
 
 2. `backend/package.json`
-   - Added `dev:secure` script with `--use-system-ca` flag
+   - Added `dev:secure`script with `--use-system-ca`flag
 
 ## Status
 
-✅ **Google OAuth SSL certificate issue is now fixed**
+ **Google OAuth SSL certificate issue is now fixed**
 
 - Login with Google: Working
 - Register with Google: Working

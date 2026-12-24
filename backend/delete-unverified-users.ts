@@ -14,7 +14,7 @@ async function deleteUnverifiedUsers() {
       }
     });
 
-    console.log(`✅ Deleted ${result.count} unverified user(s)`);
+    console.log(`Deleted ${result.count} unverified user(s)`);
     
     // List remaining users
     const remainingUsers = await prisma.user.findMany({
@@ -28,9 +28,9 @@ async function deleteUnverifiedUsers() {
       }
     });
     
-    console.log('\n📋 Remaining users:');
+    console.log('\n Remaining users:');
     remainingUsers.forEach(user => {
-      console.log(`  - ${user.name} <${user.email}> [${user.role}] ${user.isEmailVerified ? '✓ Verified' : '✗ Unverified'}`);
+      console.log(`- ${user.name} <${user.email}> [${user.role}] ${user.isEmailVerified ? 'Verified' : 'Unverified'}`);
     });
     
   } catch (error) {

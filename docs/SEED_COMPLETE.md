@@ -1,55 +1,55 @@
-# ✅ Prisma Seed Created & Successfully Executed
+#  Prisma Seed Created & Successfully Executed
 
 **Date:** November 5, 2026  
-**Status:** ✅ COMPLETE  
+**Status:**  COMPLETE  
 **Database:** Local PostgreSQL (localhost:5432)
 
 ---
 
-## 🌱 What Was Done
+##  What Was Done
 
-Created `backend/prisma/seed.ts` - a comprehensive database seeding script that populates your local PostgreSQL with realistic test data for all application features.
+Created `backend/prisma/seed.ts`- a comprehensive database seeding script that populates your local PostgreSQL with realistic test data for all application features.
 
-### Executed Successfully ✅
+### Executed Successfully 
 
 ```
-🌱 Starting database seed...
-👥 Creating test users...
-  ✓ Created ADMINISTRATOR - Admin User
-  ✓ Created BUYER - Selam Buyer
-  ✓ Created DELIVERY_WORKER - Biruk Driver
-  ✓ Created FARMER - Addis Farmer
-  ✓ Created BUYER - Abeba Buyer
-  ✓ Created DELIVERY_WORKER - Tadesse Driver
-  ✓ Created FARMER - Yohannes Farmer
-🚚 Creating drivers...
-  ✓ Created driver: AA-001-AA
-  ✓ Created driver: AA-002-AA
-🏪 Creating vendor: Addis Fresh Farm
-🏪 Creating vendor: Yohannes Organic Garden
-🍇 Creating products...
-  ✓ Created 🍓 Fresh Strawberries (199.99)
-  ✓ Created 🫐 Organic Blueberries (249.99)
-  ✓ Created 🍌 Ripe Bananas (49.99)
-  ✓ Created 🍊 Juicy Oranges (89.99)
-  ✓ Created 🍎 Sweet Apples (79.99)
-  ✓ Created 🥭 Tropical Mangoes (159.99)
-  ✓ Created 🍅 Fresh Tomatoes (69.99)
-  ✓ Created 🥬 Crispy Lettuce (49.99)
-  ✓ Created 🫑 Bell Peppers Mix (89.99)
-  ✓ Created 🥕 Carrots Bundle (59.99)
-  ✓ Created 🥦 Broccoli Crowns (79.99)
-  ✓ Created 🥒 Cucumber Pack (39.99)
-📦 Creating sample orders...
-  ✓ Created sample order: 18f25d7b-8b48-4bc0-a02c-970d2ee277cd
-🔐 Creating refresh tokens...
-  ✓ Created refresh token for Selam Buyer
-✅ Database seed completed!
+ Starting database seed...
+ Creating test users...
+   Created ADMINISTRATOR - Admin User
+   Created BUYER - Selam Buyer
+   Created DELIVERY_WORKER - Biruk Driver
+   Created FARMER - Addis Farmer
+   Created BUYER - Abeba Buyer
+   Created DELIVERY_WORKER - Tadesse Driver
+   Created FARMER - Yohannes Farmer
+ Creating drivers...
+   Created driver: AA-001-AA
+   Created driver: AA-002-AA
+ Creating vendor: Addis Fresh Farm
+ Creating vendor: Yohannes Organic Garden
+ Creating products...
+   Created  Fresh Strawberries (199.99)
+   Created  Organic Blueberries (249.99)
+   Created  Ripe Bananas (49.99)
+   Created  Juicy Oranges (89.99)
+   Created  Sweet Apples (79.99)
+   Created  Tropical Mangoes (159.99)
+   Created  Fresh Tomatoes (69.99)
+   Created  Crispy Lettuce (49.99)
+   Created  Bell Peppers Mix (89.99)
+   Created  Carrots Bundle (59.99)
+   Created  Broccoli Crowns (79.99)
+   Created  Cucumber Pack (39.99)
+ Creating sample orders...
+   Created sample order: 18f25d7b-8b48-4bc0-a02c-970d2ee277cd
+ Creating refresh tokens...
+   Created refresh token for Selam Buyer
+ Database seed completed!
 ```
 
 ---
 
-## 📊 Data Created
+##  Data Created
 
 ### Users (7 total)
 - 1 Admin
@@ -74,7 +74,7 @@ Created `backend/prisma/seed.ts` - a comprehensive database seeding script that 
 
 ---
 
-## 🚀 How to Use
+##  How to Use
 
 ### Run Seed Script:
 ```bash
@@ -105,7 +105,7 @@ SELECT * FROM "Order";
 
 ---
 
-## 🔑 Test Login Credentials
+##  Test Login Credentials
 
 ```
 Admin:     admin@berrydelivery.com      / Password123!
@@ -116,17 +116,17 @@ Farmer:    farmer@berrydelivery.com     / Password123!
 
 ---
 
-## 📁 Files Created/Modified
+##  Files Created/Modified
 
 | File | Change |
 |------|--------|
-| `backend/prisma/seed.ts` | ✨ **NEW** - Seed script |
-| `backend/package.json` | ✏️ Added `db:seed` scripts |
-| `backend/prisma/schema.prisma` | ✏️ Added Seed model |
+| `backend/prisma/seed.ts` |  **NEW** - Seed script |
+| `backend/package.json` |  Added `db:seed`scripts |
+| `backend/prisma/schema.prisma` |  Added Seed model |
 
 ---
 
-## 🔄 Scripts Available
+##  Scripts Available
 
 ```bash
 # Run seed (development)
@@ -147,7 +147,7 @@ npm run db:generate
 
 ---
 
-## 🧪 Test the Seed
+##  Test the Seed
 
 ### Step 1: Start Backend
 ```bash
@@ -174,7 +174,7 @@ npm run dev
 
 ---
 
-## 💡 What Each Test User Can Do
+##  What Each Test User Can Do
 
 ### Admin (admin@berrydelivery.com)
 - View all users
@@ -202,7 +202,7 @@ npm run dev
 
 ---
 
-## 📊 Database Statistics
+##  Database Statistics
 
 | Entity | Count |
 |--------|-------|
@@ -216,7 +216,7 @@ npm run dev
 
 ---
 
-## 🔧 Technical Details
+##  Technical Details
 
 ### Seed Execution:
 - Uses bcryptjs for password hashing (12 rounds)
@@ -228,15 +228,15 @@ npm run dev
 - Generates sample order with order items
 
 ### Dependencies:
-- `@prisma/client` - Database ORM
-- `bcryptjs` - Password hashing
-- `prisma` - CLI tools
+- `@prisma/client`- Database ORM
+- `bcryptjs`- Password hashing
+- `prisma`- CLI tools
 
 ---
 
-## ✅ Verification Checklist
+##  Verification Checklist
 
-- [x] `seed.ts` created in `backend/prisma/`
+- [x] `seed.ts`created in `backend/prisma/`
 - [x] Users table seeded with 7 test accounts
 - [x] Drivers table seeded with 2 drivers
 - [x] Vendors table seeded with 2 vendors
@@ -244,14 +244,14 @@ npm run dev
 - [x] Orders table seeded with 1 sample order
 - [x] OrderItems created (2 items)
 - [x] RefreshTokens created
-- [x] `npm run db:seed` script works
+- [x] `npm run db:seed`script works
 - [x] All relationships created successfully
 - [x] Data can be viewed in Prisma Studio
 - [x] Test credentials work
 
 ---
 
-## 🚀 Next Steps
+##  Next Steps
 
 1. **Start Development Servers:**
    ```bash
@@ -280,7 +280,7 @@ npm run dev
 
 ---
 
-## 💾 Resetting Database
+##  Resetting Database
 
 If you want to start fresh:
 
@@ -297,20 +297,20 @@ npm run db:seed
 
 ---
 
-## ✨ Status: READY FOR TESTING! 🚀
+##  Status: READY FOR TESTING! 
 
 Your database is now populated with realistic test data. You can:
-- ✅ Login with test credentials
-- ✅ Browse seeded products
-- ✅ View sample orders
-- ✅ Test all user roles
-- ✅ Monitor with Prisma Studio
-- ✅ Develop and test features
+-  Login with test credentials
+-  Browse seeded products
+-  View sample orders
+-  Test all user roles
+-  Monitor with Prisma Studio
+-  Develop and test features
 
-**Everything is set up and ready to go!** 🎉
+**Everything is set up and ready to go!** 
 
 ---
 
 **Created:** November 5, 2026  
 **Last Updated:** November 5, 2026  
-**Status:** ✅ Complete & Tested
+**Status:**  Complete & Tested

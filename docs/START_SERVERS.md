@@ -1,4 +1,4 @@
-# 🚀 Start Berry Delivery Servers
+#  Start Berry Delivery Servers
 
 ## Quick Start (PowerShell)
 
@@ -12,9 +12,9 @@ npm run dev
 
 Wait until you see:
 ```
-✅ [Database] PostgreSQL connected successfully
-✅ [Redis] Connected to Redis (or warning if skipped)
-🚀 Berry Delivery API running on http://localhost:4000
+ [Database] PostgreSQL connected successfully
+ [Redis] Connected to Redis (or warning if skipped)
+ Berry Delivery API running on http://localhost:4000
 ```
 
 **Terminal 2 - Frontend:**
@@ -25,13 +25,13 @@ npm run dev
 
 Wait until you see:
 ```
-✓ Ready in X.Xs
+ Ready in X.Xs
 ○ Local: http://localhost:3001
 ```
 
 ### Option 2: Use PowerShell Script (Both at once)
 
-Create `start.ps1` in root directory:
+Create `start.ps1`in root directory:
 ```powershell
 # Start backend in background
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd backend; npm run dev"
@@ -42,7 +42,7 @@ Start-Sleep -Seconds 5
 # Start frontend in background
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd frontend; npm run dev"
 
-Write-Host "✅ Servers starting..."
+Write-Host "Servers starting..."
 Write-Host "Backend: http://localhost:4000"
 Write-Host "Frontend: http://localhost:3001"
 ```
@@ -114,7 +114,7 @@ npm run dev
 **Cause:** PostgreSQL connection issue.
 
 **Fix:**
-1. Check `.env` has valid `DATABASE_URL`
+1. Check `.env`has valid `DATABASE_URL`
 2. Test connection:
    ```powershell
    cd backend
@@ -158,10 +158,10 @@ redis-server
 ## Stop Servers
 
 ### If started in separate terminals:
-Press `Ctrl+C` in each terminal window
+Press `Ctrl+C`in each terminal window
 
 ### If started with script:
-Close the PowerShell windows or press `Ctrl+C` in each
+Close the PowerShell windows or press `Ctrl+C`in each
 
 ### Force kill all Node processes (last resort):
 ```powershell
@@ -208,7 +208,7 @@ npm run seed
 
 ## Environment Check
 
-Before starting, ensure `.env` file has:
+Before starting, ensure `.env`file has:
 
 ```bash
 # Required
@@ -238,14 +238,14 @@ EMAIL_FROM="Berry Delivery <melesemuche70@gmail.com>"
 
 ### Backend Started Successfully:
 ```
-✅ [Database] PostgreSQL connected successfully
-⚠️  [Redis] Redis connection skipped (or ✅ Connected to Redis)
-🚀 Berry Delivery API running on http://localhost:4000
+ [Database] PostgreSQL connected successfully
+  [Redis] Redis connection skipped (or  Connected to Redis)
+ Berry Delivery API running on http://localhost:4000
 ```
 
 ### Frontend Started Successfully:
 ```
-✓ Ready in 3.2s
+ Ready in 3.2s
 ○ Local: http://localhost:3001
 ```
 
@@ -260,7 +260,7 @@ EMAIL_FROM="Berry Delivery <melesemuche70@gmail.com>"
 Once both servers are running:
 
 1. **Open:** http://localhost:3001
-2. **Click:** "Get Started" or "Sign In"
+2. **Click:** "Get Started"or "Sign In"
 3. **Register** with email or Google OAuth
 4. **Success:** You should be redirected to dashboard
 
@@ -273,7 +273,7 @@ Once both servers are running:
 ## Need Help?
 
 Check these files:
-- `ENVIRONMENT_VARIABLES_COMPLETE.md` - All environment variables
-- `GOOGLE_OAUTH_DEBUG.md` - Google OAuth troubleshooting
-- `GOOGLE_OAUTH_SSL_FIX.md` - SSL certificate issues
+- `ENVIRONMENT_VARIABLES_COMPLETE.md`- All environment variables
+- `GOOGLE_OAUTH_DEBUG.md`- Google OAuth troubleshooting
+- `GOOGLE_OAUTH_SSL_FIX.md`- SSL certificate issues
 - Backend logs for specific errors

@@ -52,28 +52,28 @@ Invalid phone number format. Please enter a valid Ethiopian phone number (e.g., 
 
 The system now accepts ALL these formats:
 
-### ✅ Mobile Numbers (Starting with 9, 7, etc.)
-- `0911234567` - Standard format
-- `0912345678` - Different prefix
-- `0711234567` - Another prefix
-- `0812345678` - Any digit after 0
-- `+251911234567` - With country code
-- `911234567` - Without leading 0
-- `251911234567` - Country code without +
+###  Mobile Numbers (Starting with 9, 7, etc.)
+- `0911234567`- Standard format
+- `0912345678`- Different prefix
+- `0711234567`- Another prefix
+- `0812345678`- Any digit after 0
+- `+251911234567`- With country code
+- `911234567`- Without leading 0
+- `251911234567`- Country code without +
 
-### ✅ Landline Numbers (Starting with 1)
-- `0115123456` - Addis Ababa landline
-- `0115234567` - Other landlines
-- `+251115123456` - With country code
-- `115123456` - Without leading 0
+###  Landline Numbers (Starting with 1)
+- `0115123456`- Addis Ababa landline
+- `0115234567`- Other landlines
+- `+251115123456`- With country code
+- `115123456`- Without leading 0
 
-### ✅ Any 9-Digit Ethiopian Number
+###  Any 9-Digit Ethiopian Number
 - `0XXXXXXXXX` (10 digits with leading 0)
 - `XXXXXXXXX` (9 digits without leading 0)
 - `+251XXXXXXXXX` (with country code)
 - `251XXXXXXXXX` (country code without +)
 
-### ✅ Formatting Support
+###  Formatting Support
 - Spaces: `091 123 4567`
 - Dashes: `091-123-4567`
 - Parentheses: `(091) 123-4567`
@@ -85,35 +85,35 @@ All formatting is stripped automatically!
 
 ### Mobile Numbers
 ```typescript
-✅ 0911234567  → +251911234567
-✅ 0912345678  → +251912345678
-✅ 0711234567  → +251711234567
-✅ 0811234567  → +251811234567
-✅ 911234567   → +251911234567
-✅ +251911234567 → +251911234567
+ 0911234567  → +251911234567
+ 0912345678  → +251912345678
+ 0711234567  → +251711234567
+ 0811234567  → +251811234567
+ 911234567   → +251911234567
+ +251911234567 → +251911234567
 ```
 
 ### Landlines
 ```typescript
-✅ 0115123456  → +251115123456
-✅ 115123456   → +251115123456
-✅ +251115123456 → +251115123456
+ 0115123456  → +251115123456
+ 115123456   → +251115123456
+ +251115123456 → +251115123456
 ```
 
 ### With Formatting
 ```typescript
-✅ 091 123 4567     → +251911234567
-✅ 091-123-4567     → +251911234567
-✅ (091) 123-4567   → +251911234567
-✅ +251 911 234 567 → +251911234567
+ 091 123 4567     → +251911234567
+ 091-123-4567     → +251911234567
+ (091) 123-4567   → +251911234567
+ +251 911 234 567 → +251911234567
 ```
 
 ### Invalid Formats
 ```typescript
-❌ 123456      - Too short
-❌ 09112345678901 - Too long
-❌ abc123456   - Contains letters
-❌ 00911234567 - Double zero
+ 123456      - Too short
+ 09112345678901 - Too long
+ abc123456   - Contains letters
+ 00911234567 - Double zero
 ```
 
 ## Normalization Process
@@ -160,7 +160,7 @@ curl -X POST http://localhost:4000/api/auth/register \
   -d '{"email":"test5@example.com","password":"Test123!","fullName":"Test User","phone":"0115123456","role":"CUSTOMER"}'
 ```
 
-All should succeed! ✅
+All should succeed! 
 
 ## Database Storage
 
@@ -172,10 +172,10 @@ All phone numbers are stored in normalized format:
 
 ## Status
 
-✅ **Phone validation relaxed**  
-✅ **Accepts all Ethiopian phone formats**  
-✅ **Backend server restarted**  
-✅ **Ready for registration**  
+ **Phone validation relaxed**  
+ **Accepts all Ethiopian phone formats**  
+ **Backend server restarted**  
+ **Ready for registration**  
 
 ## Try Now
 
@@ -194,11 +194,11 @@ Phone examples:
 - +251911234567 (with country code)
 ```
 
-**All formats will work!** ✅
+**All formats will work!** 
 
 ---
 
 **Problem**: Phone validation too strict  
 **Solution**: Accept any 9-digit Ethiopian number  
-**Status**: ✅ RESOLVED  
+**Status**:  RESOLVED  
 **Testing**: All formats accepted  

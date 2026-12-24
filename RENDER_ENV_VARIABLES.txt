@@ -1,19 +1,19 @@
 ════════════════════════════════════════════════════════════════
-🖥️ RENDER BACKEND - ENVIRONMENT VARIABLES
+ RENDER BACKEND - ENVIRONMENT VARIABLES
 ════════════════════════════════════════════════════════════════
 
 Copy and paste these into Render's Environment Variables section.
 Update the URLs after deployment!
 
 ════════════════════════════════════════════════════════════════
-🔐 CORE CONFIGURATION (REQUIRED)
+ CORE CONFIGURATION (REQUIRED)
 ════════════════════════════════════════════════════════════════
 
 NODE_ENV=production
 PORT=10000
 
 ════════════════════════════════════════════════════════════════
-🗄️ DATABASE - NEON POSTGRESQL (REQUIRED)
+ DATABASE - NEON POSTGRESQL (REQUIRED)
 ════════════════════════════════════════════════════════════════
 
 DATABASE_URL=YOUR_NEON_DATABASE_URL_HERE
@@ -23,7 +23,7 @@ DIRECT_URL=YOUR_NEON_DIRECT_URL_HERE
 Get from: https://neon.tech/dashboard
 
 ════════════════════════════════════════════════════════════════
-🔑 JWT AUTHENTICATION (REQUIRED)
+ JWT AUTHENTICATION (REQUIRED)
 ════════════════════════════════════════════════════════════════
 
 JWT_SECRET=GENERATE_A_RANDOM_SECRET_HERE
@@ -37,7 +37,7 @@ REFRESH_TOKEN_EXPIRES_IN=30d
 Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ════════════════════════════════════════════════════════════════
-🌐 URLS (REQUIRED - UPDATE AFTER DEPLOYMENT)
+ URLS (REQUIRED - UPDATE AFTER DEPLOYMENT)
 ════════════════════════════════════════════════════════════════
 
 FRONTEND_URL=https://YOUR-APP.vercel.app
@@ -45,7 +45,7 @@ FRONTEND_URL=https://YOUR-APP.vercel.app
 WEBHOOK_BASE_URL=https://berry-delivery-backend.onrender.com
 
 ════════════════════════════════════════════════════════════════
-🔵 GOOGLE OAUTH (REQUIRED)
+ GOOGLE OAUTH (REQUIRED)
 ════════════════════════════════════════════════════════════════
 
 GOOGLE_CLIENT_ID=YOUR_GOOGLE_CLIENT_ID_HERE
@@ -54,13 +54,13 @@ GOOGLE_CLIENT_SECRET=YOUR_GOOGLE_CLIENT_SECRET_HERE
 
 GOOGLE_CALLBACK_URL=https://YOUR-APP.vercel.app/api/auth/google-callback
 
-⚠️ IMPORTANT: After deployment, update Google OAuth redirect URIs:
+ IMPORTANT: After deployment, update Google OAuth redirect URIs:
    1. Go to: https://console.cloud.google.com/apis/credentials
    2. Edit OAuth 2.0 Client ID
    3. Add: https://YOUR-APP.vercel.app/api/auth/google-callback
 
 ════════════════════════════════════════════════════════════════
-☁️ CLOUDINARY - IMAGE UPLOADS (REQUIRED)
+ CLOUDINARY - IMAGE UPLOADS (REQUIRED)
 ════════════════════════════════════════════════════════════════
 
 CLOUDINARY_CLOUD_NAME=YOUR_CLOUD_NAME
@@ -72,7 +72,7 @@ CLOUDINARY_API_SECRET=YOUR_API_SECRET
 Get from: https://cloudinary.com/console
 
 ════════════════════════════════════════════════════════════════
-📧 EMAIL - GMAIL SMTP (REQUIRED)
+ EMAIL - GMAIL SMTP (REQUIRED)
 ════════════════════════════════════════════════════════════════
 
 EMAIL_HOST=smtp.gmail.com
@@ -85,11 +85,11 @@ EMAIL_PASSWORD=your-16-character-app-password
 
 EMAIL_FROM=Berry Delivery <your-email@gmail.com>
 
-⚠️ NOTE: If using Gmail, enable 2FA and generate App Password:
+ NOTE: If using Gmail, enable 2FA and generate App Password:
    https://myaccount.google.com/apppasswords
 
 ════════════════════════════════════════════════════════════════
-⚙️ OTHER SETTINGS (REQUIRED)
+ OTHER SETTINGS (REQUIRED)
 ════════════════════════════════════════════════════════════════
 
 ADMIN_EMAIL=admin@berrydelivery.com
@@ -97,7 +97,7 @@ ADMIN_EMAIL=admin@berrydelivery.com
 OTP_EXPIRES_IN_SECONDS=300
 
 ════════════════════════════════════════════════════════════════
-📮 REDIS (OPTIONAL - for production caching)
+ REDIS (OPTIONAL - for production caching)
 ════════════════════════════════════════════════════════════════
 
 REDIS_URL=
@@ -108,7 +108,7 @@ For production Redis, get free instance from:
 - Redis Cloud: https://redis.com/try-free
 
 ════════════════════════════════════════════════════════════════
-💳 PAYMENT GATEWAYS (OPTIONAL)
+ PAYMENT GATEWAYS (OPTIONAL)
 ════════════════════════════════════════════════════════════════
 
 Add these ONLY if you want to enable payment processing:
@@ -129,7 +129,7 @@ CBE_MERCHANT_ID=
 CBE_API_KEY=
 
 ════════════════════════════════════════════════════════════════
-📱 SMS SERVICES (OPTIONAL)
+ SMS SERVICES (OPTIONAL)
 ════════════════════════════════════════════════════════════════
 
 Add these ONLY if you want SMS notifications:
@@ -147,11 +147,11 @@ GEEZ_SMS_SENDER_ID=delivery-system
 ETHIO_TELECOM_SMS_API_KEY=
 
 ════════════════════════════════════════════════════════════════
-📊 SUMMARY
+ SUMMARY
 ════════════════════════════════════════════════════════════════
 
-✅ 15 REQUIRED variables (must be set)
-⚙️ 12+ OPTIONAL variables (set only if needed)
+ 15 REQUIRED variables (must be set)
+ 12+ OPTIONAL variables (set only if needed)
 
 TOTAL REQUIRED: 15 environment variables
 

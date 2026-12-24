@@ -18,7 +18,7 @@ Node.js on Windows sometimes can't verify SSL certificates for Google's OAuth AP
 ## Solution Applied
 
 ### Code Fix (Development Only)
-Updated `backend/src/modules/auth/auth.service.ts` to disable SSL verification in development:
+Updated `backend/src/modules/auth/auth.service.ts`to disable SSL verification in development:
 
 ```typescript
 import https from 'https';
@@ -64,7 +64,7 @@ Add to `.env`:
 ```bash
 NODE_TLS_REJECT_UNAUTHORIZED=0
 ```
-⚠️ **WARNING:** This disables SSL verification globally. Only use in development!
+ **WARNING:** This disables SSL verification globally. Only use in development!
 
 ### Option 3: Install win-ca Package
 ```bash
@@ -86,15 +86,15 @@ nvm use lts
 
 ## Security Considerations
 
-### Development ✅
+### Development 
 - Disabling SSL verification in development is acceptable
 - Only affects local testing
 - Code automatically re-enables SSL in production
 
-### Production 🔒
+### Production 
 - SSL verification MUST be enabled
-- Never use `rejectUnauthorized: false` in production
-- Never set `NODE_TLS_REJECT_UNAUTHORIZED=0` in production
+- Never use `rejectUnauthorized: false`in production
+- Never set `NODE_TLS_REJECT_UNAUTHORIZED=0`in production
 - The fix only applies when `NODE_ENV=development`
 
 ## Testing
@@ -109,7 +109,7 @@ nvm use lts
    - Go to: http://localhost:3001/login
    - Click "Continue with Google"
    - Select your Google account
-   - You should now be logged in successfully! ✅
+   - You should now be logged in successfully! 
 
 3. **Verify in Backend Logs:**
    You should see successful OAuth exchange without SSL errors.
@@ -117,26 +117,26 @@ nvm use lts
 ## What Changed
 
 ### Files Modified:
-- ✅ `backend/src/modules/auth/auth.service.ts`
+-  `backend/src/modules/auth/auth.service.ts`
   - Added `import https from 'https'`
-  - Added `httpsAgent` config to token exchange request
-  - Added `httpsAgent` config to userinfo request
+  - Added `httpsAgent`config to token exchange request
+  - Added `httpsAgent`config to userinfo request
   - SSL bypass only in development mode
 
 ### Configuration:
-- ✅ Uses existing `NODE_ENV=development` from `.env`
-- ✅ Automatic SSL re-enable in production
-- ✅ No new dependencies required
+-  Uses existing `NODE_ENV=development`from `.env`
+-  Automatic SSL re-enable in production
+-  No new dependencies required
 
 ## Common Issues
 
 ### Issue 1: Still getting SSL errors
 **Solution:**
-1. Ensure `.env` has `NODE_ENV=development`
+1. Ensure `.env`has `NODE_ENV=development`
 2. Restart backend server completely (stop and start)
 3. Clear Node.js cache: `rm -rf node_modules/.cache`
 
-### Issue 2: "Invalid grant" error
+### Issue 2: "Invalid grant"error
 **Solution:** This is different from SSL error. The authorization code expired. Try the OAuth flow again.
 
 ### Issue 3: Works in development but fails in production
@@ -146,7 +146,7 @@ nvm use lts
 
 When deploying to production:
 
-- [ ] Verify `NODE_ENV=production` is set
+- [ ] Verify `NODE_ENV=production`is set
 - [ ] Confirm SSL certificates are valid on your server
 - [ ] Test Google OAuth in production environment
 - [ ] Check backend logs for any SSL errors
@@ -186,9 +186,9 @@ curl -v https://oauth2.googleapis.com
 
 ## Summary
 
-✅ **SSL certificate verification issue fixed for development**
-✅ **Production security maintained** (SSL still required)
-✅ **No new dependencies needed**
-✅ **Google OAuth should now work correctly**
+ **SSL certificate verification issue fixed for development**
+ **Production security maintained** (SSL still required)
+ **No new dependencies needed**
+ **Google OAuth should now work correctly**
 
-The fix is minimal, secure, and only affects development. Your Google OAuth should now work flawlessly! 🎉
+The fix is minimal, secure, and only affects development. Your Google OAuth should now work flawlessly! 

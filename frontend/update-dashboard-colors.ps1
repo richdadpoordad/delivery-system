@@ -23,7 +23,7 @@ $pages = @(
     "src/app/dashboard/customer/page.tsx"
 )
 
-Write-Host "Starting color scheme update..." -ForegroundColor Cyan
+Write-Host "Starting color scheme update..."-ForegroundColor Cyan
 $filesUpdated = 0
 
 foreach ($page in $pages) {
@@ -76,17 +76,17 @@ foreach ($page in $pages) {
         
         if ($content -ne $originalContent) {
             Set-Content -Path $page -Value $content -NoNewline
-            Write-Host "✓ Updated: $page" -ForegroundColor Green
+            Write-Host "Updated: $page"-ForegroundColor Green
             $filesUpdated++
         } else {
-            Write-Host "- No changes: $page" -ForegroundColor Yellow
+            Write-Host "- No changes: $page"-ForegroundColor Yellow
         }
     } else {
-        Write-Host "✗ Not found: $page" -ForegroundColor Red
+        Write-Host "Not found: $page"-ForegroundColor Red
     }
 }
 
-Write-Host "`n========================================" -ForegroundColor Cyan
-Write-Host "✓ Updated $filesUpdated files" -ForegroundColor Green
-Write-Host "All dashboard pages now use emerald/teal color scheme!" -ForegroundColor Cyan
-Write-Host "========================================`n" -ForegroundColor Cyan
+Write-Host "`n========================================"-ForegroundColor Cyan
+Write-Host "Updated $filesUpdated files"-ForegroundColor Green
+Write-Host "All dashboard pages now use emerald/teal color scheme!"-ForegroundColor Cyan
+Write-Host "========================================`n"-ForegroundColor Cyan

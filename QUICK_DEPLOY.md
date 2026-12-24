@@ -1,12 +1,12 @@
-# 🚀 Quick Deploy - 5 Minutes to Production
+#  Quick Deploy - 5 Minutes to Production
 
 **Last Updated**: December 14, 2026
 
 ---
 
-## ⚡ Fast Track Deployment
+##  Fast Track Deployment
 
-### 1️⃣ Deploy Backend to Render (3 mins)
+### 1⃣ Deploy Backend to Render (3 mins)
 
 1. **Go to**: https://render.com/deploy
 2. **Connect GitHub**: Select `richdadpoordad/delivery-system`
@@ -34,7 +34,7 @@
 
 ---
 
-### 2️⃣ Deploy Frontend to Vercel (2 mins)
+### 2⃣ Deploy Frontend to Vercel (2 mins)
 
 1. **Go to**: https://vercel.com/new
 2. **Import**: `richdadpoordad/delivery-system`
@@ -50,15 +50,15 @@
 
 5. **Click**: "Deploy"
 6. **Wait**: 2-3 minutes
-7. **Done**: Your site is live! 🎉
+7. **Done**: Your site is live! 
 
 ---
 
-### 3️⃣ Post-Deploy (30 seconds)
+### 3⃣ Post-Deploy (30 seconds)
 
 1. **Update Backend CORS**:
    - Go to Render → Environment
-   - Update `FRONTEND_URL` with actual Vercel URL
+   - Update `FRONTEND_URL`with actual Vercel URL
    - Click "Manual Deploy"
 
 2. **Run Migrations**:
@@ -67,7 +67,7 @@
 
 ---
 
-## ✅ Verification
+##  Verification
 
 Test your deployment:
 
@@ -81,7 +81,7 @@ open https://your-site.vercel.app
 
 ---
 
-## 🔑 Generate JWT Secrets
+##  Generate JWT Secrets
 
 **PowerShell** (Windows):
 ```powershell
@@ -92,7 +92,7 @@ open https://your-site.vercel.app
 
 ---
 
-## 📋 Required Services
+##  Required Services
 
 Before deploying, have these ready:
 
@@ -105,7 +105,7 @@ Before deploying, have these ready:
 
 ---
 
-## 🎯 Minimal Env Vars for MVP
+##  Minimal Env Vars for MVP
 
 **Backend** (8 required):
 ```bash
@@ -127,20 +127,20 @@ NEXT_PUBLIC_FRONTEND_URL=<vercel-url>
 
 ---
 
-## 🐛 Common Issues
+##  Common Issues
 
 **Issue**: CORS Error  
-**Fix**: Update `FRONTEND_URL` in Render, redeploy
+**Fix**: Update `FRONTEND_URL`in Render, redeploy
 
 **Issue**: Database connection failed  
 **Fix**: Check Neon is active, verify DATABASE_URL
 
 **Issue**: AI not working  
-**Fix**: Add valid `OPENAI_API_KEY` in Render
+**Fix**: Add valid `OPENAI_API_KEY`in Render
 
 ---
 
-## 📞 Need Help?
+##  Need Help?
 
 See full guide: [`DEPLOYMENT_INSTRUCTIONS.md`](./DEPLOYMENT_INSTRUCTIONS.md)
 
@@ -148,6 +148,6 @@ See full guide: [`DEPLOYMENT_INSTRUCTIONS.md`](./DEPLOYMENT_INSTRUCTIONS.md)
 
 **Time to Production**: 5 minutes  
 **Cost**: $7/month minimum  
-**Difficulty**: Easy 🟢
+**Difficulty**: Easy 
 
-*You got this!* 🚀
+*You got this!* 

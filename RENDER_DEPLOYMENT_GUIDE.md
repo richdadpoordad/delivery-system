@@ -1,6 +1,6 @@
-# 🚀 Berry Delivery - Render Deployment Guide
+#  Berry Delivery - Render Deployment Guide
 
-## 📋 Prerequisites
+##  Prerequisites
 
 1. **GitHub Account** with repository: `https://github.com/richdadpoordad/delivery-system`
 2. **Render Account**: Sign up at https://render.com
@@ -9,7 +9,7 @@
 
 ---
 
-## 🎯 Quick Deploy (5 Minutes)
+##  Quick Deploy (5 Minutes)
 
 ### Step 1: Create Neon Database
 
@@ -111,12 +111,12 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 After Vercel deploys:
 1. Copy your Vercel URL (e.g., `https://berry-delivery.vercel.app`)
 2. Go back to Render dashboard
-3. Update `FRONTEND_URL` environment variable with your Vercel URL
+3. Update `FRONTEND_URL`environment variable with your Vercel URL
 4. Render will automatically redeploy
 
 ---
 
-## ✅ Verification
+##  Verification
 
 ### Check Backend Health
 
@@ -142,7 +142,7 @@ You should see the Berry Delivery landing page!
 
 ---
 
-## 🔧 Configuration Details
+##  Configuration Details
 
 ### Database Setup (Neon)
 
@@ -155,20 +155,20 @@ postgresql://[user]:[password]@[host]/[database]?sslmode=require
 
 ### Environment Variable Checklist
 
-- [ ] `DATABASE_URL` - Neon PostgreSQL connection
-- [ ] `DIRECT_URL` - Same as DATABASE_URL for Neon
-- [ ] `JWT_SECRET` - 32+ character random string
-- [ ] `REFRESH_TOKEN_SECRET` - Different 32+ character string
-- [ ] `FRONTEND_URL` - Your Vercel deployment URL
-- [ ] `WEBHOOK_BASE_URL` - Your Render backend URL
-- [ ] `BREVO_API_KEY` - From Brevo dashboard
-- [ ] `EMAIL_USER` - Your email address
-- [ ] `EMAIL_PASSWORD` - Email app password
-- [ ] `EMAIL_FROM` - Sender email
-- [ ] `ADMIN_EMAIL` - Admin contact email
-- [ ] `CHAPA_SECRET_KEY` - From Chapa dashboard
-- [ ] `CHAPA_WEBHOOK_SECRET` - From Chapa dashboard
-- [ ] `OPENAI_API_KEY` - (Optional) From OpenAI
+- [ ] `DATABASE_URL`- Neon PostgreSQL connection
+- [ ] `DIRECT_URL`- Same as DATABASE_URL for Neon
+- [ ] `JWT_SECRET`- 32+ character random string
+- [ ] `REFRESH_TOKEN_SECRET`- Different 32+ character string
+- [ ] `FRONTEND_URL`- Your Vercel deployment URL
+- [ ] `WEBHOOK_BASE_URL`- Your Render backend URL
+- [ ] `BREVO_API_KEY`- From Brevo dashboard
+- [ ] `EMAIL_USER`- Your email address
+- [ ] `EMAIL_PASSWORD`- Email app password
+- [ ] `EMAIL_FROM`- Sender email
+- [ ] `ADMIN_EMAIL`- Admin contact email
+- [ ] `CHAPA_SECRET_KEY`- From Chapa dashboard
+- [ ] `CHAPA_WEBHOOK_SECRET`- From Chapa dashboard
+- [ ] `OPENAI_API_KEY`- (Optional) From OpenAI
 
 ### Free Tier Services
 
@@ -194,33 +194,33 @@ postgresql://[user]:[password]@[host]/[database]?sslmode=require
 
 ---
 
-## 🚨 Troubleshooting
+##  Troubleshooting
 
 ### "Couldn't find package.json"
 
-**Fixed!** The updated `render.yaml` now uses `rootDir: backend`.
+**Fixed!** The updated `render.yaml`now uses `rootDir: backend`.
 
 ### Database Connection Failed
 
-1. Check `DATABASE_URL` is correct
+1. Check `DATABASE_URL`is correct
 2. Ensure it ends with `?sslmode=require`
 3. Verify Neon database is running
 4. Check Neon dashboard for connection details
 
 ### Frontend Can't Connect to Backend
 
-1. Check `NEXT_PUBLIC_API_URL` in Vercel
+1. Check `NEXT_PUBLIC_API_URL`in Vercel
 2. Verify CORS is configured (should work automatically)
 3. Check backend is running: `curl [backend-url]/health`
 
 ### Migrations Not Running
 
-Render automatically runs `npx prisma migrate deploy` on each deployment.
+Render automatically runs `npx prisma migrate deploy`on each deployment.
 
 If you need to run manually:
 1. Go to Render Dashboard
 2. Click on your service
-3. Go to "Shell" tab
+3. Go to "Shell"tab
 4. Run:
    ```bash
    npx prisma migrate deploy
@@ -228,13 +228,13 @@ If you need to run manually:
 
 ### AI Features Not Working
 
-1. Check `OPENAI_API_KEY` is set
+1. Check `OPENAI_API_KEY`is set
 2. Verify you have OpenAI credits
 3. Check backend logs for errors
 
 ---
 
-## 📊 Monitoring
+##  Monitoring
 
 ### Render Dashboard
 
@@ -255,21 +255,21 @@ curl https://your-backend.onrender.com/api/ai/advanced/health \
 
 ---
 
-## 🔄 Automatic Deployments
+##  Automatic Deployments
 
 ### GitHub → Render (Backend)
 
-**Already configured!** Every push to `main` branch automatically deploys to Render.
+**Already configured!** Every push to `main`branch automatically deploys to Render.
 
 ### GitHub → Vercel (Frontend)
 
 Vercel automatically deploys:
-- **Production**: Push to `main` branch
+- **Production**: Push to `main`branch
 - **Preview**: Any pull request
 
 ---
 
-## 🎉 You're Done!
+##  You're Done!
 
 Your Berry Delivery system is now live:
 
@@ -287,7 +287,7 @@ Your Berry Delivery system is now live:
 
 ---
 
-## 📝 Notes
+##  Notes
 
 - **Cold starts**: Free tier services sleep after inactivity (first request may be slow)
 - **Database**: Neon free tier has 0.5GB limit (plenty for starting)
@@ -312,7 +312,7 @@ Your Berry Delivery system is now live:
 
 ---
 
-## 🔐 Security Checklist
+##  Security Checklist
 
 - [ ] Strong JWT secrets (32+ characters)
 - [ ] Database credentials are secret
@@ -323,4 +323,4 @@ Your Berry Delivery system is now live:
 
 ---
 
-**Enjoy your deployed Berry Delivery system!** 🍇🚀
+**Enjoy your deployed Berry Delivery system!** 

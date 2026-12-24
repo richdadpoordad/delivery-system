@@ -1,4 +1,4 @@
-# 🚀 DEPLOYMENT ENVIRONMENT VARIABLES GUIDE
+#  DEPLOYMENT ENVIRONMENT VARIABLES GUIDE
 
 ## Production Deployment Configuration
 
@@ -6,7 +6,7 @@ When deploying to production, use these environment variables in your hosting pl
 
 ---
 
-## 📋 Vercel (Frontend Deployment)
+##  Vercel (Frontend Deployment)
 
 ### Environment Variables to Set:
 
@@ -27,11 +27,11 @@ NEXT_PUBLIC_FRONTEND_URL=https://berry-delivery.vercel.app
 
 ---
 
-## 🖥️ Render (Backend Deployment)
+##  Render (Backend Deployment)
 
 ### Environment Variables to Set:
 
-Copy ALL variables from your root `.env` file, specifically:
+Copy ALL variables from your root `.env`file, specifically:
 
 ```env
 # Application
@@ -101,7 +101,7 @@ GOOGLE_CALLBACK_URL=https://berry-delivery.vercel.app/api/auth/google-callback
 
 ---
 
-## ⚠️ Important Notes
+##  Important Notes
 
 ### Security:
 - **Never commit production secrets** to Git
@@ -131,7 +131,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ---
 
-## 🔍 Verification Checklist
+##  Verification Checklist
 
 After deployment, verify:
 
@@ -145,7 +145,7 @@ After deployment, verify:
 
 ---
 
-## 📝 Local vs Production
+##  Local vs Production
 
 | Variable | Local (Development) | Production |
 |----------|-------------------|------------|

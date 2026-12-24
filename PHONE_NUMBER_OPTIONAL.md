@@ -69,9 +69,9 @@ if (!form.phone.trim()) return setError("Please enter your phone number.");
 ### Registration Flow Now:
 
 **Required Fields:**
-- ✅ Full Name
-- ✅ Email Address
-- ✅ Password
+-  Full Name
+-  Email Address
+-  Password
 
 **Optional Fields:**
 - ⭕ Phone Number (can be added later in profile)
@@ -97,7 +97,7 @@ if (!form.phone.trim()) return setError("Please enter your phone number.");
   "role": "CUSTOMER"
 }
 ```
-✅ Saves with normalized phone: `+251911234567`
+ Saves with normalized phone: `+251911234567`
 
 ### Without Phone Number:
 ```json
@@ -109,7 +109,7 @@ if (!form.phone.trim()) return setError("Please enter your phone number.");
   "role": "CUSTOMER"
 }
 ```
-✅ Saves with placeholder: `+2510001234567` (unique)
+ Saves with placeholder: `+2510001234567` (unique)
 
 ---
 
@@ -166,7 +166,7 @@ Fill:
 - Phone: (leave empty)
 - Agree to terms
 
-Result: ✅ Registration successful
+Result:  Registration successful
 Phone stored: +2510001234567 (placeholder)
 ```
 
@@ -181,7 +181,7 @@ Fill:
 - Phone: 0911234567
 - Agree to terms
 
-Result: ✅ Registration successful
+Result:  Registration successful
 Phone stored: +251911234567 (normalized)
 ```
 
@@ -196,7 +196,7 @@ Fill:
 - Phone: 123 (invalid)
 - Agree to terms
 
-Result: ❌ Error: "Invalid phone number format..."
+Result:  Error: "Invalid phone number format..."
 ```
 
 ---
@@ -233,19 +233,19 @@ Prompt users to add phone when accessing these features.
 
 ## Status
 
-✅ **Phone number: Optional for registration**  
-✅ **Backend: Updated and restarted**  
-✅ **Frontend: UI updated**  
-✅ **Validation: Only when phone provided**  
-✅ **Placeholder: Generated when empty**  
+ **Phone number: Optional for registration**  
+ **Backend: Updated and restarted**  
+ **Frontend: UI updated**  
+ **Validation: Only when phone provided**  
+ **Placeholder: Generated when empty**  
 
 ---
 
 ## Next Steps
 
-1. ✅ Test registration without phone
-2. ✅ Test registration with phone
-3. ⏳ Add "Update Phone" in user profile
+1.  Test registration without phone
+2.  Test registration with phone
+3. ⏳ Add "Update Phone"in user profile
 4. ⏳ Implement phone verification flow
 5. ⏳ Require phone for specific features (driver/vendor)
 

@@ -1,25 +1,25 @@
-# 🫐 Berry Delivery
+#  Berry Delivery
 
 A modern Ethiopian food delivery platform that connects **customers**, **vendors**, **drivers**, and **admins** in one comprehensive system. Built with Next.js 14, Express, TypeScript, and Prisma.
 
-> **Status:** ✅ Fully Operational | 📚 [Complete Documentation](./docs/README.md)
+> **Status:**  Fully Operational |  [Complete Documentation](./docs/README.md)
 
 ---
 
-## 📚 Documentation
+##  Documentation
 
 **→ [View Complete Documentation Index](./docs/README.md)**
 
-The `/docs` folder contains **56 comprehensive guides** covering:
-- 🚀 Quick Start & Setup
-- 👨‍💻 Developer Guides (Full Stack + Frontend + Backend)
-- 🗄️ Database Setup & Configuration
-- 🔐 Authentication & Google OAuth
-- 📧 Email Configuration (Brevo)
-- 🤖 AI Features Integration
-- 🚢 Production Deployment
-- 🐛 Troubleshooting & Error Fixes
-- 📊 System Status Reports
+The `/docs`folder contains **56 comprehensive guides** covering:
+-  Quick Start & Setup
+-  Developer Guides (Full Stack + Frontend + Backend)
+-  Database Setup & Configuration
+-  Authentication & Google OAuth
+-  Email Configuration (Brevo)
+-  AI Features Integration
+-  Production Deployment
+-  Troubleshooting & Error Fixes
+-  System Status Reports
 
 **Most Important Docs:**
 - [FULLSTACK_DEVELOPER_MASTERY_GUIDE.md](./docs/FULLSTACK_DEVELOPER_MASTERY_GUIDE.md) - Complete development guide
@@ -29,9 +29,9 @@ The `/docs` folder contains **56 comprehensive guides** covering:
 
 ---
 
-## ✨ Features
+##  Features
 
-### 👤 Customer
+###  Customer
 - Phone number + OTP sign-in
 - Browse, search, and filter products and vendors
 - Cart and checkout with saved addresses
@@ -39,20 +39,20 @@ The `/docs` folder contains **56 comprehensive guides** covering:
 - Live order tracking with driver location and ETA
 - Order history, cancellation, refunds, and ratings
 
-### 🏪 Vendor
+###  Vendor
 - Manage products, categories, images, and stock
 - Receive, accept, and prepare orders
 - Sales and earnings overview, payout history
 - Store settings (hours, delivery area, cancellation window)
 
-### 🛵 Driver
+###  Driver
 - Online/offline availability
 - Accept or reject delivery requests
 - Navigation, pickup and delivery confirmation
 - Background GPS tracking
 - Earnings, history, and cash-on-delivery remittance
 
-### 🛡️ Admin
+###  Admin
 - KPI dashboard (orders, revenue, active drivers, failed payments)
 - Approve and manage vendors, drivers, and customers
 - Live map of drivers and active deliveries
@@ -62,7 +62,7 @@ The `/docs` folder contains **56 comprehensive guides** covering:
 
 ---
 
-## 🔄 Order Lifecycle
+##  Order Lifecycle
 
 ```
 CREATED → PAYMENT_PENDING → PAID → DRIVER_ASSIGNED → OUT_FOR_DELIVERY → DELIVERED
@@ -72,7 +72,7 @@ Failure states: `CANCELLED`, `FAILED`, `RETURNED`
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 
 ```
 Clients (Web + Mobile)
@@ -91,7 +91,7 @@ Event-driven flow: `OrderCreated` → `PaymentSucceeded` → `DriverAssigned` �
 
 ---
 
-## 🧰 Tech Stack
+##  Tech Stack
 
 | Layer | Technology |
 |---|---|
@@ -109,7 +109,7 @@ Event-driven flow: `OrderCreated` → `PaymentSucceeded` → `DriverAssigned` �
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 berry-delivery/
@@ -122,7 +122,7 @@ berry-delivery/
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 - Node.js 20+
@@ -167,13 +167,13 @@ cd frontend && npm run dev
 - Frontend: http://localhost:3001
 - API: http://localhost:4000/api
 
-## 📦 Deployment
+##  Deployment
 
-For production deployment, see the deployment guides in the `docs/` folder.
+For production deployment, see the deployment guides in the `docs/`folder.
 
 ---
 
-## 🔐 Environment Variables
+##  Environment Variables
 
 **Backend (`backend/.env`)**
 
@@ -201,11 +201,11 @@ For production deployment, see the deployment guides in the `docs/` folder.
 | `NEXT_PUBLIC_API_URL` | Backend API base URL |
 | `NEXT_PUBLIC_MAPS_KEY` | Public maps key (restrict by domain) |
 
-> ⚠️ Never commit `.env` files. Only `.env.example` belongs in the repository.
+>  Never commit `.env`files. Only `.env.example`belongs in the repository.
 
 ---
 
-## 📡 API Overview
+##  API Overview
 
 Base path: `/api/v1`
 
@@ -222,7 +222,7 @@ Full interactive docs (Swagger/OpenAPI) will be available at `/api/docs`.
 
 ---
 
-## 🔒 Security
+##  Security
 
 - TLS everywhere, secure headers (Helmet), strict CORS
 - Rate limiting, especially on OTP and login endpoints
@@ -234,7 +234,7 @@ Full interactive docs (Swagger/OpenAPI) will be available at `/api/docs`.
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 ```bash
 cd backend
@@ -244,7 +244,7 @@ npm run test:e2e      # integration tests
 
 ---
 
-## 🗺️ Roadmap
+##  Roadmap
 
 - [x] System architecture and MVP documents
 - [ ] Authentication (phone OTP, roles)
@@ -260,7 +260,7 @@ npm run test:e2e      # integration tests
 
 ---
 
-## 🤝 Contributing
+##  Contributing
 
 1. Fork the repository
 2. Create a branch: `git checkout -b feature/your-feature`
@@ -270,13 +270,13 @@ npm run test:e2e      # integration tests
 
 ---
 
-## 📄 License
+##  License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ---
 
-## 📬 Contact
+##  Contact
 
 **Your Name**
 - GitHub: [@YOUR-USERNAME](https://github.com/YOUR-USERNAME)
@@ -287,7 +287,7 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ---
 
-## 📚 Additional Resources
+##  Additional Resources
 
 ### Documentation
 - **Complete Docs Index**: [docs/README.md](./docs/README.md) - All 56 documentation files organized by category
@@ -307,27 +307,27 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ---
 
-## 🎯 Recent Updates
+##  Recent Updates
 
 ### December 2026
-- ✅ Google OAuth with separate signup/login flows
-- ✅ Email service optimization (Brevo REST API)
-- ✅ Dashboard performance: 20-30x faster loading
-- ✅ Ethiopian phone validation with duplicate prevention
-- ✅ Consolidated environment variables
-- ✅ Complete documentation index
+-  Google OAuth with separate signup/login flows
+-  Email service optimization (Brevo REST API)
+-  Dashboard performance: 20-30x faster loading
+-  Ethiopian phone validation with duplicate prevention
+-  Consolidated environment variables
+-  Complete documentation index
 
 See [docs/COMPLETE_SYSTEM_STATUS.md](./docs/COMPLETE_SYSTEM_STATUS.md) for full changelog.
 
 ---
 
-## 📄 License
+##  License
 
 MIT
 
 ---
 
-## 👥 Contributing
+##  Contributing
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
@@ -339,7 +339,7 @@ Please read our documentation in [docs/](./docs/) before contributing.
 
 ---
 
-## 📧 Contact & Support
+##  Contact & Support
 
 - **Documentation**: [docs/README.md](./docs/README.md)
 - **Issues**: Create an issue on GitHub
@@ -347,5 +347,5 @@ Please read our documentation in [docs/](./docs/) before contributing.
 
 ---
 
-**Built with ❤️ for Ethiopian food delivery**  
+**Built with  for Ethiopian food delivery**  
 **Last Updated**: December 17, 2026

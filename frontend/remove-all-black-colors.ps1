@@ -1,7 +1,7 @@
 # Remove ALL black colors from frontend
 # This script replaces black backgrounds and colors with appropriate light alternatives
 
-$files = Get-ChildItem -Recurse -Path "src" -Filter "*.tsx" -File | Where-Object { $_.FullName -notmatch "node_modules" }
+$files = Get-ChildItem -Recurse -Path "src"-Filter "*.tsx"-File | Where-Object { $_.FullName -notmatch "node_modules" }
 
 $count = 0
 foreach ($file in $files) {
@@ -46,7 +46,7 @@ foreach ($file in $files) {
     $content = $content -replace 'rounded-lg bg-black flex', 'rounded-lg bg-emerald-600 flex'
     $content = $content -replace 'px-4 rounded-lg bg-black text-white', 'px-4 rounded-lg bg-emerald-600 text-white'
     
-    # Replace color="bg-black" in strength meters
+    # Replace color="bg-black"in strength meters
     $content = $content -replace 'color: "bg-black"', 'color: "bg-emerald-600"'
     $content = $content -replace 'text: "text-black', 'text: "text-emerald-600'
     
@@ -61,11 +61,11 @@ foreach ($file in $files) {
     if ($content -ne $original) {
         Set-Content -Path $file.FullName -Value $content -NoNewline
         $count++
-        Write-Host "✓ $($file.Name)" -ForegroundColor Green
+        Write-Host " $($file.Name)"-ForegroundColor Green
     }
 }
 
 Write-Host ""
-Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "Removed black colors from $count files" -ForegroundColor Green
-Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "========================================"-ForegroundColor Cyan
+Write-Host "Removed black colors from $count files"-ForegroundColor Green
+Write-Host "========================================"-ForegroundColor Cyan

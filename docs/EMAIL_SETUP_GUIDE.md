@@ -1,18 +1,18 @@
-# 📧 Email OTP Setup Guide
+#  Email OTP Setup Guide
 
-## ⚠️ Current Issue
+##  Current Issue
 
 Your email OTP isn't being sent because of configuration issues. Here's how to fix it:
 
 ---
 
-## 🔧 Option 1: Gmail SMTP (Recommended for Development)
+##  Option 1: Gmail SMTP (Recommended for Development)
 
 ### Step 1: Enable 2-Factor Authentication
 
 1. Go to your Google Account: https://myaccount.google.com/
 2. Click "Security" (left sidebar)
-3. Enable "2-Step Verification" if not already enabled
+3. Enable "2-Step Verification"if not already enabled
 
 ### Step 2: Generate App Password
 
@@ -29,7 +29,7 @@ Your email OTP isn't being sent because of configuration issues. Here's how to f
 EMAIL_HOST="smtp.gmail.com"
 EMAIL_PORT="587"
 EMAIL_USER="melesemuche571@gmail.com"
-EMAIL_PASSWORD="YOUR_16_CHAR_APP_PASSWORD_HERE"  # Paste generated app password
+EMAIL_PASSWORD="YOUR_16_CHAR_APP_PASSWORD_HERE"# Paste generated app password
 EMAIL_FROM="Berry Delivery <melesemuche571@gmail.com>"
 ```
 
@@ -40,7 +40,7 @@ EMAIL_FROM="Berry Delivery <melesemuche571@gmail.com>"
 
 ---
 
-## 🔧 Option 2: Brevo API (Recommended for Production)
+##  Option 2: Brevo API (Recommended for Production)
 
 You already have a Brevo API key configured! Just activate it:
 
@@ -65,15 +65,15 @@ BREVO_API_KEY="YOUR_BREVO_API_KEY_HERE"
 ```
 
 **Benefits of Brevo:**
-- ✅ No SMTP port issues
-- ✅ Higher deliverability
-- ✅ 300 emails/day free
-- ✅ HTTPS API (port 443)
-- ✅ No firewall blocking
+-  No SMTP port issues
+-  Higher deliverability
+-  300 emails/day free
+-  HTTPS API (port 443)
+-  No firewall blocking
 
 ---
 
-## 🔧 Option 3: Resend API (Best for Production)
+##  Option 3: Resend API (Best for Production)
 
 ### Step 1: Sign Up
 
@@ -104,20 +104,20 @@ EMAIL_FROM="Berry Delivery <melesemuche571@gmail.com>"
 
 ---
 
-## 🧪 Testing Email Delivery
+##  Testing Email Delivery
 
 ### Test 1: Check Backend Logs
 
 After registration, look for:
 
 ```
-✅ Email sent via Brevo HTTPS API to user@example.com
+ Email sent via Brevo HTTPS API to user@example.com
 ```
 
 Or:
 
 ```
-✅ Email sent to user@example.com (MessageID: <xxx>) from "Berry Delivery <...>"
+ Email sent to user@example.com (MessageID: <xxx>) from "Berry Delivery <...>"
 ```
 
 ### Test 2: Check for Errors
@@ -125,7 +125,7 @@ Or:
 If you see:
 
 ```
-❌ Failed to send email via SMTP to user@example.com: Connection timeout
+ Failed to send email via SMTP to user@example.com: Connection timeout
 ```
 
 **Solutions:**
@@ -139,7 +139,7 @@ Check the recipient's spam/junk folder - emails might be there.
 
 ---
 
-## 🔄 Email Service Priority
+##  Email Service Priority
 
 Your backend tries these methods in order:
 
@@ -157,9 +157,9 @@ Your backend tries these methods in order:
 
 ---
 
-## ⚡ Quick Fix (Using Brevo)
+##  Quick Fix (Using Brevo)
 
-Since you already have `BREVO_API_KEY` configured, just verify the sender email:
+Since you already have `BREVO_API_KEY`configured, just verify the sender email:
 
 1. Go to: https://app.brevo.com/settings/senders
 2. Add sender: `melesemuche571@gmail.com`
@@ -171,28 +171,28 @@ Since you already have `BREVO_API_KEY` configured, just verify the sender email:
 
 ---
 
-## 📊 Current Configuration Status
+##  Current Configuration Status
 
-### ✅ What You Have
-
-```
-✅ BREVO_API_KEY configured
-✅ EMAIL_USER set
-✅ EMAIL_FROM set
-✅ Gmail account ready
-```
-
-### ❌ What Needs Fixing
+###  What You Have
 
 ```
-❌ EMAIL_PORT: 2525 → Should be 587
-❌ EMAIL_PASSWORD: Regular password → Need App Password
-⚠️ BREVO sender not verified (probably)
+ BREVO_API_KEY configured
+ EMAIL_USER set
+ EMAIL_FROM set
+ Gmail account ready
+```
+
+###  What Needs Fixing
+
+```
+ EMAIL_PORT: 2525 → Should be 587
+ EMAIL_PASSWORD: Regular password → Need App Password
+ BREVO sender not verified (probably)
 ```
 
 ---
 
-## 🚀 Recommended Solution
+##  Recommended Solution
 
 **Use Brevo API + Gmail SMTP as backup:**
 
@@ -220,18 +220,18 @@ Since you already have `BREVO_API_KEY` configured, just verify the sender email:
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
-### "Connection timeout" Error
+### "Connection timeout"Error
 
 **Cause:** Wrong port or firewall blocking
 
 **Fix:**
 ```bash
-EMAIL_PORT="587"  # Not 2525, 465, or 25
+EMAIL_PORT="587"# Not 2525, 465, or 25
 ```
 
-### "Authentication failed" Error
+### "Authentication failed"Error
 
 **Cause:** Regular Gmail password used instead of App Password
 
@@ -239,7 +239,7 @@ EMAIL_PORT="587"  # Not 2525, 465, or 25
 1. Generate App Password: https://myaccount.google.com/apppasswords
 2. Update EMAIL_PASSWORD with the 16-character code
 
-### "Greeting never received" Error
+### "Greeting never received"Error
 
 **Cause:** Gmail blocking server connections
 
@@ -253,14 +253,14 @@ EMAIL_PORT="587"  # Not 2525, 465, or 25
 
 ---
 
-## ✅ Success Indicators
+##  Success Indicators
 
 When working correctly, you'll see:
 
 **Backend Logs:**
 ```
 [EmailService] Configured Nodemailer via smtp.gmail.com:587
-✅ Email sent via Brevo HTTPS API to user@example.com
+ Email sent via Brevo HTTPS API to user@example.com
 ```
 
 **User receives:**
@@ -273,7 +273,7 @@ Content: 6-digit OTP code with Berry branding
 
 ---
 
-## 📞 Still Not Working?
+##  Still Not Working?
 
 If emails still aren't sending after trying above:
 
@@ -285,7 +285,7 @@ If emails still aren't sending after trying above:
 
 ---
 
-## 💡 Pro Tips
+##  Pro Tips
 
 1. **For Development:** Use Brevo API (no SMTP hassles)
 2. **For Production:** Use Resend API (best deliverability)

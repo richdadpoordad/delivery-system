@@ -1,8 +1,8 @@
-# ✅ Google OAuth Setup Verification
+#  Google OAuth Setup Verification
 
-## Current Status: ⚠️ NOT CONFIGURED
+## Current Status:  NOT CONFIGURED
 
-Your `.env` file currently has placeholder values:
+Your `.env`file currently has placeholder values:
 ```
 GOOGLE_CLIENT_ID="your-google-client-id-here"
 GOOGLE_CLIENT_SECRET="your-google-client-secret-here"
@@ -12,12 +12,12 @@ This is why you're getting: **"Error 401: invalid_client"**
 
 ---
 
-## 🎯 TO FIX THIS ERROR:
+##  TO FIX THIS ERROR:
 
 ### STEP 1: Get Google OAuth Credentials (10 minutes)
 
 1. **Open Google Cloud Console:**
-   👉 https://console.cloud.google.com/apis/credentials
+    https://console.cloud.google.com/apis/credentials
 
 2. **Follow the step-by-step guide I created:**
    - See the artifact above: "FIX: Error 401 invalid_client - Google OAuth Setup"
@@ -62,7 +62,7 @@ npm run dev
 
 **Wait until you see:**
 ```
-🚀 Berry Delivery API running on http://localhost:4000
+ Berry Delivery API running on http://localhost:4000
 ```
 
 ---
@@ -77,9 +77,9 @@ npm run dev
 
 ---
 
-## 🔍 How to Verify It's Fixed
+##  How to Verify It's Fixed
 
-### ✅ Before Backend Restart:
+###  Before Backend Restart:
 
 Open terminal and run:
 ```bash
@@ -89,34 +89,34 @@ cat .env | grep GOOGLE_CLIENT_ID
 
 **Should show:** Your actual Client ID, NOT "your-google-client-id-here"
 
-### ✅ After Backend Restart:
+###  After Backend Restart:
 
 Check backend logs for any Google OAuth errors.
 
 **Good log:**
 ```
-✅ Neon PostgreSQL database connected
-🚀 Berry Delivery API running on http://localhost:4000
+ Neon PostgreSQL database connected
+ Berry Delivery API running on http://localhost:4000
 ```
 
 **Bad log (if credentials wrong):**
 ```
-❌ Invalid Google Client ID
+ Invalid Google Client ID
 ```
 
 ---
 
-## 📋 Quick Checklist
+##  Quick Checklist
 
 - [ ] Went to https://console.cloud.google.com/apis/credentials
 - [ ] Created OAuth 2.0 Client ID
 - [ ] Added redirect URI: `http://localhost:3001/api/auth/google-callback`
 - [ ] Copied Client ID
 - [ ] Copied Client Secret
-- [ ] Opened `.env` file
+- [ ] Opened `.env`file
 - [ ] Pasted Client ID (replaced placeholder)
 - [ ] Pasted Client Secret (replaced placeholder)
-- [ ] Saved `.env` file
+- [ ] Saved `.env`file
 - [ ] Restarted backend (Ctrl+C then npm run dev)
 - [ ] Tested login page - clicked "Continue with Google"
 - [ ] No more "Error 401: invalid_client"
@@ -140,26 +140,26 @@ Backend MUST restart to load new .env values.
 - Start with `cd backend && npm run dev`
 
 ### Check #3: Are there extra quotes or spaces?
-`.env` should look like:
+`.env`should look like:
 ```env
 GOOGLE_CLIENT_ID="123456...apps.googleusercontent.com"
 ```
 
 NOT like:
 ```env
-GOOGLE_CLIENT_ID=""123456...apps.googleusercontent.com""  ❌ WRONG
-GOOGLE_CLIENT_ID=" 123456...apps.googleusercontent.com"  ❌ WRONG (space)
+GOOGLE_CLIENT_ID=""123456...apps.googleusercontent.com""WRONG
+GOOGLE_CLIENT_ID="123456...apps.googleusercontent.com"WRONG (space)
 ```
 
 ---
 
-## 🎉 Once Fixed, You Can:
+##  Once Fixed, You Can:
 
-✅ Register with Google (no password needed)
-✅ Login with Google (instant access)
-✅ Auto-fill name and email from Google
-✅ Use Google profile picture
+ Register with Google (no password needed)
+ Login with Google (instant access)
+ Auto-fill name and email from Google
+ Use Google profile picture
 
 ---
 
-**Follow the guide in the artifact above to get your credentials!** 🚀
+**Follow the guide in the artifact above to get your credentials!** 

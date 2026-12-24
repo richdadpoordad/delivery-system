@@ -1,12 +1,12 @@
-# ✅ Auto Session Timeout After 2 Minutes Inactivity
+#  Auto Session Timeout After 2 Minutes Inactivity
 
-## 🎉 Feature Status: FULLY IMPLEMENTED
+##  Feature Status: FULLY IMPLEMENTED
 
 The Berry Delivery system now automatically logs out users after **2 minutes of inactivity** to enhance security and prevent unauthorized access to inactive sessions.
 
 ---
 
-## 🔐 How It Works
+##  How It Works
 
 ### Session Timeout Logic:
 
@@ -17,7 +17,7 @@ The Berry Delivery system now automatically logs out users after **2 minutes of 
 
 ---
 
-## 📊 Timeline
+##  Timeline
 
 ```
 User Activity
@@ -30,13 +30,13 @@ User Activity
      ↓
      [Timer counting... no activity detected]
      ↓
-1:30 - ⚠️ WARNING APPEARS
+1:30 -  WARNING APPEARS
        "Your session will expire in 30s"
        [Stay Logged In] button shown
      ↓
      [User can click button to extend session]
      ↓
-2:00 - 🔒 AUTO LOGOUT
+2:00 -  AUTO LOGOUT
        Alert: "Session expired due to inactivity"
        Redirects to /login
        All tokens cleared
@@ -44,21 +44,21 @@ User Activity
 
 ---
 
-## 🎯 Monitored Activities
+##  Monitored Activities
 
 The system resets the timeout when user performs any of these actions:
 
-- ✅ **Mouse movement** (mousemove)
-- ✅ **Mouse clicks** (click, mousedown)
-- ✅ **Keyboard input** (keydown)
-- ✅ **Touch gestures** (touchstart) - for mobile
-- ✅ **Page scrolling** (scroll)
+-  **Mouse movement** (mousemove)
+-  **Mouse clicks** (click, mousedown)
+-  **Keyboard input** (keydown)
+-  **Touch gestures** (touchstart) - for mobile
+-  **Page scrolling** (scroll)
 
 **Any of these activities = Session extended automatically**
 
 ---
 
-## 🚨 Warning System
+##  Warning System
 
 ### Visual Warning (30 seconds before timeout):
 
@@ -66,7 +66,7 @@ The system resets the timeout when user performs any of these actions:
 - Pops up in bottom-right corner
 - Amber/yellow color (warning theme)
 - Shows countdown timer
-- "Stay Logged In" button
+- "Stay Logged In"button
 
 **Warning Message:**
 ```
@@ -84,7 +84,7 @@ Your session will expire in 30s due to inactivity.
 
 ---
 
-## 🔒 Security Benefits
+##  Security Benefits
 
 ### 1. Prevents Unauthorized Access:
 - User walks away from computer
@@ -109,13 +109,13 @@ Your session will expire in 30s due to inactivity.
 
 ---
 
-## ⚙️ Technical Implementation
+##  Technical Implementation
 
 ### Files Modified:
 
 1. **`frontend/src/context/SessionContext.tsx`**
-   - Added `lastActivity` state tracking
-   - Added `SESSION_TIMEOUT` constant (2 minutes)
+   - Added `lastActivity`state tracking
+   - Added `SESSION_TIMEOUT`constant (2 minutes)
    - Added activity event listeners
    - Added inactivity checker (runs every 10 seconds)
    - Integrated timeout warning component
@@ -123,7 +123,7 @@ Your session will expire in 30s due to inactivity.
 2. **`frontend/src/components/SessionTimeoutWarning.tsx`** (NEW)
    - Visual warning component
    - Countdown timer display
-   - "Stay Logged In" button
+   - "Stay Logged In"button
    - Auto-dismisses when activity detected
 
 ### Key Code Sections:
@@ -168,14 +168,14 @@ if (remaining > 0 && remaining <= 30000) {
 
 ---
 
-## 🧪 Testing Guide
+##  Testing Guide
 
 ### Test 1: Normal Activity (No Logout)
 ```
 1. Login as any user
 2. Keep moving mouse or typing
 3. Wait 5 minutes while active
-4. ✅ Should NOT logout (session extends)
+4.  Should NOT logout (session extends)
 ```
 
 ### Test 2: Inactive Session (Auto Logout)
@@ -183,10 +183,10 @@ if (remaining > 0 && remaining <= 30000) {
 1. Login as any user
 2. Stop all activity (don't move mouse, don't type)
 3. Wait 1 minute 30 seconds
-4. ✅ Warning appears: "Session will expire in 30s"
+4.  Warning appears: "Session will expire in 30s"
 5. Wait 30 more seconds (do nothing)
-6. ✅ Auto logout + redirect to /login
-7. ✅ Alert: "Session expired due to inactivity"
+6.  Auto logout + redirect to /login
+7.  Alert: "Session expired due to inactivity"
 ```
 
 ### Test 3: Extend Session via Warning Button
@@ -194,11 +194,11 @@ if (remaining > 0 && remaining <= 30000) {
 1. Login as any user
 2. Stop all activity
 3. Wait 1 minute 30 seconds
-4. ✅ Warning appears
-5. Click "Stay Logged In" button
-6. ✅ Warning disappears
-7. ✅ Session extended (timer resets)
-8. ✅ Can continue working
+4.  Warning appears
+5. Click "Stay Logged In"button
+6.  Warning disappears
+7.  Session extended (timer resets)
+8.  Can continue working
 ```
 
 ### Test 4: Extend Session via Activity
@@ -206,10 +206,10 @@ if (remaining > 0 && remaining <= 30000) {
 1. Login as any user
 2. Stop all activity
 3. Wait 1 minute 30 seconds
-4. ✅ Warning appears
+4.  Warning appears
 5. Move mouse (don't click button)
-6. ✅ Warning disappears
-7. ✅ Session extended
+6.  Warning disappears
+7.  Session extended
 ```
 
 ### Test 5: Multiple Users
@@ -218,13 +218,13 @@ if (remaining > 0 && remaining <= 30000) {
 2. Login as User A in Tab 1
 3. Login as User B in Tab 2
 4. In Tab 1: Stop activity for 2 minutes
-5. ✅ Tab 1 logs out, Tab 2 stays active
-6. ✅ Each session independent
+5.  Tab 1 logs out, Tab 2 stays active
+6.  Each session independent
 ```
 
 ---
 
-## 🎨 User Experience
+##  User Experience
 
 ### Good UX Features:
 
@@ -253,7 +253,7 @@ if (remaining > 0 && remaining <= 30000) {
 
 ---
 
-## 🔧 Configuration
+##  Configuration
 
 ### Current Settings:
 ```typescript
@@ -281,31 +281,31 @@ const SESSION_TIMEOUT = 3 * 60 * 1000; // 3 minutes
 
 **File to edit:**
 - `frontend/src/context/SessionContext.tsx`
-- Change `SESSION_TIMEOUT` constant
+- Change `SESSION_TIMEOUT`constant
 
 ---
 
-## 📱 Mobile & Desktop Support
+##  Mobile & Desktop Support
 
 ### Desktop (Mouse + Keyboard):
-- ✅ Mouse movements tracked
-- ✅ Keyboard input tracked
-- ✅ Scrolling tracked
-- ✅ Clicks tracked
+-  Mouse movements tracked
+-  Keyboard input tracked
+-  Scrolling tracked
+-  Clicks tracked
 
 ### Mobile (Touch):
-- ✅ Touch gestures tracked
-- ✅ Scrolling tracked
-- ✅ Taps tracked
-- ✅ Swipes tracked
+-  Touch gestures tracked
+-  Scrolling tracked
+-  Taps tracked
+-  Swipes tracked
 
 ### Tablets:
-- ✅ Both touch and mouse supported
-- ✅ Keyboard input tracked (if connected)
+-  Both touch and mouse supported
+-  Keyboard input tracked (if connected)
 
 ---
 
-## 🛡️ What Gets Cleared on Logout
+##  What Gets Cleared on Logout
 
 When session times out, all authentication data is cleared:
 
@@ -332,37 +332,37 @@ setUser(null);
 
 ---
 
-## 🚀 Applies To All Users
+##  Applies To All Users
 
 ### Who is affected:
-- ✅ **Customers** - After 2 min inactive, logged out
-- ✅ **Vendors** - After 2 min inactive, logged out
-- ✅ **Drivers** - After 2 min inactive, logged out
-- ✅ **Admin** - After 2 min inactive, logged out
-- ✅ **Dispatcher** - After 2 min inactive, logged out
+-  **Customers** - After 2 min inactive, logged out
+-  **Vendors** - After 2 min inactive, logged out
+-  **Drivers** - After 2 min inactive, logged out
+-  **Admin** - After 2 min inactive, logged out
+-  **Dispatcher** - After 2 min inactive, logged out
 
 ### Where it applies:
-- ✅ All dashboard pages
-- ✅ Browse/catalog pages
-- ✅ Order pages
-- ✅ Profile pages
-- ✅ Settings pages
-- ✅ **Every page requiring authentication**
+-  All dashboard pages
+-  Browse/catalog pages
+-  Order pages
+-  Profile pages
+-  Settings pages
+-  **Every page requiring authentication**
 
 ### Where it doesn't apply:
-- ❌ Login page (not authenticated)
-- ❌ Register page (not authenticated)
-- ❌ Home page (public)
-- ❌ Any public pages
+-  Login page (not authenticated)
+-  Register page (not authenticated)
+-  Home page (public)
+-  Any public pages
 
 ---
 
-## 💡 Best Practices
+##  Best Practices
 
 ### For Users:
 1. **Working on order?** Keep browser tab active
 2. **Need break?** Logout manually before leaving
-3. **See warning?** Click "Stay Logged In" immediately
+3. **See warning?** Click "Stay Logged In"immediately
 4. **Session expired?** Just login again
 
 ### For Admins:
@@ -379,10 +379,10 @@ setUser(null);
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
 ### Issue: Session expires too quickly
-**Solution:** Increase `SESSION_TIMEOUT` value
+**Solution:** Increase `SESSION_TIMEOUT`value
 
 ### Issue: Warning doesn't appear
 **Solution:** Check browser console for errors
@@ -398,7 +398,7 @@ setUser(null);
 
 ---
 
-## 📊 Analytics & Monitoring
+##  Analytics & Monitoring
 
 ### Events to Track:
 1. **Session Timeout Occurred** - User logged out due to inactivity
@@ -414,40 +414,40 @@ setUser(null);
 
 ---
 
-## 🔄 Comparison with Other Systems
+##  Comparison with Other Systems
 
 ### Our Implementation (2 minutes):
-- **Banking Apps**: 2-5 minutes ✅ Similar
-- **E-commerce**: 10-30 minutes ❌ More lenient
-- **Social Media**: No timeout ❌ Less secure
-- **Admin Panels**: 5-15 minutes ⚠️ Slightly longer
+- **Banking Apps**: 2-5 minutes  Similar
+- **E-commerce**: 10-30 minutes  More lenient
+- **Social Media**: No timeout  Less secure
+- **Admin Panels**: 5-15 minutes  Slightly longer
 
 **Verdict:** Our 2-minute timeout is **secure and appropriate** for a delivery/payment system.
 
 ---
 
-## ✅ Summary
+##  Summary
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| Auto logout after 2 min | ✅ Working | Applies to all users |
-| Activity tracking | ✅ Working | Mouse, keyboard, touch, scroll |
-| Warning 30s before | ✅ Working | Visual popup with countdown |
-| "Stay Logged In" button | ✅ Working | Extends session |
-| Alert on logout | ✅ Working | Informs user why logged out |
-| All tokens cleared | ✅ Working | Complete logout |
-| Mobile support | ✅ Working | Touch gestures tracked |
-| Desktop support | ✅ Working | Mouse + keyboard tracked |
+| Auto logout after 2 min |  Working | Applies to all users |
+| Activity tracking |  Working | Mouse, keyboard, touch, scroll |
+| Warning 30s before |  Working | Visual popup with countdown |
+| "Stay Logged In"button |  Working | Extends session |
+| Alert on logout |  Working | Informs user why logged out |
+| All tokens cleared |  Working | Complete logout |
+| Mobile support |  Working | Touch gestures tracked |
+| Desktop support |  Working | Mouse + keyboard tracked |
 
 ---
 
-## 🎓 User Education
+##  User Education
 
 ### Message to Display (Optional):
 Add to login page or first-time user flow:
 
 ```
-🔒 Security Notice:
+ Security Notice:
 
 For your protection, you will be automatically 
 logged out after 2 minutes of inactivity.
@@ -459,7 +459,7 @@ Stay active to keep your session alive!
 
 ---
 
-## 🚀 Future Enhancements (Optional)
+##  Future Enhancements (Optional)
 
 ### Potential Improvements:
 1. **Configurable per Role**: Admin gets 5 min, customers get 2 min
@@ -472,6 +472,6 @@ Stay active to keep your session alive!
 
 **Last Updated:** December 15, 2026  
 **Version:** 2.1.0  
-**Status:** ✅ Fully Implemented  
+**Status:**  Fully Implemented  
 **Applies To:** All Authenticated Users  
 **Timeout Duration:** 2 Minutes of Inactivity

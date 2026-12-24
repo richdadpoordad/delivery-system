@@ -10,16 +10,16 @@ The Berry Delivery authentication system uses a **hybrid approach** combining:
 
 ## Architecture
 
-### Primary Context: SessionContext ✅
+### Primary Context: SessionContext 
 
 **Location:** `frontend/src/context/SessionContext.tsx`
 
 **Features:**
-- ✅ Automatic session checking on mount
-- ✅ Silent token refresh on 401 errors
-- ✅ SessionStorage caching for instant loads
-- ✅ Clean error handling (no console spam)
-- ✅ Graceful degradation when backend is offline
+-  Automatic session checking on mount
+-  Silent token refresh on 401 errors
+-  SessionStorage caching for instant loads
+-  Clean error handling (no console spam)
+-  Graceful degradation when backend is offline
 
 **Usage:**
 ```typescript
@@ -53,7 +53,7 @@ function LegacyComponent() {
 }
 ```
 
-**Migration:** New code should use `useSession()` instead of `useAuth()`
+**Migration:** New code should use `useSession()`instead of `useAuth()`
 
 ## Authentication Flow
 
@@ -195,7 +195,7 @@ Redirect to /login
 - **Storage:** HttpOnly cookie + Database
 - **Purpose:** Issue new access tokens
 - **Rotation:** Old token revoked when new one issued
-- **Tracking:** Database tracks `revokedAt` and `replacedBy`
+- **Tracking:** Database tracks `revokedAt`and `replacedBy`
 
 ### Token Refresh Strategy
 
@@ -215,35 +215,35 @@ await checkSession(); // Force session check and refresh if needed
 ### Professional Error Handling (No Console Spam)
 
 **401 Unauthorized:**
-- ✅ Expected when not logged in
-- ✅ Silently attempt token refresh
-- ✅ Only log if refresh also fails
+-  Expected when not logged in
+-  Silently attempt token refresh
+-  Only log if refresh also fails
 
 **403 Forbidden:**
-- ⚠️ User lacks required permissions
+-  User lacks required permissions
 - Show user-friendly error message
 
 **503 Service Unavailable:**
-- ⚠️ Backend or database down
+-  Backend or database down
 - Keep cached user data
-- Show "working offline" indicator
+- Show "working offline"indicator
 
 **Network Errors:**
-- ⚠️ Backend not reachable
+-  Backend not reachable
 - Keep cached user data
 - Silently fail (no console errors)
 
 ### Error Logging Policy
 
 **DO NOT LOG:**
-- ✅ 401 errors (expected when not logged in)
-- ✅ Network errors when backend is starting
-- ✅ Failed refresh attempts (normal after logout)
+-  401 errors (expected when not logged in)
+-  Network errors when backend is starting
+-  Failed refresh attempts (normal after logout)
 
 **DO LOG:**
-- ⚠️ Unexpected 500 errors
-- ⚠️ Authentication bugs (tokens present but invalid)
-- ⚠️ Security issues (CSRF, XSS attempts)
+-  Unexpected 500 errors
+-  Authentication bugs (tokens present but invalid)
+-  Security issues (CSRF, XSS attempts)
 
 ## Security Features
 
@@ -289,10 +289,10 @@ await checkSession(); // Force session check and refresh if needed
 ```
 
 **Benefits:**
-- ✅ Instant page loads (no loading spinner)
-- ✅ Works offline (read-only)
-- ✅ Persists during session
-- ✅ Cleared on logout
+-  Instant page loads (no loading spinner)
+-  Works offline (read-only)
+-  Persists during session
+-  Cleared on logout
 
 **Invalidation:**
 - On logout
@@ -306,27 +306,27 @@ Used only for token storage in older flows. Being phased out in favor of HttpOnl
 ## API Endpoints
 
 ### Authentication
-- `POST /api/auth/register` - Register with email/password
-- `POST /api/auth/login` - Login with email/password
-- `POST /api/auth/logout` - Logout (revoke tokens)
-- `GET /api/auth/me` - Get current user
-- `POST /api/auth/refresh` - Refresh access token
+- `POST /api/auth/register`- Register with email/password
+- `POST /api/auth/login`- Login with email/password
+- `POST /api/auth/logout`- Logout (revoke tokens)
+- `GET /api/auth/me`- Get current user
+- `POST /api/auth/refresh`- Refresh access token
 
 ### Email Verification
-- `POST /api/auth/verify-email` - Verify email with OTP
-- `POST /api/auth/resend-otp` - Resend verification OTP
+- `POST /api/auth/verify-email`- Verify email with OTP
+- `POST /api/auth/resend-otp`- Resend verification OTP
 
 ### OAuth
-- `GET /api/auth/google?type=login|register` - Initiate Google OAuth
-- `POST /api/auth/google-callback` - Handle Google OAuth callback
+- `GET /api/auth/google?type=login|register`- Initiate Google OAuth
+- `POST /api/auth/google-callback`- Handle Google OAuth callback
 
 ### Role Selection
-- `POST /api/auth/select-role` - Select user role after registration
+- `POST /api/auth/select-role`- Select user role after registration
 
 ### Password Reset
-- `POST /api/auth/forgot-password` - Request password reset
-- `POST /api/auth/verify-reset-otp` - Verify reset OTP
-- `POST /api/auth/reset-password` - Set new password
+- `POST /api/auth/forgot-password`- Request password reset
+- `POST /api/auth/verify-reset-otp`- Verify reset OTP
+- `POST /api/auth/reset-password`- Set new password
 
 ## Protected Routes
 
@@ -371,9 +371,9 @@ function AdminOnlyPage() {
 
 ### Development Mode
 ```
-✅ Clean console
-✅ Only critical errors logged
-✅ No spam from auth checks
+ Clean console
+ Only critical errors logged
+ No spam from auth checks
 ```
 
 **Expected Console:**
@@ -385,9 +385,9 @@ Download the React DevTools for a better development experience: https://reactjs
 
 ### Production Mode
 ```
-✅ Zero console output
-✅ Errors sent to logging service
-✅ User-friendly error messages only
+ Zero console output
+ Errors sent to logging service
+ User-friendly error messages only
 ```
 
 ## Testing
@@ -442,40 +442,40 @@ function MyComponent() {
 ```
 
 **Benefits:**
-- ✅ Faster (cached data)
-- ✅ Cleaner (no console spam)
-- ✅ Modern (uses latest React patterns)
+-  Faster (cached data)
+-  Cleaner (no console spam)
+-  Modern (uses latest React patterns)
 
 ## Troubleshooting
 
-### "401 Unauthorized" in console
-✅ **This is normal!** It means you're not logged in. The system handles it gracefully.
+### "401 Unauthorized"in console
+ **This is normal!** It means you're not logged in. The system handles it gracefully.
 
 ### "Session check failed"
-⚠️ **This is NOT normal.** Check:
+ **This is NOT normal.** Check:
 1. Backend is running
 2. Database is connected
-3. `.env` has correct API URL
+3. `.env`has correct API URL
 
 ### Infinite auth requests
-⚠️ Check you're not using both `useAuth()` and `useSession()` in the same component.
+ Check you're not using both `useAuth()`and `useSession()`in the same component.
 
 ### User not persisting on reload
-⚠️ Check:
+ Check:
 1. Cookies are enabled in browser
 2. Backend is sending HttpOnly cookies
 3. CORS is configured correctly
 
 ## Best Practices
 
-### DO ✅
-- Use `useSession()` for new code
+### DO 
+- Use `useSession()`for new code
 - Handle loading states
 - Show user-friendly error messages
 - Clear cache on logout
 - Validate on backend, not just frontend
 
-### DON'T ❌
+### DON'T 
 - Don't store tokens in localStorage (use cookies)
 - Don't log 401 errors (they're expected)
 - Don't use both auth contexts in same component
@@ -491,10 +491,10 @@ function MyComponent() {
 - **Logout:** <50ms
 
 ### Optimization
-- ✅ SessionStorage caching
-- ✅ Debounced session checks
-- ✅ Lazy token refresh
-- ✅ Minimal API calls
+-  SessionStorage caching
+-  Debounced session checks
+-  Lazy token refresh
+-  Minimal API calls
 
 ## Security Checklist
 
@@ -514,7 +514,7 @@ function MyComponent() {
 
 ## Roadmap
 
-### Completed ✅
+### Completed 
 - [x] Email/password auth
 - [x] Google OAuth
 - [x] Email verification (OTP)
@@ -526,7 +526,7 @@ function MyComponent() {
 - [x] CORS fix
 - [x] Single auth context (backward compatible)
 
-### Planned 🚀
+### Planned 
 - [ ] Two-factor authentication (2FA)
 - [ ] Social login (Facebook, Apple)
 - [ ] Magic link login (passwordless)
@@ -549,4 +549,4 @@ For issues or questions:
 
 **Last Updated:** November 4, 2026  
 **Version:** 2.0  
-**Status:** Production Ready ✅
+**Status:** Production Ready 

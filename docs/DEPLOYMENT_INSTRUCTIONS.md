@@ -7,21 +7,21 @@
 
 ---
 
-## 📋 Prerequisites
+##  Prerequisites
 
 Before deploying, ensure you have:
 
-1. ✅ GitHub account with repository access
-2. ✅ Vercel account (sign up at vercel.com)
-3. ✅ Render account (sign up at render.com)
-4. ✅ Neon PostgreSQL database (or create new one)
-5. ✅ Redis instance (optional, can use Render Redis)
-6. ✅ OpenAI API key (for AI features)
-7. ✅ Chapa payment credentials
+1.  GitHub account with repository access
+2.  Vercel account (sign up at vercel.com)
+3.  Render account (sign up at render.com)
+4.  Neon PostgreSQL database (or create new one)
+5.  Redis instance (optional, can use Render Redis)
+6.  OpenAI API key (for AI features)
+7.  Chapa payment credentials
 
 ---
 
-## 🎯 Deployment Overview
+##  Deployment Overview
 
 ```
 ┌─────────────────┐
@@ -50,7 +50,7 @@ Before deploying, ensure you have:
 
 ---
 
-## 🚀 STEP 1: Deploy Backend to Render
+##  STEP 1: Deploy Backend to Render
 
 ### 1.1 Create Render Account
 1. Go to https://render.com
@@ -155,7 +155,7 @@ PIXABAY_API_KEY=your-pixabay-key
 ### 1.5 Deploy Backend
 1. Click **"Create Web Service"**
 2. Wait for deployment (~5 minutes)
-3. ✅ Check health endpoint: `https://your-backend.onrender.com/health`
+3.  Check health endpoint: `https://your-backend.onrender.com/health`
 
 **Expected Response**:
 ```json
@@ -184,7 +184,7 @@ npm run db:seed
 
 ---
 
-## 🌐 STEP 2: Deploy Frontend to Vercel
+##  STEP 2: Deploy Frontend to Vercel
 
 ### 2.1 Create Vercel Account
 1. Go to https://vercel.com
@@ -216,12 +216,12 @@ NEXT_PUBLIC_API_URL=https://berry-delivery-backend.onrender.com
 NEXT_PUBLIC_FRONTEND_URL=https://berry-delivery.vercel.app
 ```
 
-**Note**: After first deployment, update `NEXT_PUBLIC_FRONTEND_URL` with your actual Vercel URL.
+**Note**: After first deployment, update `NEXT_PUBLIC_FRONTEND_URL`with your actual Vercel URL.
 
 ### 2.5 Deploy Frontend
 1. Click **"Deploy"**
 2. Wait for deployment (~3 minutes)
-3. ✅ Your site is live!
+3.  Your site is live!
 
 **Vercel will give you a URL like**:
 - `https://berry-delivery.vercel.app` (custom domain)
@@ -229,7 +229,7 @@ NEXT_PUBLIC_FRONTEND_URL=https://berry-delivery.vercel.app
 
 ---
 
-## 🔧 STEP 3: Post-Deployment Configuration
+##  STEP 3: Post-Deployment Configuration
 
 ### 3.1 Update Backend CORS
 
@@ -269,7 +269,7 @@ If your Render URL changed, update in **Vercel**:
 
 ---
 
-## ✅ STEP 4: Verification Checklist
+##  STEP 4: Verification Checklist
 
 ### Backend Health Check
 ```bash
@@ -291,29 +291,29 @@ curl https://berry-delivery.vercel.app
 3. Check browser console for errors
 
 ### Test Features
-- ✅ User registration works
-- ✅ Login returns JWT token
-- ✅ Products load
-- ✅ Cart functionality works
-- ✅ Order placement succeeds
-- ✅ Payment redirects to Chapa
-- ✅ AI chat responds (if API key added)
+-  User registration works
+-  Login returns JWT token
+-  Products load
+-  Cart functionality works
+-  Order placement succeeds
+-  Payment redirects to Chapa
+-  AI chat responds (if API key added)
 
 ---
 
-## 🐛 Troubleshooting
+##  Troubleshooting
 
 ### Issue 1: CORS Errors
-**Symptom**: "CORS policy blocked" in browser console  
+**Symptom**: "CORS policy blocked"in browser console  
 **Fix**: 
-1. Check `FRONTEND_URL` in Render backend matches exact Vercel URL
+1. Check `FRONTEND_URL`in Render backend matches exact Vercel URL
 2. Ensure no trailing slash
 3. Redeploy backend after changes
 
 ### Issue 2: Database Connection Failed
 **Symptom**: Health endpoint shows "database": "disconnected"  
 **Fix**:
-1. Verify `DATABASE_URL` and `DIRECT_URL` in Render
+1. Verify `DATABASE_URL`and `DIRECT_URL`in Render
 2. Check Neon database is active (not paused)
 3. Ensure IP is whitelisted in Neon (or allow all)
 
@@ -324,7 +324,7 @@ curl https://berry-delivery.vercel.app
 ### Issue 4: AI Features Not Working
 **Symptom**: AI endpoints return 503 "AI currently disabled"  
 **Fix**:
-1. Verify `OPENAI_API_KEY` is set in Render
+1. Verify `OPENAI_API_KEY`is set in Render
 2. Check key is valid: https://platform.openai.com/api-keys
 3. Restart backend service
 
@@ -336,15 +336,15 @@ curl https://berry-delivery.vercel.app
 3. Ensure upload preset is configured
 
 ### Issue 6: Payment Webhook Not Working
-**Symptom**: Orders stuck in "PENDING" after payment  
+**Symptom**: Orders stuck in "PENDING"after payment  
 **Fix**:
 1. Verify webhook URL in Chapa dashboard
-2. Check `CHAPA_WEBHOOK_SECRET` matches
+2. Check `CHAPA_WEBHOOK_SECRET`matches
 3. Test webhook: https://dashboard.chapa.co/webhooks/test
 
 ---
 
-## 📊 Monitoring & Logs
+##  Monitoring & Logs
 
 ### View Backend Logs
 1. Go to Render dashboard
@@ -365,7 +365,7 @@ curl https://berry-delivery.vercel.app
 
 ---
 
-## 💰 Cost Breakdown
+##  Cost Breakdown
 
 | Service | Free Tier | Paid Plan |
 |---------|-----------|-----------|
@@ -379,20 +379,20 @@ curl https://berry-delivery.vercel.app
 
 ---
 
-## 🔐 Security Checklist
+##  Security Checklist
 
-- ✅ All secrets in environment variables (not in code)
-- ✅ JWT secrets are random 64+ characters
-- ✅ CORS limited to production domains
-- ✅ Rate limiting enabled
-- ✅ HTTPS enforced (automatic on Vercel/Render)
-- ✅ Database uses SSL connections
-- ✅ `.env` file not in git
-- ✅ API keys rotated regularly
+-  All secrets in environment variables (not in code)
+-  JWT secrets are random 64+ characters
+-  CORS limited to production domains
+-  Rate limiting enabled
+-  HTTPS enforced (automatic on Vercel/Render)
+-  Database uses SSL connections
+-  `.env`file not in git
+-  API keys rotated regularly
 
 ---
 
-## 🚀 Custom Domain Setup (Optional)
+##  Custom Domain Setup (Optional)
 
 ### Add Custom Domain to Vercel
 1. Go to Project Settings → Domains
@@ -412,11 +412,11 @@ curl https://berry-delivery.vercel.app
 
 ---
 
-## 📈 Performance Optimization
+##  Performance Optimization
 
 ### Enable Caching
 1. Add Redis to Render
-2. Update `REDIS_URL` environment variable
+2. Update `REDIS_URL`environment variable
 3. Redeploy
 
 ### Database Optimization
@@ -426,29 +426,29 @@ npm run db:optimize  # Creates indexes
 ```
 
 ### Frontend Optimization
-- ✅ Already uses Next.js SSR/SSG
-- ✅ Images optimized with Next/Image
-- ✅ Fonts optimized with display: swap
+-  Already uses Next.js SSR/SSG
+-  Images optimized with Next/Image
+-  Fonts optimized with display: swap
 
 ---
 
-## 🔄 CI/CD - Automatic Deployments
+##  CI/CD - Automatic Deployments
 
 Both Vercel and Render support automatic deployments:
 
 **Vercel** (Frontend):
-- ✅ Auto-deploys on push to `main`
-- ✅ Preview deployments for PRs
-- ✅ Rollback available
+-  Auto-deploys on push to `main`
+-  Preview deployments for PRs
+-  Rollback available
 
 **Render** (Backend):
-- ✅ Auto-deploys on push to `main`
-- ✅ Manual deploy button available
-- ✅ Rollback to previous deploys
+-  Auto-deploys on push to `main`
+-  Manual deploy button available
+-  Rollback to previous deploys
 
 ---
 
-## 📱 Mobile App Deployment (Future)
+##  Mobile App Deployment (Future)
 
 Your backend is ready for mobile apps:
 1. Use same API endpoints
@@ -457,17 +457,17 @@ Your backend is ready for mobile apps:
 
 ---
 
-## 🎉 Deployment Complete!
+##  Deployment Complete!
 
 Your Berry Delivery system is now live:
 
-🌐 **Frontend**: https://berry-delivery.vercel.app  
-🔧 **Backend**: https://berry-delivery-backend.onrender.com  
-📊 **Health**: https://berry-delivery-backend.onrender.com/health  
+ **Frontend**: https://berry-delivery.vercel.app  
+ **Backend**: https://berry-delivery-backend.onrender.com  
+ **Health**: https://berry-delivery-backend.onrender.com/health  
 
 ---
 
-## 📞 Support
+##  Support
 
 For deployment issues:
 - **Vercel Docs**: https://vercel.com/docs
@@ -476,7 +476,7 @@ For deployment issues:
 
 ---
 
-**Status**: ✅ PRODUCTION READY  
+**Status**:  PRODUCTION READY  
 **Deployment Time**: 20 minutes  
 **Uptime Target**: 99.9%
 

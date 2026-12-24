@@ -4,26 +4,26 @@
 Berry Delivery now supports **real-time food image search** powered by the Pixabay API. Vendors can search for professional food photos online and use them for their products instead of uploading demo images.
 
 ## Features
-✅ Search for food images by keyword (pizza, burger, pasta, etc.)  
-✅ Browse general food images  
-✅ Search by predefined categories  
-✅ High-quality, royalty-free images from Pixabay  
-✅ Safe-search enabled (appropriate content only)  
-✅ 100 requests per minute (Pixabay free tier)  
-✅ Automatic caching (24-hour requirement per Pixabay terms)
+ Search for food images by keyword (pizza, burger, pasta, etc.)  
+ Browse general food images  
+ Search by predefined categories  
+ High-quality, royalty-free images from Pixabay  
+ Safe-search enabled (appropriate content only)  
+ 100 requests per minute (Pixabay free tier)  
+ Automatic caching (24-hour requirement per Pixabay terms)
 
 ## Setup
 
 ### 1. Get Your Pixabay API Key
 
 1. Visit [Pixabay API Documentation](https://pixabay.com/api/docs/)
-2. Click "Login" or "Sign up" if you don't have an account
+2. Click "Login"or "Sign up"if you don't have an account
 3. After logging in, your API key will be displayed on the documentation page
 4. Copy your API key
 
 ### 2. Configure Environment Variable
 
-Add your Pixabay API key to your `.env` file:
+Add your Pixabay API key to your `.env`file:
 
 ```bash
 PIXABAY_API_KEY="your_pixabay_api_key_here"
@@ -93,20 +93,20 @@ GET /api/catalog/products/images/browse?page=1&per_page=20
 **Endpoint:** `GET /api/catalog/products/images/category/:category`
 
 **Supported Categories:**
-- `pizza` - Pizza images
-- `burger` - Burger and hamburger images
-- `pasta` - Pasta and spaghetti images
-- `salad` - Salad and vegetable images
-- `dessert` - Desserts and cakes
-- `beverages` - Drinks, coffee, juice
-- `breakfast` - Breakfast items
-- `chicken` - Chicken and poultry
-- `seafood` - Fish and seafood
-- `vegetarian` - Vegetarian dishes
-- `asian` - Asian cuisine
-- `mexican` - Mexican food
-- `indian` - Indian cuisine
-- `italian` - Italian cuisine
+- `pizza`- Pizza images
+- `burger`- Burger and hamburger images
+- `pasta`- Pasta and spaghetti images
+- `salad`- Salad and vegetable images
+- `dessert`- Desserts and cakes
+- `beverages`- Drinks, coffee, juice
+- `breakfast`- Breakfast items
+- `chicken`- Chicken and poultry
+- `seafood`- Fish and seafood
+- `vegetarian`- Vegetarian dishes
+- `asian`- Asian cuisine
+- `mexican`- Mexican food
+- `indian`- Indian cuisine
+- `italian`- Italian cuisine
 
 **Example:**
 ```bash
@@ -127,7 +127,7 @@ The frontend will include an image search modal in the vendor product creation/e
 
 ## Usage in Vendor Dashboard
 
-1. **Create New Product** → Click "Search Images" button
+1. **Create New Product** → Click "Search Images"button
 2. **Search Modal Opens** → Type food name (e.g., "burger")
 3. **Browse Results** → Select desired image
 4. **Image Auto-Populates** → Image URL added to product form
@@ -137,12 +137,12 @@ The frontend will include an image search modal in the vendor product creation/e
 
 All images from Pixabay are released under the [Pixabay Content License](https://pixabay.com/service/license/):
 
-✅ **Can be used for:**
+ **Can be used for:**
 - Commercial and non-commercial purposes
 - Printed media, website backgrounds, product packaging
 - Online and offline use
 
-❌ **Cannot be used for:**
+ **Cannot be used for:**
 - Reselling unmodified images
 - Creating misleading associations
 - Selling physical reproductions without added value
@@ -157,9 +157,9 @@ All images from Pixabay are released under the [Pixabay Content License](https:/
 - Responses should be cached for 24 hours
 
 **Current Implementation:**
-- Backend caching: ✅ Planned (Redis cache for 24 hours)
-- Rate limit handling: ✅ Error messages on 429 status
-- Fallback: ✅ Manual URL input if API fails
+- Backend caching:  Planned (Redis cache for 24 hours)
+- Rate limit handling:  Error messages on 429 status
+- Fallback:  Manual URL input if API fails
 
 ## Technical Architecture
 
@@ -168,19 +168,19 @@ All images from Pixabay are released under the [Pixabay Content License](https:/
 **File:** `backend/src/services/image-search.service.ts`
 
 **Functions:**
-- `searchFoodImages(query, page, perPage)` - Search by keyword
-- `searchGeneralFoodImages(page, perPage)` - Browse food images
-- `searchByCategory(category, page)` - Search by predefined category
-- `downloadImage(url)` - Download image to Buffer (for local storage)
+- `searchFoodImages(query, page, perPage)`- Search by keyword
+- `searchGeneralFoodImages(page, perPage)`- Browse food images
+- `searchByCategory(category, page)`- Search by predefined category
+- `downloadImage(url)`- Download image to Buffer (for local storage)
 
 ### API Controllers
 
 **File:** `backend/src/modules/catalog/image-search.controller.ts`
 
 **Endpoints:**
-- `searchImages` - Handle keyword search
-- `browseImages` - Handle browsing
-- `searchByCategory` - Handle category search
+- `searchImages`- Handle keyword search
+- `browseImages`- Handle browsing
+- `searchByCategory`- Handle category search
 
 ### Environment Configuration
 
@@ -194,7 +194,7 @@ PIXABAY_API_KEY: process.env.PIXABAY_API_KEY ?? ''
 
 ### Error: "Pixabay API key not configured"
 
-**Solution:** Add `PIXABAY_API_KEY` to your `.env` file
+**Solution:** Add `PIXABAY_API_KEY`to your `.env`file
 
 ### Error: "API rate limit exceeded"
 
@@ -207,7 +207,7 @@ PIXABAY_API_KEY: process.env.PIXABAY_API_KEY ?? ''
 
 **Possible causes:**
 - Search term is too specific
-- Try broader terms (e.g., "food" instead of "ethiopian injera")
+- Try broader terms (e.g., "food"instead of "ethiopian injera")
 - Use category search for common food types
 
 ### Images not loading in frontend
@@ -228,7 +228,7 @@ If Pixabay doesn't meet your needs, consider:
 
 ## Future Enhancements
 
-🔄 **Planned features:**
+ **Planned features:**
 - [ ] Image caching with Redis (24-hour cache per Pixabay terms)
 - [ ] Save image to Cloudinary on selection
 - [ ] Image filtering by orientation (portrait/landscape)

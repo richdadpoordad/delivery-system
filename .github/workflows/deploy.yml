@@ -68,9 +68,9 @@ jobs:
         run: |
           if [ -n "${{ secrets.RENDER_DEPLOY_HOOK }}" ]; then
             curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
-            echo "✅ Backend deployment triggered on Render"
+            echo "Backend deployment triggered on Render"
           else
-            echo "⚠️ RENDER_DEPLOY_HOOK not set - skipping backend deployment"
+            echo "RENDER_DEPLOY_HOOK not set - skipping backend deployment"
           fi
 
   deploy-frontend:
@@ -80,7 +80,7 @@ jobs:
     steps:
       - name: Trigger Vercel Deploy
         run: |
-          echo "✅ Vercel will auto-deploy on push to main"
+          echo "Vercel will auto-deploy on push to main"
           echo "No manual trigger needed - Vercel Git integration handles this"
 
   notify-deployment:
@@ -91,10 +91,10 @@ jobs:
       - name: Deployment Summary
         run: |
           echo "════════════════════════════════════════"
-          echo "🚀 DEPLOYMENT SUMMARY"
+          echo "DEPLOYMENT SUMMARY"
           echo "════════════════════════════════════════"
-          echo "✅ Backend: Render deployment triggered"
-          echo "✅ Frontend: Vercel auto-deployment"
-          echo "📊 Commit: ${{ github.sha }}"
-          echo "👤 Author: ${{ github.actor }}"
+          echo "Backend: Render deployment triggered"
+          echo "Frontend: Vercel auto-deployment"
+          echo "Commit: ${{ github.sha }}"
+          echo "Author: ${{ github.actor }}"
           echo "════════════════════════════════════════"

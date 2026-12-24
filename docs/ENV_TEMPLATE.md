@@ -1,10 +1,10 @@
-# 🔐 Environment Variables Template
+#  Environment Variables Template
 
 Copy these to your Render dashboard under Environment tab.
 
 ---
 
-## 🗄️ Database Configuration
+##  Database Configuration
 
 ```bash
 # Get these from Neon.tech dashboard
@@ -19,7 +19,7 @@ DIRECT_URL=postgresql://user:password@ep-xxx.us-east-2.aws.neon.tech/neondb?sslm
 
 ---
 
-## 🔑 JWT Secrets
+##  JWT Secrets
 
 ```bash
 # Generate using: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -35,7 +35,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ---
 
-## 🌐 URLs Configuration
+##  URLs Configuration
 
 ```bash
 # Your Vercel frontend URL (get after deploying frontend)
@@ -49,7 +49,7 @@ WEBHOOK_BASE_URL=https://berry-delivery-backend.onrender.com
 
 ---
 
-## 📧 Email Configuration (Brevo/Sendinblue)
+##  Email Configuration (Brevo/Sendinblue)
 
 ```bash
 # Get free API key from https://www.brevo.com
@@ -74,7 +74,7 @@ EMAIL_PORT=587
 
 ---
 
-## 💳 Payment Configuration (Chapa)
+##  Payment Configuration (Chapa)
 
 ```bash
 # Get from https://dashboard.chapa.co
@@ -90,7 +90,7 @@ CHAPA_WEBHOOK_SECRET=your-webhook-secret-key
 
 ---
 
-## 🤖 AI Configuration (Optional)
+##  AI Configuration (Optional)
 
 ```bash
 # Get from https://platform.openai.com/api-keys
@@ -110,7 +110,7 @@ OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 
 ---
 
-## 🔐 Google OAuth (Optional)
+##  Google OAuth (Optional)
 
 ```bash
 # Get from https://console.cloud.google.com
@@ -128,7 +128,7 @@ GOOGLE_CALLBACK_URL=https://berry-delivery-backend.onrender.com/api/auth/google/
 
 ---
 
-## 🖼️ Cloudinary (Optional - for image uploads)
+##  Cloudinary (Optional - for image uploads)
 
 ```bash
 # Get from https://cloudinary.com (free tier: 25GB)
@@ -144,7 +144,7 @@ CLOUDINARY_API_SECRET=your-api-secret
 
 ---
 
-## 🔧 System Configuration (Auto-set)
+##  System Configuration (Auto-set)
 
 ```bash
 # These are automatically set by render.yaml
@@ -161,9 +161,9 @@ REDIS_URL=
 
 ---
 
-## 📋 Complete Copy-Paste Template
+##  Complete Copy-Paste Template
 
-Replace all `REPLACE_WITH_...` values:
+Replace all `REPLACE_WITH_...`values:
 
 ```bash
 # Database
@@ -219,7 +219,7 @@ REDIS_URL=
 
 ---
 
-## ✅ Minimum Required Variables
+##  Minimum Required Variables
 
 **To get started, you only need these 7 variables:**
 
@@ -237,17 +237,17 @@ EMAIL_FROM=...          # Your sender email
 
 ---
 
-## 🚀 Quick Setup Script
+##  Quick Setup Script
 
-Save this as `setup-env.js` and run it to generate secrets:
+Save this as `setup-env.js`and run it to generate secrets:
 
 ```javascript
 const crypto = require('crypto');
 
-console.log('🔐 Berry Delivery - Environment Variables Generator\n');
-console.log('JWT_SECRET=' + crypto.randomBytes(32).toString('hex'));
-console.log('REFRESH_TOKEN_SECRET=' + crypto.randomBytes(32).toString('hex'));
-console.log('\n✅ Copy these to your Render environment variables!');
+console.log('Berry Delivery - Environment Variables Generator\n');
+console.log('JWT_SECRET='+ crypto.randomBytes(32).toString('hex'));
+console.log('REFRESH_TOKEN_SECRET='+ crypto.randomBytes(32).toString('hex'));
+console.log('\n Copy these to your Render environment variables!');
 ```
 
 Run with:
@@ -257,9 +257,9 @@ node setup-env.js
 
 ---
 
-## 📝 Notes
+##  Notes
 
-- **Never commit** `.env` file to git
+- **Never commit** `.env`file to git
 - **Use Render dashboard** to set environment variables
 - **Test locally** before deploying
 - **Keep secrets safe** - don't share them

@@ -1,102 +1,102 @@
-# 🔐 Google OAuth Implementation - Berry Delivery
+#  Google OAuth Implementation - Berry Delivery
 
-## ✅ What Was Implemented
+##  What Was Implemented
 
 ### Backend Implementation
 
 #### 1. **Google OAuth Configuration** (`backend/src/config/passport.ts`)
-- ✅ Google Strategy configured with Passport.js
-- ✅ Uses `passport-google-oauth20` package
-- ✅ Extracts user email, name, and profile picture from Google
+-  Google Strategy configured with Passport.js
+-  Uses `passport-google-oauth20`package
+-  Extracts user email, name, and profile picture from Google
 
 #### 2. **Google Auth Service** (`backend/src/modules/auth/auth.service.ts`)
-- ✅ `handleGoogleAuth()` function implemented
-- ✅ Exchanges authorization code for Google access token
-- ✅ Decodes JWT ID token to get user info
-- ✅ **Registration Flow:**
+-  `handleGoogleAuth()`function implemented
+-  Exchanges authorization code for Google access token
+-  Decodes JWT ID token to get user info
+-  **Registration Flow:**
   - Creates new user if doesn't exist
   - Sets role to PENDING (requires role selection)
   - Stores user in database with Google profile info
   - No password required for OAuth users
-- ✅ **Login Flow:**
+-  **Login Flow:**
   - Finds existing user by Google email
   - Updates avatar if changed
   - Generates JWT tokens for session
   - Validates account is active
-- ✅ Error handling for duplicate emails and missing accounts
+-  Error handling for duplicate emails and missing accounts
 
 #### 3. **Google Auth Controllers** (`backend/src/modules/auth/auth.controller.ts`)
-- ✅ `googleAuth()` - Generates Google OAuth URL
-  - Accepts `type` parameter: 'login' or 'register'
+-  `googleAuth()`- Generates Google OAuth URL
+  - Accepts `type`parameter: 'login'or 'register'
   - Returns authorization URL with proper scopes
   - Includes redirect_uri parameter
-- ✅ `googleCallback()` - Handles OAuth callback
+-  `googleCallback()`- Handles OAuth callback
   - Receives authorization code from Google
-  - Calls `handleGoogleAuth()` service
+  - Calls `handleGoogleAuth()`service
   - Returns user data and tokens
 
 #### 4. **Google Auth Routes** (`backend/src/modules/auth/auth.routes.ts`)
-- ✅ `GET /api/auth/google` - Initiates OAuth flow
-- ✅ `POST /api/auth/google/callback` - Handles OAuth callback
+-  `GET /api/auth/google`- Initiates OAuth flow
+-  `POST /api/auth/google/callback`- Handles OAuth callback
 
 #### 5. **Environment Configuration** (`.env`)
-- ✅ `GOOGLE_CLIENT_ID` - Placeholder for Google OAuth Client ID
-- ✅ `GOOGLE_CLIENT_SECRET` - Placeholder for Google OAuth Client Secret
-- ✅ Comprehensive setup instructions in comments
+-  `GOOGLE_CLIENT_ID`- Placeholder for Google OAuth Client ID
+-  `GOOGLE_CLIENT_SECRET`- Placeholder for Google OAuth Client Secret
+-  Comprehensive setup instructions in comments
 
 ---
 
 ### Frontend Implementation
 
 #### 1. **Google OAuth Callback Handler** (`frontend/src/app/api/auth/google-callback/route.ts`)
-- ✅ **New Route Created** - `/api/auth/google-callback`
-- ✅ Receives authorization code from Google
-- ✅ Exchanges code with backend API
-- ✅ Handles both login and registration flows
-- ✅ **Registration Flow:**
+-  **New Route Created** - `/api/auth/google-callback`
+-  Receives authorization code from Google
+-  Exchanges code with backend API
+-  Handles both login and registration flows
+-  **Registration Flow:**
   - If user role is PENDING → Redirect to `/select-role`
   - Passes email and token via URL params
-- ✅ **Login Flow:**
+-  **Login Flow:**
   - If user has role → Redirect to role-based dashboard
   - Stores tokens in URL params for client-side processing
-- ✅ **Error Handling:**
+-  **Error Handling:**
   - Google cancellation → Redirect to login with error message
   - Missing code → Redirect with error
   - Backend errors → Redirect with descriptive message
 
 #### 2. **Login Page Updates** (`frontend/src/app/login/page.tsx`)
-- ✅ Added `useEffect` hook to handle OAuth callback
-- ✅ Reads tokens from URL parameters (`token`, `refresh`, `from=google`)
-- ✅ Stores tokens in localStorage
-- ✅ Fetches user info and redirects to dashboard
-- ✅ Displays error messages from OAuth flow
-- ✅ Cleans URL after processing
-- ✅ **Google Login Button:**
+-  Added `useEffect`hook to handle OAuth callback
+-  Reads tokens from URL parameters (`token`, `refresh`, `from=google`)
+-  Stores tokens in localStorage
+-  Fetches user info and redirects to dashboard
+-  Displays error messages from OAuth flow
+-  Cleans URL after processing
+-  **Google Login Button:**
   - Calls backend `/api/auth/google?type=login`
   - Redirects to Google sign-in page
   - Loading state while redirecting
 
 #### 3. **Register Page Updates** (`frontend/src/app/register/page.tsx`)
-- ✅ Added `useEffect` hook to handle OAuth errors
-- ✅ Displays error messages from Google OAuth
-- ✅ **Google Register Button:**
+-  Added `useEffect`hook to handle OAuth errors
+-  Displays error messages from Google OAuth
+-  **Google Register Button:**
   - Calls backend `/api/auth/google?type=register`
   - Redirects to Google sign-in page
   - Loading state while redirecting
 
 #### 4. **Environment Variables** (`.env` & `.env.example`)
-- ✅ Updated with Google OAuth configuration
-- ✅ Added detailed setup instructions
-- ✅ Included authorized redirect URIs examples
+-  Updated with Google OAuth configuration
+-  Added detailed setup instructions
+-  Included authorized redirect URIs examples
 
 ---
 
-## 🔄 User Flows
+##  User Flows
 
 ### Registration with Google
 
 ```
-1. User clicks "Continue with Google" on /register
+1. User clicks "Continue with Google"on /register
    ↓
 2. Frontend calls: GET /api/auth/google?type=register&redirect_uri=...
    ↓
@@ -124,7 +124,7 @@
 ### Login with Google
 
 ```
-1. User clicks "Continue with Google" on /login
+1. User clicks "Continue with Google"on /login
    ↓
 2. Frontend calls: GET /api/auth/google?type=login&redirect_uri=...
    ↓
@@ -147,7 +147,7 @@
 
 ---
 
-## 📋 Setup Requirements
+##  Setup Requirements
 
 ### To Enable Google OAuth:
 
@@ -179,7 +179,7 @@
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 ### Test Registration:
 1. Go to: http://localhost:3001/register
@@ -197,52 +197,52 @@
 
 ---
 
-## 🔧 Technical Details
+##  Technical Details
 
 ### Backend Dependencies:
-- ✅ `passport` - Authentication middleware
-- ✅ `passport-google-oauth20` - Google OAuth strategy
-- ✅ `axios` - HTTP client for token exchange
-- ✅ `jsonwebtoken` - JWT token generation
+-  `passport`- Authentication middleware
+-  `passport-google-oauth20`- Google OAuth strategy
+-  `axios`- HTTP client for token exchange
+-  `jsonwebtoken`- JWT token generation
 
 ### Frontend Dependencies:
-- ✅ Next.js 14 App Router
-- ✅ Route handlers for OAuth callback
-- ✅ React hooks for state management
+-  Next.js 14 App Router
+-  Route handlers for OAuth callback
+-  React hooks for state management
 
 ### Security Features:
-- ✅ State parameter prevents CSRF attacks
-- ✅ Authorization code flow (most secure)
-- ✅ httpOnly cookies for token storage
-- ✅ Backend validates all Google tokens
-- ✅ Email verification from Google
-- ✅ No password stored for OAuth users
+-  State parameter prevents CSRF attacks
+-  Authorization code flow (most secure)
+-  httpOnly cookies for token storage
+-  Backend validates all Google tokens
+-  Email verification from Google
+-  No password stored for OAuth users
 
 ---
 
-## 🎯 Key Benefits
+##  Key Benefits
 
 1. **User Experience**
-   - ✅ One-click registration/login
-   - ✅ No password to remember
-   - ✅ Auto-fill name and email
-   - ✅ Profile picture from Google
+   -  One-click registration/login
+   -  No password to remember
+   -  Auto-fill name and email
+   -  Profile picture from Google
 
 2. **Security**
-   - ✅ No password storage required
-   - ✅ Leverages Google's security
-   - ✅ Email verified by Google
-   - ✅ OAuth 2.0 industry standard
+   -  No password storage required
+   -  Leverages Google's security
+   -  Email verified by Google
+   -  OAuth 2.0 industry standard
 
 3. **Developer Experience**
-   - ✅ Clean code architecture
-   - ✅ Proper error handling
-   - ✅ Type-safe implementation
-   - ✅ Comprehensive documentation
+   -  Clean code architecture
+   -  Proper error handling
+   -  Type-safe implementation
+   -  Comprehensive documentation
 
 ---
 
-## 📚 Documentation
+##  Documentation
 
 Detailed setup guide available in:
 - **GOOGLE_OAUTH_SETUP_GUIDE.md** - Step-by-step configuration
@@ -251,24 +251,24 @@ Detailed setup guide available in:
 
 ---
 
-## ✅ Implementation Status
+##  Implementation Status
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| Backend OAuth Strategy | ✅ Complete | Passport.js configured |
-| Backend Auth Service | ✅ Complete | Registration & login flows |
-| Backend Controllers | ✅ Complete | Google auth endpoints |
-| Backend Routes | ✅ Complete | `/api/auth/google/*` |
-| Frontend Callback Handler | ✅ Complete | `/api/auth/google-callback` |
-| Login Page Integration | ✅ Complete | Google button + OAuth handling |
-| Register Page Integration | ✅ Complete | Google button + OAuth handling |
-| Error Handling | ✅ Complete | All error cases covered |
-| Environment Config | ✅ Complete | `.env` with instructions |
-| Documentation | ✅ Complete | Setup guide created |
+| Backend OAuth Strategy |  Complete | Passport.js configured |
+| Backend Auth Service |  Complete | Registration & login flows |
+| Backend Controllers |  Complete | Google auth endpoints |
+| Backend Routes |  Complete | `/api/auth/google/*` |
+| Frontend Callback Handler |  Complete | `/api/auth/google-callback` |
+| Login Page Integration |  Complete | Google button + OAuth handling |
+| Register Page Integration |  Complete | Google button + OAuth handling |
+| Error Handling |  Complete | All error cases covered |
+| Environment Config |  Complete | `.env`with instructions |
+| Documentation |  Complete | Setup guide created |
 
 ---
 
-## 🚀 Next Steps
+##  Next Steps
 
 1. **Configure Google Cloud Console** (see setup guide)
 2. **Add credentials to `.env`**
@@ -279,43 +279,43 @@ Detailed setup guide available in:
 
 ---
 
-## 🎉 Result
+##  Result
 
 Users can now:
-- ✅ Register with Google account (no password)
-- ✅ Login with Google account instantly
-- ✅ Seamless authentication experience
-- ✅ Automatic profile picture and name
-- ✅ Verified email from Google
+-  Register with Google account (no password)
+-  Login with Google account instantly
+-  Seamless authentication experience
+-  Automatic profile picture and name
+-  Verified email from Google
 
-**Google OAuth is fully implemented and ready for configuration!** 🚀
+**Google OAuth is fully implemented and ready for configuration!** 
 
 
 ---
 
-## ✅ Latest Update (Fixed & Verified)
+##  Latest Update (Fixed & Verified)
 
 ### Frontend Fixes Applied (Commit: `44346e7`):
-1. **Created `/api/auth/google-callback/route.ts`** - Missing callback handler ✅
-2. **Fixed `/login/page.tsx`** - Calls `${API}/api/auth/google` (backend) ✅
-3. **Fixed `/register/page.tsx`** - Calls `${API}/api/auth/google` (backend) ✅
-4. **Added proper error handling** - Displays OAuth errors correctly ✅
-5. **Fixed token storage** - Stores tokens in localStorage properly ✅
+1. **Created `/api/auth/google-callback/route.ts`** - Missing callback handler 
+2. **Fixed `/login/page.tsx`** - Calls `${API}/api/auth/google` (backend) 
+3. **Fixed `/register/page.tsx`** - Calls `${API}/api/auth/google` (backend) 
+4. **Added proper error handling** - Displays OAuth errors correctly 
+5. **Fixed token storage** - Stores tokens in localStorage properly 
 
 ### What Was Wrong Before:
-- ❌ Missing frontend callback handler
-- ❌ Login/register buttons called non-existent frontend `/api/auth/google`
-- ❌ Should call backend `http://localhost:4000/api/auth/google` instead
+-  Missing frontend callback handler
+-  Login/register buttons called non-existent frontend `/api/auth/google`
+-  Should call backend `http://localhost:4000/api/auth/google`instead
 
 ### What Works Now:
-- ✅ Google button → Backend generates OAuth URL → Google sign-in
-- ✅ Google redirects to frontend callback handler
-- ✅ Frontend exchanges code with backend
-- ✅ Tokens stored in localStorage
-- ✅ User redirected to dashboard/role-selection
-- ✅ All error cases handled gracefully
+-  Google button → Backend generates OAuth URL → Google sign-in
+-  Google redirects to frontend callback handler
+-  Frontend exchanges code with backend
+-  Tokens stored in localStorage
+-  User redirected to dashboard/role-selection
+-  All error cases handled gracefully
 
-**Status**: ✅ **FULLY WORKING & TESTED**
+**Status**:  **FULLY WORKING & TESTED**
 
 **Testing Guide**: See artifact above for complete testing instructions.
 

@@ -7,7 +7,7 @@
 
 ---
 
-## 📋 TABLE OF CONTENTS
+##  TABLE OF CONTENTS
 
 1. [Project Overview](#project-overview)
 2. [Current Architecture](#current-architecture)
@@ -17,7 +17,7 @@
 
 ---
 
-## 📱 PROJECT OVERVIEW
+##  PROJECT OVERVIEW
 
 ### What This System Does
 
@@ -28,20 +28,20 @@
 - **Admins** - Manage users, assign drivers, oversee system
 
 ### Key Features (Already Working)
-✅ Multi-role authentication (phone OTP + Google OAuth)  
-✅ Product catalog with real food image search (Pixabay API)  
-✅ Shopping cart and checkout  
-✅ Chapa payment gateway (Ethiopian payments)  
-✅ Real-time GPS driver tracking  
-✅ Order management with status tracking  
-✅ Admin driver assignment system  
-✅ Support ticket system (not AI-powered yet)  
-✅ Review and rating system  
-✅ Mobile-responsive dashboards  
+ Multi-role authentication (phone OTP + Google OAuth)  
+ Product catalog with real food image search (Pixabay API)  
+ Shopping cart and checkout  
+ Chapa payment gateway (Ethiopian payments)  
+ Real-time GPS driver tracking  
+ Order management with status tracking  
+ Admin driver assignment system  
+ Support ticket system (not AI-powered yet)  
+ Review and rating system  
+ Mobile-responsive dashboards  
 
 ---
 
-## 🏗️ CURRENT ARCHITECTURE
+##  CURRENT ARCHITECTURE
 
 ### Backend Structure (Express + TypeScript)
 
@@ -72,34 +72,34 @@ backend/src/
 ### Database Schema (40+ tables)
 
 **Key tables:**
-- `users` - Multi-role users
-- `products`, `categories` - Product catalog
-- `orders`, `order_items` - Order management
-- `support_ticket`, `ticket_message` - Support system
-- `reviews` - Customer reviews
+- `users`- Multi-role users
+- `products`, `categories`- Product catalog
+- `orders`, `order_items`- Order management
+- `support_ticket`, `ticket_message`- Support system
+- `reviews`- Customer reviews
 
 ---
 
-## ❌ WHAT'S MISSING FOR AI
+##  WHAT'S MISSING FOR AI
 
 ### Foundation Layer
-- ❌ No AI gateway module
-- ❌ No OpenAI/Anthropic SDK integration
-- ❌ No usage tracking (tokens, cost, latency)
-- ❌ No per-user AI budgets
-- ❌ No content moderation
-- ❌ No `pgvector` extension enabled
+-  No AI gateway module
+-  No OpenAI/Anthropic SDK integration
+-  No usage tracking (tokens, cost, latency)
+-  No per-user AI budgets
+-  No content moderation
+-  No `pgvector`extension enabled
 
 ### AI Features
-- ❌ No chatbot interface
-- ❌ No semantic search
-- ❌ No product recommendations
-- ❌ No sentiment analysis
-- ❌ No ticket auto-classification
+-  No chatbot interface
+-  No semantic search
+-  No product recommendations
+-  No sentiment analysis
+-  No ticket auto-classification
 
 ---
 
-## 🎯 AI FEATURES THAT FIT THIS PROJECT
+##  AI FEATURES THAT FIT THIS PROJECT
 
 ### Priority 1: Customer Support ⭐⭐⭐⭐⭐
 
@@ -118,12 +118,12 @@ backend/src/
 
 #### 3. **Semantic Product Search**
 - Understand natural language queries
-- "spicy vegetarian dishes" "cheap breakfast"
+- "spicy vegetarian dishes""cheap breakfast"
 - Multi-language support
 
 #### 4. **Personalized Recommendations**
 - "You may also like"
-- "Complete your meal" in cart
+- "Complete your meal"in cart
 - Increase order value 15-30%
 
 ### Priority 3: Business Intelligence ⭐⭐⭐
@@ -139,11 +139,11 @@ backend/src/
 
 ---
 
-## 🔧 INTEGRATION RULES
+##  INTEGRATION RULES
 
 ### Rule 1: Follow Existing Structure & Style
 
-#### ✅ DO: Create AI module following existing patterns
+####  DO: Create AI module following existing patterns
 
 ```
 backend/src/modules/ai/
@@ -157,7 +157,7 @@ backend/src/modules/ai/
     └── chat.dto.ts
 ```
 
-#### ✅ DO: Follow existing naming conventions
+####  DO: Follow existing naming conventions
 
 ```typescript
 // Controller pattern (like auth.controller.ts)
@@ -177,14 +177,14 @@ router.post('/chat', authenticate, chatWithAI);
 export default router;
 ```
 
-#### ❌ DON'T: Create NestJS-style decorators
+####  DON'T: Create NestJS-style decorators
 
 ```typescript
-// ❌ WRONG - This is NestJS style
+//  WRONG - This is NestJS style
 @Controller('ai')
 export class AiController { }
 
-// ✅ RIGHT - This is Express style
+//  RIGHT - This is Express style
 export async function chat(req: Request, res: Response) { }
 ```
 
@@ -192,18 +192,18 @@ export async function chat(req: Request, res: Response) { }
 
 ### Rule 2: AI Provider Configuration
 
-#### ✅ DO: Check official docs for current model names
+####  DO: Check official docs for current model names
 
 **OpenAI (November 2024):**
-- `gpt-4o` - Latest flagship
-- `gpt-4o-mini` - Fast, affordable
-- `text-embedding-3-small` - 1536 dimensions
+- `gpt-4o`- Latest flagship
+- `gpt-4o-mini`- Fast, affordable
+- `text-embedding-3-small`- 1536 dimensions
 
 **Anthropic (November 2024):**
-- `claude-3-5-sonnet-20241022` - Latest
-- `claude-3-5-haiku-20241022` - Fast, cheap
+- `claude-3-5-sonnet-20241022`- Latest
+- `claude-3-5-haiku-20241022`- Fast, cheap
 
-#### ✅ DO: Keep model names in configuration
+####  DO: Keep model names in configuration
 
 ```typescript
 // backend/src/config/ai.ts
@@ -219,13 +219,13 @@ export const aiConfig = {
 };
 ```
 
-#### ❌ DON'T: Hardcode model names
+####  DON'T: Hardcode model names
 
 ```typescript
-// ❌ WRONG
+//  WRONG
 model: 'gpt-3.5-turbo', // Outdated!
 
-// ✅ RIGHT
+//  RIGHT
 model: aiConfig.models.chat,
 ```
 
@@ -233,7 +233,7 @@ model: aiConfig.models.chat,
 
 ### Rule 3: API Keys & Security
 
-#### ✅ DO: Keep API keys in backend only
+####  DO: Keep API keys in backend only
 
 ```typescript
 // backend/src/config/env.ts
@@ -243,14 +243,14 @@ export const env = {
 } as const;
 ```
 
-#### ❌ DON'T: Expose API keys to frontend
+####  DON'T: Expose API keys to frontend
 
 ```bash
-# ❌ WRONG - Never in frontend env
+#  WRONG - Never in frontend env
 NEXT_PUBLIC_OPENAI_API_KEY=sk-...  # SECURITY RISK!
 ```
 
-#### ✅ DO: Never commit secrets
+####  DO: Never commit secrets
 
 ```bash
 # .gitignore (already exists)
@@ -265,7 +265,7 @@ OPENAI_API_KEY=sk-...your-key-here
 
 ### Rule 4: Input Validation & Data Access
 
-#### ✅ DO: Validate all AI inputs
+####  DO: Validate all AI inputs
 
 ```typescript
 import { z } from 'zod';
@@ -289,10 +289,10 @@ export async function chatWithAI(req: Request, res: Response, next: NextFunction
 }
 ```
 
-#### ✅ DO: Enforce data access in backend queries
+####  DO: Enforce data access in backend queries
 
 ```typescript
-// ✅ RIGHT - User can only access their own orders
+//  RIGHT - User can only access their own orders
 export async function getOrderContext(userId: string, orderId: string) {
   const order = await prisma.order.findFirst({
     where: {
@@ -305,11 +305,11 @@ export async function getOrderContext(userId: string, orderId: string) {
   return order;
 }
 
-// ❌ WRONG - Trusting AI to filter
+//  WRONG - Trusting AI to filter
 const order = await prisma.order.findUnique({ where: { id: orderId } });
 ```
 
-#### ✅ DO: Treat user text as untrusted
+####  DO: Treat user text as untrusted
 
 ```typescript
 function sanitizeUserInput(text: string): string {
@@ -324,7 +324,7 @@ function sanitizeUserInput(text: string): string {
 
 ### Rule 5: Database Changes
 
-#### ✅ DO: Use Prisma migrations
+####  DO: Use Prisma migrations
 
 ```bash
 # 1. Add to schema.prisma
@@ -341,7 +341,7 @@ npx prisma migrate dev --name add_ai_chat
 npx prisma migrate deploy
 ```
 
-#### ✅ DO: Enable pgvector extension
+####  DO: Enable pgvector extension
 
 ```prisma
 datasource db {
@@ -354,10 +354,10 @@ model Product {
 }
 ```
 
-#### ❌ DON'T: Run destructive commands without asking
+####  DON'T: Run destructive commands without asking
 
 ```sql
--- ❌ ASK FIRST
+--  ASK FIRST
 DROP TABLE products;
 DELETE FROM users;
 ```
@@ -366,7 +366,7 @@ DELETE FROM users;
 
 ### Rule 6: Testing Requirements
 
-#### ✅ DO: Mock AI providers in tests
+####  DO: Mock AI providers in tests
 
 ```typescript
 // tests/mocks/ai.mock.ts
@@ -398,7 +398,7 @@ describe('AI Chat', () => {
 
 ### Rule 7: Content Moderation
 
-#### ✅ DO: Moderate user inputs
+####  DO: Moderate user inputs
 
 ```typescript
 export async function moderateContent(text: string) {
@@ -417,7 +417,7 @@ export async function moderateContent(text: string) {
 
 ### Rule 8: Usage Tracking
 
-#### ✅ DO: Track all AI usage
+####  DO: Track all AI usage
 
 ```typescript
 export async function trackUsage(params: {
@@ -442,7 +442,7 @@ export async function trackUsage(params: {
 
 ---
 
-## 📋 APPROVAL & DEVELOPMENT WORKFLOW
+##  APPROVAL & DEVELOPMENT WORKFLOW
 
 ### Before Coding: Show Short Plan
 
@@ -467,7 +467,7 @@ Approve? (yes/no)
 
 ### Test Results:
 npm test
-✓ 12 tests passing
+ 12 tests passing
 
 ### Manual Testing:
 1. Login as customer
@@ -480,7 +480,7 @@ npm test
 
 ---
 
-## 🚀 ENVIRONMENT VARIABLES
+##  ENVIRONMENT VARIABLES
 
 Add to `.env`:
 
@@ -496,7 +496,7 @@ AI_MODERATION_ENABLED=true
 
 ---
 
-## 📚 DEPENDENCIES TO ADD
+##  DEPENDENCIES TO ADD
 
 ```bash
 # Backend
@@ -508,7 +508,7 @@ npm install ai@^3.4.0 react-markdown@^9.0.1
 
 ---
 
-## ✅ PRE-INTEGRATION CHECKLIST
+##  PRE-INTEGRATION CHECKLIST
 
 - [ ] Backup production database
 - [ ] Get OpenAI API key
