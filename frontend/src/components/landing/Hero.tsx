@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -39,7 +39,7 @@ export default function Hero() {
             {/* CTA at left/bottom area */}
             <div className="mt-10 sm:mt-14">
               <Link
-                href="/register"
+                href="/login?mode=register"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#1976d2] px-8 py-4 text-sm sm:text-base font-bold text-white shadow-lg shadow-sky-900/10 hover:bg-[#1565c0] transition-colors"
               >
                 Get started now
@@ -75,3 +75,4 @@ export default function Hero() {
     </section>
   );
 }
+
