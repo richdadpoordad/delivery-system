@@ -1349,15 +1349,11 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
 
   // Check if user already exists
   let user = await findUserByIdentifier(normalizedEmail);
-  let isNewUser = !user;
+  const isNewUser = !user;
 
-  // Handle REGISTER flow
-  if (type === 'register') {
-    if (user) {
-      // User already exists - they should use login instead
-      throw new AppError(409, 'This Google account is already registered. Please use "Login with Google" instead.');
-    }
-
+  // Seamless Google Auth: automatically register new emails and log in existing ones
+  // regardless of whether the user clicked "Continue with Google" on Login or Register.
+  if (!user) {
     // Create new user with PENDING role for role selection
     const userId = `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const placeholderPhone = `oauth_${userId}`;
@@ -1389,7 +1385,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
           profilePhotoUrl: user.avatarUrl,
         },
       });
- console.log(`[AuthService] New Google user registered: ${user.email} (PENDING role)`);
+      console.log(`[AuthService] New Google user registered: ${user.email} (PENDING role)`);
     } catch (err: any) {
       console.warn('[AuthService] DB create failed for Google user, saved in memory:', err.message);
     }
@@ -1401,14 +1397,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
       const { publishRealtime } = await import('../../lib/realtime');
       publishRealtime({ type: 'user.registered', role: 'ADMIN', data: { userId: user.id, email: user.email, role: user.role } });
     } catch {}
-  }
-  // Handle LOGIN flow
-  else {
-    if (!user) {
-      // User doesn't exist - they should register first
-      throw new AppError(404, 'No account found with this Google account. Please use "Sign up with Google" to create an account first.');
-    }
-
+  } else {
     if (!user.isActive) {
       throw new AppError(403, 'Your account has been deactivated. Please contact support.');
     }
@@ -1432,7 +1421,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
         console.warn('[AuthService] DB update Google user failed:', err.message);
       }
     }
- console.log(`[AuthService] Google login successful: ${user.email} (${user.role})`);
+    console.log(`[AuthService] Google login successful: ${user.email} (${user.role})`);
   }
 
   const tokens = await generateTokenPair(user);
