@@ -92,27 +92,19 @@ export default function Hero() {
 
   return (
     <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-[#031d2d] text-white">
-      {/* Full-hero horizontal scrolling video track */}
-      <div className="absolute inset-0 z-0 overflow-hidden"aria-hidden="true">
-        <div className="hero-video-marquee flex h-full">
-          {scrollingVideos.map((video, i) => (
-            <div key={`${video.src}-${i}`} className="relative h-full w-[85vw] flex-none sm:w-[70vw] lg:w-[55vw]">
-              <video
-                className="h-full w-full object-cover"
-                src={video.src}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload={i < 2 ? "metadata" : "none"}
-              />
-              <div className="absolute inset-0 bg-[#031d2d]/25" />
-            </div>
-          ))}
-        </div>
+      {/* Professional hero background image */}
+      <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <img
+          src="/images/hero-professional.jpg"
+          alt=""
+          className="h-full w-full object-cover object-center scale-[1.02]"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+        />
         {/* Readability overlays */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#031d2d]/92 via-[#031d2d]/70 to-[#031d2d]/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#031d2d]/80 via-transparent to-[#031d2d]/35" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#031d2d]/88 via-[#031d2d]/62 to-[#031d2d]/28" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#031d2d]/75 via-transparent to-[#031d2d]/30" />
       </div>
 
       <Container>
