@@ -36,10 +36,6 @@ export default function Navbar() {
     pathname === "/reset-password" ||
     pathname === "/verify-email";
 
-  const authCta = pathname === "/login"
-    ? { href: "/register", label: "Create account" }
-    : { href: "/login", label: "Log in" };
-
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", fn, { passive: true });
@@ -160,17 +156,7 @@ export default function Navbar() {
                 profileHref={userDashboardHref}
                 profileLabel="Go to Dashboard"
               />
-            ) : (
-              <Link
-                href={authCta.href}
-                className={cn(
-                  "inline-flex items-center h-10 px-5 rounded-xl border text-sm font-bold transition-all duration-200 shadow-sm hover:shadow-md active:scale-95",
-                  isDark ? "border-slate-700 text-white hover:bg-slate-800" : "border-slate-300 text-slate-800 hover:bg-slate-100",
-                )}
-              >
-                {authCta.label}
-              </Link>
-            )}
+            ) : null}
           </div>
 
           {/* Mobile: hamburger */}
@@ -277,18 +263,7 @@ export default function Navbar() {
                 >
                   {displayName || "Go to Dashboard"} →
                 </Link>
-              ) : (
-                <Link
-                  href={authCta.href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "w-full py-2.5 rounded-xl text-sm font-bold text-center border transition-colors",
-                    "border-slate-300 text-slate-800 hover:bg-slate-100",
-                  )}
-                >
-                  {authCta.label}
-                </Link>
-              )}
+              ) : null}
             </div>
           </div>
         </Container>
