@@ -2,7 +2,6 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState, useEffect } from "react";
 import nextDynamic from "next/dynamic";
 import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/landing/Hero";
@@ -23,31 +22,8 @@ const SpecialOffers = nextDynamic(() => import("@/components/landing/SpecialOffe
 const TrustBadges = nextDynamic(() => import("@/components/landing/TrustBadges"));
 
 export default function LandingPage() {
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const windowHeight =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      const scrolled = (window.scrollY / windowHeight) * 100;
-      setScrollProgress(scrolled);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
     <>
-      {/* Scroll Progress Bar */}
-      <div className="fixed top-0 left-0 w-full h-1 bg-slate-200 z-[100]">
-        <div
-          className="h-full bg-gradient-to-r from-[#074868] to-[#1976d2] transition-all duration-150 ease-out"
-          style={{ width: `${scrollProgress}%` }}
-        />
-      </div>
-
       <Navbar />
       <main className="landing-page pt-0 bg-white">
         <Hero />
