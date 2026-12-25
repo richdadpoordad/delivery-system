@@ -298,22 +298,7 @@ export default function LoginPage() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#031d2d]/75 via-[#031d2d]/55 to-[#031d2d]/35" />
           <div className="absolute inset-0 bg-black/10" />
         </div>
-        <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
-          <div className="w-full lg:w-1/2 text-white text-center lg:text-left px-2 lg:px-0">
-            <p className="inline-flex items-center text-xs sm:text-sm font-semibold uppercase tracking-[0.24em] text-white/85 mb-4">
-              Welcome back to
-            </p>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight drop-shadow-lg">
-              Smart Delivery Service
-            </h2>
-            <p className="mt-4 text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#ffd7ea] drop-shadow">
-              to deliver delicious.
-            </p>
-            <p className="mt-6 max-w-xl text-sm sm:text-base text-white/80 leading-relaxed mx-auto lg:mx-0">
-              Sign in to continue ordering, tracking, and managing your Berry Delivery experience.
-            </p>
-          </div>
-
+        <div className="relative z-10 w-full max-w-6xl mx-auto flex items-center justify-center">
           <div className="w-full max-w-[460px] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl p-6 sm:p-8 border border-white/30">
             <div className="mb-4 text-center">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fdf2f8] border border-rose-200 mb-2">
