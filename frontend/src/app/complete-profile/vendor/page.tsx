@@ -498,12 +498,21 @@ export default function VendorPersonalInfoPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/vendor/personal-info", { credentials: "include" });
+        const headers: Record<string, string> = {};
+        try {
+          const token = localStorage.getItem("access_token");
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+        } catch {}
+        const res = await fetch("/api/vendor/personal-info", { headers, credentials: "include" });
         const json = await res.json();
         const data = json?.data;
         if (cancelled) return;
         if (data) {
           if (data.status === "SUBMITTED") {
+            try {
+              sessionStorage.setItem("berry:vendor:identity-submitted", "1");
+              document.cookie = "berry_vendor_verified=1; path=/; max-age=3600; SameSite=Lax";
+            } catch {}
             setSubmitted(data);
           } else {
             setForm((prev) => ({
@@ -783,9 +792,15 @@ export default function VendorPersonalInfoPage() {
     setSubmitting(true);
     setSubmitError("");
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      try {
+        const token = localStorage.getItem("access_token");
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+      } catch {}
+
       const res = await fetch("/api/vendor/personal-info", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         credentials: "include",
         body: JSON.stringify({
           firstName: form.firstName.trim(),
@@ -812,7 +827,17 @@ export default function VendorPersonalInfoPage() {
           emergencyContactRelationship: form.emergencyContactRelationship,
         }),
       });
-      const json = await res.json();
+      const raw = await res.text();
+      let json: any = {};
+      try {
+        json = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error(
+          res.status >= 500
+            ? "Server is waking up or temporarily unavailable. Please try again in a few seconds."
+            : "Unexpected server response. Please try again."
+        );
+      }
 
       if (res.status === 422 && Array.isArray(json.errors)) {
         const fieldErrors: Record<string, string> = {};
@@ -826,8 +851,27 @@ export default function VendorPersonalInfoPage() {
       }
       if (!res.ok || !json.success) throw new Error(json.message || "Could not save your information");
 
+      try {
+        sessionStorage.setItem("berry:vendor:identity-submitted", "1");
+        document.cookie = "berry_vendor_verified=1; path=/; max-age=3600; SameSite=Lax";
+        const prevUser = JSON.parse(localStorage.getItem("user") || "{}");
+        const nextName = json.data?.fullName || `${form.firstName.trim()} ${form.fatherName.trim()} ${form.grandfatherName.trim()}`.trim();
+        const nextPhoto = json.data?.profilePhotoUrl || form.profilePhotoUrl;
+        localStorage.setItem("user", JSON.stringify({
+          ...prevUser,
+          name: nextName,
+          fullName: nextName,
+          phone: json.data?.phone || form.phone,
+          avatarUrl: nextPhoto,
+          profilePhotoUrl: nextPhoto,
+        }));
+      } catch {}
+
       setSubmitted(json.data);
-      router.refresh();
+      router.prefetch("/dashboard/vendor");
+      setTimeout(() => {
+        router.replace("/dashboard/vendor");
+      }, 900);
     } catch (err: any) {
       setSubmitError(err.message || "Something went wrong. Please try again.");
     } finally {

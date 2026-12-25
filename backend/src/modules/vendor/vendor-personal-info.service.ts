@@ -22,6 +22,7 @@ import jwt from 'jsonwebtoken';
 import { prisma } from '../../config/database';
 import { env } from '../../config/env';
 import { AppError } from '../../middlewares/errorHandler';
+import { publishRealtime } from '../../lib/realtime';
 import { EmailService } from '../../services/email.service';
 import { normalizeEthiopianPhone } from '../../utils/phone';
 import { encryptString, encryptBuffer, decryptBuffer, hashNationalId } from '../../utils/pii';
@@ -85,7 +86,7 @@ export interface VendorPersonalInfoDto {
 function piiKey(): string {
   const key = env.PII_ENCRYPTION_KEY?.trim();
   if (key) return key;
-  if (env.NODE_ENV !== 'production' && env.JWT_SECRET) {
+  if (env.JWT_SECRET) {
     return crypto.createHash('sha256').update(`${env.JWT_SECRET}:pii`).digest('hex');
   }
   throw new AppError(500, 'Identity storage is not configured on the server.');
@@ -502,17 +503,46 @@ export async function submitPersonalInfo(userId: string, data: VendorPersonalInf
     });
 
     // Keep the account identity in sync with the verified values.
+    const fullName = `${data.firstName} ${data.fatherName} ${data.grandfatherName}`.trim();
     await prisma.user.update({
       where: { id: userId },
       data: {
-        name: `${data.firstName} ${data.fatherName} ${data.grandfatherName}`.trim(),
-        fullName: `${data.firstName} ${data.fatherName} ${data.grandfatherName}`.trim(),
+        name: fullName,
+        fullName,
         phone,
         isPhoneVerified: hasPhoneToken,
         avatarUrl: data.profilePhotoUrl,
         profilePhotoUrl: data.profilePhotoUrl,
       },
     });
+
+    // Ensure the vendor store record exists and stays synced in real time.
+    const formattedAddress = [data.houseNumber, data.woreda, data.subCity, data.city, data.region]
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join(', ');
+    await prisma.vendor.upsert({
+      where: { userId },
+      update: {
+        phone,
+        email,
+        logoUrl: data.profilePhotoUrl,
+        address: formattedAddress,
+        city: data.city,
+      },
+      create: {
+        userId,
+        storeName: fullName || 'My Store',
+        phone,
+        email,
+        logoUrl: data.profilePhotoUrl,
+        address: formattedAddress,
+        city: data.city,
+      },
+    });
+
+    publishRealtime({ type: 'vendor.updated', userId, data: { status: 'SUBMITTED', fullName } });
+    publishRealtime({ type: 'notification.new', role: 'ADMIN', data: { vendorUserId: userId, fullName } });
 
     // Previous scans are no longer referenced.
     if (previous) {

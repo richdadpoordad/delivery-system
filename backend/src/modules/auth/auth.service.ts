@@ -1355,7 +1355,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
   if (type === 'register') {
     if (user) {
       // User already exists - they should use login instead
-      throw new AppError(409, 'This Google account is already registered. Please use "Login with Google"instead.');
+      throw new AppError(409, 'This Google account is already registered. Please use "Login with Google" instead.');
     }
 
     // Create new user with PENDING role for role selection
@@ -1397,12 +1397,16 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
     // Cache in memory
     memoryUsers.set(user.id, user);
     memoryUsers.set(`email:${normalizedEmail}`, user);
+    try {
+      const { publishRealtime } = await import('../../lib/realtime');
+      publishRealtime({ type: 'user.registered', role: 'ADMIN', data: { userId: user.id, email: user.email, role: user.role } });
+    } catch {}
   }
   // Handle LOGIN flow
   else {
     if (!user) {
       // User doesn't exist - they should register first
-      throw new AppError(404, 'No account found with this Google account. Please use "Sign up with Google"to create an account first.');
+      throw new AppError(404, 'No account found with this Google account. Please use "Sign up with Google" to create an account first.');
     }
 
     if (!user.isActive) {
