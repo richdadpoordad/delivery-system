@@ -33,15 +33,13 @@ export default function Hero() {
           </div>
 
           <div className="order-1 lg:order-2">
-            <div className="rounded-[2rem] border border-slate-200 bg-white p-3 shadow-xl">
-              <img
-                src="/images/hero-home.png"
-                alt="Berry delivery"
-                className="w-full h-[320px] sm:h-[440px] lg:h-[620px] object-cover rounded-[1.5rem]"
-                loading="eager"
-                decoding="async"
-              />
-            </div>
+            <img
+              src="/images/hero-home-2.png"
+              alt="Berry delivery"
+              className="w-full h-[320px] sm:h-[440px] lg:h-[620px] object-cover rounded-2xl"
+              loading="eager"
+              decoding="async"
+            />
           </div>
         </div>
       </Container>
