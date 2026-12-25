@@ -5,7 +5,7 @@ import React, { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import AuthVideoBackground from "@/components/ui/AuthVideoBackground";
+
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -279,7 +279,11 @@ export default function RegisterPage() {
 
       {/* ── Side-by-side layout ── */}
       <main className="relative min-h-[calc(100svh-5rem)] flex items-center justify-center overflow-hidden bg-[#031d2d] px-4 py-10 sm:px-6 lg:px-16 xl:px-24">
-        <AuthVideoBackground />
+        <div className="absolute inset-0 z-0" aria-hidden="true">
+          <img src="/images/auth-professional.jpg" alt="" className="h-full w-full object-cover object-center" loading="eager" decoding="async" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#031d2d]/75 via-[#031d2d]/55 to-[#031d2d]/35" />
+          <div className="absolute inset-0 bg-black/10" />
+        </div>
         <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
           <div className="w-full lg:w-1/2 text-white text-center lg:text-left px-2 lg:px-0">
             <p className="inline-flex items-center text-xs sm:text-sm font-semibold uppercase tracking-[0.24em] text-white/85 mb-4">
