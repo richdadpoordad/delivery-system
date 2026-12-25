@@ -10,37 +10,24 @@ interface StatItem {
 }
 
 const stats: StatItem[] = [
-  {
-    icon: <TrendingUp className="h-5 w-5" aria-hidden="true" />,
-    value: "150K+",
-    label: "Orders delivered",
-    tone: "leaf",
-  },
-  {
-    icon: <Clock className="h-5 w-5" aria-hidden="true" />,
-    value: "35 min",
-    label: "Avg delivery time",
-    tone: "berry",
-  },
-  {
-    icon: <MapPin className="h-5 w-5" aria-hidden="true" />,
-    value: "Addis Ababa",
-    label: "Coverage area",
-    tone: "berry",
-  },
-  {
-    icon: <Shield className="h-5 w-5" aria-hidden="true" />,
-    value: "100%",
-    label: "Verified vendors",
-    tone: "leaf",
-  },
+  { icon: <TrendingUp className="h-5 w-5" aria-hidden="true" />, value: "150K+", label: "Orders delivered", tone: "leaf" },
+  { icon: <Clock className="h-5 w-5" aria-hidden="true" />, value: "35 min", label: "Avg delivery time", tone: "berry" },
+  { icon: <MapPin className="h-5 w-5" aria-hidden="true" />, value: "Addis Ababa", label: "Coverage area", tone: "berry" },
+  { icon: <Shield className="h-5 w-5" aria-hidden="true" />, value: "100%", label: "Verified vendors", tone: "leaf" },
 ];
 
-/** Delivery facts strip. Leaf green marks delivered/verified figures. */
+/** Delivery facts strip. */
 export default function LiveStats() {
   return (
     <section className="border-y border-line bg-leaf-soft py-12 transition-colors duration-200">
       <Container>
+        <div className="flex items-center justify-center gap-2 mb-6">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+          </span>
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Live platform highlights</span>
+        </div>
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
           {stats.map((stat) => (
             <div key={stat.label} className="text-center">
