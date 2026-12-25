@@ -24,7 +24,6 @@ const TrustBadges = nextDynamic(() => import("@/components/landing/TrustBadges")
 
 export default function LandingPage() {
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,16 +32,11 @@ export default function LandingPage() {
         document.documentElement.clientHeight;
       const scrolled = (window.scrollY / windowHeight) * 100;
       setScrollProgress(scrolled);
-      setShowBackToTop(window.scrollY > 500);
     };
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
 
   return (
     <>
@@ -72,29 +66,6 @@ export default function LandingPage() {
         <Contact />
       </main>
       <Footer />
-
-      {/* Back to Top Button */}
-      {showBackToTop && (
-        <button
-          onClick={scrollToTop}
-          className="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-[#074868] hover:bg-[#053752] text-white shadow-lg shadow-[#074868]/30 flex items-center justify-center transition-all duration-300 hover:scale-110 z-50"
-          aria-label="Back to top"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 10l7-7m0 0l7 7m-7-7v18"
-            />
-          </svg>
-        </button>
-      )}
     </>
   );
 }
