@@ -159,85 +159,68 @@ export default function AuthPage() {
   const needsVerification = /verify your email/i.test(error);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900">
+    <div className="min-h-screen bg-[#f4f8fb] text-slate-900">
       <Navbar />
-      <main className="relative min-h-[calc(100svh-5rem)] flex items-center justify-center overflow-hidden bg-[#031d2d] px-4 py-10 sm:px-6">
-        <div className="absolute inset-0 z-0" aria-hidden="true">
-          <img src="/images/auth-professional.jpg" alt="" className="h-full w-full object-cover object-center" loading="eager" decoding="async" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#031d2d]/70 via-[#031d2d]/55 to-[#031d2d]/35" />
-        </div>
-        <div className="relative z-10 w-full max-w-[520px] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/30 overflow-hidden">
-          <div className="px-6 sm:px-8 pt-6 pb-4 border-b border-slate-100">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fdf2f8] border border-rose-200 mb-3">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              <span className="text-[11px] font-bold text-[#7a1c44] uppercase tracking-wider">Berry Delivery</span>
+      <main className="min-h-[calc(100svh-5rem)] px-4 py-8 sm:px-6 lg:px-8 flex items-center justify-center">
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-xl">
+          <div className="relative hidden lg:flex flex-col justify-between p-10 bg-gradient-to-br from-[#074868] via-[#0a5a80] to-[#1976d2] text-white overflow-hidden">
+            <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
+            <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-amber-300/20 blur-2xl" />
+            <div className="relative">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-semibold tracking-wide">
+                <span className="h-2 w-2 rounded-full bg-amber-300" />
+                Berry Delivery
+              </div>
+              <h2 className="mt-6 text-4xl font-extrabold leading-tight">Fast. Fresh.<br />Delivered.</h2>
+              <p className="mt-4 text-sky-100/90 max-w-sm leading-relaxed">Order from trusted local vendors across Addis Ababa with real-time tracking and secure payments.</p>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-            <p className="text-sm text-slate-500 mt-1">{mode === 'login' ? 'Sign in to continue to your dashboard.' : 'Join Berry Delivery and get started in minutes.'}</p>
-            <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1">
-              <button type="button" onClick={() => { setMode('login'); router.replace('/login'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode==='login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700')}>Sign in</button>
-              <button type="button" onClick={() => { setMode('register'); router.replace('/login?mode=register'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode==='register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700')}>Create account</button>
+            <div className="relative space-y-3">
+              <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3 backdrop-blur-sm">
+                <p className="text-sm font-semibold">Real-time tracking</p>
+                <p className="text-xs text-sky-100/80">Follow your order from vendor to doorstep.</p>
+              </div>
+              <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3 backdrop-blur-sm">
+                <p className="text-sm font-semibold">Secure payments</p>
+                <p className="text-xs text-sky-100/80">Pay with Telebirr, CBE Birr, Chapa or cash.</p>
+              </div>
             </div>
           </div>
-          <div className="p-6 sm:p-8">
-            {mode === 'login' ? (
-              <div>
-                <button type="button" onClick={handleLoginGoogle} disabled={gLoading} className="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 text-slate-800 font-semibold py-3 px-4 rounded-xl transition-colors text-sm">
-                  <GoogleIcon />{gLoading ? 'Connecting...' : 'Continue with Google'}
-                </button>
-                <div className="flex items-center gap-3 my-5"><div className="flex-1 h-px bg-slate-200" /><span className="text-xs text-slate-400 font-medium">or continue with email</span><div className="flex-1 h-px bg-slate-200" /></div>
-                {error && <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-100 flex items-start gap-2.5"><span className="text-red-500 mt-0.5 shrink-0">!</span><p className="text-red-600 text-sm leading-snug">{error}{needsVerification && <><br /><a href={'/verify-email?email=' + encodeURIComponent(email.trim())} className="font-semibold underline text-[#7a1c44]">Go to email verification</a></>}</p></div>}
-                <form onSubmit={handleLogin} className="space-y-4" noValidate>
-                  <div>
-                    <label htmlFor="email" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Email Address</label>
-                    <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="yourname@example.com" autoComplete="email" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" />
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5"><label htmlFor="password" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Password</label><a href="/forgot-password" className="text-xs text-[#7a1c44] hover:text-[#8a305c] font-medium">Forgot password?</a></div>
-                    <div className="relative">
-                      <input id="password" type={showPwd ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" autoComplete="current-password" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" />
-                      <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Toggle password"><EyeIcon open={showPwd} /></button>
-                    </div>
-                  </div>
-                  <button type="submit" disabled={loading} className="w-full bg-[#7a1c44] hover:bg-[#6b1639] disabled:opacity-60 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm">{loading ? 'Signing in...' : 'Sign in'}</button>
-                </form>
+          <div className="p-6 sm:p-8 lg:p-10 flex items-center">
+            <div className="w-full max-w-md mx-auto">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#074868] mb-2">Berry Delivery</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+              <p className="text-sm text-slate-500 mt-1 mb-6">{mode === 'login' ? 'Sign in to continue to your dashboard.' : 'Join Berry Delivery and get started in minutes.'}</p>
+              <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 mb-6">
+                <button type="button" onClick={() => { setMode('login'); router.replace('/login'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode==='login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700')}>Sign in</button>
+                <button type="button" onClick={() => { setMode('register'); router.replace('/login?mode=register'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode==='register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700')}>Create account</button>
               </div>
-            ) : (
-              <div>
-                <button type="button" onClick={handleRegisterGoogle} disabled={regGLoading} className="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 text-slate-800 font-semibold py-3 px-4 rounded-xl transition-colors text-sm">
-                  <GoogleIcon />{regGLoading ? 'Connecting...' : 'Continue with Google'}
-                </button>
-                <div className="flex items-center gap-3 my-5"><div className="flex-1 h-px bg-slate-200" /><span className="text-xs text-slate-400 font-medium">or register with email</span><div className="flex-1 h-px bg-slate-200" /></div>
-                {regError && <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-100 flex items-start gap-2.5"><span className="text-red-500 mt-0.5 shrink-0">!</span><p className="text-red-600 text-sm leading-snug">{regError}</p></div>}
-                <form onSubmit={handleRegister} className="space-y-4" noValidate>
-                  <div>
-                    <label htmlFor="reg-fullName" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Full Name</label>
-                    <input id="reg-fullName" name="fullName" type="text" value={form.fullName} onChange={handleRegChange} placeholder="Abebe Kebede" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" />
-                  </div>
-                  <div>
-                    <label htmlFor="reg-email" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Email Address</label>
-                    <input id="reg-email" name="email" type="email" value={form.email} onChange={handleRegChange} placeholder="yourname@example.com" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" />
-                  </div>
-                  <div>
-                    <label htmlFor="reg-phone" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Phone (optional)</label>
-                    <input id="reg-phone" name="phone" type="tel" value={form.phone} onChange={handleRegChange} placeholder="0911234567" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" />
-                  </div>
-                  <div>
-                    <label htmlFor="reg-password" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
-                    <div className="relative">
-                      <input id="reg-password" name="password" type={showRegPwd ? 'text' : 'password'} value={form.password} onChange={handleRegChange} placeholder="Create a strong password" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" />
-                      <button type="button" onClick={() => setShowRegPwd(!showRegPwd)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Toggle password"><EyeIcon open={showRegPwd} /></button>
-                    </div>
-                    {form.password.length > 0 && <div className="mt-2"><div className="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div className={'h-full rounded-full transition-all ' + strength.color + ' ' + strength.width} /></div><p className="text-[11px] text-slate-500 mt-1">Password strength: {strength.label}</p></div>}
-                  </div>
-                  <label className="flex items-start gap-3 text-sm text-slate-600">
-                    <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
-                    <span>I agree to the <a href="/terms" className="text-[#7a1c44] font-medium hover:underline">Terms</a> and <a href="/privacy" className="text-[#7a1c44] font-medium hover:underline">Privacy Policy</a>.</span>
-                  </label>
-                  <button type="submit" disabled={regLoading} className="w-full bg-[#7a1c44] hover:bg-[#6b1639] disabled:opacity-60 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm">{regLoading ? 'Creating account...' : 'Create account'}</button>
-                </form>
-              </div>
-            )}
+              {mode === 'login' ? (
+                <div>
+                  <button type="button" onClick={handleLoginGoogle} disabled={gLoading} className="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 text-slate-800 font-semibold py-3 px-4 rounded-xl transition-colors text-sm"><GoogleIcon />{gLoading ? 'Connecting...' : 'Continue with Google'}</button>
+                  <div className="flex items-center gap-3 my-5"><div className="flex-1 h-px bg-slate-200" /><span className="text-xs text-slate-400 font-medium">or continue with email</span><div className="flex-1 h-px bg-slate-200" /></div>
+                  {error && <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-100 flex items-start gap-2.5"><span className="text-red-500 mt-0.5 shrink-0">!</span><p className="text-red-600 text-sm leading-snug">{error}{needsVerification && <><br /><a href={'/verify-email?email=' + encodeURIComponent(email.trim())} className="font-semibold underline text-[#7a1c44]">Go to email verification</a></>}</p></div>}
+                  <form onSubmit={handleLogin} className="space-y-4" noValidate>
+                    <div><label htmlFor="email" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Email Address</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="yourname@example.com" autoComplete="email" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
+                    <div><div className="flex items-center justify-between mb-1.5"><label htmlFor="password" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Password</label><a href="/forgot-password" className="text-xs text-[#7a1c44] hover:text-[#8a305c] font-medium">Forgot password?</a></div><div className="relative"><input id="password" type={showPwd ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" autoComplete="current-password" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /><button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Toggle password"><EyeIcon open={showPwd} /></button></div></div>
+                    <button type="submit" disabled={loading} className="w-full bg-[#074868] hover:bg-[#053752] disabled:opacity-60 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm">{loading ? 'Signing in...' : 'Sign in'}</button>
+                  </form>
+                </div>
+              ) : (
+                <div>
+                  <button type="button" onClick={handleRegisterGoogle} disabled={regGLoading} className="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 text-slate-800 font-semibold py-3 px-4 rounded-xl transition-colors text-sm"><GoogleIcon />{regGLoading ? 'Connecting...' : 'Continue with Google'}</button>
+                  <div className="flex items-center gap-3 my-5"><div className="flex-1 h-px bg-slate-200" /><span className="text-xs text-slate-400 font-medium">or register with email</span><div className="flex-1 h-px bg-slate-200" /></div>
+                  {regError && <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-100 flex items-start gap-2.5"><span className="text-red-500 mt-0.5 shrink-0">!</span><p className="text-red-600 text-sm leading-snug">{regError}</p></div>}
+                  <form onSubmit={handleRegister} className="space-y-4" noValidate>
+                    <div><label htmlFor="reg-fullName" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Full Name</label><input id="reg-fullName" name="fullName" type="text" value={form.fullName} onChange={handleRegChange} placeholder="Abebe Kebede" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
+                    <div><label htmlFor="reg-email" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Email Address</label><input id="reg-email" name="email" type="email" value={form.email} onChange={handleRegChange} placeholder="yourname@example.com" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
+                    <div><label htmlFor="reg-phone" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Phone (optional)</label><input id="reg-phone" name="phone" type="tel" value={form.phone} onChange={handleRegChange} placeholder="0911234567" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
+                    <div><label htmlFor="reg-password" className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label><div className="relative"><input id="reg-password" name="password" type={showRegPwd ? 'text' : 'password'} value={form.password} onChange={handleRegChange} placeholder="Create a strong password" className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /><button type="button" onClick={() => setShowRegPwd(!showRegPwd)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Toggle password"><EyeIcon open={showRegPwd} /></button></div>{form.password.length > 0 && <div className="mt-2"><div className="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div className={'h-full rounded-full transition-all ' + strength.color + ' ' + strength.width} /></div><p className="text-[11px] text-slate-500 mt-1">Password strength: {strength.label}</p></div>}</div>
+                    <label className="flex items-start gap-3 text-sm text-slate-600"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" /><span>I agree to the <a href="/terms" className="text-[#7a1c44] font-medium hover:underline">Terms</a> and <a href="/privacy" className="text-[#7a1c44] font-medium hover:underline">Privacy Policy</a>.</span></label>
+                    <button type="submit" disabled={regLoading} className="w-full bg-[#074868] hover:bg-[#053752] disabled:opacity-60 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm">{regLoading ? 'Creating account...' : 'Create account'}</button>
+                  </form>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>
