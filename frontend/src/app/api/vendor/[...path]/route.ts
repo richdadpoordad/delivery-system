@@ -20,7 +20,7 @@ async function handle(
       }
     }
 
-    const { status, data } = await proxyToBackend({
+    const { status, data, setCookies } = await proxyToBackend({
       path: `/api/vendor/${pathSegments.join('/')}`,
       method,
       body,
@@ -29,7 +29,26 @@ async function handle(
       authorization: req.headers.get('authorization'),
     });
 
-    return NextResponse.json(data, { status });
+    const response = NextResponse.json(data, { status });
+    for (const cookie of setCookies) {
+      response.headers.append('Set-Cookie', cookie);
+    }
+
+    const joined = pathSegments.join('/');
+    if (
+      status >= 200 &&
+      status < 300 &&
+      ((method === 'POST' && joined === 'personal-info') ||
+        (method === 'GET' && joined === 'personal-info/status' && data?.data?.status === 'SUBMITTED'))
+    ) {
+      response.cookies.set('berry_vendor_verified', '1', {
+        path: '/',
+        maxAge: 60 * 60,
+        sameSite: 'lax',
+      });
+    }
+
+    return response;
   } catch (error: any) {
     return NextResponse.json(
       { error: error.message || 'Vendor API request failed' },
