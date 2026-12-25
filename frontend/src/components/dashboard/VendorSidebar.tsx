@@ -30,6 +30,16 @@ export default function VendorSidebar() {
   React.useEffect(() => { setPendingHref(null); }, [pathname]);
   const [isOpen, setIsOpen] = useState(false);
 
+  React.useEffect(() => {
+    const toggle = () => setIsOpen((curr) => !curr);
+    window.addEventListener("berry:vendor-toggle-menu", toggle);
+    return () => window.removeEventListener("berry:vendor-toggle-menu", toggle);
+  }, []);
+
+  React.useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
   // Prefetch + dev-prewarm all vendor sidebar routes in background for instant navigation
   React.useEffect(() => {
     let cancelled = false;
