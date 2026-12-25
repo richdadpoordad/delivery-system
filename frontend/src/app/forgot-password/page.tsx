@@ -135,6 +135,19 @@ function StepIndicator({ current }: { current: number }) {
 /* ─────────────────────────────────────────────────────────────
    PAGE
 ───────────────────────────────────────────────────────────── */
+async function safeParseJson(res: Response) {
+  const raw = await res.text();
+  try {
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    throw new Error(
+      res.status >= 500
+        ? "Server is waking up or temporarily unavailable. Please try again in a few seconds."
+        : "Unexpected server response. Please try again."
+    );
+  }
+}
+
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
@@ -203,7 +216,7 @@ export default function ForgotPasswordPage() {
         credentials: "include",
         body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
-      const data = await res.json();
+      const data = await safeParseJson(res);
       if (!res.ok) {
         throw new Error(
           data.message || "Could not send reset code. Please try again.",
@@ -229,7 +242,7 @@ export default function ForgotPasswordPage() {
         credentials: "include",
         body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
-      const data = await res.json();
+      const data = await safeParseJson(res);
       if (!res.ok) {
         throw new Error(data.message || "Failed to resend code.");
       }
@@ -256,7 +269,7 @@ export default function ForgotPasswordPage() {
         credentials: "include",
         body: JSON.stringify({ email: email.trim().toLowerCase(), otp: code }),
       });
-      const data = await res.json();
+      const data = await safeParseJson(res);
       if (!res.ok) {
         throw new Error(
           data.message || "Invalid or expired code. Please try again.",
@@ -301,7 +314,7 @@ export default function ForgotPasswordPage() {
           newPassword: newPwd,
         }),
       });
-      const data = await res.json();
+      const data = await safeParseJson(res);
       if (!res.ok) {
         throw new Error(
           data.message || "Could not reset password. Please try again.",
