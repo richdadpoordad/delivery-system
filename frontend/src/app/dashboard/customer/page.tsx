@@ -153,7 +153,7 @@ export default function CustomerDashboardHome() {
   return (
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}

@@ -185,7 +185,7 @@ export default function VendorDashboardHome() {
   return (
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <VendorSidebar />
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-3 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <button

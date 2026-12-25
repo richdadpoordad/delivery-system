@@ -405,3 +405,20 @@ a {
     .fade-in-fast { animation: none; }
   }
 }
+
+@layer base {
+  html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+  img, video { max-width: 100%; height: auto; }
+  table { max-width: 100%; }
+}
+
+@layer utilities {
+  .touch-target { min-height: 44px; min-width: 44px; }
+  .responsive-table { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .safe-px { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+}
+
+@media (max-width: 640px) {
+  input, select, textarea, button { font-size: 16px; }
+  .mobile-stack { flex-direction: column !important; align-items: stretch !important; }
+}

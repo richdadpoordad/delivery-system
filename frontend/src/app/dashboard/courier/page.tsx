@@ -313,7 +313,7 @@ export default function CourierDashboardPage() {
       )}
 
       {/* Main Content Area with Static Header */}
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
             <span>Dashboard</span>

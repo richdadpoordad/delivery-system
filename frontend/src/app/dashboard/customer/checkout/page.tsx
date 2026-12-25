@@ -235,7 +235,7 @@ export default function CheckoutPage() {
     const paymentMethodEnum = selectedPaymentMethod?.type === 'telebirr' ? 'TELEBIRR' : 'CBE_BIRR';
 
     return (
-      <div className="min-h-screen bg-[#f8f9fb] text-slate-900 pl-6 lg:pl-64 pr-6 py-6">
+      <div className="min-h-screen bg-[#f8f9fb] text-slate-900 pl-4 sm:pl-6 lg:pl-64 pr-4 sm:pr-6 py-4 sm:py-6 min-w-0 overflow-x-hidden">
         <div className="max-w-3xl mx-auto">
           <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20 mb-6">
             <div className="text-center mb-6">
@@ -296,7 +296,7 @@ export default function CheckoutPage() {
   // Step 5: Success
   if (step === 5) {
     return (
-      <div className="min-h-screen bg-[#f8f9fb] text-slate-900 pl-6 lg:pl-64 pr-6 py-6 flex items-center justify-center">
+      <div className="min-h-screen bg-[#f8f9fb] text-slate-900 pl-4 sm:pl-6 lg:pl-64 pr-4 sm:pr-6 py-4 sm:py-6 flex items-center justify-center min-w-0 overflow-x-hidden">
         <div className="max-w-2xl w-full">
           <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-12 border border-white/20 text-center">
             <div className="w-24 h-24 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
@@ -350,7 +350,7 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader cartItemCount={cartItems.reduce((sum, item) => sum + item.quantity, 0)} />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
       <div className="max-w-6xl mx-auto space-y-6">

@@ -21,7 +21,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
       <CustomerSidebar />
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader cartItemCount={cartCount} />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-6">
           <div>

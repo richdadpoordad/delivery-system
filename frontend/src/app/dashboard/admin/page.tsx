@@ -933,7 +933,7 @@ function AdminDashboardContent() {
       />
 
       {/* Right Column with Static/Sticky Header */}
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         {/* Static Top Header Bar */}
         <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
           <button

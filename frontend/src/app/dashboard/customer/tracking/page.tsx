@@ -93,7 +93,7 @@ export default function TrackingPage() {
   return (
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1100px] w-full mx-auto space-y-5">
           <div className="flex items-center justify-between gap-3">

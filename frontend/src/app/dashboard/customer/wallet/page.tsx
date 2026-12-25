@@ -53,7 +53,7 @@ export default function WalletPage() {
   return (
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1200px] w-full mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
