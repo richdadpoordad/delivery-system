@@ -7,27 +7,11 @@ import { ArrowRight } from "lucide-react";
 
 export default function Hero() {
   return (
-    <section className="relative min-h-[100svh] overflow-hidden bg-[#eef6fb]">
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-y-0 right-0 w-full lg:w-[62%]">
-          <img
-            src="/images/hero-home.png"
-            alt="Berry delivery"
-            className="h-full w-full object-cover object-center"
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#eef6fb] via-[#eef6fb]/35 to-transparent lg:from-[#eef6fb] lg:via-[#eef6fb]/10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#eef6fb]/40 via-transparent to-transparent lg:hidden" />
-        </div>
-        <div className="absolute -top-20 left-10 h-56 w-56 rounded-full bg-sky-200/40 blur-3xl" />
-      </div>
-
+    <section className="min-h-[100svh] bg-[#f7fbff] overflow-hidden">
       <Container>
-        <div className="relative z-10 flex min-h-[100svh] items-center py-24 lg:py-20">
-          <div className="max-w-xl">
-            <p className="inline-flex items-center rounded-full bg-white/90 border border-sky-100 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#074868] shadow-sm">
+        <div className="grid min-h-[100svh] grid-cols-1 lg:grid-cols-2 items-center gap-10 pt-28 pb-12">
+          <div className="max-w-xl order-2 lg:order-1">
+            <p className="inline-flex items-center rounded-full bg-white border border-sky-100 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#074868] shadow-sm">
               Berry Delivery
             </p>
             <h1 className="mt-6 font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.06] tracking-tight text-slate-900">
@@ -45,6 +29,18 @@ export default function Hero() {
                 Get started now
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
+            </div>
+          </div>
+
+          <div className="order-1 lg:order-2">
+            <div className="rounded-[2rem] border border-slate-200 bg-white p-3 shadow-xl">
+              <img
+                src="/images/hero-home.png"
+                alt="Berry delivery"
+                className="w-full h-[320px] sm:h-[440px] lg:h-[620px] object-cover rounded-[1.5rem]"
+                loading="eager"
+                decoding="async"
+              />
             </div>
           </div>
         </div>
