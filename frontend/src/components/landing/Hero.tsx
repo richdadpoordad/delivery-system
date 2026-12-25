@@ -139,11 +139,12 @@ export default function Hero() {
               </button>
             </form>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Link href="/register" className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-300 transition-colors">
-                Get started <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link href="/register" className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-900/20 hover:bg-amber-300 transition-colors">
+                Get started
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href="/login" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm hover:bg-white/20 transition-colors">
+              <Link href="/login" className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-colors">
                 Sign in
               </Link>
             </div>
