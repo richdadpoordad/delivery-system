@@ -1412,7 +1412,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Live Order Counter Pills */}
-            <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <span></span> Live Orders Pipeline
@@ -1597,7 +1597,7 @@ function AdminDashboardContent() {
               </div>
 
               {/* Quick Actions Panel */}
-              <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
+              <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <span></span> Quick Actions
                 </h2>
@@ -2341,7 +2341,7 @@ function AdminDashboardContent() {
               {approvals.map((app) => (
                 <div
                   key={app.id}
-                  className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4"
+                  className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4"
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2">
@@ -2860,7 +2860,7 @@ function AdminDashboardContent() {
             )}
 
             {/* Delivery Fees & Surge Pricing Config */}
-            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span></span> Delivery Fee Engine (Addis Ababa)
               </h3>
@@ -2971,7 +2971,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Vendor & Driver Payouts Table */}
-            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900">
                 Partner Payout Settlements
               </h3>
@@ -3038,7 +3038,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Transactions History */}
-            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900">
                 Recent Gateway Transactions
               </h3>
@@ -3093,7 +3093,7 @@ function AdminDashboardContent() {
         {/* ── TAB 9: PROMOTIONS ────────────────────────────────────────────── */}
         {activeTab === "promotions" && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900">
                 Create New Coupon Promo Code
               </h3>
@@ -3448,7 +3448,7 @@ function AdminDashboardContent() {
         {/* ── TAB 11: NOTIFICATIONS ────────────────────────────────────────── */}
         {activeTab === "notifications" && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900">
                 Compose Platform Broadcast
               </h3>
@@ -3534,7 +3534,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Past Broadcasts Log */}
-            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
               <h3 className="text-base font-bold text-slate-900">
                 Broadcast Delivery History
               </h3>
@@ -3566,7 +3566,7 @@ function AdminDashboardContent() {
         {activeTab === "analytics" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
+              <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
                 <h3 className="text-base font-bold text-slate-900">
                   Top 5 Restaurants by Gross Revenue
                 </h3>
@@ -3596,7 +3596,7 @@ function AdminDashboardContent() {
                 </div>
               </div>
 
-              <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
+              <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
                 <h3 className="text-base font-bold text-slate-900">
                   Addis Ababa Subcity Heatmap
                 </h3>
@@ -3713,7 +3713,7 @@ function AdminDashboardContent() {
         {/* ── TAB 14: CONTENT ──────────────────────────────────────────────── */}
         {activeTab === "content" && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5">
+            <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="text-base font-bold text-slate-900">
@@ -3778,7 +3778,7 @@ function AdminDashboardContent() {
         {/* ── TAB 15: SETTINGS ─────────────────────────────────────────────── */}
         {activeTab === "settings" && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
+            <div className="p-4 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span></span> Platform System & Infrastructure Configuration
               </h3>
