@@ -221,7 +221,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
               <p className="text-sm font-bold text-slate-900">Messages</p>
               <p className="text-[11px] text-slate-500">Real-time • private conversations{lastUpdated ? ` • ${lastUpdated.toLocaleTimeString()}` : ""}</p>
             </div>
-            <button onClick={() => setShowUserSearch((v) => !v)} className="px-2.5 py-1.5 rounded-lg bg-[#7a1c44] text-white text-[11px] font-semibold">
+            <button onClick={() => setShowUserSearch((v) => !v)} className="px-2.5 py-1.5 rounded-lg bg-[#2a9d5c] hover:bg-[#238a50] text-white text-[11px] font-semibold">
               {showUserSearch ? 'Close' : 'New Message'}
             </button>
           </div>
@@ -305,7 +305,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
       </div>
 
       <div className="lg:col-span-8 flex flex-col min-h-[320px]">
-        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+        <div className="px-4 py-3 border-b border-slate-200 bg-[#f7f9fa] flex items-center justify-between gap-2">
           <div>
             <p className="text-sm font-semibold text-slate-900">{activeChannel?.title || "Select a conversation"}</p>
             <p className="text-[11px] text-slate-500 flex items-center gap-2 flex-wrap">
@@ -322,18 +322,18 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
           <button onClick={() => loadConversations({ silent: true })} className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700">Refresh</button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#eef2f7]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2 bg-[#dfe8d8] [background-image:radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.35)_1px,transparent_0)] [background-size:24px_24px]">
           {!activeChannel ? (
-            <div className="h-full flex items-center justify-center text-sm text-slate-500">No conversation selected.</div>
+            <div className="h-full flex items-center justify-center text-sm text-slate-600">No conversation selected.</div>
           ) : activeChannel.messages.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-sm text-slate-500">No messages yet. Say hello.</div>
+            <div className="h-full flex items-center justify-center text-sm text-slate-600">No messages yet. Say hello.</div>
           ) : (
             activeChannel.messages.map((m) => (
               <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[80%] rounded-xl px-3 py-2 ${m.mine ? "bg-[#7a1c44] text-white" : "bg-slate-100 text-slate-800"}`}>
-                  {!m.mine && <div className="text-[10px] font-semibold opacity-80 mb-0.5">{m.senderName} {m.senderRole ? `(${m.senderRole})` : ""}</div>}
-                  <div className="text-sm whitespace-pre-wrap break-words">{m.text}</div>
-                  <div className={`text-[10px] mt-1 text-right ${m.mine ? "text-white/70" : "text-slate-500"}`}>{m.time}{m.mine ? ' ??' : ''}</div>
+                <div className={`relative max-w-[78%] px-3 py-2 shadow-sm ${m.mine ? "bg-[#effdde] text-slate-900 rounded-2xl rounded-br-md" : "bg-white text-slate-900 rounded-2xl rounded-bl-md"}`}>
+                  {!m.mine && <div className="text-[11px] font-semibold text-[#2a7a3b] mb-0.5">{m.senderName} {m.senderRole ? `(${m.senderRole})` : ""}</div>}
+                  <div className="text-[14px] leading-relaxed whitespace-pre-wrap break-words pr-10">{m.text}</div>
+                  <div className={`absolute bottom-1.5 right-2 text-[10px] ${m.mine ? "text-[#6b8f5a]" : "text-slate-400"}`}>{m.time}{m.mine ? ' ✓✓' : ''}</div>
                 </div>
               </div>
             ))
@@ -341,7 +341,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
           <div ref={bottomRef} />
         </div>
 
-        <div className="border-t border-slate-200 p-3 bg-slate-50">
+        <div className="border-t border-slate-200 p-3 bg-[#f0f2f5]">
           {quickReplies.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-2">
               {quickReplies.map((q) => (
@@ -356,12 +356,12 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
-              placeholder={activeChannel ? "Type a message..." : "Select a conversation first"}
+              placeholder={activeChannel ? "Message" : "Select a conversation first"}
               disabled={!activeChannel}
-              className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white disabled:bg-slate-100"
+              className="flex-1 px-4 py-2.5 rounded-full border border-slate-200 text-sm bg-white disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-200"
             />
-            <button onClick={() => handleSend()} disabled={!activeChannel || !draft.trim()} className="px-4 py-2 rounded-lg bg-[#7a1c44] text-white text-sm font-semibold disabled:opacity-50">
-              Send
+            <button onClick={() => handleSend()} disabled={!activeChannel || !draft.trim()} className="w-10 h-10 rounded-full bg-[#2a9d5c] hover:bg-[#238a50] text-white flex items-center justify-center disabled:opacity-50 shrink-0" aria-label="Send">
+              <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current translate-x-[1px]"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
             </button>
           </div>
         </div>
