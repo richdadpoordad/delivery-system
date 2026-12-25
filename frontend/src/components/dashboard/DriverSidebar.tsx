@@ -3,24 +3,42 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  Home,
+  Inbox,
+  Navigation,
+  Map,
+  DollarSign,
+  Wallet,
+  ClipboardList,
+  BarChart3,
+  MessageSquare,
+  Bell,
+  User,
+  FileText,
+  Settings,
+  Menu,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import SidebarProfileFooter from "@/components/dashboard/SidebarProfileFooter";
 import { prewarmRoutes } from "@/lib/route-prewarmer";
 
 interface NavItem {
   id: string;
   label: string;
-  icon: string;
+  icon: LucideIcon;
   href: string;
   badge?: number | string;
   badgeStyle?: "pink" | "neutral" | "alert";
 }
 
 const navItems: NavItem[] = [
-  { id: "home", label: "Home", icon: "", href: "/dashboard/driver" },
+  { id: "home", label: "Home", icon: Home, href: "/dashboard/driver" },
   {
     id: "requests",
     label: "Requests",
-    icon: "",
+    icon: Inbox,
     href: "/dashboard/driver/requests",
     badge: 3,
     badgeStyle: "pink",
@@ -28,35 +46,35 @@ const navItems: NavItem[] = [
   {
     id: "active",
     label: "Active Delivery",
-    icon: "",
+    icon: Navigation,
     href: "/dashboard/driver/active-delivery",
     badge: "ACTIVE",
     badgeStyle: "neutral",
   },
-  { id: "map", label: "Map", icon: "", href: "/dashboard/driver/map" },
-  { id: "earnings", label: "Earnings", icon: "", href: "/dashboard/driver/earnings" },
-  { id: "payouts", label: "Payouts & Cash", icon: "", href: "/dashboard/driver/payouts" },
-  { id: "history", label: "History", icon: "", href: "/dashboard/driver/history" },
-  { id: "performance", label: "Performance", icon: "", href: "/dashboard/driver/performance" },
+  { id: "map", label: "Map", icon: Map, href: "/dashboard/driver/map" },
+  { id: "earnings", label: "Earnings", icon: DollarSign, href: "/dashboard/driver/earnings" },
+  { id: "payouts", label: "Payouts & Cash", icon: Wallet, href: "/dashboard/driver/payouts" },
+  { id: "history", label: "History", icon: ClipboardList, href: "/dashboard/driver/history" },
+  { id: "performance", label: "Performance", icon: BarChart3, href: "/dashboard/driver/performance" },
   {
     id: "messages",
     label: "Messages",
-    icon: "",
+    icon: MessageSquare,
     href: "/dashboard/driver/messages",
     badge: 2,
     badgeStyle: "pink",
   },
-  { id: "notifications", label: "Notifications", icon: "", href: "/dashboard/driver/notifications" },
-  { id: "profile", label: "Profile", icon: "", href: "/dashboard/driver/profile" },
+  { id: "notifications", label: "Notifications", icon: Bell, href: "/dashboard/driver/notifications" },
+  { id: "profile", label: "Profile", icon: User, href: "/dashboard/driver/profile" },
   {
     id: "documents",
     label: "Documents",
-    icon: "",
+    icon: FileText,
     href: "/dashboard/driver/documents",
     badge: "!",
     badgeStyle: "alert",
   },
-  { id: "settings", label: "Settings", icon: "", href: "/dashboard/driver/settings" },
+  { id: "settings", label: "Settings", icon: Settings, href: "/dashboard/driver/settings" },
 ];
 
 export default function DriverSidebar() {
@@ -99,12 +117,10 @@ export default function DriverSidebar() {
       {/* Mobile toggle */}
       <button
         onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="fixed bottom-6 right-6 z-50 lg:hidden w-12 h-12 rounded-full bg-[#7a1c44] hover:bg-[#611435] text-white shadow-lg flex items-center justify-center"
+        className="fixed bottom-5 right-5 z-50 lg:hidden w-12 h-12 rounded-full bg-[#7a1c44] hover:bg-[#611435] text-white shadow-lg flex items-center justify-center"
         aria-label="Toggle menu"
       >
-        <svg className="w-5 h-5"fill="none"stroke="currentColor"viewBox="0 0 24 24">
-          <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
+        {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
       </button>
 
       {/* Fixed Clean White Sidebar (Berry Template) */}
@@ -130,6 +146,7 @@ export default function DriverSidebar() {
             const active = item.href === "/dashboard/driver"
               ? activeHref === item.href
               : activeHref === item.href || activeHref.startsWith(item.href + "/");
+            const Icon = item.icon;
             return (
               <Link key={item.id} href={item.href} prefetch onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} onClick={() => { setPendingHref(item.href); setIsMobileOpen(false); }}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all relative ${
@@ -138,8 +155,8 @@ export default function DriverSidebar() {
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                 }`}
               >
-                <span className="text-base">{item.icon}</span>
-                <span className="text-sm flex-1">{item.label}</span>
+                <Icon className="w-[17px] h-[17px] shrink-0" />
+                <span className="text-sm flex-1 truncate">{item.label}</span>
                 {item.badge !== undefined && (
                   <span
                     className={

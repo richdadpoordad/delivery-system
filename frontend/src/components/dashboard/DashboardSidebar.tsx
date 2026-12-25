@@ -1,8 +1,27 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  ShoppingBag,
+  Users,
+  CheckCircle2,
+  Store,
+  Package,
+  Truck,
+  DollarSign,
+  Tag,
+  MessageSquare,
+  Bell,
+  BarChart3,
+  Star,
+  Image as ImageIcon,
+  Settings,
+  Menu,
+  X,
+} from "lucide-react";
 import SidebarProfileFooter from "@/components/dashboard/SidebarProfileFooter";
 
 interface SidebarItem {
@@ -34,23 +53,54 @@ export default function DashboardSidebar({
   const pathname = usePathname();
   const isIndigo = variant === "indigo";
   const isBerry = variant === "berry";
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const roleIcons = {
-    admin: "",
-    vendor: "",
-    customer: "",
-    driver: "",
-    courier: "",
+  useEffect(() => {
+    const toggle = () => setIsMobileOpen((curr) => !curr);
+    window.addEventListener("berry:admin-toggle-menu", toggle);
+    return () => window.removeEventListener("berry:admin-toggle-menu", toggle);
+  }, []);
+
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [pathname]);
+
+  const iconById: Record<string, React.ReactNode> = {
+    overview: <LayoutDashboard className="w-[17px] h-[17px] shrink-0" />,
+    orders: <ShoppingBag className="w-[17px] h-[17px] shrink-0" />,
+    users: <Users className="w-[17px] h-[17px] shrink-0" />,
+    approvals: <CheckCircle2 className="w-[17px] h-[17px] shrink-0" />,
+    shops: <Store className="w-[17px] h-[17px] shrink-0" />,
+    catalog: <Package className="w-[17px] h-[17px] shrink-0" />,
+    delivery: <Truck className="w-[17px] h-[17px] shrink-0" />,
+    finance: <DollarSign className="w-[17px] h-[17px] shrink-0" />,
+    promotions: <Tag className="w-[17px] h-[17px] shrink-0" />,
+    messages: <MessageSquare className="w-[17px] h-[17px] shrink-0" />,
+    notifications: <Bell className="w-[17px] h-[17px] shrink-0" />,
+    analytics: <BarChart3 className="w-[17px] h-[17px] shrink-0" />,
+    reviews: <Star className="w-[17px] h-[17px] shrink-0" />,
+    content: <ImageIcon className="w-[17px] h-[17px] shrink-0" />,
+    settings: <Settings className="w-[17px] h-[17px] shrink-0" />,
   };
 
   return (
+    <>
+      <button
+        type="button"
+        onClick={() => setIsMobileOpen(!isMobileOpen)}
+        className="fixed bottom-5 right-5 z-50 lg:hidden w-12 h-12 rounded-full bg-[#7a1c44] hover:bg-[#611435] text-white shadow-lg flex items-center justify-center transition-transform active:scale-95"
+        aria-label="Toggle menu"
+      >
+        {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+      </button>
+
     <aside
       className={
         isBerry
-          ? "fixed left-0 top-0 bottom-0 w-64 bg-white text-slate-800 flex flex-col z-40 border-r border-slate-200/80"
+          ? `fixed left-0 top-0 bottom-0 w-64 bg-white text-slate-800 flex flex-col z-40 border-r border-slate-200/80 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
           : isIndigo
-            ? "fixed left-4 top-4 bottom-4 w-60 rounded-[1.75rem] bg-gradient-to-b from-emerald-600 via-teal-600 to-emerald-700 text-white flex flex-col z-40 shadow-2xl border border-white/20"
-            : "fixed left-0 top-0 h-screen w-64 bg-gray-900 text-white flex flex-col z-40 shadow-2xl border-r border-gray-800"
+            ? `fixed left-4 top-4 bottom-4 w-60 rounded-[1.75rem] bg-gradient-to-b from-emerald-600 via-teal-600 to-emerald-700 text-white flex flex-col z-40 shadow-2xl border border-white/20 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-[120%]"} lg:translate-x-0`
+            : `fixed left-0 top-0 h-screen w-64 bg-gray-900 text-white flex flex-col z-40 shadow-2xl border-r border-gray-800 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
       }
     >
       {/* Logo & Brand */}
@@ -88,8 +138,8 @@ export default function DashboardSidebar({
       {userName && !isIndigo && !isBerry && (
         <div className="px-4 py-3 mx-4 mt-4 rounded-xl bg-gray-800 border-2 border-gray-700">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-lg shadow-md">
-              {roleIcons[role]}
+            <div className="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-sm font-bold shadow-md">
+              {(userName || role).charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm truncate">{userName}</div>
@@ -108,10 +158,11 @@ export default function DashboardSidebar({
               : item.href
                 ? pathname === item.href
                 : false;
+          const resolvedIcon = (item.id && iconById[item.id]) || (item.icon ? <span className="text-base">{item.icon}</span> : <LayoutDashboard className="w-[17px] h-[17px] shrink-0" />);
           const content = (
             <>
-              <span className="text-lg">{item.icon}</span>
-              <span className="flex-1 text-sm font-medium text-left">
+              {resolvedIcon}
+              <span className="flex-1 text-sm font-medium text-left truncate">
                 {item.label}
               </span>
               {item.badge && (
@@ -147,7 +198,10 @@ export default function DashboardSidebar({
               <button
                 key={item.id || item.label || idx}
                 type="button"
-                onClick={item.onClick}
+                onClick={() => {
+                  item.onClick?.();
+                  setIsMobileOpen(false);
+                }}
                 className={className}
               >
                 {content}
@@ -159,6 +213,7 @@ export default function DashboardSidebar({
             <Link
               key={item.href || item.label || idx}
               href={item.href || "#"}
+              onClick={() => setIsMobileOpen(false)}
               className={className}
             >
               {content}
@@ -170,5 +225,13 @@ export default function DashboardSidebar({
       {/* Pinned Footer Profile for Berry Variant */}
       {isBerry && <SidebarProfileFooter fallbackRole="Administrator" />}
     </aside>
+
+    {isMobileOpen && (
+      <div
+        className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+        onClick={() => setIsMobileOpen(false)}
+      />
+    )}
+    </>
   );
 }

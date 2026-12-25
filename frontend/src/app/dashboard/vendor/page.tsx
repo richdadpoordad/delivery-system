@@ -186,9 +186,21 @@ export default function VendorDashboardHome() {
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <VendorSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between gap-4">
-          <div className="text-xs font-medium text-slate-500">
-            Dashboard <span className="mx-2">/</span><strong className="text-slate-900">Home</strong>
+        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-3 sm:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("berry:vendor-toggle-menu"))}
+              className="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-600 shrink-0"
+              aria-label="Open navigation menu"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div className="text-xs font-medium text-slate-500 truncate">
+              Dashboard <span className="mx-1.5 sm:mx-2">/</span><strong className="text-slate-900">Home</strong>
+            </div>
           </div>
           <ProfileMenu
             subtitle={`Vendor${stats?.isOpen ? " • Open" : stats ? " • Closed" : ""}`}
@@ -198,7 +210,7 @@ export default function VendorDashboardHome() {
           />
         </header>
 
-        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-5">
+        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">{stats?.storeName || "Vendor dashboard"}</h1>
