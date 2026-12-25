@@ -131,6 +131,24 @@ export default function PopularShops() {
 
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
   const [cart, setCart] = useState<Record<string, { item: MenuItem; shopName: string; qty: number }>>({});
+  const [cartHydrated, setCartHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("berry_preview_cart");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const next: Record<string, { item: MenuItem; shopName: string; qty: number }> = {};
+          for (const entry of parsed) {
+            if (entry?.item?.id) next[entry.item.id] = { item: entry.item, shopName: entry.shopName || "", qty: Number(entry.qty) || 0 };
+          }
+          setCart(next);
+        }
+      }
+    } catch {}
+    setCartHydrated(true);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -195,6 +213,12 @@ export default function PopularShops() {
   const cartEntries = Object.values(cart);
   const cartCount = cartEntries.reduce((sum, entry) => sum + entry.qty, 0);
   const cartSubtotal = cartEntries.reduce((sum, entry) => sum + entry.item.price * entry.qty, 0);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !cartHydrated) return;
+    localStorage.setItem("berry_preview_cart", JSON.stringify(cartEntries));
+    window.dispatchEvent(new Event("berry-cart-updated"));
+  }, [cartCount, cartSubtotal, cartHydrated]);
 
   const handleProceedToCheckout = () => {
     if (typeof window !== "undefined") {

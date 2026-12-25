@@ -8,7 +8,8 @@ import { useAuthUser } from "@/lib/useAuthUser";
 import { dashboardPath } from "@/lib/dashboard-path";
 import { useTheme } from "@/context/ThemeContext";
 import { cn } from "@/lib/utils";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, ShoppingCart } from "lucide-react";
+import { getCustomerCartCount } from "@/lib/customer-store";
 
 const navLinks = [
   { label: "Categories", href: "#food-types" },
@@ -24,10 +25,12 @@ export default function Navbar() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
   const { theme, toggle } = useTheme();
   const isDark = theme === "dark";
   const { user, displayName, initials } = useAuthUser(true);
   const userDashboardHref = user ? dashboardPath(user.role || "customer") : "/login";
+  const cartHref = user ? "/dashboard/customer/cart" : "/login?mode=register";
   const hideNavLinks =
     pathname === "/login" ||
     pathname === "/register" ||
@@ -40,6 +43,34 @@ export default function Navbar() {
     const fn = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", fn, { passive: true });
     return () => window.removeEventListener("scroll", fn);
+  }, []);
+
+  useEffect(() => {
+    const readCount = () => {
+      try {
+        const customerCount = getCustomerCartCount();
+        let previewCount = 0;
+        const previewRaw = localStorage.getItem("berry_preview_cart");
+        if (previewRaw) {
+          const parsed = JSON.parse(previewRaw);
+          if (Array.isArray(parsed)) {
+            previewCount = parsed.reduce((sum: number, it: any) => sum + (Number(it?.qty) || Number(it?.quantity) || 0), 0);
+          }
+        }
+        setCartCount(previewCount > 0 ? previewCount : customerCount);
+      } catch {
+        setCartCount(0);
+      }
+    };
+    readCount();
+    window.addEventListener("storage", readCount);
+    window.addEventListener("berry-cart-updated", readCount as EventListener);
+    const t = window.setInterval(readCount, 1500);
+    return () => {
+      window.removeEventListener("storage", readCount);
+      window.removeEventListener("berry-cart-updated", readCount as EventListener);
+      window.clearInterval(t);
+    };
   }, []);
 
   useEffect(() => {
@@ -138,6 +169,21 @@ export default function Navbar() {
 
           {/* Desktop CTAs */}
           <div className="hidden md:flex items-center gap-3">
+            <Link
+              href={cartHref}
+              aria-label="Cart"
+              className={cn(
+                "relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors",
+                isDark ? "border-slate-700 text-slate-200 hover:bg-slate-800" : "border-slate-300 text-slate-700 hover:bg-slate-100",
+              )}
+            >
+              <ShoppingCart className="h-4 w-4" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-blue-600 text-white text-[10px] font-bold leading-none flex items-center justify-center shadow-sm">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
             <button
               onClick={toggle}
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
@@ -162,6 +208,18 @@ export default function Navbar() {
           {/* Mobile: hamburger */}
           {!hideNavLinks && (
             <div className="md:hidden flex items-center gap-2">
+              <Link
+                href={cartHref}
+                aria-label="Cart"
+                className={cn("relative p-2 rounded-lg border transition-colors", isDark ? "border-slate-700 text-slate-200 hover:bg-slate-800" : "border-slate-300 text-slate-700 hover:bg-slate-100")}
+              >
+                <ShoppingCart className="h-4 w-4" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-white text-[9px] font-bold leading-none flex items-center justify-center shadow-sm">
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                )}
+              </Link>
               <button
                 onClick={toggle}
                 aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
