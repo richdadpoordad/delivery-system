@@ -95,16 +95,16 @@ export default function Hero() {
       {/* Professional hero background image */}
       <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
         <img
-          src="/images/hero-professional.jpg"
+          src="/images/hero-professional-2.jpg"
           alt=""
           className="h-full w-full object-cover object-center scale-[1.02]"
           loading="eager"
           decoding="async"
           fetchPriority="high"
         />
-        {/* Readability overlays */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#031d2d]/88 via-[#031d2d]/62 to-[#031d2d]/28" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#031d2d]/75 via-transparent to-[#031d2d]/30" />
+        {/* Readability overlays (light/clear, keeps image visible) */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#031d2d]/55 via-[#031d2d]/30 to-[#031d2d]/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#031d2d]/55 via-transparent to-[#031d2d]/15" />
       </div>
 
       <Container>
