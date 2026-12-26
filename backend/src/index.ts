@@ -143,6 +143,7 @@ app.use('/api/sessions', sessionRoutes);
 app.use('/api/driver', driverRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/vendor', vendorRoutes);
+app.use('/api/vendor', vendorRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/addresses', addressRoutes);
 app.use('/api/notifications', notificationRoutes);

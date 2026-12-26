@@ -1,89 +1,215 @@
 import { Request, Response } from 'express';
 import { prisma } from '../../config/database';
-import { AppError } from '../../middlewares/errorHandler';
-
-async function ensureVendor(userId: string) {
-  const existing = await prisma.vendor.findUnique({ where: { userId } });
-  if (existing) return existing;
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { name: true, fullName: true, phone: true, email: true },
-  });
-  return prisma.vendor.create({
-    data: {
-      userId,
-      storeName: user?.fullName || user?.name || 'My Store',
-      phone: user?.phone || null,
-      email: user?.email || null,
-    },
-  });
-}
 
 /**
  * Get vendor dashboard statistics
  */
-export async function getVendorStats(req: Request, res: Response) {
+export async function getVendorDashboard(req: Request, res: Response) {
   try {
     const userId = req.user!.sub;
 
-    // Get or auto-provision vendor profile
-    const vendor = await ensureVendor(userId);
+    // Get vendor profile
+    const vendor = await prisma.vendor.findUnique({
+      where: { userId },
+      select: { id: true, storeName: true },
+    });
 
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
+    if (!vendor) {
+      return res.status(404).json({
+        success: false,
+        error: 'Vendor profile not found',
+      });
+    }
 
-    // Get statistics in parallel
-    const [totalOrders, pendingOrders, totalRevenue, todayRevenue, todayOrders] = await Promise.all([
-      // Total orders
-      prisma.order.count({
-        where: { vendorId: vendor.id },
-      }),
-      // Pending orders
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Fetch all stats in parallel
+    const [
+      todayOrders,
+      pendingOrders,
+      preparingOrders,
+      completedOrders,
+      todayRevenue,
+      totalRevenue,
+      totalProducts,
+      activeProducts,
+      totalCustomers,
+      reviews,
+    ] = await Promise.all([
+      // Today's orders
       prisma.order.count({
         where: {
           vendorId: vendor.id,
-          status: { in: ['PENDING', 'CONFIRMED', 'PREPARING'] },
+          placedAt: { gte: today },
         },
       }),
-      // Total revenue
-      prisma.order.aggregate({
+      // Pending orders (need action)
+      prisma.order.count({
         where: {
           vendorId: vendor.id,
-          paymentStatus: 'COMPLETED',
+          status: 'PENDING',
         },
-        _sum: { total: true },
+      }),
+      // Preparing orders
+      prisma.order.count({
+        where: {
+          vendorId: vendor.id,
+          status: { in: ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP'] },
+        },
+      }),
+      // Completed orders (all time)
+      prisma.order.count({
+        where: {
+          vendorId: vendor.id,
+          status: 'DELIVERED',
+        },
       }),
       // Today's revenue
       prisma.order.aggregate({
         where: {
           vendorId: vendor.id,
+          placedAt: { gte: today },
           paymentStatus: 'COMPLETED',
-          placedAt: {
-            gte: todayStart,
-          },
         },
         _sum: { total: true },
       }),
-      // Today's orders
-      prisma.order.count({
-        where: { vendorId: vendor.id, placedAt: { gte: todayStart } },
+      // Total revenue (all time)
+      prisma.order.aggregate({
+        where: {
+          vendorId: vendor.id,
+          paymentStatus: 'COMPLETED',
+        },
+        _sum: { total: true },
+      }),
+      // Total products
+      prisma.product.count({
+        where: { vendorId: vendor.id },
+      }),
+      // Active products
+      prisma.product.count({
+        where: {
+          vendorId: vendor.id,
+          isAvailable: true,
+        },
+      }),
+      // Unique customers
+      prisma.order.groupBy({
+        by: ['customerId'],
+        where: {
+          vendorId: vendor.id,
+        },
+      }),
+      // Reviews stats
+      prisma.review.aggregate({
+        where: { vendorId: vendor.id },
+        _avg: { rating: true },
+        _count: { rating: true },
       }),
     ]);
 
-    const payload = {
-      totalOrders,
-      pendingOrders,
-      todayOrders,
-      totalRevenue: totalRevenue._sum.total || 0,
-      todayRevenue: todayRevenue._sum.total || 0,
-      isOpen: vendor.isOpen,
-      storeName: vendor.storeName,
-      avgPrepTime: vendor.avgPrepTime,
+    res.json({
+      success: true,
+      stats: {
+        todayOrders,
+        pendingOrders,
+        preparingOrders,
+        completedOrders,
+        todayRevenue: todayRevenue._sum.total || 0,
+        totalRevenue: totalRevenue._sum.total || 0,
+        totalProducts,
+        activeProducts,
+        totalCustomers: totalCustomers.length,
+        avgRating: reviews._avg.rating || 0,
+        reviewCount: reviews._count.rating || 0,
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+}
+
+/**
+ * Get vendor orders
+ */
+export async function getVendorOrders(req: Request, res: Response) {
+  try {
+    const userId = req.user!.sub;
+    const { limit = '20', status } = req.query;
+
+    const vendor = await prisma.vendor.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+
+    if (!vendor) {
+      return res.status(404).json({
+        success: false,
+        error: 'Vendor profile not found',
+      });
+    }
+
+    const where: any = {
+      vendorId: vendor.id,
     };
 
-    res.json({ success: true, ...payload, data: payload });
+    if (status) {
+      where.status = status;
+    }
+
+    const orders = await prisma.order.findMany({
+      where,
+      include: {
+        customer: {
+          select: {
+            id: true,
+            fullName: true,
+            name: true,
+            phone: true,
+            email: true,
+          },
+        },
+        items: {
+          include: {
+            product: {
+              select: {
+                name: true,
+                imageUrl: true,
+              },
+            },
+          },
+        },
+        driver: {
+          select: {
+            user: {
+              select: {
+                fullName: true,
+                phone: true,
+              },
+            },
+          },
+        },
+        address: true,
+        payment: true,
+      },
+      orderBy: {
+        placedAt: 'desc',
+      },
+      take: parseInt(limit as string),
+    });
+
+    res.json({
+      success: true,
+      orders,
+    });
   } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
   }
 }
 
@@ -93,80 +219,138 @@ export async function getVendorStats(req: Request, res: Response) {
 export async function getVendorProducts(req: Request, res: Response) {
   try {
     const userId = req.user!.sub;
+    const { search, category, isAvailable } = req.query;
 
-    const vendor = await ensureVendor(userId);
-
-    const products = await prisma.product.findMany({
-      where: { vendorId: vendor.id },
-      include: { category: true },
-      orderBy: { createdAt: 'desc' },
+    const vendor = await prisma.vendor.findUnique({
+      where: { userId },
+      select: { id: true },
     });
 
-    res.json({ products });
+    if (!vendor) {
+      return res.status(404).json({
+        success: false,
+        error: 'Vendor profile not found',
+      });
+    }
+
+    const where: any = {
+      vendorId: vendor.id,
+    };
+
+    if (search) {
+      where.OR = [
+        { name: { contains: search as string, mode: 'insensitive' } },
+        { description: { contains: search as string, mode: 'insensitive' } },
+      ];
+    }
+
+    if (category) {
+      where.categoryId = category;
+    }
+
+    if (isAvailable !== undefined) {
+      where.isAvailable = isAvailable === 'true';
+    }
+
+    const products = await prisma.product.findMany({
+      where,
+      include: {
+        category: {
+          select: {
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    res.json({
+      success: true,
+      products,
+    });
   } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
   }
 }
 
 /**
- * Create a new product
+ * Create product
  */
 export async function createProduct(req: Request, res: Response) {
   try {
     const userId = req.user!.sub;
-    const {
-      name,
-      description,
-      price,
-      discountPrice,
-      stock,
-      imageUrl,
-      imageUrls,
-      tags,
-      isAvailable,
-      categoryId,
-    } = req.body;
+    const { name, description, price, discountPrice, categoryId, imageUrl, imageUrls, tags, stock } = req.body;
 
-    if (!name || !price) {
-      throw new AppError(400, 'Product name and price are required');
+    const vendor = await prisma.vendor.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+
+    if (!vendor) {
+      return res.status(404).json({
+        success: false,
+        error: 'Vendor profile not found',
+      });
     }
-
-    const vendor = await ensureVendor(userId);
 
     const product = await prisma.product.create({
       data: {
         vendorId: vendor.id,
-        name: name.trim(),
-        description: description?.trim() || null,
-        price: Number(price),
-        discountPrice: discountPrice ? Number(discountPrice) : null,
-        stock: stock ? Number(stock) : 0,
-        imageUrl: imageUrl || null,
+        name,
+        description,
+        price: parseFloat(price),
+        discountPrice: discountPrice ? parseFloat(discountPrice) : null,
+        categoryId,
+        imageUrl,
         imageUrls: imageUrls || [],
         tags: tags || [],
-        isAvailable: isAvailable !== false,
-        categoryId: categoryId || null,
+        stock: stock ? parseInt(stock) : 0,
+        isAvailable: true,
+      },
+      include: {
+        category: true,
       },
     });
 
-    res.status(201).json({ success: true, product });
+    res.json({
+      success: true,
+      product,
+    });
   } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
   }
 }
 
 /**
- * Update product availability or other fields
+ * Update product
  */
 export async function updateProduct(req: Request, res: Response) {
   try {
     const userId = req.user!.sub;
     const { productId } = req.params;
-    const updateData = req.body;
+    const updates = req.body;
 
-    const vendor = await ensureVendor(userId);
+    // Verify vendor owns this product
+    const vendor = await prisma.vendor.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
 
-    // Verify product belongs to vendor
+    if (!vendor) {
+      return res.status(404).json({
+        success: false,
+        error: 'Vendor profile not found',
+      });
+    }
+
     const product = await prisma.product.findFirst({
       where: {
         id: productId,
@@ -175,31 +359,59 @@ export async function updateProduct(req: Request, res: Response) {
     });
 
     if (!product) {
-      throw new AppError(404, 'Product not found');
+      return res.status(404).json({
+        success: false,
+        error: 'Product not found',
+      });
     }
 
+    // Update product
     const updated = await prisma.product.update({
       where: { id: productId },
-      data: updateData,
+      data: {
+        ...updates,
+        price: updates.price ? parseFloat(updates.price) : undefined,
+        discountPrice: updates.discountPrice ? parseFloat(updates.discountPrice) : undefined,
+        stock: updates.stock ? parseInt(updates.stock) : undefined,
+      },
+      include: {
+        category: true,
+      },
     });
 
-    res.json({ success: true, product: updated });
+    res.json({
+      success: true,
+      product: updated,
+    });
   } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
   }
 }
 
 /**
- * Delete a product
+ * Delete product
  */
 export async function deleteProduct(req: Request, res: Response) {
   try {
     const userId = req.user!.sub;
     const { productId } = req.params;
 
-    const vendor = await ensureVendor(userId);
+    // Verify vendor owns this product
+    const vendor = await prisma.vendor.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
 
-    // Verify product belongs to vendor
+    if (!vendor) {
+      return res.status(404).json({
+        success: false,
+        error: 'Vendor profile not found',
+      });
+    }
+
     const product = await prisma.product.findFirst({
       where: {
         id: productId,
@@ -208,270 +420,215 @@ export async function deleteProduct(req: Request, res: Response) {
     });
 
     if (!product) {
-      throw new AppError(404, 'Product not found');
+      return res.status(404).json({
+        success: false,
+        error: 'Product not found',
+      });
     }
 
-    await prisma.product.delete({
+    // Soft delete - mark as unavailable
+    await prisma.product.update({
       where: { id: productId },
-    });
-
-    res.json({ success: true, message: 'Product deleted successfully' });
-  } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
-  }
-}
-
-export async function updateShopStatus(req: Request, res: Response) {
-  try {
-    const isOpen = Boolean(req.body?.isOpen);
-    const vendor = await prisma.vendor.update({
-      where: { userId: req.user!.sub },
-      data: { isOpen },
-    });
-    res.json({ success: true, data: { isOpen: vendor.isOpen, storeName: vendor.storeName } });
-  } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
-  }
-}
-
-/**
- * Customers who have ordered from this vendor, with order stats.
- */
-export async function getVendorCustomers(req: Request, res: Response) {
-  try {
-    const vendor = await ensureVendor(req.user!.sub);
-
-    const orders = await prisma.order.findMany({
-      where: { vendorId: vendor.id },
-      include: {
-        customer: {
-          select: { id: true, name: true, fullName: true, email: true, phone: true, createdAt: true },
-        },
-      },
-      orderBy: { placedAt: 'desc' },
-    });
-
-    const customers = new Map<string, any>();
-    for (const order of orders) {
-      const c: any = order.customer;
-      if (!c) continue;
-      const current = customers.get(c.id) || {
-        id: c.id,
-        name: c.fullName || c.name || c.email || 'Customer',
-        email: c.email || '',
-        phone: c.phone || '',
-        joinedAt: c.createdAt,
-        ordersCount: 0,
-        totalSpent: 0,
-        lastOrderAt: order.placedAt,
-      };
-      current.ordersCount += 1;
-      current.totalSpent += order.total || 0;
-      if (new Date(order.placedAt) > new Date(current.lastOrderAt)) {
-        current.lastOrderAt = order.placedAt;
-      }
-      customers.set(c.id, current);
-    }
-
-    res.json({
-      customers: Array.from(customers.values()).sort(
-        (a, b) => new Date(b.lastOrderAt).getTime() - new Date(a.lastOrderAt).getTime(),
-      ),
-    });
-  } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
-  }
-}
-
-/**
- * In-app notifications for the logged-in vendor account.
- */
-export async function getVendorNotifications(req: Request, res: Response) {
-  try {
-    const notifications = await prisma.notification.findMany({
-      where: { userId: req.user!.sub },
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
-    res.json({
-      notifications: notifications.map((n) => ({
-        id: n.id,
-        title: n.title,
-        message: n.body,
-        type: n.type,
-        read: n.isRead,
-        createdAt: n.createdAt,
-      })),
-    });
-  } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
-  }
-}
-
-/**
- * Store locations (primary branch is the vendor profile itself).
- */
-export async function getVendorLocations(req: Request, res: Response) {
-  try {
-    const vendor = await ensureVendor(req.user!.sub);
-    res.json({
-      locations: [
-        {
-          id: vendor.id,
-          name: vendor.storeName,
-          address: vendor.address || '',
-          city: vendor.city,
-          latitude: vendor.latitude,
-          longitude: vendor.longitude,
-          isPrimary: true,
-          isOpen: vendor.isOpen,
-          deliveryRadius: vendor.deliveryRadius,
-        },
-      ],
-    });
-  } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
-  }
-}
-
-/**
- * Vendor profile read/update used by Settings.
- */
-export async function getVendorPayouts(req: Request, res: Response) {
-  try {
-    const vendor = await ensureVendor(req.user!.sub);
-    const payouts = await prisma.payout.findMany({
-      where: { vendorId: vendor.id },
-      orderBy: { requestedAt: 'desc' },
-    });
-    res.json({
-      payouts: payouts.map((p) => ({
-        id: p.id,
-        date: p.requestedAt,
-        amount: p.amount,
-        method: p.method.replace(/_/g, ' '),
-        status: p.status.charAt(0) + p.status.slice(1).toLowerCase(),
-      })),
-    });
-  } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
-  }
-}
-
-export async function requestVendorPayout(req: Request, res: Response) {
-  try {
-    const vendor = await ensureVendor(req.user!.sub);
-    const amount = Number(req.body?.amount);
-    if (!amount || amount <= 0) throw new AppError(400, 'A valid amount is required');
-    const payout = await prisma.payout.create({
       data: {
-        recipientId: req.user!.sub,
-        vendorId: vendor.id,
-        amount,
-        currency: 'ETB',
-        method: req.body?.method || 'TELEBIRR',
-        bankAccount: req.body?.bankAccount || null,
-        status: 'REQUESTED',
+        isAvailable: false,
       },
     });
-    res.status(201).json({ success: true, payout });
+
+    res.json({
+      success: true,
+      message: 'Product deleted successfully',
+    });
   } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
   }
 }
 
+/**
+ * Get vendor profile
+ */
 export async function getVendorProfile(req: Request, res: Response) {
   try {
-    const vendor = await ensureVendor(req.user!.sub);
-    res.json({ success: true, vendor });
-  } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
-  }
-}
+    const userId = req.user!.sub;
 
-export async function updateVendorProfile(req: Request, res: Response) {
-  try {
-    const allowed = [
-      'storeName',
-      'description',
-      'phone',
-      'email',
-      'address',
-      'city',
-      'deliveryFee',
-      'avgPrepTime',
-      'openingHours',
-      'isOpen',
-    ];
-    const data: any = {};
-    for (const key of allowed) {
-      if (req.body?.[key] !== undefined) data[key] = req.body[key];
-    }
-    const vendor = await prisma.vendor.update({
-      where: { userId: req.user!.sub },
-      data,
+    const vendor = await prisma.vendor.findUnique({
+      where: { userId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            phone: true,
+            email: true,
+          },
+        },
+      },
     });
-    res.json({ success: true, vendor });
+
+    if (!vendor) {
+      return res.status(404).json({
+        success: false,
+        error: 'Vendor profile not found',
+      });
+    }
+
+    res.json({
+      success: true,
+      vendor,
+    });
   } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
   }
 }
 
 /**
- * Vendor order queue/history (own orders only).
+ * Update vendor profile
  */
-export async function getVendorOrders(req: Request, res: Response) {
+export async function updateVendorProfile(req: Request, res: Response) {
   try {
-    const vendor = await ensureVendor(req.user!.sub);
-    const status = req.query.status ? String(req.query.status).toUpperCase() : undefined;
-    const orders = await prisma.order.findMany({
-      where: { vendorId: vendor.id, ...(status ? { status: status as any } : {}) },
-      include: {
-        items: true,
-        customer: { select: { id: true, fullName: true, name: true, phone: true } },
-        driver: { select: { id: true, user: { select: { fullName: true, name: true, phone: true } } } },
-        payment: true,
-      },
-      orderBy: { placedAt: 'desc' },
-      take: 100,
+    const userId = req.user!.sub;
+    const updates = req.body;
+
+    const vendor = await prisma.vendor.update({
+      where: { userId },
+      data: updates,
     });
-    res.json({ success: true, data: orders });
+
+    res.json({
+      success: true,
+      vendor,
+    });
   } catch (error: any) {
-    res.status(error.statusCode || 500).json({ error: error.message });
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
   }
 }
 
-async function vendorSetOrderStatus(req: Request, res: Response, status: string) {
-  const vendor = await ensureVendor(req.user!.sub);
-  const order = await prisma.order.findUnique({ where: { id: req.params.id }, select: { id: true, vendorId: true } });
-  if (!order || order.vendorId !== vendor.id) {
-    return res.status(404).json({ error: 'Order not found' });
-  }
-  // Delegate to order service via internal API logic by calling the status endpoint contract.
-  const { updateOrderStatus } = await import('../order/order.service');
-  const updated = await updateOrderStatus(
-    req.params.id,
-    status as any,
-    req.user!.sub,
-    req.user!.role,
-    req.body?.reason,
-  );
-  return res.json({ success: true, data: updated });
-}
+/**
+ * Get vendor earnings/finance
+ */
+export async function getVendorFinance(req: Request, res: Response) {
+  try {
+    const userId = req.user!.sub;
 
-export async function acceptVendorOrder(req: Request, res: Response) {
-  try { return await vendorSetOrderStatus(req, res, 'CONFIRMED'); }
-  catch (error: any) { res.status(error.statusCode || 500).json({ error: error.message }); }
-}
-export async function rejectVendorOrder(req: Request, res: Response) {
-  try { return await vendorSetOrderStatus(req, res, 'CANCELLED'); }
-  catch (error: any) { res.status(error.statusCode || 500).json({ error: error.message }); }
-}
-export async function prepareVendorOrder(req: Request, res: Response) {
-  try { return await vendorSetOrderStatus(req, res, 'PREPARING'); }
-  catch (error: any) { res.status(error.statusCode || 500).json({ error: error.message }); }
-}
-export async function readyVendorOrder(req: Request, res: Response) {
-  try { return await vendorSetOrderStatus(req, res, 'READY_FOR_PICKUP'); }
-  catch (error: any) { res.status(error.statusCode || 500).json({ error: error.message }); }
+    const vendor = await prisma.vendor.findUnique({
+      where: { userId },
+      select: { id: true, commissionRate: true },
+    });
+
+    if (!vendor) {
+      return res.status(404).json({
+        success: false,
+        error: 'Vendor profile not found',
+      });
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const thisMonth = new Date();
+    thisMonth.setDate(1);
+    thisMonth.setHours(0, 0, 0, 0);
+
+    const [
+      todayEarnings,
+      monthEarnings,
+      totalEarnings,
+      pendingPayouts,
+      completedPayouts,
+    ] = await Promise.all([
+      prisma.order.aggregate({
+        where: {
+          vendorId: vendor.id,
+          placedAt: { gte: today },
+          paymentStatus: 'COMPLETED',
+        },
+        _sum: { total: true },
+        _count: true,
+      }),
+      prisma.order.aggregate({
+        where: {
+          vendorId: vendor.id,
+          placedAt: { gte: thisMonth },
+          paymentStatus: 'COMPLETED',
+        },
+        _sum: { total: true },
+        _count: true,
+      }),
+      prisma.order.aggregate({
+        where: {
+          vendorId: vendor.id,
+          paymentStatus: 'COMPLETED',
+        },
+        _sum: { total: true },
+        _count: true,
+      }),
+      prisma.payout.aggregate({
+        where: {
+          vendorId: vendor.id,
+          status: { in: ['REQUESTED', 'PROCESSING'] },
+        },
+        _sum: { amount: true },
+        _count: true,
+      }),
+      prisma.payout.aggregate({
+        where: {
+          vendorId: vendor.id,
+          status: 'COMPLETED',
+        },
+        _sum: { amount: true },
+        _count: true,
+      }),
+    ]);
+
+    // Calculate commission
+    const calculateNet = (gross: number) => {
+      const commission = (gross * vendor.commissionRate) / 100;
+      return gross - commission;
+    };
+
+    res.json({
+      success: true,
+      finance: {
+        today: {
+          gross: todayEarnings._sum.total || 0,
+          net: calculateNet(todayEarnings._sum.total || 0),
+          orders: todayEarnings._count,
+        },
+        month: {
+          gross: monthEarnings._sum.total || 0,
+          net: calculateNet(monthEarnings._sum.total || 0),
+          orders: monthEarnings._count,
+        },
+        total: {
+          gross: totalEarnings._sum.total || 0,
+          net: calculateNet(totalEarnings._sum.total || 0),
+          orders: totalEarnings._count,
+        },
+        payouts: {
+          pending: {
+            amount: pendingPayouts._sum.amount || 0,
+            count: pendingPayouts._count,
+          },
+          completed: {
+            amount: completedPayouts._sum.amount || 0,
+            count: completedPayouts._count,
+          },
+        },
+        commissionRate: vendor.commissionRate,
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
 }
