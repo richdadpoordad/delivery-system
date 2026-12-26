@@ -5,8 +5,12 @@
  * changes to connected WebSocket clients in real-time.
  */
 
+import { EventEmitter } from 'events';
 import { emitToAdmins, emitToUser, emitToOrder, emitToRole } from './websocket';
 import { logger } from '../utils/logger';
+
+// Create global event emitter for internal event handling
+export const eventEmitter = new EventEmitter();
 
 /**
  * Emit when a new order is created

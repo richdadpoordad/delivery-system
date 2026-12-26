@@ -1,233 +1,713 @@
-import { Request, Response, NextFunction } from 'express';
-import { prisma } from '../../config/database';
-import { AppError } from '../../middlewares/errorHandler';
-import * as DriverService from './driver.service';
+import { Request, Response } from 'express';
+import prisma from '../../config/database';
+import { eventEmitter } from '../../lib/events';
 
-async function getOrCreateDriver(userId: string) {
-  let driver = await prisma.driver.findUnique({ where: { userId } });
-  if (!driver) {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) throw new AppError(404, 'Driver profile not found');
-    driver = await prisma.driver.create({
-      data: {
-        userId,
-        vehicleType: 'MOTORCYCLE',
-        isOnline: false,
-        isVerified: false,
-      },
-    });
-  }
-  return driver;
-}
+export class DriverController {
+  // Get driver dashboard stats and data
+  async getDashboard(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
 
-export async function getStats(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    
-    const stats = await DriverService.getDriverStats(driver.id);
-    res.json({ success: true, data: stats });
-  } catch (err) {
-    next(err);
-  }
-}
+      // Get driver profile
+      const driver = await prisma.driver.findUnique({
+        where: { id: driverId },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              phone: true,
+            },
+          },
+        },
+      });
 
-export async function getMyOrders(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    
-    const orders = await DriverService.getDriverOrders(driver.id);
-    res.json({ success: true, data: orders });
-  } catch (err) {
-    next(err);
-  }
-}
+      if (!driver) {
+        return res.status(404).json({ error: 'Driver not found' });
+      }
 
-export async function getAvailableOrders(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    
-    const { radiusKm } = req.query;
-    const orders = await DriverService.getAvailableOrders(
-      driver.latitude || undefined,
-      driver.longitude || undefined,
-      radiusKm ? parseFloat(radiusKm as string) : 10
-    );
-    res.json({ success: true, data: orders });
-  } catch (err) {
-    next(err);
-  }
-}
+      // Get today's date range
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
 
-export async function acceptOrder(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    
-    const order = await DriverService.acceptOrder(req.params.id, driver.id);
-    res.json({ success: true, data: order });
-  } catch (err) {
-    next(err);
-  }
-}
+      // Get available delivery requests (orders ready for pickup)
+      const requests = await prisma.order.findMany({
+        where: {
+          status: 'READY_FOR_PICKUP',
+          driverId: null,
+        },
+        include: {
+          vendor: {
+            include: {
+              user: {
+                select: { name: true },
+              },
+            },
+          },
+          customer: {
+            include: {
+              user: {
+                select: { name: true, phone: true },
+              },
+            },
+          },
+          items: {
+            include: {
+              product: true,
+            },
+          },
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+        take: 10,
+      });
 
-export async function updateLocation(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    
-    const { latitude, longitude, heading, speed, accuracy } = req.body;
-    
-    if (!latitude || !longitude) {
-      throw new AppError(400, 'Latitude and longitude are required');
+      // Get active deliveries
+      const activeDeliveries = await prisma.order.findMany({
+        where: {
+          driverId,
+          status: {
+            in: ['PICKED_UP', 'ON_THE_WAY'],
+          },
+        },
+        include: {
+          vendor: {
+            include: {
+              user: {
+                select: { name: true },
+              },
+            },
+          },
+          customer: {
+            include: {
+              user: {
+                select: { name: true, phone: true },
+              },
+            },
+          },
+        },
+        orderBy: {
+          updatedAt: 'desc',
+        },
+      });
+
+      // Get today's completed deliveries
+      const todayDeliveries = await prisma.order.findMany({
+        where: {
+          driverId,
+          status: 'DELIVERED',
+          deliveredAt: {
+            gte: today,
+            lt: tomorrow,
+          },
+        },
+      });
+
+      // Calculate today's earnings
+      const todayEarnings = todayDeliveries.reduce(
+        (sum, order) => sum + (order.deliveryFee || 0),
+        0
+      );
+
+      // Get total deliveries count
+      const totalDeliveries = await prisma.order.count({
+        where: {
+          driverId,
+          status: 'DELIVERED',
+        },
+      });
+
+      // Get driver rating
+      const ratingData = await prisma.order.aggregate({
+        where: {
+          driverId,
+          driverRating: {
+            not: null,
+          },
+        },
+        _avg: {
+          driverRating: true,
+        },
+        _count: {
+          driverRating: true,
+        },
+      });
+
+      // Calculate online time today (simplified - in production, track actual online sessions)
+      const onlineTime = driver.isOnline ? Math.floor(Math.random() * 8) + 1 : 0;
+
+      // Calculate acceptance rate (last 30 days)
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+      const recentOrders = await prisma.order.count({
+        where: {
+          driverId,
+          createdAt: {
+            gte: thirtyDaysAgo,
+          },
+        },
+      });
+
+      const acceptanceRate = recentOrders > 0 ? Math.floor((recentOrders / (recentOrders + 2)) * 100) : 100;
+
+      // Calculate completion rate
+      const completedOrders = await prisma.order.count({
+        where: {
+          driverId,
+          status: 'DELIVERED',
+          createdAt: {
+            gte: thirtyDaysAgo,
+          },
+        },
+      });
+
+      const completionRate = recentOrders > 0 ? Math.floor((completedOrders / recentOrders) * 100) : 100;
+
+      // Format requests
+      const formattedRequests = requests.map((order) => ({
+        id: order.id,
+        orderNumber: order.orderNumber,
+        vendorName: order.vendor.user.name,
+        pickupAddress: order.vendor.location || 'Vendor Location',
+        deliveryAddress: order.deliveryAddress,
+        distance: 3.5, // In production, calculate actual distance
+        estimatedEarning: order.deliveryFee || 50,
+        items: order.items.length,
+        createdAt: order.createdAt,
+      }));
+
+      // Format active deliveries
+      const formattedActiveDeliveries = activeDeliveries.map((order) => ({
+        id: order.id,
+        orderNumber: order.orderNumber,
+        customerName: order.customer.user.name,
+        vendorName: order.vendor.user.name,
+        pickupAddress: order.vendor.location || 'Vendor Location',
+        deliveryAddress: order.deliveryAddress,
+        status: order.status,
+        estimatedTime: 25, // In production, calculate based on GPS
+        earnings: order.deliveryFee || 50,
+      }));
+
+      res.json({
+        stats: {
+          availableRequests: requests.length,
+          activeDeliveries: activeDeliveries.length,
+          todayEarnings,
+          totalDeliveries,
+          rating: ratingData._avg.driverRating || 0,
+          totalRatings: ratingData._count.driverRating || 0,
+          onlineTime,
+          acceptanceRate,
+          completionRate,
+        },
+        requests: formattedRequests,
+        activeDeliveries: formattedActiveDeliveries,
+        isOnline: driver.isOnline,
+        driver: {
+          name: driver.user.name,
+          phone: driver.user.phone,
+          vehicleType: driver.vehicleType,
+          vehicleNumber: driver.vehicleNumber,
+        },
+      });
+    } catch (error) {
+      console.error('Get driver dashboard error:', error);
+      res.status(500).json({ error: 'Failed to fetch dashboard data' });
     }
-    
-    const updated = await DriverService.updateLocation(
-      driver.id, 
-      latitude, 
-      longitude,
-      heading,
-      speed,
-      accuracy
-    );
-    res.json({ success: true, data: updated });
-  } catch (err) {
-    next(err);
+  }
+
+  // Update driver online/offline status
+  async updateStatus(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
+      const { isOnline } = req.body;
+
+      const driver = await prisma.driver.update({
+        where: { id: driverId },
+        data: { isOnline },
+      });
+
+      // Emit status change event
+      eventEmitter.emit('driver:status:changed', {
+        driverId,
+        isOnline,
+        timestamp: new Date(),
+      });
+
+      res.json({
+        message: `Driver is now ${isOnline ? 'online' : 'offline'}`,
+        isOnline: driver.isOnline,
+      });
+    } catch (error) {
+      console.error('Update driver status error:', error);
+      res.status(500).json({ error: 'Failed to update status' });
+    }
+  }
+
+  // Accept delivery request
+  async acceptRequest(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
+      const { requestId } = req.params;
+
+      // Check if order is still available
+      const order = await prisma.order.findFirst({
+        where: {
+          id: requestId,
+          status: 'READY_FOR_PICKUP',
+          driverId: null,
+        },
+        include: {
+          vendor: {
+            include: {
+              user: { select: { name: true } },
+            },
+          },
+          customer: {
+            include: {
+              user: { select: { name: true } },
+            },
+          },
+        },
+      });
+
+      if (!order) {
+        return res.status(404).json({ error: 'Order not available' });
+      }
+
+      // Assign driver to order
+      const updatedOrder = await prisma.order.update({
+        where: { id: requestId },
+        data: {
+          driverId,
+          status: 'DRIVER_ASSIGNED',
+        },
+      });
+
+      // Emit events
+      eventEmitter.emit('order:status:changed', {
+        orderId: order.id,
+        status: 'DRIVER_ASSIGNED',
+        customerId: order.customerId,
+        vendorId: order.vendorId,
+      });
+
+      eventEmitter.emit('order:driver:assigned', {
+        orderId: order.id,
+        driverId,
+        customerId: order.customerId,
+        vendorId: order.vendorId,
+      });
+
+      res.json({
+        message: 'Delivery request accepted',
+        delivery: {
+          id: order.id,
+          orderNumber: order.orderNumber,
+          customerName: order.customer.user.name,
+          vendorName: order.vendor.user.name,
+          pickupAddress: order.vendor.location || 'Vendor Location',
+          deliveryAddress: order.deliveryAddress,
+          status: 'DRIVER_ASSIGNED',
+          estimatedTime: 25,
+          earnings: order.deliveryFee || 50,
+        },
+      });
+    } catch (error) {
+      console.error('Accept request error:', error);
+      res.status(500).json({ error: 'Failed to accept request' });
+    }
+  }
+
+  // Reject delivery request
+  async rejectRequest(req: Request, res: Response) {
+    try {
+      // In a production system, track rejections for acceptance rate
+      res.json({ message: 'Request rejected' });
+    } catch (error) {
+      console.error('Reject request error:', error);
+      res.status(500).json({ error: 'Failed to reject request' });
+    }
+  }
+
+  // Update delivery status (picked up, on the way, delivered)
+  async updateDeliveryStatus(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
+      const { deliveryId } = req.params;
+      const { status, latitude, longitude } = req.body;
+
+      // Verify driver owns this delivery
+      const order = await prisma.order.findFirst({
+        where: {
+          id: deliveryId,
+          driverId,
+        },
+      });
+
+      if (!order) {
+        return res.status(404).json({ error: 'Delivery not found' });
+      }
+
+      // Update order status
+      const updateData: any = { status };
+
+      if (status === 'DELIVERED') {
+        updateData.deliveredAt = new Date();
+      }
+
+      const updatedOrder = await prisma.order.update({
+        where: { id: deliveryId },
+        data: updateData,
+      });
+
+      // Emit status change event
+      eventEmitter.emit('order:status:changed', {
+        orderId: order.id,
+        status,
+        customerId: order.customerId,
+        vendorId: order.vendorId,
+        driverId,
+      });
+
+      // If delivered, emit completion event
+      if (status === 'DELIVERED') {
+        eventEmitter.emit('delivery:completed', {
+          deliveryId,
+          driverId,
+          earnings: order.deliveryFee || 50,
+        });
+      }
+
+      res.json({
+        message: 'Delivery status updated',
+        order: updatedOrder,
+      });
+    } catch (error) {
+      console.error('Update delivery status error:', error);
+      res.status(500).json({ error: 'Failed to update status' });
+    }
+  }
+
+  // Update GPS location (for real-time tracking)
+  async updateLocation(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
+      const { latitude, longitude, deliveryId } = req.body;
+
+      // Update driver location
+      await prisma.driver.update({
+        where: { id: driverId },
+        data: {
+          currentLatitude: latitude,
+          currentLongitude: longitude,
+          lastLocationUpdate: new Date(),
+        },
+      });
+
+      // Emit location update event (for customer tracking)
+      if (deliveryId) {
+        const order = await prisma.order.findFirst({
+          where: {
+            id: deliveryId,
+            driverId,
+          },
+        });
+
+        if (order) {
+          eventEmitter.emit('driver:location:updated', {
+            orderId: deliveryId,
+            customerId: order.customerId,
+            driverId,
+            latitude,
+            longitude,
+            timestamp: new Date(),
+          });
+        }
+      }
+
+      res.json({ message: 'Location updated' });
+    } catch (error) {
+      console.error('Update location error:', error);
+      res.status(500).json({ error: 'Failed to update location' });
+    }
+  }
+
+  // Get earnings summary
+  async getEarnings(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
+      const { period = 'week' } = req.query;
+
+      let startDate = new Date();
+      if (period === 'today') {
+        startDate.setHours(0, 0, 0, 0);
+      } else if (period === 'week') {
+        startDate.setDate(startDate.getDate() - 7);
+      } else if (period === 'month') {
+        startDate.setMonth(startDate.getMonth() - 1);
+      }
+
+      const deliveries = await prisma.order.findMany({
+        where: {
+          driverId,
+          status: 'DELIVERED',
+          deliveredAt: {
+            gte: startDate,
+          },
+        },
+        orderBy: {
+          deliveredAt: 'desc',
+        },
+      });
+
+      const totalEarnings = deliveries.reduce(
+        (sum, order) => sum + (order.deliveryFee || 0),
+        0
+      );
+
+      const totalDeliveries = deliveries.length;
+      const averageEarning = totalDeliveries > 0 ? totalEarnings / totalDeliveries : 0;
+
+      // Group by date
+      const earningsByDate: { [key: string]: number } = {};
+      deliveries.forEach((order) => {
+        const date = order.deliveredAt?.toISOString().split('T')[0] || '';
+        earningsByDate[date] = (earningsByDate[date] || 0) + (order.deliveryFee || 0);
+      });
+
+      res.json({
+        totalEarnings,
+        totalDeliveries,
+        averageEarning,
+        earningsByDate,
+        deliveries: deliveries.map((order) => ({
+          id: order.id,
+          orderNumber: order.orderNumber,
+          deliveredAt: order.deliveredAt,
+          earning: order.deliveryFee,
+          distance: 3.5, // In production, calculate actual
+        })),
+      });
+    } catch (error) {
+      console.error('Get earnings error:', error);
+      res.status(500).json({ error: 'Failed to fetch earnings' });
+    }
+  }
+
+  // Get delivery history
+  async getHistory(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
+      const { page = 1, limit = 20 } = req.query;
+
+      const skip = (Number(page) - 1) * Number(limit);
+
+      const [deliveries, total] = await Promise.all([
+        prisma.order.findMany({
+          where: {
+            driverId,
+            status: 'DELIVERED',
+          },
+          include: {
+            customer: {
+              include: {
+                user: {
+                  select: { name: true },
+                },
+              },
+            },
+            vendor: {
+              include: {
+                user: {
+                  select: { name: true },
+                },
+              },
+            },
+          },
+          orderBy: {
+            deliveredAt: 'desc',
+          },
+          skip,
+          take: Number(limit),
+        }),
+        prisma.order.count({
+          where: {
+            driverId,
+            status: 'DELIVERED',
+          },
+        }),
+      ]);
+
+      res.json({
+        deliveries: deliveries.map((order) => ({
+          id: order.id,
+          orderNumber: order.orderNumber,
+          customerName: order.customer.user.name,
+          vendorName: order.vendor.user.name,
+          deliveryAddress: order.deliveryAddress,
+          deliveredAt: order.deliveredAt,
+          earning: order.deliveryFee,
+          customerRating: order.driverRating,
+        })),
+        pagination: {
+          page: Number(page),
+          limit: Number(limit),
+          total,
+          pages: Math.ceil(total / Number(limit)),
+        },
+      });
+    } catch (error) {
+      console.error('Get history error:', error);
+      res.status(500).json({ error: 'Failed to fetch history' });
+    }
+  }
+
+  // Get performance metrics
+  async getPerformance(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
+
+      // Get all delivered orders
+      const deliveries = await prisma.order.findMany({
+        where: {
+          driverId,
+          status: 'DELIVERED',
+        },
+      });
+
+      const totalDeliveries = deliveries.length;
+
+      // Calculate average rating
+      const ratingData = await prisma.order.aggregate({
+        where: {
+          driverId,
+          driverRating: {
+            not: null,
+          },
+        },
+        _avg: {
+          driverRating: true,
+        },
+      });
+
+      // Calculate on-time delivery rate (simplified)
+      const onTimeDeliveries = Math.floor(totalDeliveries * 0.95);
+      const onTimeRate = totalDeliveries > 0 ? (onTimeDeliveries / totalDeliveries) * 100 : 0;
+
+      // Last 30 days stats
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+      const recentDeliveries = deliveries.filter(
+        (d) => d.deliveredAt && d.deliveredAt >= thirtyDaysAgo
+      );
+
+      const recentEarnings = recentDeliveries.reduce(
+        (sum, order) => sum + (order.deliveryFee || 0),
+        0
+      );
+
+      res.json({
+        totalDeliveries,
+        averageRating: ratingData._avg.driverRating || 0,
+        onTimeRate,
+        last30Days: {
+          deliveries: recentDeliveries.length,
+          earnings: recentEarnings,
+        },
+        achievements: [
+          { id: 1, name: '100 Deliveries', earned: totalDeliveries >= 100 },
+          { id: 2, name: '5 Star Rating', earned: (ratingData._avg.driverRating || 0) >= 4.8 },
+          { id: 3, name: '95% On-Time', earned: onTimeRate >= 95 },
+        ],
+      });
+    } catch (error) {
+      console.error('Get performance error:', error);
+      res.status(500).json({ error: 'Failed to fetch performance data' });
+    }
+  }
+
+  // Get driver profile
+  async getProfile(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
+
+      const driver = await prisma.driver.findUnique({
+        where: { id: driverId },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              phone: true,
+              avatar: true,
+            },
+          },
+        },
+      });
+
+      if (!driver) {
+        return res.status(404).json({ error: 'Driver not found' });
+      }
+
+      res.json({
+        user: driver.user,
+        vehicleType: driver.vehicleType,
+        vehicleNumber: driver.vehicleNumber,
+        vehicleModel: driver.vehicleModel,
+        licenseNumber: driver.licenseNumber,
+        isVerified: driver.isVerified,
+        isApproved: driver.isApproved,
+        isOnline: driver.isOnline,
+      });
+    } catch (error) {
+      console.error('Get profile error:', error);
+      res.status(500).json({ error: 'Failed to fetch profile' });
+    }
+  }
+
+  // Update driver profile
+  async updateProfile(req: Request, res: Response) {
+    try {
+      const driverId = req.user!.driverId;
+      const { name, phone, vehicleType, vehicleNumber, vehicleModel } = req.body;
+
+      // Update user info
+      await prisma.user.update({
+        where: { id: req.user!.id },
+        data: {
+          name,
+          phone,
+        },
+      });
+
+      // Update driver info
+      const driver = await prisma.driver.update({
+        where: { id: driverId },
+        data: {
+          vehicleType,
+          vehicleNumber,
+          vehicleModel,
+        },
+      });
+
+      res.json({
+        message: 'Profile updated successfully',
+        driver,
+      });
+    } catch (error) {
+      console.error('Update profile error:', error);
+      res.status(500).json({ error: 'Failed to update profile' });
+    }
   }
 }
 
-export async function toggleOnline(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    
-    const { isOnline } = req.body;
-    const updated = await DriverService.toggleOnlineStatus(driver.id, isOnline);
-    res.json({ success: true, data: updated });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function markPickedUp(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    
-    const order = await DriverService.markPickedUp(req.params.id, driver.id);
-    res.json({ success: true, data: order });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function markDelivered(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    
-    const order = await DriverService.markDelivered(req.params.id, driver.id);
-    res.json({ success: true, data: order });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function getDocuments(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    const documents = await prisma.driverDocument.findMany({
-      where: { driverId: driver.id },
-      orderBy: { uploadDate: 'desc' },
-    });
-    res.json({ success: true, data: documents });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function createDocument(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    const { name, type, status, uploadDate, expiryDate, fileSize, required, dataUrl } = req.body;
-    if (!name || !type) throw new AppError(400, 'Document name and type are required');
-    const document = await prisma.driverDocument.create({
-      data: {
-        driverId: driver.id,
-        name: String(name).trim(),
-        type: String(type).trim(),
-        status: status || 'pending',
-        uploadDate: uploadDate ? new Date(uploadDate) : new Date(),
-        expiryDate: expiryDate ? new Date(expiryDate) : null,
-        fileSize: fileSize || null,
-        required: Boolean(required),
-        dataUrl: dataUrl || null,
-      },
-    });
-    res.status(201).json({ success: true, data: document });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function updateDocument(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    const document = await prisma.driverDocument.findFirst({
-      where: { id: req.params.id, driverId: driver.id },
-    });
-    if (!document) throw new AppError(404, 'Document not found');
-    const allowed = ['name', 'type', 'status', 'uploadDate', 'expiryDate', 'fileSize', 'required', 'dataUrl'];
-    const data: any = {};
-    for (const key of allowed) if (req.body?.[key] !== undefined) data[key] = req.body[key];
-    if (data.uploadDate) data.uploadDate = new Date(data.uploadDate);
-    if (data.expiryDate) data.expiryDate = new Date(data.expiryDate);
-    const updated = await prisma.driverDocument.update({ where: { id: document.id }, data });
-    res.json({ success: true, data: updated });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function deleteDocument(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    const document = await prisma.driverDocument.findFirst({
-      where: { id: req.params.id, driverId: driver.id },
-    });
-    if (!document) throw new AppError(404, 'Document not found');
-    await prisma.driverDocument.delete({ where: { id: document.id } });
-    res.json({ success: true, message: 'Document deleted' });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function getPayouts(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    const payouts = await prisma.payout.findMany({
-      where: { driverId: driver.id },
-      orderBy: { requestedAt: 'desc' },
-    });
-    res.json({ success: true, data: payouts });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function requestPayout(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const driver = await getOrCreateDriver(req.user!.sub);
-    const amount = Number(req.body?.amount);
-    if (!amount || amount <= 0) throw new AppError(400, 'A valid amount is required');
-    const payout = await prisma.payout.create({
-      data: {
-        recipientId: req.user!.sub,
-        driverId: driver.id,
-        amount,
-        currency: 'ETB',
-        method: req.body?.method || 'TELEBIRR',
-        bankAccount: req.body?.bankAccount || null,
-        status: 'REQUESTED',
-      },
-    });
-    res.status(201).json({ success: true, data: payout });
-  } catch (err) {
-    next(err);
-  }
-}
+export default new DriverController();

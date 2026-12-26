@@ -331,30 +331,35 @@ model Vendor {
 
 /// Extended profile for users with role = DRIVER.
 model Driver {
-  id              String             @id @default(uuid())
-  userId          String             @unique
-  vehicleType     VehicleType?
-  licensePlate    String?            @unique
-  vehicleMake     String?
-  vehicleModel    String?
-  vehicleYear     Int?
-  licenseNumber   String?            @unique
-  nationalIdUrl   String?
-  isVerified      Boolean            @default(false)
-  isOnline        Boolean            @default(false)
-  rating          Float              @default(0)
-  reviewCount     Int                @default(0)
-  totalDeliveries Int                @default(0)
-  latitude        Float?
-  longitude       Float?
-  lastSeenAt      DateTime?
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  tracking        DeliveryTracking[]
-  documents       DriverDocument[]
-  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  deliveries      Order[]            @relation("DriverDeliveries")
-  payouts         Payout[]           @relation("DriverPayouts")
+  id                 String             @id @default(uuid())
+  userId             String             @unique
+  vehicleType        VehicleType?
+  licensePlate       String?            @unique
+  vehicleMake        String?
+  vehicleModel       String?
+  vehicleYear        Int?
+  vehicleNumber      String?
+  licenseNumber      String?            @unique
+  nationalIdUrl      String?
+  isVerified         Boolean            @default(false)
+  isApproved         Boolean            @default(false)
+  isOnline           Boolean            @default(false)
+  rating             Float              @default(0)
+  reviewCount        Int                @default(0)
+  totalDeliveries    Int                @default(0)
+  latitude           Float?
+  longitude          Float?
+  currentLatitude    Float?
+  currentLongitude   Float?
+  lastLocationUpdate DateTime?
+  lastSeenAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  tracking           DeliveryTracking[]
+  documents          DriverDocument[]
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries         Order[]            @relation("DriverDeliveries")
+  payouts            Payout[]           @relation("DriverPayouts")
 
   @@index([isOnline, isVerified])
   @@map("drivers")
@@ -488,6 +493,7 @@ model Favorite {
 /// Central order record linking customer → vendor → driver.
 model Order {
   id                 String               @id @default(uuid())
+  orderNumber        String?              @unique
   idempotencyKey     String               @unique
   customerId         String
   vendorId           String
@@ -507,6 +513,8 @@ model Order {
   note               String?
   cancellationReason String?
   estimatedDelivery  DateTime?
+  driverRating       Float?
+  vendorRating       Float?
   placedAt           DateTime             @default(now())
   confirmedAt        DateTime?
   preparedAt         DateTime?
@@ -1297,6 +1305,9 @@ enum OrderStatus {
   CONFIRMED
   PREPARING
   READY_FOR_PICKUP
+  DRIVER_ASSIGNED
+  PICKED_UP
+  ON_THE_WAY
   OUT_FOR_DELIVERY
   DELIVERED
   CANCELLED

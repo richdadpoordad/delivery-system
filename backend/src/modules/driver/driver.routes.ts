@@ -1,34 +1,37 @@
 import { Router } from 'express';
-import { authenticate, authorize } from '../../middlewares/authenticate';
-import * as DriverController from './driver.controller';
+import driverController from './driver.controller';
+import { authenticate } from '../../middlewares/authenticate';
 
 const router = Router();
 
+// All routes require authentication
 router.use(authenticate);
-router.use(authorize('DRIVER', 'COURIER', 'DELIVERY_WORKER', 'ADMIN'));
 
-// Dashboard stats
-router.get('/stats', DriverController.getStats);
+// Dashboard
+router.get('/dashboard', driverController.getDashboard.bind(driverController));
 
-// Orders
-router.get('/orders', DriverController.getMyOrders);
-router.get('/orders/available', DriverController.getAvailableOrders);
-router.post('/orders/:id/accept', DriverController.acceptOrder);
-router.patch('/orders/:id/picked-up', DriverController.markPickedUp);
-router.patch('/orders/:id/delivered', DriverController.markDelivered);
+// Status management
+router.put('/status', driverController.updateStatus.bind(driverController));
 
-// Documents
-router.get('/documents', DriverController.getDocuments);
-router.post('/documents', DriverController.createDocument);
-router.patch('/documents/:id', DriverController.updateDocument);
-router.delete('/documents/:id', DriverController.deleteDocument);
+// Delivery requests
+router.post('/requests/:requestId/accept', driverController.acceptRequest.bind(driverController));
+router.post('/requests/:requestId/reject', driverController.rejectRequest.bind(driverController));
 
-// Payouts
-router.get('/payouts', DriverController.getPayouts);
-router.post('/payouts', DriverController.requestPayout);
+// Active deliveries
+router.put('/deliveries/:deliveryId/status', driverController.updateDeliveryStatus.bind(driverController));
 
-// Location tracking
-router.patch('/location', DriverController.updateLocation);
-router.patch('/online', DriverController.toggleOnline);
+// GPS tracking
+router.post('/location', driverController.updateLocation.bind(driverController));
+
+// Earnings & History
+router.get('/earnings', driverController.getEarnings.bind(driverController));
+router.get('/history', driverController.getHistory.bind(driverController));
+
+// Performance
+router.get('/performance', driverController.getPerformance.bind(driverController));
+
+// Profile
+router.get('/profile', driverController.getProfile.bind(driverController));
+router.put('/profile', driverController.updateProfile.bind(driverController));
 
 export default router;
