@@ -1,5 +1,6 @@
 ﻿import 'dotenv/config';
 import express from 'express';
+import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -21,6 +22,7 @@ import { logger, createRequestLogger } from './utils/logger';
 import { setupQueues } from './queues';
 import { scheduleSessionCleanup } from './jobs/session-cleanup';
 import { scheduleAIJobs } from './jobs/ai-background';
+import { initializeWebSocket } from './lib/websocket';
 
 // Route modules
 import authRoutes from './modules/auth/auth.routes';
@@ -46,6 +48,7 @@ import { chapaWebhook } from './modules/payment/webhook.controller';
 import { initiatePayment } from './modules/payment/payment.gateway';
 
 const app = express();
+const httpServer = http.createServer(app);
 
 // ── Security & logging ───────────────────────────────────────────────────────
 // Helmet defaults are fine; don't enforce Trusted Types CSP (it breaks third-party scripts/extensions).
@@ -245,13 +248,19 @@ async function bootstrap(): Promise<void> {
   }
   scheduleSessionCleanup();
   scheduleAIJobs();
+  
+  // Initialize WebSocket server
+  const io = initializeWebSocket(httpServer);
+  logger.info('✅ WebSocket server initialized');
+  
   // Auto-cancel stale pending orders every 5 minutes (vendor SLA).
   setInterval(() => {
     cancelStalePendingOrders(15).catch((e) => logger.warn('Stale order cancel job failed:', e));
   }, 5 * 60 * 1000);
   
-  app.listen(env.PORT, () => {
- logger.info(`Berry Delivery API running on http://localhost:${env.PORT}`);
+  httpServer.listen(env.PORT, () => {
+    logger.info(`🚀 Berry Delivery API running on http://localhost:${env.PORT}`);
+    logger.info(`🔌 WebSocket server ready for real-time connections`);
     
     // Initialize AI services in background (non-blocking)
     import('./modules/ai/lazy-ai').then(({ initializeAIServices }) => {

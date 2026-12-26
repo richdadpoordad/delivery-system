@@ -4,24 +4,72 @@ export const dynamic = 'force-dynamic';
 
 import React, { useEffect, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { TrendingUp, TrendingDown, Package, Users, DollarSign, Truck, Download, Filter } from "lucide-react";
+import { TrendingUp, TrendingDown, Package, Users, DollarSign, Truck, Download, Filter, Wifi, WifiOff } from "lucide-react";
+import { useWebSocket } from "@/contexts/WebSocketContext";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const { subscribe, connected, connectionStatus } = useWebSocket();
 
   useEffect(() => {
     fetchStats();
-    const interval = setInterval(fetchStats, 30000); // Refresh every 30s
+    const interval = setInterval(fetchStats, 30000); // Refresh every 30s as backup
     return () => clearInterval(interval);
   }, []);
+
+  // ✅ Subscribe to real-time updates
+  useEffect(() => {
+    if (!connected) return;
+
+    console.log('[AdminDashboard] Subscribing to real-time events...');
+
+    // Listen for order created events
+    const unsubscribeOrderCreated = subscribe('order:created', (data) => {
+      console.log('[AdminDashboard] Order created:', data);
+      fetchStats(); // Refresh stats when new order comes in
+    });
+
+    // Listen for order status changes
+    const unsubscribeOrderStatus = subscribe('order:status:changed', (data) => {
+      console.log('[AdminDashboard] Order status changed:', data);
+      fetchStats(); // Refresh stats when order status changes
+    });
+
+    // Listen for dashboard stats updates
+    const unsubscribeDashboardStats = subscribe('dashboard:stats:updated', (data) => {
+      console.log('[AdminDashboard] Dashboard stats updated:', data);
+      fetchStats(); // Refresh stats
+    });
+
+    // Listen for user registrations
+    const unsubscribeUserRegistered = subscribe('user:registered', (data) => {
+      console.log('[AdminDashboard] New user registered:', data);
+      fetchStats(); // Refresh stats
+    });
+
+    // Listen for driver status changes
+    const unsubscribeDriverStatus = subscribe('driver:status:changed', (data) => {
+      console.log('[AdminDashboard] Driver status changed:', data);
+      fetchStats(); // Refresh stats
+    });
+
+    // Cleanup subscriptions on unmount
+    return () => {
+      unsubscribeOrderCreated();
+      unsubscribeOrderStatus();
+      unsubscribeDashboardStats();
+      unsubscribeUserRegistered();
+      unsubscribeDriverStatus();
+    };
+  }, [connected, subscribe]);
 
   async function fetchStats() {
     try {
       const res = await fetch("/api/admin/stats", { credentials: "include" });
       if (res.ok) {
         const data = await res.json();
-        setStats(data.stats);
+        setStats(data); // The API returns stats directly, not nested
       }
     } catch (error) {
       console.error("Failed to fetch stats:", error);
@@ -36,7 +84,34 @@ export default function AdminDashboard() {
       <div className="mb-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[#074868]">Dashboard</h1>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl font-bold text-[#074868]">Dashboard</h1>
+              {/* Real-time connection indicator */}
+              <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${
+                connectionStatus === 'connected' 
+                  ? 'bg-emerald-50 text-emerald-700' 
+                  : connectionStatus === 'reconnecting'
+                  ? 'bg-amber-50 text-amber-700'
+                  : 'bg-slate-100 text-slate-500'
+              }`}>
+                {connectionStatus === 'connected' ? (
+                  <>
+                    <Wifi className="w-3.5 h-3.5" />
+                    <span>Live</span>
+                  </>
+                ) : connectionStatus === 'reconnecting' ? (
+                  <>
+                    <WifiOff className="w-3.5 h-3.5" />
+                    <span>Reconnecting...</span>
+                  </>
+                ) : (
+                  <>
+                    <WifiOff className="w-3.5 h-3.5" />
+                    <span>Offline</span>
+                  </>
+                )}
+              </div>
+            </div>
             <p className="text-sm text-slate-500 mt-1">Hi, Admin! Welcome back to Berry Delivery</p>
           </div>
           <div className="flex items-center gap-3">
@@ -59,7 +134,7 @@ export default function AdminDashboard() {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Orders</p>
-              <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : stats?.orders?.total || 75}</h3>
+              <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : stats?.totalOrders || 0}</h3>
               <p className="text-xs text-emerald-600 mt-2 flex items-center gap-1 font-medium">
                 <TrendingUp className="w-3 h-3" />
                 4% increase
@@ -76,7 +151,7 @@ export default function AdminDashboard() {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Delivered</p>
-              <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : stats?.orders?.completed || 357}</h3>
+              <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : (stats?.statusCounts?.DELIVERED || 0)}</h3>
               <p className="text-xs text-emerald-600 mt-2 flex items-center gap-1 font-medium">
                 <TrendingUp className="w-3 h-3" />
                 4% increase
@@ -93,7 +168,7 @@ export default function AdminDashboard() {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Canceled</p>
-              <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : stats?.orders?.canceled || 65}</h3>
+              <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : (stats?.statusCounts?.CANCELLED || 0)}</h3>
               <p className="text-xs text-[#7a1c44] mt-2 flex items-center gap-1 font-medium">
                 <TrendingDown className="w-3 h-3" />
                 25% decrease
@@ -113,7 +188,7 @@ export default function AdminDashboard() {
             <div className="flex-1">
               <p className="text-sm font-medium text-white/80 mb-2">Total Revenue</p>
               <h3 className="text-3xl font-bold text-white">
-                {loading ? "..." : `$${(stats?.revenue?.totalEtb / 50 || 128).toLocaleString()}`}
+                {loading ? "..." : `$${((stats?.totalRevenue || 0) / 50).toLocaleString()}`}
               </h3>
               <p className="text-xs text-white/90 mt-2 flex items-center gap-1 font-medium">
                 <TrendingUp className="w-3 h-3" />
@@ -173,21 +248,21 @@ export default function AdminDashboard() {
                 <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#074868] to-[#1976d2]"></div>
                 <span className="text-sm text-slate-600">Total Orders</span>
               </div>
-              <span className="text-sm font-semibold text-[#074868]">{loading ? "..." : stats?.orders?.total || 75}</span>
+              <span className="text-sm font-semibold text-[#074868]">{loading ? "..." : stats?.totalOrders || 0}</span>
             </div>
             <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
                 <span className="text-sm text-slate-600">Completed</span>
               </div>
-              <span className="text-sm font-semibold text-[#074868]">{loading ? "..." : stats?.orders?.completed || 357}</span>
+              <span className="text-sm font-semibold text-[#074868]">{loading ? "..." : (stats?.statusCounts?.DELIVERED || 0)}</span>
             </div>
             <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-amber-500"></div>
                 <span className="text-sm text-slate-600">Pending</span>
               </div>
-              <span className="text-sm font-semibold text-[#074868]">{loading ? "..." : stats?.orders?.activeTotal || 25}</span>
+              <span className="text-sm font-semibold text-[#074868]">{loading ? "..." : stats?.pendingOrders || 0}</span>
             </div>
           </div>
         </div>
@@ -270,7 +345,7 @@ export default function AdminDashboard() {
           <div className="mb-6">
             <div className="flex items-baseline gap-2 mb-1">
               <span className="text-2xl font-bold text-[#074868]">
-                ${loading ? "..." : (stats?.revenue?.totalEtb / 50 || 128).toFixed(0)}K
+                ${loading ? "..." : ((stats?.totalRevenue || 0) / 50).toFixed(0)}K
               </span>
               <span className="text-sm text-emerald-600 font-medium">+12%</span>
             </div>

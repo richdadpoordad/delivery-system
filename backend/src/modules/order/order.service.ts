@@ -4,6 +4,7 @@ import { publishRealtime } from '../../lib/realtime';
 import { OrderStatus } from '../../types/enums';
 import { chapaService } from '../../services/chapa.service';
 import { env } from '../../config/env';
+import { emitOrderStatusChanged, emitOrderCreated, emitDashboardStatsUpdate } from '../../lib/events';
 
 // Product shape from Prisma (mirrors schema without depending on generated client)
 interface ProductRecord {
@@ -233,6 +234,18 @@ export async function createOrder(input: CreateOrderInput) {
     publishRealtime({ type: 'notification.new', userId: input.customerId, data: { orderId: order.id } });
     publishRealtime({ type: 'order.new', role: 'ADMIN', data: { orderId: order.id } });
     publishRealtime({ type: 'order.new', role: 'ADMINISTRATOR', data: { orderId: order.id } });
+    
+    // ✅ Emit real-time WebSocket event for order creation
+    emitOrderCreated({
+      id: order.id,
+      customerId: input.customerId,
+      vendorId: vendor.id,
+      status: 'PENDING',
+      total: order.total,
+    });
+    
+    // ✅ Emit dashboard stats update (triggers live refresh)
+    emitDashboardStatsUpdate({ event: 'order:created', orderId: order.id });
   } catch (e) {
     console.warn('[Order] notification failed:', (e as Error)?.message || e);
   }
@@ -375,6 +388,16 @@ export async function updateOrderStatus(
         publishRealtime({ type: 'notification.new', userId, data: { orderId, status } });
       }
     }
+    
+    // ✅ Emit real-time WebSocket event for order status change
+    emitOrderStatusChanged(orderId, order.status, status, {
+      customerId: order.customerId,
+      vendorId: order.vendor.userId,
+      driverId: driverUser?.userId,
+    });
+    
+    // ✅ Emit dashboard stats update (triggers live refresh)
+    emitDashboardStatsUpdate({ event: 'order:status:changed', orderId, status });
   } catch (e) {
     console.warn('[Order] status notification failed:', (e as Error)?.message || e);
   }
