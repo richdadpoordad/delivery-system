@@ -139,7 +139,7 @@ export default function DashboardLayout({
           sidebarOpen ? "w-64" : "w-20 -translate-x-full lg:translate-x-0"
         } shadow-2xl overflow-y-auto`}
         style={{
-          background: 'linear-gradient(180deg, #1e5a7d 0%, #0d3d56 50%, #082a3d 100%)'
+          background: 'linear-gradient(180deg, #1a6b8c 0%, #15597a 25%, #104d6b 50%, #0c3f5a 75%, #083248 100%)'
         }}
       >
         {/* Logo */}
@@ -307,7 +307,7 @@ export default function DashboardLayout({
                   onClick={() => setProfileOpen(!profileOpen)}
                   className="flex items-center gap-2 lg:gap-3 hover:bg-slate-100 rounded-xl px-2 lg:px-3 py-2 transition-colors"
                 >
-                  <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-gradient-to-r from-[#1e5a7d] to-[#0d3d56] flex items-center justify-center text-white font-bold shadow-lg text-sm">
+                  <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-gradient-to-r from-[#1a6b8c] to-[#104d6b] flex items-center justify-center text-white font-bold shadow-lg text-sm">
                     {userAvatar || userName.charAt(0).toUpperCase()}
                   </div>
                   <div className="hidden lg:block text-left">
