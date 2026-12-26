@@ -39,6 +39,7 @@ import vendorPersonalInfoRoutes from './modules/vendor/vendor-personal-info.rout
 import messageRoutes from './modules/messages/messages.routes';
 import addressRoutes from './modules/address/address.routes';
 import notificationRoutes from './modules/notifications/notifications.routes';
+import customerRoutes from './modules/customer/customer.routes';
 import aiRoutes from './modules/ai/ai.routes';
 import advancedAIRoutes from './modules/ai/advanced.routes';
 import { fraudCheckMiddleware } from './middlewares/fraudCheck';
@@ -145,6 +146,7 @@ app.use('/api/vendor', vendorRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/addresses', addressRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/customer', customerRoutes);
 app.use('/api/ai/advanced', advancedAIRoutes);
 app.use('/api/ai', aiRoutes);
 
