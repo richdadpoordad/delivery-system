@@ -1,4 +1,4 @@
-name: Deploy to Production
+﻿name: Deploy to Production
 
 on:
   push:
@@ -67,10 +67,13 @@ jobs:
       - name: Trigger Render Deploy
         run: |
           if [ -n "${{ secrets.RENDER_DEPLOY_HOOK }}" ]; then
-            curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
+            curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
             echo "Backend deployment triggered on Render"
           else
-            echo "RENDER_DEPLOY_HOOK not set - skipping backend deployment"
+            echo "ERROR: RENDER_DEPLOY_HOOK secret is not set."
+            echo "Add it in GitHub: Settings > Secrets and variables > Actions > RENDER_DEPLOY_HOOK"
+            echo "Or enable Render auto-deploy from GitHub for the backend service."
+            exit 1
           fi
 
   deploy-frontend:
@@ -90,11 +93,11 @@ jobs:
     steps:
       - name: Deployment Summary
         run: |
-          echo "════════════════════════════════════════"
+          echo "========================================"
           echo "DEPLOYMENT SUMMARY"
-          echo "════════════════════════════════════════"
-          echo "Backend: Render deployment triggered"
-          echo "Frontend: Vercel auto-deployment"
+          echo "========================================"
+          echo "Backend: Render deploy hook triggered (requires RENDER_DEPLOY_HOOK secret)"
+          echo "Frontend: Vercel Git integration should auto-deploy on main"
           echo "Commit: ${{ github.sha }}"
           echo "Author: ${{ github.actor }}"
-          echo "════════════════════════════════════════"
+          echo "========================================"
