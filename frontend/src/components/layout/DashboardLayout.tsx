@@ -112,10 +112,10 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex overflow-hidden">
+    <div className="min-h-screen bg-slate-50 flex overflow-hidden fixed inset-0">
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 z-40 h-screen transition-all duration-300 ${
+        className={`fixed top-0 left-0 z-50 h-screen transition-all duration-300 ${
           sidebarOpen ? "w-64" : "w-20"
         } bg-gradient-to-b from-blue-600 to-blue-800 shadow-2xl overflow-y-auto`}
       >
@@ -191,11 +191,13 @@ export default function DashboardLayout({
       <div
         className={`flex-1 flex flex-col h-screen transition-all duration-300 ${sidebarOpen ? "ml-64" : "ml-20"}`}
       >
-        {/* Fixed Header */}
-        <header className="fixed top-0 right-0 z-30 bg-white border-b border-slate-200 shadow-sm transition-all duration-300 h-20"
+        {/* Fixed Header - Always Visible */}
+        <header 
+          className="fixed top-0 right-0 z-40 bg-white border-b border-slate-200 shadow-sm transition-all duration-300 h-20"
           style={{ 
             left: sidebarOpen ? '16rem' : '5rem',
-            width: sidebarOpen ? 'calc(100% - 16rem)' : 'calc(100% - 5rem)'
+            width: sidebarOpen ? 'calc(100% - 16rem)' : 'calc(100% - 5rem)',
+            position: 'fixed'
           }}
         >
           <div className="flex items-center justify-between h-20 px-8">
@@ -318,9 +320,11 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        {/* Scrollable Page Content */}
-        <main className="flex-1 mt-20 p-8 overflow-y-auto bg-gray-50">
-          {children}
+        {/* Scrollable Page Content - Only This Area Scrolls */}
+        <main className="flex-1 pt-20 px-4 md:px-8 pb-8 overflow-y-auto bg-gray-50 h-screen">
+          <div className="w-full h-full">
+            {children}
+          </div>
         </main>
       </div>
     </div>
