@@ -5,7 +5,6 @@ export const dynamic = 'force-dynamic';
 import nextDynamic from "next/dynamic";
 import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/landing/Hero";
-import LiveStats from "@/components/landing/LiveStats";
 
 const Footer = nextDynamic(() => import("@/components/layout/Footer"));
 const SocialProof = nextDynamic(() => import("@/components/landing/SocialProof"));
@@ -26,7 +25,6 @@ export default function LandingPage() {
       <Navbar />
       <main className="landing-page pt-0 bg-white">
         <Hero />
-        <LiveStats />
         <SocialProof />
         <SpecialOffers />
         <FoodTypes />
