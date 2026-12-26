@@ -113,37 +113,48 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-slate-50 flex overflow-hidden fixed inset-0">
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
       <aside
         className={`fixed top-0 left-0 z-50 h-screen transition-all duration-300 ${
-          sidebarOpen ? "w-64" : "w-20"
-        } bg-gradient-to-b from-blue-600 to-blue-800 shadow-2xl overflow-y-auto`}
+          sidebarOpen ? "w-64" : "w-20 -translate-x-full lg:translate-x-0"
+        } shadow-2xl overflow-y-auto`}
+        style={{
+          background: 'linear-gradient(180deg, #1e5a7d 0%, #0d3d56 50%, #082a3d 100%)'
+        }}
       >
         {/* Logo */}
-        <div className="flex items-center justify-between h-20 px-6 border-b border-blue-500/30">
+        <div className="flex items-center justify-between h-20 px-6 border-b border-white/10">
           {sidebarOpen ? (
-            <Link href="/"className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition-transform">
-                
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition-transform border border-white/20">
+                🍓
               </div>
               <div className="flex flex-col">
                 <span className="font-bold text-white text-lg leading-tight">
                   Berry
                 </span>
-                <span className="text-xs text-blue-100 font-medium">
+                <span className="text-xs text-blue-200 font-medium">
                   Delivery
                 </span>
               </div>
             </Link>
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-2xl shadow-lg mx-auto">
-              
+            <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center text-2xl shadow-lg mx-auto border border-white/20">
+              🍓
             </div>
           )}
         </div>
 
         {/* Navigation */}
-        <nav className="px-3 py-6 space-y-2 overflow-y-auto h-[calc(100vh-180px)]">
+        <nav className="px-3 py-6 space-y-1 overflow-y-auto h-[calc(100vh-180px)]">
           {navigation.map((item) => {
             const isActive =
               pathname === item.href || pathname?.startsWith(item.href + "/");
@@ -151,25 +162,31 @@ export default function DashboardLayout({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => {
+                  // Close sidebar on mobile after navigation
+                  if (window.innerWidth < 1024) {
+                    setSidebarOpen(false);
+                  }
+                }}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all group relative ${
                   isActive
-                    ? "bg-white text-blue-600 shadow-lg"
-                    : "text-blue-100 hover:bg-blue-700/50 hover:text-white"
+                    ? "bg-white/15 backdrop-blur-sm text-white shadow-lg border border-white/20"
+                    : "text-blue-100 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <span className="text-2xl flex-shrink-0">{item.icon}</span>
+                <span className="text-xl flex-shrink-0">{item.icon || "📍"}</span>
                 {sidebarOpen && (
                   <>
-                    <span className="flex-1 text-sm">{item.label}</span>
+                    <span className="flex-1 text-sm font-medium">{item.label}</span>
                     {item.badge && (
-                      <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                      <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full shadow-lg">
                         {item.badge}
                       </span>
                     )}
                   </>
                 )}
                 {!sidebarOpen && item.badge && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-lg">
                     {item.badge}
                   </span>
                 )}
@@ -178,10 +195,10 @@ export default function DashboardLayout({
           })}
         </nav>
 
-        {/* Toggle Button */}
+        {/* Toggle Button - Desktop Only */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-white text-blue-600 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center font-bold"
+          className="hidden lg:flex absolute bottom-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-white/15 backdrop-blur-sm text-white rounded-full shadow-lg hover:scale-105 transition-transform items-center justify-center font-bold border border-white/20"
         >
           {sidebarOpen ? "←" : "→"}
         </button>
@@ -189,31 +206,49 @@ export default function DashboardLayout({
 
       {/* Main Content Area */}
       <div
-        className={`flex-1 flex flex-col h-screen transition-all duration-300 ${sidebarOpen ? "ml-64" : "ml-20"}`}
+        className={`flex-1 flex flex-col h-screen transition-all duration-300 ${
+          sidebarOpen ? "lg:ml-64" : "lg:ml-20"
+        }`}
       >
         {/* Fixed Header - Always Visible */}
         <header 
-          className="fixed top-0 right-0 z-40 bg-white border-b border-slate-200 shadow-sm transition-all duration-300 h-20"
+          className="fixed top-0 right-0 z-30 bg-white border-b border-slate-200 shadow-sm transition-all duration-300 h-16 lg:h-20"
           style={{ 
-            left: sidebarOpen ? '16rem' : '5rem',
-            width: sidebarOpen ? 'calc(100% - 16rem)' : 'calc(100% - 5rem)',
+            left: sidebarOpen ? '0' : '0',
+            width: '100%',
             position: 'fixed'
           }}
         >
-          <div className="flex items-center justify-between h-20 px-8">
-            {/* Left: Title */}
-            <div className="flex items-center gap-4">
+          <div className="flex items-center justify-between h-16 lg:h-20 px-4 lg:px-8"
+            style={{
+              marginLeft: window.innerWidth >= 1024 ? (sidebarOpen ? '16rem' : '5rem') : '0'
+            }}
+          >
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="lg:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center"
+            >
+              <svg className="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            {/* Left: Title - Hidden on Mobile */}
+            <div className="hidden lg:flex items-center gap-4">
               <div
                 className={`bg-gradient-to-r ${roleColors[role]} text-white px-4 py-2 rounded-xl shadow-lg`}
               >
-                <h1 className="font-bold text-lg">{roleTitles[role]}</h1>
+                <h1 className="font-bold text-base lg:text-lg">{roleTitles[role]}</h1>
               </div>
             </div>
+            
+            {/* Mobile Title */}
+            <h1 className="lg:hidden font-bold text-[#074868] text-lg">Berry Delivery</h1>
 
             {/* Right: Search, Notifications, Profile */}
             <div className="flex items-center gap-4">
-              {/* Search */}
-              <div className="hidden md:flex items-center gap-2 bg-slate-100 rounded-xl px-4 py-2 w-80">
+              {/* Search - Desktop Only */}
+              <div className="hidden xl:flex items-center gap-2 bg-slate-100 rounded-xl px-4 py-2 w-64 xl:w-80">
                 <svg
                   className="w-5 h-5 text-slate-400"
                   fill="none"
@@ -235,7 +270,7 @@ export default function DashboardLayout({
               </div>
 
               {/* Notifications */}
-              <button className="relative w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200:bg-slate-700 transition-colors flex items-center justify-center">
+              <button className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center">
                 <svg
                   className="w-5 h-5 text-slate-600"
                   fill="none"
@@ -258,19 +293,19 @@ export default function DashboardLayout({
               <div className="relative">
                 <button
                   onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex items-center gap-3 hover:bg-slate-100:bg-slate-800 rounded-xl px-3 py-2 transition-colors"
+                  className="flex items-center gap-2 lg:gap-3 hover:bg-slate-100 rounded-xl px-2 lg:px-3 py-2 transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold shadow-lg">
+                  <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-gradient-to-r from-[#1e5a7d] to-[#0d3d56] flex items-center justify-center text-white font-bold shadow-lg text-sm">
                     {userAvatar || userName.charAt(0).toUpperCase()}
                   </div>
                   <div className="hidden lg:block text-left">
-                    <p className="text-sm font-bold text-slate-900">
+                    <p className="text-sm font-bold text-slate-900 truncate max-w-[120px]">
                       {userName}
                     </p>
                     <p className="text-xs text-slate-500 capitalize">{role}</p>
                   </div>
                   <svg
-                    className="w-4 h-4 text-slate-400"
+                    className="hidden lg:block w-4 h-4 text-slate-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -321,7 +356,15 @@ export default function DashboardLayout({
         </header>
 
         {/* Scrollable Page Content - Only This Area Scrolls */}
-        <main className="flex-1 pt-20 px-4 md:px-8 pb-8 overflow-y-auto bg-gray-50 h-screen">
+        <main 
+          className="flex-1 overflow-y-auto bg-slate-50 h-screen"
+          style={{
+            paddingTop: window.innerWidth >= 1024 ? '5rem' : '4rem',
+            paddingLeft: window.innerWidth >= 1024 ? '1rem' : '1rem',
+            paddingRight: window.innerWidth >= 1024 ? '2rem' : '1rem',
+            paddingBottom: '2rem'
+          }}
+        >
           <div className="w-full h-full">
             {children}
           </div>

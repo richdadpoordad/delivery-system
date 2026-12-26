@@ -80,19 +80,41 @@ const nextConfig = {
     ],
   },
   
-  // Headers for caching and performance
+  // Headers for security, caching and performance
   async headers() {
     return [
       {
         source: '/:path*',
         headers: [
+          // DNS prefetch for faster external resources
           {
             key: 'X-DNS-Prefetch-Control',
             value: 'on'
           },
+          // Prevent clickjacking
           {
             key: 'X-Frame-Options',
             value: 'SAMEORIGIN'
+          },
+          // Prevent MIME type sniffing
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff'
+          },
+          // XSS Protection (legacy but still useful)
+          {
+            key: 'X-XSS-Protection',
+            value: '1; mode=block'
+          },
+          // Referrer policy for privacy
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin'
+          },
+          // Permissions policy
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(self)'
           },
         ],
       },
