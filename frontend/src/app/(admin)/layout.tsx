@@ -64,7 +64,7 @@ export default function AdminLayout({
       )}
 
       <div className="flex flex-1 flex-col min-w-0">
-        <div className="md:hidden flex items-center gap-3 px-4 h-14 border-b border-slate-800/80 bg-[#080d18] shrink-0">
+        <div className="md:hidden sticky top-0 z-40 flex items-center gap-3 px-4 h-14 border-b border-slate-800/80 bg-[#080d18] shrink-0">
           <button onClick={() => setMobileOpen(true)} className="p-2 -ml-2 text-slate-200" aria-label="Open menu"><Menu size={20} /></button>
           <span className="text-sm font-semibold text-white truncate">Admin Dashboard</span>
         </div>
