@@ -68,12 +68,12 @@ jobs:
         run: |
           if [ -n "${{ secrets.RENDER_DEPLOY_HOOK }}" ]; then
             curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
-            echo "Backend deployment triggered on Render"
+            echo "Backend deployment triggered on Render via deploy hook."
           else
-            echo "ERROR: RENDER_DEPLOY_HOOK secret is not set."
-            echo "Add it in GitHub: Settings > Secrets and variables > Actions > RENDER_DEPLOY_HOOK"
-            echo "Or enable Render auto-deploy from GitHub for the backend service."
-            exit 1
+            echo "RENDER_DEPLOY_HOOK secret is not set. Skipping hook trigger."
+            echo "To fix Render auto-deploy, do ONE of these:"
+            echo "1) Render Dashboard > berry-delivery-backend > Settings > Build & Deploy > Auto-Deploy = Yes (recommended)."
+            echo "2) Add GitHub secret RENDER_DEPLOY_HOOK with the Render deploy hook URL."
           fi
 
   deploy-frontend:
