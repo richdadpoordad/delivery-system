@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -97,7 +97,7 @@ export default function CustomerDashboardHome() {
     const updateCartCount = () => setCartCount(getCustomerCartCount());
     const onRealtime = (e: Event) => {
       const evt = (e as CustomEvent)?.detail;
-      if (evt?.type === "order.new" || evt?.type === "order.status") {
+      if (evt?.type === "order.new" || evt?.type === "order.status" || evt?.type === "product.created") {
         void loadDashboard();
       }
     };
@@ -186,7 +186,7 @@ export default function CustomerDashboardHome() {
                 <h2 className="text-sm font-bold">Current order</h2>
                 {activeOrder ? (
                   <p className="mt-1 text-sm text-slate-600">
-                    {activeOrder.vendor?.storeName || "Vendor"} · {ORDER_STATUS[activeOrder.status] || activeOrder.status}
+                    {activeOrder.vendor?.storeName || "Vendor"} Â· {ORDER_STATUS[activeOrder.status] || activeOrder.status}
                   </p>
                 ) : (
                   <p className="mt-1 text-sm text-slate-500">You have no active orders.</p>
@@ -194,7 +194,7 @@ export default function CustomerDashboardHome() {
               </div>
               <Link
                 href={activeOrder ? `/dashboard/customer/tracking?id=${encodeURIComponent(activeOrder.id)}` : "/dashboard/customer/orders"}
-                className="text-sm font-semibold text-[#7a1c44] hover:underline"
+                className="text-sm font-semibold text-[#0A5F99] hover:underline"
               >
                 {activeOrder ? "Track order" : "View order history"}
               </Link>
@@ -204,13 +204,13 @@ export default function CustomerDashboardHome() {
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-bold">Available products</h2>
-              <Link href="/dashboard/customer/browse" className="text-sm font-semibold text-[#7a1c44] hover:underline">
+              <Link href="/dashboard/customer/browse" className="text-sm font-semibold text-[#0A5F99] hover:underline">
                 Browse menu
               </Link>
             </div>
             {loading ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-                Loading live menu…
+                Loading live menuâ€¦
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
@@ -242,7 +242,7 @@ export default function CustomerDashboardHome() {
                       <button
                         type="button"
                         onClick={() => addProductToCart(product)}
-                        className="rounded-lg bg-[#7a1c44] px-3 py-2 text-xs font-semibold text-white hover:bg-[#611435]"
+                        className="rounded-lg bg-[#0A5F99] px-3 py-2 text-xs font-semibold text-white hover:bg-[#064E75]"
                       >
                         {addedId === product.id ? "Added" : "Add to cart"}
                       </button>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -124,7 +124,7 @@ export default function VendorProductsPage() {
         if (upRes.ok && upData?.data?.url) {
           imageUrl = upData.data.url;
         } else {
-          setError(upData?.message || "Image upload failed — product will be saved without a photo.");
+          setError(upData?.message || "Image upload failed â€” product will be saved without a photo.");
         }
       }
 
@@ -199,12 +199,12 @@ export default function VendorProductsPage() {
     <VendorShell
       breadcrumb="Products"
       title="Products & Catalog"
-      subtitle="Add food items with photos — customers can order them instantly from the app"
+      subtitle="Add food items with photos â€” customers can order them instantly from the app"
       actions={
         <button
           type="button"
           onClick={() => setShowAdd((v) => !v)}
-          className="px-4 py-2 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-semibold shadow-sm transition"
+          className="px-4 py-2 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-xs font-semibold shadow-sm transition"
         >
           + Add New Product
         </button>
@@ -289,7 +289,7 @@ export default function VendorProductsPage() {
               value={newDescription}
               onChange={(e) => setNewDescription(e.target.value)}
               rows={2}
-              placeholder="Short description customers will see…"
+              placeholder="Short description customers will seeâ€¦"
               className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs resize-none"
             />
           </div>
@@ -335,9 +335,9 @@ export default function VendorProductsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-lg bg-[#7a1c44] text-white text-xs font-semibold disabled:opacity-50"
+              className="px-5 py-2 rounded-lg bg-[#0A5F99] text-white text-xs font-semibold disabled:opacity-50"
             >
-              {saving ? "Saving…" : "Save Product"}
+              {saving ? "Savingâ€¦" : "Save Product"}
             </button>
           </div>
         </form>
@@ -354,7 +354,7 @@ export default function VendorProductsPage() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-sm text-slate-500">Loading your menu…</div>
+        <div className="text-center py-12 text-sm text-slate-500">Loading your menuâ€¦</div>
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           No products yet. Add your first food item so customers can order it!
@@ -374,7 +374,7 @@ export default function VendorProductsPage() {
                     className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-xl bg-[#fdf2f8] flex items-center justify-center text-2xl shrink-0">
+                  <div className="w-14 h-14 rounded-xl bg-[#eff6ff] flex items-center justify-center text-2xl shrink-0">
                     
                   </div>
                 )}
@@ -382,8 +382,8 @@ export default function VendorProductsPage() {
                   <div className="text-sm font-bold text-slate-900 truncate">{p.name}</div>
                   <div className="text-xs text-slate-500">{categoryName(p)}</div>
                   <div className="flex items-center gap-3 mt-2 text-xs">
-                    <span className="font-extrabold text-[#7a1c44]">ETB {p.discountPrice ?? p.price}</span>
-                    <span className="text-slate-500">Stock: {p.stock || "∞"}</span>
+                    <span className="font-extrabold text-[#0A5F99]">ETB {p.discountPrice ?? p.price}</span>
+                    <span className="text-slate-500">Stock: {p.stock || "âˆž"}</span>
                   </div>
                 </div>
               </div>
@@ -398,7 +398,7 @@ export default function VendorProductsPage() {
                       : "bg-slate-100 text-slate-600"
                   }`}
                 >
-                  {p.isAvailable ? "● Available" : "○ Hidden"}
+                  {p.isAvailable ? "â— Available" : "â—‹ Hidden"}
                 </button>
                 <button
                   type="button"

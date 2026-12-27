@@ -98,6 +98,19 @@ export const env = {
   CBE_MERCHANT_ID: process.env.CBE_MERCHANT_ID ?? '',
   CBE_API_KEY: process.env.CBE_API_KEY ?? '',
 
+  // Safaricom M-Pesa Daraja (STK Push)
+  MPESA_ENV: (process.env.MPESA_ENV === 'production' ? 'production' : 'sandbox') as 'sandbox' | 'production',
+  MPESA_REQUIRE_CONFIG: process.env.MPESA_REQUIRE_CONFIG === 'true',
+  MPESA_CONSUMER_KEY: process.env.MPESA_CONSUMER_KEY ?? '',
+  MPESA_CONSUMER_SECRET: process.env.MPESA_CONSUMER_SECRET ?? '',
+  MPESA_SHORTCODE: process.env.MPESA_SHORTCODE ?? '',
+  MPESA_PASSKEY: process.env.MPESA_PASSKEY ?? '',
+  MPESA_ACCOUNT_TYPE: (process.env.MPESA_ACCOUNT_TYPE === 'TILL' ? 'TILL' : 'PAYBILL') as 'PAYBILL' | 'TILL',
+  MPESA_PARTY_B: process.env.MPESA_PARTY_B ?? '',
+  MPESA_CALLBACK_URL: process.env.MPESA_CALLBACK_URL ?? '',
+  MPESA_CALLBACK_SECRET: process.env.MPESA_CALLBACK_SECRET ?? '',
+  MPESA_ALLOW_LOCALHOST_CALLBACK: process.env.MPESA_ALLOW_LOCALHOST_CALLBACK === 'true',
+
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME ?? '',
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY ?? '',
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET ?? '',
@@ -106,6 +119,8 @@ export const env = {
 
   FRONTEND_URL: process.env.FRONTEND_URL ?? 'http://localhost:3001',
   WEBHOOK_BASE_URL: process.env.WEBHOOK_BASE_URL ?? 'http://localhost:4000',
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? '',
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD ?? '',
 
   // AI Configuration
   AI_PROVIDER: (process.env.AI_PROVIDER ?? (process.env.GROQ_API_KEY ? 'groq' : 'openai')) as 'groq' | 'openai' | 'anthropic',
@@ -126,4 +141,12 @@ export const env = {
   AI_SEMANTIC_SEARCH_ENABLED: process.env.AI_SEMANTIC_SEARCH_ENABLED !== 'false',
   AI_RECOMMENDATIONS_ENABLED: process.env.AI_RECOMMENDATIONS_ENABLED !== 'false',
   AI_SENTIMENT_ANALYSIS_ENABLED: process.env.AI_SENTIMENT_ANALYSIS_ENABLED !== 'false',
+
+  // AI Automation & Real-Time Streaming
+  AI_AUTOMATION_ENABLED: process.env.AI_AUTOMATION_ENABLED !== 'false',
+  AUTOMATION_TEST_MODE: process.env.AUTOMATION_TEST_MODE !== 'false',
+  AUTOMATION_DISPATCH_ACCEPT_TIMEOUT_SECONDS: parseInt(process.env.AUTOMATION_DISPATCH_ACCEPT_TIMEOUT_SECONDS ?? '60', 10),
+  AUTOMATION_DELAY_THRESHOLD_MINUTES: parseInt(process.env.AUTOMATION_DELAY_THRESHOLD_MINUTES ?? '10', 10),
+  REALTIME_HEARTBEAT_INTERVAL_MS: parseInt(process.env.REALTIME_HEARTBEAT_INTERVAL_MS ?? '25000', 10),
+  ALLOWED_ORIGINS: (process.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
 } as const;

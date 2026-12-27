@@ -68,8 +68,8 @@ async function main() {
 
     console.log('Admin Credentials:');
     console.log('─────────────────────────────────────────');
-    console.log('Email:    melesemuche70@gmail.com');
-    console.log('Password: Mele@1234');
+    console.log(`Email:    ${adminEmail}`);
+    console.log('Password: [configured via ADMIN_PASSWORD]');
     console.log('─────────────────────────────────────────\n');
 
     console.log('Next Steps:');

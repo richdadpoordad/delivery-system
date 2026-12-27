@@ -491,6 +491,15 @@ export async function verifyRegistration(email: string, otp: string, chosenRole?
 
   const tokens = await generateTokenPair(user);
 
+  try {
+    const { publishRealtime } = await import('../../lib/realtime');
+    publishRealtime({
+      type: 'user.verified',
+      role: 'ADMIN',
+      data: { userId: user.id, email: user.email, role: user.role },
+    });
+  } catch {}
+
   return {
     message: 'Email verified. Your account is now active.',
     user: {
@@ -552,6 +561,15 @@ export async function login(input: LoginInput & { email?: string }) {
   }
 
   const tokens = await generateTokenPair(user);
+
+  try {
+    const { publishRealtime } = await import('../../lib/realtime');
+    publishRealtime({
+      type: 'user.verified',
+      role: 'ADMIN',
+      data: { userId: user.id, email: user.email, role: user.role },
+    });
+  } catch {}
 
   return {
     user: {
@@ -628,6 +646,15 @@ export async function selectRole(identifier: string, chosenRole: string) {
   memoryUsers.set(`phone:${user.phone}`, user);
 
   const tokens = await generateTokenPair(user);
+
+  try {
+    const { publishRealtime } = await import('../../lib/realtime');
+    publishRealtime({
+      type: 'user.role_selected',
+      role: 'ADMIN',
+      data: { userId: user.id, email: user.email, role: user.role },
+    });
+  } catch {}
 
   // Map role to dashboard path
   const rolePathMap: Record<string, string> = {
@@ -1387,7 +1414,14 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
       });
       console.log(`[AuthService] New Google user registered: ${user.email} (PENDING role)`);
     } catch (err: any) {
-      console.warn('[AuthService] DB create failed for Google user, saved in memory:', err.message);
+      if (err?.code === 'P2002') {
+        const existing = await findUserByIdentifier(normalizedEmail);
+        if (existing) {
+          user = existing;
+        }
+      } else {
+        console.warn('[AuthService] DB create failed for Google user, saved in memory:', err.message);
+      }
     }
 
     // Cache in memory
@@ -1441,8 +1475,13 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
   };
   const currentRole = String(user.role).toUpperCase();
   const needsRoleSelection = currentRole === 'PENDING';
+  const needsProfileCompletion =
+    !needsRoleSelection && (!user.phone || String(user.phone).startsWith('oauth_'));
+  const roleSlug = currentRole.toLowerCase();
   const redirectTo = needsRoleSelection
     ? '/select-role' // PENDING users must pick a role first
+    : needsProfileCompletion
+    ? `/complete-profile/${roleSlug}` // Google users with incomplete info must complete profile before dashboard
     : dashboardByRole[currentRole] ?? '/select-role';
 
   return {
@@ -1458,6 +1497,7 @@ export async function handleGoogleAuth(input: GoogleAuthInput) {
     ...tokens,
     redirectTo,
     needsRoleSelection,
+    needsProfileCompletion,
     isNewUser, // Indicate if this was a new registration
   };
 }
@@ -1504,6 +1544,50 @@ export async function toggleUserStatus(userId: string, isActive?: boolean) {
 
 // ── Complete Profile (After Role Selection) ────────────────────────────────────
 
+export async function ensureConfiguredAdminAccount(): Promise<void> {
+  const adminEmail = env.ADMIN_EMAIL.trim().toLowerCase();
+  const adminPassword = env.ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword) return;
+
+  const passwordHash = await bcrypt.hash(adminPassword, 12);
+  try {
+    const existing = await prisma.user.findUnique({ where: { email: adminEmail } });
+    if (existing) {
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          role: 'ADMIN',
+          status: 'ACTIVE',
+          isActive: true,
+          isEmailVerified: true,
+          isPhoneVerified: true,
+          passwordHash,
+        },
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          id: 'usr_admin_configured',
+          name: 'System Administrator',
+          fullName: 'System Administrator',
+          email: adminEmail,
+          phone: '+254700000001',
+          passwordHash,
+          role: 'ADMIN',
+          status: 'ACTIVE',
+          isActive: true,
+          isEmailVerified: true,
+          isPhoneVerified: true,
+        },
+      });
+    }
+    markDbAvailable();
+    console.log(`[AuthService] Admin account ensured: ${adminEmail}`);
+  } catch (err: any) {
+    console.warn('[AuthService] Could not ensure admin account in DB:', err?.message || err);
+  }
+}
+
 export async function completeProfile(identifier: string, role?: string, profileData?: any) {
   const pData = profileData || {};
   const user = await findUserByIdentifier(identifier);
@@ -1528,11 +1612,18 @@ export async function completeProfile(identifier: string, role?: string, profile
   }
 
   if (pData.phone) {
-    const phoneResult = normalizeEthiopianPhone(String(pData.phone));
-    if (!phoneResult.valid) {
-      throw new AppError(400, 'Enter a valid Ethiopian phone number.');
+    const rawPhone = String(pData.phone).trim();
+    const digits = rawPhone.replace(/[^\d+]/g, '');
+    const kenyanMatch = digits.match(/^(?:\+?254|0)([17]\d{8})$/);
+    if (kenyanMatch) {
+      pData.phone = `+254${kenyanMatch[1]}`;
+    } else {
+      const phoneResult = normalizeEthiopianPhone(rawPhone);
+      if (!phoneResult.valid) {
+        throw new AppError(400, 'Enter a valid Kenyan (+254) or Ethiopian (+251) phone number.');
+      }
+      pData.phone = phoneResult.normalized;
     }
-    pData.phone = phoneResult.normalized;
   }
 
   const vehicleType = (pData.vehicleType

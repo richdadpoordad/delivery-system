@@ -4,6 +4,7 @@ import { prisma } from '../../config/database';
 import { AppError } from '../../middlewares/errorHandler';
 import { OrderStatus, PaymentStatus } from '../../types/enums';
 import { env } from '../../config/env';
+import { publishRealtime } from '../../lib/realtime';
 
 /**
  * Chapa webhook – called after a successful / failed payment.
@@ -114,7 +115,7 @@ export async function chapaWebhook(req: Request, res: Response, next: NextFuncti
     const orderStatus: OrderStatus = isSuccess ? OrderStatus.CONFIRMED : OrderStatus.CANCELLED;
 
     // 6. Update payment and order in a single transaction
-    await prisma.$transaction([
+    const [updatedPayment] = await prisma.$transaction([
       prisma.payment.update({
         where: { id: payment.id },
         data: {
@@ -126,9 +127,32 @@ export async function chapaWebhook(req: Request, res: Response, next: NextFuncti
       }),
       prisma.order.update({
         where: { id: payment.orderId },
-        data: { status: orderStatus },
+        data: {
+          status: orderStatus,
+          paymentStatus,
+          ...(isSuccess ? { confirmedAt: new Date() } : {}),
+        },
+        select: { customerId: true },
       }),
     ]);
+
+    if (isSuccess) {
+      try {
+        publishRealtime({
+          type: 'payment.completed',
+          userId: updatedPayment ? undefined : undefined,
+          data: { orderId: payment.orderId, status: 'COMPLETED', method: 'CHAPA', txRef: tx_ref },
+        });
+      } catch {}
+
+      import('../automation/automation.engine')
+        .then(({ emitAutomationEvent }) =>
+          emitAutomationEvent('order.paid', {
+            orderId: payment.orderId,
+          }),
+        )
+        .catch(() => undefined);
+    }
 
     console.log('[Chapa Webhook] Payment processed successfully:', tx_ref, paymentStatus);
     res.status(200).json({ message: 'Webhook processed' });

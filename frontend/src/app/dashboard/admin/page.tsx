@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api-fetch';
 import React, { useState, useEffect, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
+import { RefreshCw } from "lucide-react";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import ProfileMenu from "@/components/dashboard/ProfileMenu";
@@ -199,27 +200,47 @@ function AdminDashboardContent() {
 
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Real-time refresh for admin overview/data (SSE push + fallback poll)
+  // Real-time refresh for admin overview/data (SSE stream + custom event + fallback poll)
   useEffect(() => {
     const onRealtime = (e: Event) => {
       const evt = (e as CustomEvent)?.detail;
-      if (evt?.type === 'order.new' || evt?.type === 'order.status' || evt?.type === 'notification.new') {
+      if (evt?.type === 'order.new' || evt?.type === 'order.status' || evt?.type === 'notification.new' || evt?.type === 'user.registered' || evt?.type === 'user.verified') {
         setRefreshTick((n) => n + 1);
       }
     };
     window.addEventListener('berry:realtime', onRealtime);
+
+    let stream: EventSource | null = null;
+    if (typeof window !== 'undefined' && typeof EventSource !== 'undefined') {
+      stream = new EventSource('/api/realtime/stream', { withCredentials: true });
+      for (const evtName of [
+        'order.new',
+        'order.status',
+        'notification.new',
+        'user.registered',
+        'user.verified',
+        'automation:run',
+        'automation:approval_requested',
+        'driver:location:updated',
+      ]) {
+        stream.addEventListener(evtName, () => setRefreshTick((n) => n + 1));
+      }
+    }
+
     const ms = activeTab === 'approvals' ? 30000 : 60000;
     const t = setInterval(() => setRefreshTick((n) => n + 1), ms);
     return () => {
       window.removeEventListener('berry:realtime', onRealtime);
+      stream?.close();
       clearInterval(t);
     };
   }, [activeTab]);
 
-  // Refresh immediately when entering approvals tab
+  // Refresh the active part whenever the user switches tabs
   useEffect(() => {
-    if (activeTab === 'approvals') setRefreshTick((n) => n + 1);
+    setRefreshTick((n) => n + 1);
   }, [activeTab]);
 
   // Sync tab with URL query parameter if present
@@ -252,12 +273,25 @@ function AdminDashboardContent() {
   // Load current user profile + live admin database data
   useEffect(() => {
     async function loadAdminData() {
+      setIsRefreshing(true);
       try {
         const token = localStorage.getItem("access_token");
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const [meRes, usersRes, vendorsRes, productsRes, ordersRes, couriersRes, aiRes] = await Promise.allSettled([
+        const [
+          meRes,
+          usersRes,
+          vendorsRes,
+          productsRes,
+          ordersRes,
+          couriersRes,
+          aiRes,
+          ticketsRes,
+          reviewsRes,
+          promosRes,
+          payoutsRes,
+        ] = await Promise.allSettled([
           apiFetch("/api/auth/me", { headers, credentials: "include" }),
           apiFetch("/api/admin/users?limit=100", { headers, credentials: "include" }),
           apiFetch("/api/admin/vendors", { headers, credentials: "include" }),
@@ -265,6 +299,10 @@ function AdminDashboardContent() {
           apiFetch("/api/admin/orders", { headers, credentials: "include" }),
           apiFetch("/api/admin/couriers", { headers, credentials: "include" }),
           apiFetch("/api/admin/ai-insights", { headers, credentials: "include" }),
+          apiFetch("/api/admin/tickets", { headers, credentials: "include" }),
+          apiFetch("/api/admin/reviews", { headers, credentials: "include" }),
+          apiFetch("/api/admin/promos", { headers, credentials: "include" }),
+          apiFetch("/api/admin/payouts", { headers, credentials: "include" }),
         ]);
 
         if (meRes.status === "fulfilled" && meRes.value.ok) {
@@ -439,6 +477,28 @@ function AdminDashboardContent() {
           }
         }
 
+        if (ticketsRes.status === "fulfilled" && ticketsRes.value.ok) {
+          const tData = await ticketsRes.value.json();
+          if (Array.isArray(tData?.tickets)) setTickets(tData.tickets);
+        }
+
+        if (reviewsRes.status === "fulfilled" && reviewsRes.value.ok) {
+          const rData = await reviewsRes.value.json();
+          if (Array.isArray(rData?.reviews)) setReviews(rData.reviews);
+        }
+
+        if (promosRes.status === "fulfilled" && promosRes.value.ok) {
+          const pData = await promosRes.value.json();
+          if (Array.isArray(pData?.promos)) setPromos(pData.promos);
+        }
+
+        if (payoutsRes.status === "fulfilled" && payoutsRes.value.ok) {
+          const payData = await payoutsRes.value.json();
+          if (Array.isArray(payData?.payouts) && payData.payouts.length > 0) {
+            setPayouts(payData.payouts);
+          }
+        }
+
         try {
           const savedSettings = localStorage.getItem("berry_platform_settings");
           if (savedSettings) {
@@ -448,6 +508,8 @@ function AdminDashboardContent() {
         setLastUpdated(new Date());
       } catch (err) {
         console.error("Failed to load admin data:", err);
+      } finally {
+        setIsRefreshing(false);
       }
     }
     loadAdminData();
@@ -886,7 +948,7 @@ function AdminDashboardContent() {
     },
     {
       label: "Reviews & Complaints",
-      icon: "⭐",
+      icon: "",
       id: "reviews",
       active: activeTab === "reviews",
       onClick: () => setActiveTab("reviews"),
@@ -932,14 +994,14 @@ function AdminDashboardContent() {
         userEmail={currentUser?.email || "admin@berrydelivery.et"}
       />
 
-      {/* Right Column with Static/Sticky Header */}
-      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
+      {/* Right Column with Static/Fixed Header */}
+      <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         {/* Static Top Header Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+        <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 h-16 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white border-b border-white/15 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 shadow-sm">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("berry:admin-toggle-menu"))}
-            className="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-600 shrink-0"
+            className="lg:hidden p-2 rounded-lg hover:bg-white/15 text-white shrink-0"
             aria-label="Open navigation menu"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -948,8 +1010,8 @@ function AdminDashboardContent() {
           </button>
 
           {/* Search Input */}
-          <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 w-full max-w-xs min-w-0">
-            <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/15 border border-white/20 w-full max-w-xs min-w-0">
+            <svg className="w-4 h-4 text-sky-100 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
@@ -962,14 +1024,14 @@ function AdminDashboardContent() {
                 }
               }}
               placeholder="Search"
-              className="bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none w-full min-w-0"
+              className="bg-transparent text-xs text-white placeholder-sky-100/75 focus:outline-none w-full min-w-0"
             />
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
             {/* System Online Pill */}
-            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/70 text-[11px] font-semibold text-emerald-700">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold text-white">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
               <span>System Online</span>
             </div>
 
@@ -977,14 +1039,14 @@ function AdminDashboardContent() {
             <button
               onClick={() => setActiveTab("notifications")}
               aria-label="Notifications"
-              className="relative w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
+              className="relative w-9 h-9 rounded-lg hover:bg-white/15 flex items-center justify-center text-white transition"
               title="Notifications"
             >
               <svg xmlns="http://www.w3.org/2000/svg"width="18"height="18"viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="2"strokeLinecap="round"strokeLinejoin="round"aria-hidden="true">
                 <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5" />
                 <path d="M9 17a3 3 0 0 0 6 0" />
               </svg>
-              {notificationCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{notificationCount > 99 ? '99+' : notificationCount}</span>}
+              {notificationCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center">{notificationCount > 99 ? '99+' : notificationCount}</span>}
             </button>
 
             {/* Admin Profile Chip with Logout */}
@@ -992,6 +1054,7 @@ function AdminDashboardContent() {
               initials={(currentUser?.name || "A").charAt(0).toUpperCase()}
               name={currentUser?.name || "Administrator"}
               subtitle="Super Admin"
+              onDarkHeader
               profileHref="/dashboard/admin/profile"
               profileLabel="My Profile"
             />
@@ -1006,21 +1069,27 @@ function AdminDashboardContent() {
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight capitalize">
                 {activeTab === "overview" ? "Overview" : `${activeTab} Management`}
               </h1>
-              {(["overview","orders","approvals","finance","analytics","notifications","reviews","messages"].includes(activeTab)) && (
-                <p className="text-xs text-slate-500 mt-1">
-                  Real-time system data{lastUpdated ? ` ? Updated ${lastUpdated.toLocaleTimeString()}` : ""}
-                </p>
-              )}
+              <p className="text-xs text-slate-500 mt-1">
+                Real-time system data{lastUpdated ? ` • Updated ${lastUpdated.toLocaleTimeString()}` : ""}
+              </p>
             </div>
-            {(["overview","orders","approvals","finance","analytics","notifications","reviews","messages","promotions","content","settings"].includes(activeTab)) && (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/admin/automation"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white text-xs font-semibold hover:opacity-95"
+              >
+                AI Automation Engine
+              </Link>
               <button
                 type="button"
                 onClick={() => setRefreshTick((n) => n + 1)}
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                disabled={isRefreshing}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
               >
-                Refresh now
+                <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+                {isRefreshing ? "Refreshing..." : "Refresh now"}
               </button>
-            )}
+            </div>
           </div>
 
         {/* ── TAB 1: OVERVIEW (Professional White & Berry Template) ────────── */}

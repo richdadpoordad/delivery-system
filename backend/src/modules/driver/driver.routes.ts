@@ -1,14 +1,20 @@
 import { Router } from 'express';
 import driverController from './driver.controller';
-import { authenticate } from '../../middlewares/authenticate';
+import { authenticate, authorize } from '../../middlewares/authenticate';
 
 const router = Router();
 
-// All routes require authentication
-router.use(authenticate);
+// All routes require authentication and driver/courier/admin role
+router.use(authenticate, authorize('DRIVER', 'COURIER', 'DELIVERY_WORKER', 'ADMIN', 'ADMINISTRATOR'));
 
-// Dashboard
+// Dashboard & Order Flow
 router.get('/dashboard', driverController.getDashboard.bind(driverController));
+router.get('/stats', driverController.getStats.bind(driverController));
+router.get('/orders', driverController.getAssignedOrders.bind(driverController));
+router.get('/orders/available', driverController.getAvailableOrders.bind(driverController));
+router.post('/orders/:orderId/accept', driverController.acceptOrder.bind(driverController));
+router.post('/orders/:orderId/picked-up', driverController.markPickedUp.bind(driverController));
+router.post('/orders/:orderId/delivered', driverController.markDelivered.bind(driverController));
 
 // Status management
 router.put('/status', driverController.updateStatus.bind(driverController));

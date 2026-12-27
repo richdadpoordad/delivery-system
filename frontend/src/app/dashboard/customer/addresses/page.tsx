@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -115,7 +115,7 @@ export default function AddressesPage() {
             </div>
             <div className="flex gap-2">
               <button onClick={() => load(false)} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
-              <button onClick={openAdd} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-sm font-semibold"><Plus size={16}/>Add Address</button>
+              <button onClick={openAdd} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-sm font-semibold"><Plus size={16}/>Add Address</button>
             </div>
           </div>
 
@@ -128,15 +128,15 @@ export default function AddressesPage() {
               <MapPin className="mx-auto text-slate-300 mb-3" size={40} />
               <h2 className="font-semibold">No saved addresses</h2>
               <p className="mt-2 text-sm text-slate-500">Add your delivery address to make checkout faster.</p>
-              <button onClick={openAdd} className="mt-4 px-4 py-2 rounded-lg bg-[#7a1c44] text-white text-sm font-semibold">Add Address</button>
+              <button onClick={openAdd} className="mt-4 px-4 py-2 rounded-lg bg-[#0A5F99] text-white text-sm font-semibold">Add Address</button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {addresses.map((a) => (
-                <div key={a.id} className={`rounded-xl border bg-white p-5 shadow-sm ${a.isDefault ? "border-[#7a1c44]" : "border-slate-200"}`}>
+                <div key={a.id} className={`rounded-xl border bg-white p-5 shadow-sm ${a.isDefault ? "border-[#0A5F99]" : "border-slate-200"}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                      <div className={`p-3 rounded-xl ${a.isDefault ? "bg-[#7a1c44] text-white" : "bg-slate-100 text-slate-700"}`}>{iconFor(a.label)}</div>
+                      <div className={`p-3 rounded-xl ${a.isDefault ? "bg-[#0A5F99] text-white" : "bg-slate-100 text-slate-700"}`}>{iconFor(a.label)}</div>
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="font-semibold text-slate-900">{a.label || "Address"}</h3>
@@ -200,7 +200,7 @@ export default function AddressesPage() {
                 </div>
                 <div className="mt-5 flex justify-end gap-2">
                   <button onClick={() => setShowModal(false)} className="px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
-                  <button onClick={save} disabled={saving} className="px-4 py-2 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-sm font-semibold disabled:opacity-60 inline-flex items-center gap-2"><Save size={15}/>{saving ? "Saving..." : "Save Address"}</button>
+                  <button onClick={save} disabled={saving} className="px-4 py-2 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-sm font-semibold disabled:opacity-60 inline-flex items-center gap-2"><Save size={15}/>{saving ? "Saving..." : "Save Address"}</button>
                 </div>
               </div>
             </div>

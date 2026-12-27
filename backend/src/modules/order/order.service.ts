@@ -109,6 +109,26 @@ export async function createOrder(input: CreateOrderInput) {
     }
     const totalAmount = subtotal + deliveryFee;
 
+    const pickupLat = vendor.latitude ?? null;
+    const pickupLng = vendor.longitude ?? null;
+    let distanceKm: number | null = null;
+    let mapEtaMinutes: number | null = null;
+    if (
+      pickupLat != null &&
+      pickupLng != null &&
+      input.latitude != null &&
+      input.longitude != null
+    ) {
+      const toRad = (deg: number) => (deg * Math.PI) / 180;
+      const dLat = toRad(input.latitude - pickupLat);
+      const dLon = toRad(input.longitude - pickupLng);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(pickupLat)) * Math.cos(toRad(input.latitude)) * Math.sin(dLon / 2) ** 2;
+      distanceKm = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 100) / 100;
+      mapEtaMinutes = Math.max(8, Math.round((distanceKm * 2.6 + 6) * 10) / 10);
+    }
+
     // Create order
     const newOrder = await tx.order.create({
       data: {
@@ -118,6 +138,11 @@ export async function createOrder(input: CreateOrderInput) {
         deliveryAddress: input.deliveryAddress,
         deliveryLat: input.latitude,
         deliveryLng: input.longitude,
+        pickupLat,
+        pickupLng,
+        distanceKm,
+        mapEtaMinutes,
+        estimatedDelivery: mapEtaMinutes ? new Date(Date.now() + mapEtaMinutes * 60000) : null,
         note: input.notes,
         subtotal: totalAmount - deliveryFee,
         total: totalAmount,
@@ -246,6 +271,21 @@ export async function createOrder(input: CreateOrderInput) {
     
     // ✅ Emit dashboard stats update (triggers live refresh)
     emitDashboardStatsUpdate({ event: 'order:created', orderId: order.id });
+
+    // ✅ Trigger real-time AI automation for COD orders
+    if (input.paymentMethod === 'CASH_ON_DELIVERY') {
+      import('../automation/automation.engine')
+        .then(({ emitAutomationEvent }) =>
+          emitAutomationEvent('order.paid', {
+            orderId: order.id,
+            customerId: input.customerId,
+            vendorId: vendor.id,
+            pickupLat: vendor.latitude ?? undefined,
+            pickupLng: vendor.longitude ?? undefined,
+          }),
+        )
+        .catch(() => undefined);
+    }
   } catch (e) {
     console.warn('[Order] notification failed:', (e as Error)?.message || e);
   }
@@ -331,7 +371,16 @@ export async function updateOrderStatus(
   if (status === OrderStatus.CONFIRMED) updateData.confirmedAt = new Date();
   if (status === OrderStatus.PREPARING) updateData.preparedAt = new Date();
   if (status === OrderStatus.OUT_FOR_DELIVERY) updateData.pickedUpAt = new Date();
-  if (status === OrderStatus.DELIVERED) updateData.deliveredAt = new Date();
+  if (status === OrderStatus.DELIVERED) {
+    const deliveredAt = new Date();
+    updateData.deliveredAt = deliveredAt;
+    if (order.placedAt) {
+      updateData.actualDeliveryMinutes = Math.max(
+        1,
+        Math.round(((deliveredAt.getTime() - order.placedAt.getTime()) / 60000) * 10) / 10,
+      );
+    }
+  }
   if (status === OrderStatus.CANCELLED) updateData.cancelledAt = new Date();
 
   // Transaction: update order + add history
@@ -398,6 +447,46 @@ export async function updateOrderStatus(
     
     // ✅ Emit dashboard stats update (triggers live refresh)
     emitDashboardStatsUpdate({ event: 'order:status:changed', orderId, status });
+
+    // ✅ Trigger real-time AI automation on order status transitions
+    if (status === OrderStatus.READY_FOR_PICKUP && !order.driverId) {
+      import('../automation/automation.engine')
+        .then(({ emitAutomationEvent }) =>
+          emitAutomationEvent('order.paid', {
+            orderId,
+            customerId: order.customerId,
+            vendorId: order.vendorId,
+            pickupLat: order.pickupLat ?? undefined,
+            pickupLng: order.pickupLng ?? undefined,
+          }),
+        )
+        .catch(() => undefined);
+    } else if (status === OrderStatus.OUT_FOR_DELIVERY && order.mapEtaMinutes && order.placedAt) {
+      const elapsedMin = (Date.now() - order.placedAt.getTime()) / 60000;
+      const delayMinutes = Math.round(elapsedMin - order.mapEtaMinutes);
+      if (delayMinutes >= env.AUTOMATION_DELAY_THRESHOLD_MINUTES) {
+        import('../automation/automation.engine')
+          .then(({ emitAutomationEvent }) =>
+            emitAutomationEvent('order.delay_predicted', {
+              orderId,
+              customerId: order.customerId,
+              delayMinutes,
+            }),
+          )
+          .catch(() => undefined);
+      }
+    } else if (status === OrderStatus.CANCELLED && order.driverId) {
+      import('../automation/automation.engine')
+        .then(({ emitAutomationEvent }) =>
+          emitAutomationEvent('order.delivery_failed', {
+            orderId,
+            customerId: order.customerId,
+            driverId: order.driverId,
+            reason: reason || 'Delivery cancelled mid-transit',
+          }),
+        )
+        .catch(() => undefined);
+    }
   } catch (e) {
     console.warn('[Order] status notification failed:', (e as Error)?.message || e);
   }
@@ -478,6 +567,20 @@ export async function verifyPayment(txRef: string) {
 
       return updatedPayment;
     });
+
+    if (updated.status === 'COMPLETED') {
+      import('../automation/automation.engine')
+        .then(({ emitAutomationEvent }) =>
+          emitAutomationEvent('order.paid', {
+            orderId: payment.orderId,
+            customerId: payment.order.customerId,
+            vendorId: payment.order.vendorId,
+            pickupLat: payment.order.pickupLat ?? undefined,
+            pickupLng: payment.order.pickupLng ?? undefined,
+          }),
+        )
+        .catch(() => undefined);
+    }
 
     return updated;
   } catch (error: any) {

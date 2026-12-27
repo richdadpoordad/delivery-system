@@ -1,12 +1,20 @@
 import { Request, Response } from 'express';
-import prisma from '../../config/database';
+import { prisma } from '../../config/database';
 import { eventEmitter } from '../../lib/events';
+import { publishRealtime } from '../../lib/realtime';
+
+async function resolveDriverId(req: Request): Promise<string> {
+  const userId = req.user?.sub;
+  if (!userId) return '';
+  const driver = await prisma.driver.findUnique({ where: { userId }, select: { id: true } });
+  return driver?.id ?? '';
+}
 
 export class DriverController {
   // Get driver dashboard stats and data
   async getDashboard(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
 
       // Get driver profile
       const driver = await prisma.driver.findUnique({
@@ -48,11 +56,7 @@ export class DriverController {
             },
           },
           customer: {
-            include: {
-              user: {
-                select: { name: true, phone: true },
-              },
-            },
+            select: { name: true, phone: true },
           },
           items: {
             include: {
@@ -61,7 +65,7 @@ export class DriverController {
           },
         },
         orderBy: {
-          createdAt: 'desc',
+          placedAt: 'desc',
         },
         take: 10,
       });
@@ -83,11 +87,7 @@ export class DriverController {
             },
           },
           customer: {
-            include: {
-              user: {
-                select: { name: true, phone: true },
-              },
-            },
+            select: { name: true, phone: true },
           },
         },
         orderBy: {
@@ -109,7 +109,7 @@ export class DriverController {
 
       // Calculate today's earnings
       const todayEarnings = todayDeliveries.reduce(
-        (sum, order) => sum + (order.deliveryFee || 0),
+        (sum: number, order: any) => sum + (order.deliveryFee || 0),
         0
       );
 
@@ -147,7 +147,7 @@ export class DriverController {
       const recentOrders = await prisma.order.count({
         where: {
           driverId,
-          createdAt: {
+          placedAt: {
             gte: thirtyDaysAgo,
           },
         },
@@ -160,7 +160,7 @@ export class DriverController {
         where: {
           driverId,
           status: 'DELIVERED',
-          createdAt: {
+          placedAt: {
             gte: thirtyDaysAgo,
           },
         },
@@ -169,7 +169,7 @@ export class DriverController {
       const completionRate = recentOrders > 0 ? Math.floor((completedOrders / recentOrders) * 100) : 100;
 
       // Format requests
-      const formattedRequests = requests.map((order) => ({
+      const formattedRequests = requests.map((order: any) => ({
         id: order.id,
         orderNumber: order.orderNumber,
         vendorName: order.vendor.user.name,
@@ -178,11 +178,11 @@ export class DriverController {
         distance: 3.5, // In production, calculate actual distance
         estimatedEarning: order.deliveryFee || 50,
         items: order.items.length,
-        createdAt: order.createdAt,
+        createdAt: order.placedAt,
       }));
 
       // Format active deliveries
-      const formattedActiveDeliveries = activeDeliveries.map((order) => ({
+      const formattedActiveDeliveries = activeDeliveries.map((order: any) => ({
         id: order.id,
         orderNumber: order.orderNumber,
         customerName: order.customer.user.name,
@@ -225,7 +225,7 @@ export class DriverController {
   // Update driver online/offline status
   async updateStatus(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
       const { isOnline } = req.body;
 
       const driver = await prisma.driver.update({
@@ -253,7 +253,7 @@ export class DriverController {
   // Accept delivery request
   async acceptRequest(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
       const { requestId } = req.params;
 
       // Check if order is still available
@@ -270,9 +270,7 @@ export class DriverController {
             },
           },
           customer: {
-            include: {
-              user: { select: { name: true } },
-            },
+            select: { name: true },
           },
         },
       });
@@ -310,9 +308,9 @@ export class DriverController {
         delivery: {
           id: order.id,
           orderNumber: order.orderNumber,
-          customerName: order.customer.user.name,
-          vendorName: order.vendor.user.name,
-          pickupAddress: order.vendor.location || 'Vendor Location',
+          customerName: order.customer.name,
+          vendorName: order.vendor.storeName,
+          pickupAddress: order.vendor.address || 'Vendor Location',
           deliveryAddress: order.deliveryAddress,
           status: 'DRIVER_ASSIGNED',
           estimatedTime: 25,
@@ -329,6 +327,19 @@ export class DriverController {
   async rejectRequest(req: Request, res: Response) {
     try {
       // In a production system, track rejections for acceptance rate
+      const { requestId } = req.params;
+      const driverId = await resolveDriverId(req);
+      if (requestId) {
+        import('../automation/automation.engine')
+          .then(({ emitAutomationEvent }) =>
+            emitAutomationEvent(
+              'order.paid',
+              { orderId: requestId, rejectedByDriverId: driverId },
+              { idempotencyKey: `wf-order-paid-auto-assign:reoffer:${requestId}:${driverId}` },
+            ),
+          )
+          .catch(() => undefined);
+      }
       res.json({ message: 'Request rejected' });
     } catch (error) {
       console.error('Reject request error:', error);
@@ -339,7 +350,7 @@ export class DriverController {
   // Update delivery status (picked up, on the way, delivered)
   async updateDeliveryStatus(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
       const { deliveryId } = req.params;
       const { status, latitude, longitude } = req.body;
 
@@ -398,7 +409,7 @@ export class DriverController {
   // Update GPS location (for real-time tracking)
   async updateLocation(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
       const { latitude, longitude, deliveryId } = req.body;
 
       // Update driver location
@@ -429,6 +440,19 @@ export class DriverController {
             longitude,
             timestamp: new Date(),
           });
+
+          if (Number(req.body?.stationarySeconds || 0) >= 180 || req.body?.offRoute === true) {
+            import('../automation/automation.engine')
+              .then(({ emitAutomationEvent }) =>
+                emitAutomationEvent('rider.stationary_or_off_route', {
+                  driverId,
+                  orderId: deliveryId,
+                  stationarySeconds: Number(req.body?.stationarySeconds || 0),
+                  offRoute: Boolean(req.body?.offRoute),
+                }),
+              )
+              .catch(() => undefined);
+          }
         }
       }
 
@@ -442,7 +466,7 @@ export class DriverController {
   // Get earnings summary
   async getEarnings(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
       const { period = 'week' } = req.query;
 
       let startDate = new Date();
@@ -468,7 +492,7 @@ export class DriverController {
       });
 
       const totalEarnings = deliveries.reduce(
-        (sum, order) => sum + (order.deliveryFee || 0),
+        (sum: number, order: any) => sum + (order.deliveryFee || 0),
         0
       );
 
@@ -477,7 +501,7 @@ export class DriverController {
 
       // Group by date
       const earningsByDate: { [key: string]: number } = {};
-      deliveries.forEach((order) => {
+      deliveries.forEach((order: any) => {
         const date = order.deliveredAt?.toISOString().split('T')[0] || '';
         earningsByDate[date] = (earningsByDate[date] || 0) + (order.deliveryFee || 0);
       });
@@ -487,7 +511,7 @@ export class DriverController {
         totalDeliveries,
         averageEarning,
         earningsByDate,
-        deliveries: deliveries.map((order) => ({
+        deliveries: deliveries.map((order: any) => ({
           id: order.id,
           orderNumber: order.orderNumber,
           deliveredAt: order.deliveredAt,
@@ -504,7 +528,7 @@ export class DriverController {
   // Get delivery history
   async getHistory(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
       const { page = 1, limit = 20 } = req.query;
 
       const skip = (Number(page) - 1) * Number(limit);
@@ -517,11 +541,7 @@ export class DriverController {
           },
           include: {
             customer: {
-              include: {
-                user: {
-                  select: { name: true },
-                },
-              },
+              select: { name: true },
             },
             vendor: {
               include: {
@@ -546,7 +566,7 @@ export class DriverController {
       ]);
 
       res.json({
-        deliveries: deliveries.map((order) => ({
+        deliveries: deliveries.map((order: any) => ({
           id: order.id,
           orderNumber: order.orderNumber,
           customerName: order.customer.user.name,
@@ -572,7 +592,7 @@ export class DriverController {
   // Get performance metrics
   async getPerformance(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
 
       // Get all delivered orders
       const deliveries = await prisma.order.findMany({
@@ -606,11 +626,11 @@ export class DriverController {
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
       const recentDeliveries = deliveries.filter(
-        (d) => d.deliveredAt && d.deliveredAt >= thirtyDaysAgo
+        (d: any) => d.deliveredAt && d.deliveredAt >= thirtyDaysAgo
       );
 
       const recentEarnings = recentDeliveries.reduce(
-        (sum, order) => sum + (order.deliveryFee || 0),
+        (sum: number, order: any) => sum + (order.deliveryFee || 0),
         0
       );
 
@@ -637,7 +657,7 @@ export class DriverController {
   // Get driver profile
   async getProfile(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
 
       const driver = await prisma.driver.findUnique({
         where: { id: driverId },
@@ -648,7 +668,7 @@ export class DriverController {
               name: true,
               email: true,
               phone: true,
-              avatar: true,
+              avatarUrl: true,
             },
           },
         },
@@ -659,7 +679,7 @@ export class DriverController {
       }
 
       res.json({
-        user: driver.user,
+        user: (driver as any).user,
         vehicleType: driver.vehicleType,
         vehicleNumber: driver.vehicleNumber,
         vehicleModel: driver.vehicleModel,
@@ -677,12 +697,12 @@ export class DriverController {
   // Update driver profile
   async updateProfile(req: Request, res: Response) {
     try {
-      const driverId = req.user!.driverId;
+      const driverId = await resolveDriverId(req);
       const { name, phone, vehicleType, vehicleNumber, vehicleModel } = req.body;
 
       // Update user info
       await prisma.user.update({
-        where: { id: req.user!.id },
+        where: { id: req.user!.sub },
         data: {
           name,
           phone,
@@ -706,6 +726,151 @@ export class DriverController {
     } catch (error) {
       console.error('Update profile error:', error);
       res.status(500).json({ error: 'Failed to update profile' });
+    }
+  }
+
+  async getStats(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) {
+        return res.json({ success: true, data: { activeOrders: 0, completedToday: 0, todayEarnings: 0, rating: 5.0 } });
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const [activeOrders, todayDeliveries, driver] = await Promise.all([
+        prisma.order.count({
+          where: { driverId, status: { in: ['DRIVER_ASSIGNED', 'PICKED_UP', 'ON_THE_WAY', 'OUT_FOR_DELIVERY'] } },
+        }),
+        prisma.order.findMany({
+          where: { driverId, status: 'DELIVERED', deliveredAt: { gte: today } },
+          select: { deliveryFee: true, tip: true },
+        }),
+        prisma.driver.findUnique({ where: { id: driverId }, select: { rating: true, isOnline: true } }),
+      ]);
+      const todayEarnings = todayDeliveries.reduce(
+        (sum: number, o: any) => sum + (o.deliveryFee || 0) * 0.8 + (o.tip || 0),
+        0,
+      );
+      res.json({
+        success: true,
+        data: {
+          activeOrders,
+          completedToday: todayDeliveries.length,
+          todayEarnings,
+          rating: driver?.rating ?? 5.0,
+          isOnline: driver?.isOnline ?? false,
+        },
+      });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async getAssignedOrders(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) return res.json({ success: true, data: [] });
+      const orders = await prisma.order.findMany({
+        where: { driverId },
+        orderBy: { updatedAt: 'desc' },
+        take: 50,
+        include: {
+          vendor: { select: { id: true, storeName: true, address: true } },
+          customer: { select: { id: true, name: true, fullName: true, phone: true } },
+          items: true,
+        },
+      });
+      res.json({ success: true, data: orders });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async getAvailableOrders(_req: Request, res: Response) {
+    try {
+      const orders = await prisma.order.findMany({
+        where: { driverId: null, status: { in: ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP'] } },
+        orderBy: { placedAt: 'desc' },
+        take: 30,
+        include: {
+          vendor: { select: { id: true, storeName: true, address: true } },
+          customer: { select: { id: true, name: true, fullName: true, phone: true } },
+          items: true,
+        },
+      });
+      res.json({ success: true, data: orders });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async acceptOrder(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) return res.status(404).json({ success: false, error: 'Driver profile not found' });
+      const { orderId } = req.params;
+      const updated = await prisma.order.update({
+        where: { id: orderId },
+        data: { driverId, status: 'DRIVER_ASSIGNED' },
+      });
+      publishRealtime({ type: 'order.status', userId: updated.customerId, data: { orderId, status: 'DRIVER_ASSIGNED' } });
+      publishRealtime({ type: 'order.status', role: 'ADMIN', data: { orderId, status: 'DRIVER_ASSIGNED' } });
+      res.json({ success: true, data: updated });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async markPickedUp(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) return res.status(404).json({ success: false, error: 'Driver profile not found' });
+      const { orderId } = req.params;
+      const order = await prisma.order.findFirst({ where: { id: orderId, driverId } });
+      if (!order) return res.status(404).json({ success: false, error: 'Assigned order not found' });
+
+      const updated = await prisma.order.update({
+        where: { id: orderId },
+        data: { status: 'OUT_FOR_DELIVERY', pickedUpAt: new Date() },
+      });
+      await prisma.orderStatusHistory.create({
+        data: { orderId, fromStatus: order.status, toStatus: 'OUT_FOR_DELIVERY', changedBy: req.user!.sub },
+      }).catch(() => undefined);
+
+      publishRealtime({ type: 'order.status', userId: updated.customerId, data: { orderId, status: 'OUT_FOR_DELIVERY' } });
+      publishRealtime({ type: 'order.status', role: 'ADMIN', data: { orderId, status: 'OUT_FOR_DELIVERY' } });
+      res.json({ success: true, data: updated });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async markDelivered(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) return res.status(404).json({ success: false, error: 'Driver profile not found' });
+      const { orderId } = req.params;
+      const order = await prisma.order.findFirst({ where: { id: orderId, driverId } });
+      if (!order) return res.status(404).json({ success: false, error: 'Assigned order not found' });
+
+      const deliveredAt = new Date();
+      const actualDeliveryMinutes = order.placedAt
+        ? Math.max(1, Math.round(((deliveredAt.getTime() - order.placedAt.getTime()) / 60000) * 10) / 10)
+        : null;
+
+      const updated = await prisma.order.update({
+        where: { id: orderId },
+        data: { status: 'DELIVERED', deliveredAt, actualDeliveryMinutes },
+      });
+      await prisma.orderStatusHistory.create({
+        data: { orderId, fromStatus: order.status, toStatus: 'DELIVERED', changedBy: req.user!.sub },
+      }).catch(() => undefined);
+
+      publishRealtime({ type: 'order.status', userId: updated.customerId, data: { orderId, status: 'DELIVERED' } });
+      publishRealtime({ type: 'order.status', role: 'ADMIN', data: { orderId, status: 'DELIVERED' } });
+      res.json({ success: true, data: updated });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
     }
   }
 }

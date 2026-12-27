@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 
@@ -7,8 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-/* ────────────────────────────────────────────────────────────────────────────
-   Vendor personal information — the mandatory identity record for vendors.
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Vendor personal information â€” the mandatory identity record for vendors.
 
    Structure: a permanent dossier rail on the left doubles as navigation and
    progress. One section is open at a time. The rail, not a stepper, is the
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
    Nothing here is business, payment or dashboard content: it only collects and
    displays the identity record.
-   ──────────────────────────────────────────────────────────────────────────── */
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 type SectionId = "identity" | "contact" | "address" | "fayda" | "emergency";
 
@@ -105,9 +105,9 @@ const EMPTY_FORM: FormState = {
   emergencyContactRelationship: "",
 };
 
-/* ── Validation mirrors the backend contract ─────────────────────────────── */
+/* â”€â”€ Validation mirrors the backend contract â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
-const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}'’.\- ]*$/u;
+const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}'â€™.\- ]*$/u;
 const ID_RE = /^\d{12}$/;
 
 function normalizeEthiopianPhone(raw: string): { valid: boolean; normalized: string } {
@@ -251,7 +251,7 @@ function validateAll(form: FormState, ctx: ClientContext): Record<string, string
   return errors;
 }
 
-/* ── Presentational helpers ──────────────────────────────────────────────── */
+/* â”€â”€ Presentational helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 function EyebrowFreeHeading({ title, note }: { title: string; note: string }) {
   return (
@@ -286,7 +286,7 @@ function TibebDivider({ complete }: { complete: boolean }) {
         <polyline
           points="0,4 10,1 20,7 30,1 40,7 50,1 60,7 70,1 80,7 90,1 100,7 110,1 120,7 130,1 140,7 150,1 160,7 170,1 180,7 190,1 200,7 210,1 220,7 230,1 240,7 250,1 260,7 270,1 280,7 290,1 300,7 310,1 320,7 330,1 340,7 350,1 360,7 370,1 380,7 390,1 400,4"
           fill="none"
-          stroke={complete ? "#7a1c44" : "#94a3b8"}
+          stroke={complete ? "#0A5F99" : "#94a3b8"}
           strokeWidth={complete ? 1.8 : 1.1}
           opacity={complete ? 1 : 0.55}
         />
@@ -333,11 +333,11 @@ const inputClass = (hasError?: boolean) =>
   cn(
     "h-10 w-full rounded-[10px] border bg-slate-50/70 px-3 text-sm text-slate-900",
     "placeholder:text-slate-400 transition-colors",
-    "focus:outline-none focus:ring-2 focus:ring-[#7a1c44]/30 focus:border-[#7a1c44]",
+    "focus:outline-none focus:ring-2 focus:ring-[#0A5F99]/30 focus:border-[#0A5F99]",
     hasError ? "border-red-300 bg-red-50/40" : "border-slate-200",
   );
 
-/* ── OTP strip ───────────────────────────────────────────────────────────── */
+/* â”€â”€ OTP strip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 function OtpStrip({
   label,
@@ -419,7 +419,7 @@ function OtpStrip({
             inputMode="numeric"
             autoComplete="one-time-code"
             aria-label={`Digit ${index + 1} of 6`}
-            className="h-11 w-10 rounded-xl border border-slate-200 bg-slate-50/70 text-center text-base font-bold tabular-nums text-slate-900 focus:border-[#7a1c44] focus:outline-none focus:ring-2 focus:ring-[#7a1c44]/30"
+            className="h-11 w-10 rounded-xl border border-slate-200 bg-slate-50/70 text-center text-base font-bold tabular-nums text-slate-900 focus:border-[#0A5F99] focus:outline-none focus:ring-2 focus:ring-[#0A5F99]/30"
           />
         ))}
       </div>
@@ -435,24 +435,24 @@ function OtpStrip({
           type="button"
           onClick={() => onVerify(code)}
           disabled={code.length !== 6 || verifying || disabled}
-          className="h-9 rounded-[10px] bg-[#7a1c44] px-4 text-xs font-bold text-white transition-colors hover:bg-[#611435] disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-9 rounded-[10px] bg-[#0A5F99] px-4 text-xs font-bold text-white transition-colors hover:bg-[#064E75] disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {verifying ? "Checking…" : "Verify code"}
+          {verifying ? "Checkingâ€¦" : "Verify code"}
         </button>
         <button
           type="button"
           onClick={onResend}
           disabled={secondsLeft > 0 || sending}
-          className="text-xs font-semibold text-slate-500 hover:text-[#7a1c44] disabled:cursor-not-allowed disabled:opacity-50"
+          className="text-xs font-semibold text-slate-500 hover:text-[#0A5F99] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {secondsLeft > 0 ? `Resend in ${secondsLeft}s` : sending ? "Sending…" : "Resend code"}
+          {secondsLeft > 0 ? `Resend in ${secondsLeft}s` : sending ? "Sendingâ€¦" : "Resend code"}
         </button>
       </div>
     </div>
   );
 }
 
-/* ── Page ───────────────────────────────────────────────────────────────── */
+/* â”€â”€ Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 export default function VendorPersonalInfoPage() {
   const router = useRouter();
@@ -589,7 +589,7 @@ export default function VendorPersonalInfoPage() {
   const completedSections = SECTIONS.filter((s) => sectionState(s).complete).length;
   const remainingSections = SECTIONS.length - completedSections;
 
-  /* Profile photo → Cloudinary through the existing upload proxy. */
+  /* Profile photo â†’ Cloudinary through the existing upload proxy. */
   const handlePhoto = async (file: File) => {
     setPhotoError("");
     const isImageFile =
@@ -845,7 +845,7 @@ export default function VendorPersonalInfoPage() {
         setErrors(fieldErrors);
         const firstSection = SECTIONS.find((s) => s.fields.some((f) => fieldErrors[f]));
         if (firstSection) setActive(firstSection.id);
-        const details = json.errors.map((item: any) => item.message).filter(Boolean).join(" • ");
+        const details = json.errors.map((item: any) => item.message).filter(Boolean).join(" â€¢ ");
         setSubmitError(details || json.message || "Some details need attention.");
         return;
       }
@@ -868,10 +868,9 @@ export default function VendorPersonalInfoPage() {
       } catch {}
 
       setSubmitted(json.data);
-      router.prefetch("/dashboard/vendor");
       setTimeout(() => {
-        router.replace("/dashboard/vendor");
-      }, 900);
+        window.location.assign("/dashboard/vendor");
+      }, 600);
     } catch (err: any) {
       setSubmitError(err.message || "Something went wrong. Please try again.");
     } finally {
@@ -952,7 +951,7 @@ export default function VendorPersonalInfoPage() {
                         className={cn(
                           "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
                           isActive
-                            ? "bg-[#7a1c44] text-white"
+                            ? "bg-[#0A5F99] text-white"
                             : "text-slate-700 hover:bg-slate-50",
                         )}
                       >
@@ -961,7 +960,7 @@ export default function VendorPersonalInfoPage() {
                             "flex h-6 w-6 flex-none items-center justify-center rounded-full border text-[10px] font-bold tabular-nums",
                             state.complete
                               ? isActive
-                                ? "border-white/40 bg-white text-[#7a1c44]"
+                                ? "border-white/40 bg-white text-[#0A5F99]"
                                 : "border-emerald-200 bg-emerald-50 text-emerald-700"
                               : isActive
                                 ? "border-white/40 text-white"
@@ -1063,7 +1062,7 @@ export default function VendorPersonalInfoPage() {
                     Composed name
                   </p>
                   <p className="mt-0.5 font-display text-lg font-bold text-slate-900">
-                    {composedName || "—"}
+                    {composedName || "â€”"}
                   </p>
                 </div>
 
@@ -1122,7 +1121,7 @@ export default function VendorPersonalInfoPage() {
                   >
                     <div className="flex gap-2">
                       <div className="flex h-10 flex-none items-center gap-1.5 rounded-[10px] border border-slate-200 bg-slate-100 px-3 text-xs font-bold text-slate-600">
-                        <span aria-hidden="true">🇪🇹</span> +251
+                        <span aria-hidden="true">ðŸ‡ªðŸ‡¹</span> +251
                       </div>
                       <input
                         id="phone"
@@ -1143,7 +1142,7 @@ export default function VendorPersonalInfoPage() {
                       {phoneStatus === "verified" ? (
                         <div className="flex flex-none items-center">
                           <VerifiedChip>
-                            Verified {form.phone.slice(-3).padStart(form.phone.length, "•")}
+                            Verified {form.phone.slice(-3).padStart(form.phone.length, "â€¢")}
                           </VerifiedChip>
                         </div>
                       ) : normalizeEthiopianPhone(form.phone).valid ? (
@@ -1204,9 +1203,9 @@ export default function VendorPersonalInfoPage() {
                           type="button"
                           onClick={sendEmailCode}
                           disabled={emailOtp.sending}
-                          className="h-10 flex-none rounded-[10px] border border-[#7a1c44] px-4 text-xs font-bold text-[#7a1c44] transition-colors hover:bg-[#7a1c44] hover:text-white disabled:opacity-40"
+                          className="h-10 flex-none rounded-[10px] border border-[#0A5F99] px-4 text-xs font-bold text-[#0A5F99] transition-colors hover:bg-[#0A5F99] hover:text-white disabled:opacity-40"
                         >
-                          {emailOtp.sending ? "Sending…" : "Send code"}
+                          {emailOtp.sending ? "Sendingâ€¦" : "Send code"}
                         </button>
                       )}
                     </div>
@@ -1348,7 +1347,7 @@ export default function VendorPersonalInfoPage() {
                         }}
                         aria-label="Masked ID number"
                       >
-                        {"••••"} {"••••"} {form.nationalId.replace(/\s/g, "").slice(-4)}
+                        {"â€¢â€¢â€¢â€¢"} {"â€¢â€¢â€¢â€¢"} {form.nationalId.replace(/\s/g, "").slice(-4)}
                       </span>
                     ) : null}
                   </div>
@@ -1373,7 +1372,7 @@ export default function VendorPersonalInfoPage() {
                       />
                     </div>
                     <p className="mt-3 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
-                      JPG, PNG or WebP, up to 5 MB each. Stored encrypted on our server — never on a
+                      JPG, PNG or WebP, up to 5 MB each. Stored encrypted on our server â€” never on a
                       public image host. Only you and authorized administrators can open them.
                     </p>
                   </div>
@@ -1473,15 +1472,15 @@ export default function VendorPersonalInfoPage() {
                     type="button"
                     onClick={submit}
                     disabled={submitting}
-                    className="h-10 rounded-xl bg-[#7a1c44] px-5 text-sm font-bold text-white transition-colors hover:bg-[#611435] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="h-10 rounded-xl bg-[#0A5F99] px-5 text-sm font-bold text-white transition-colors hover:bg-[#064E75] disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {submitting ? "Saving…" : "Submit information"}
+                    {submitting ? "Savingâ€¦" : "Submit information"}
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => goToSection(SECTIONS[Math.min(sectionIndex + 1, SECTIONS.length - 1)].id)}
-                    className="h-10 rounded-xl bg-[#7a1c44] px-5 text-sm font-bold text-white transition-colors hover:bg-[#611435]"
+                    className="h-10 rounded-xl bg-[#0A5F99] px-5 text-sm font-bold text-white transition-colors hover:bg-[#064E75]"
                   >
                     Continue
                   </button>
@@ -1495,7 +1494,7 @@ export default function VendorPersonalInfoPage() {
   );
 }
 
-/* ── Photo well ──────────────────────────────────────────────────────────── */
+/* â”€â”€ Photo well â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 function PhotoWell({
   url,
@@ -1517,7 +1516,7 @@ function PhotoWell({
         onClick={() => inputRef.current?.click()}
         className={cn(
           "relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-xl border bg-slate-50/70 transition-colors",
-          error ? "border-red-300" : "border-slate-200 hover:border-[#7a1c44]/40",
+          error ? "border-red-300" : "border-slate-200 hover:border-[#0A5F99]/40",
         )}
         aria-label={url ? "Replace profile photo" : "Add a profile photo"}
       >
@@ -1527,7 +1526,7 @@ function PhotoWell({
         ) : (
           <svg viewBox="0 0 100 125"className="h-full w-full p-3"aria-hidden="true">
             <rect x="0"y="0"width="100"height="125"fill="none" />
-            <g stroke="#7a1c44"strokeOpacity="0.35"fill="none">
+            <g stroke="#0A5F99"strokeOpacity="0.35"fill="none">
               <ellipse cx="50"cy="52"rx="24"ry="30"strokeDasharray="3 3" />
               <line x1="18"y1="44"x2="82"y2="44"strokeDasharray="2 4" />
               <circle cx="50"cy="44"r="18" />
@@ -1538,7 +1537,7 @@ function PhotoWell({
         )}
         {uploading ? (
           <span className="absolute inset-0 flex items-center justify-center bg-white/80 text-[11px] font-semibold text-slate-600">
-            Uploading…
+            Uploadingâ€¦
           </span>
         ) : null}
       </button>
@@ -1558,7 +1557,7 @@ function PhotoWell({
   );
 }
 
-/* ── ID document halves ──────────────────────────────────────────────────── */
+/* â”€â”€ ID document halves â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 function IdHalves({
   side,
@@ -1581,7 +1580,7 @@ function IdHalves({
         onClick={() => inputRef.current?.click()}
         className={cn(
           "relative flex aspect-[8/5] w-full items-center justify-center overflow-hidden rounded-xl border bg-slate-50/70 transition-colors",
-          error ? "border-red-300" : "border-slate-200 hover:border-[#7a1c44]/40",
+          error ? "border-red-300" : "border-slate-200 hover:border-[#0A5F99]/40",
           side === "front" ? "sm:rounded-r-md" : "sm:rounded-l-md",
         )}
         aria-label={`${label} of national ID`}
@@ -1594,8 +1593,8 @@ function IdHalves({
               alt={`${label} of national ID preview`}
               className="h-full w-full object-cover grayscale"
             />
-            <span className="absolute inset-0 bg-[#7a1c44]/35"aria-hidden="true" />
-            <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[#7a1c44]">
+            <span className="absolute inset-0 bg-[#0A5F99]/35"aria-hidden="true" />
+            <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[#0A5F99]">
               <svg className="h-3 w-3"viewBox="0 0 20 20"fill="currentColor"aria-hidden="true">
                 <path
                   fillRule="evenodd"
@@ -1640,14 +1639,14 @@ function IdHalves({
   );
 }
 
-/* ── Sealed read-back ────────────────────────────────────────────────────── */
+/* â”€â”€ Sealed read-back â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 function SealedSummary({ data }: { data: any }) {
   const rows = [
     { label: "Full name", value: data.fullName },
     { label: "Date of birth", value: data.dateOfBirth },
     { label: "Phone", value: data.phone },
-    { label: "Alternative phone", value: data.alternativePhone || "—" },
+    { label: "Alternative phone", value: data.alternativePhone || "â€”" },
     { label: "Email", value: data.email },
     {
       label: "Address",
@@ -1658,7 +1657,7 @@ function SealedSummary({ data }: { data: any }) {
     { label: "Fayda ID", value: data.nationalId?.masked },
     {
       label: "Emergency contact",
-      value: `${data.emergencyContact?.name} · ${data.emergencyContact?.phone}`,
+      value: `${data.emergencyContact?.name} Â· ${data.emergencyContact?.phone}`,
     },
   ];
 
@@ -1693,7 +1692,7 @@ function SealedSummary({ data }: { data: any }) {
               <h1 className="font-display text-2xl font-bold tracking-tight">{data.fullName}</h1>
               <p className="mt-1 text-sm text-slate-500">
                 Vendor identity record submitted
-                {data.submittedAt ? `on ${new Date(data.submittedAt).toLocaleDateString()}` : ""}
+                {data.submittedAt ? ` on ${new Date(data.submittedAt).toLocaleDateString()}` : ""}
               </p>
             </div>
           </div>
@@ -1704,7 +1703,7 @@ function SealedSummary({ data }: { data: any }) {
                 <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                   {row.label}
                 </dt>
-                <dd className="text-sm text-slate-800">{row.value || "—"}</dd>
+                <dd className="text-sm text-slate-800">{row.value || "â€”"}</dd>
               </div>
             ))}
           </dl>
@@ -1715,16 +1714,16 @@ function SealedSummary({ data }: { data: any }) {
           </p>
 
           <div className="mt-6 flex items-center justify-between gap-3">
-            <Link
+            <a
               href="/dashboard/vendor"
-              className="inline-flex h-10 items-center rounded-xl bg-[#7a1c44] px-5 text-sm font-bold text-white transition-colors hover:bg-[#611435]"
+              className="inline-flex h-10 items-center rounded-xl bg-[#0A5F99] px-5 text-sm font-bold text-white transition-colors hover:bg-[#064E75]"
             >
               Go to vendor dashboard
-            </Link>
+            </a>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="text-xs font-semibold text-slate-500 hover:text-[#7a1c44]"
+              className="text-xs font-semibold text-slate-500 hover:text-[#0A5F99]"
             >
               Review again
             </button>

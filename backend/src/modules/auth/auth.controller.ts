@@ -477,6 +477,16 @@ export async function googleCallback(req: Request, res: Response, next: NextFunc
       return;
     }
 
+    const cookieState = req.cookies?.oauth_state;
+    if (typeof cookieState === 'string' && cookieState.length > 0) {
+      const a = Buffer.from(cookieState);
+      const b = Buffer.from(String(state));
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        res.status(400).json({ success: false, message: 'OAuth state mismatch. Please try again.' });
+        return;
+      }
+    }
+
     const defaultRedirectUri = `${env.FRONTEND_URL.replace(/\/$/, '')}/api/auth/google-callback`;
     const redirectUri = typeof req.body.redirect_uri === 'string' && req.body.redirect_uri.trim()
       ? req.body.redirect_uri.trim()
@@ -494,6 +504,16 @@ export async function googleCallback(req: Request, res: Response, next: NextFunc
     });
 
     setAuthCookies(res, result.accessToken, result.refreshToken);
+    try {
+      const session = await SessionService.createSession({
+        userId: result.user.id,
+        ip: req.ip,
+        userAgent: req.headers['user-agent'],
+      });
+      setSessionCookie(res, session.sessionToken);
+    } catch {
+      // Non-fatal if DB session tracking is temporarily unavailable
+    }
     res.clearCookie('oauth_state', { path: '/' });
 
     res.status(200).json({
@@ -509,7 +529,8 @@ export async function googleCallback(req: Request, res: Response, next: NextFunc
 export async function completeProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const identifier = req.user!.sub;
-    const { role, profileData } = req.body;
+    const { role } = req.body;
+    const profileData = req.body.profileData && typeof req.body.profileData === 'object' ? req.body.profileData : req.body;
     const result = await AuthService.completeProfile(identifier, role, profileData);
     setAuthCookies(res, result.accessToken, result.refreshToken);
     res.status(200).json({

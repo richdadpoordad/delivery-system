@@ -41,46 +41,46 @@ export default function DashboardLayout({
       { label: "Settings", icon: "", href: "/admin/settings" },
     ],
     customer: [
-      { label: "Home", icon: "🏠", href: "/dashboard" },
-      { label: "Browse", icon: "🔍", href: "/dashboard/browse" },
-      { label: "Cart & Checkout", icon: "🛒", href: "/dashboard/cart", badge: "2" },
-      { label: "My Orders", icon: "📦", href: "/dashboard/orders", badge: "1 Active" },
-      { label: "Tracking", icon: "📍", href: "/dashboard/tracking" },
-      { label: "Addresses", icon: "📮", href: "/dashboard/addresses" },
-      { label: "Payments", icon: "💳", href: "/dashboard/payments" },
-      { label: "Offers", icon: "🎁", href: "/dashboard/offers" },
-      { label: "Messages & Support", icon: "💬", href: "/dashboard/messages", badge: "1" },
-      { label: "Notifications", icon: "🔔", href: "/dashboard/notifications" },
-      { label: "Reviews", icon: "⭐", href: "/dashboard/reviews" },
-      { label: "Favorites", icon: "❤️", href: "/dashboard/favorites" },
-      { label: "Profile & Settings", icon: "⚙️", href: "/dashboard/profile" },
+      { label: "Home", icon: "ðŸ ", href: "/dashboard" },
+      { label: "Browse", icon: "ðŸ”", href: "/dashboard/browse" },
+      { label: "Cart & Checkout", icon: "ðŸ›’", href: "/dashboard/cart", badge: "2" },
+      { label: "My Orders", icon: "ðŸ“¦", href: "/dashboard/orders", badge: "1 Active" },
+      { label: "Tracking", icon: "ðŸ“", href: "/dashboard/tracking" },
+      { label: "Addresses", icon: "ðŸ“®", href: "/dashboard/addresses" },
+      { label: "Payments", icon: "ðŸ’³", href: "/dashboard/payments" },
+      { label: "Offers", icon: "ðŸŽ", href: "/dashboard/offers" },
+      { label: "Messages & Support", icon: "ðŸ’¬", href: "/dashboard/messages", badge: "1" },
+      { label: "Notifications", icon: "ðŸ””", href: "/dashboard/notifications" },
+      { label: "Reviews", icon: "â­", href: "/dashboard/reviews" },
+      { label: "Favorites", icon: "â¤ï¸", href: "/dashboard/favorites" },
+      { label: "Profile & Settings", icon: "âš™ï¸", href: "/dashboard/profile" },
     ],
     vendor: [
-      { label: "Home", icon: "🏠", href: "/vendor-dashboard" },
-      { label: "Orders", icon: "📦", href: "/vendor/orders", badge: "4" },
-      { label: "Products", icon: "🍔", href: "/vendor/products" },
-      { label: "Menu", icon: "📋", href: "/vendor/menu" },
-      { label: "Finance & Earnings", icon: "💰", href: "/vendor/finance" },
-      { label: "Customers", icon: "👥", href: "/vendor/customers" },
-      { label: "Locations", icon: "📍", href: "/vendor/locations" },
-      { label: "Messages & Support", icon: "💬", href: "/vendor/messages", badge: "2" },
-      { label: "Notifications", icon: "🔔", href: "/vendor/notifications", badge: "5" },
-      { label: "Settings", icon: "⚙️", href: "/vendor/settings" },
+      { label: "Home", icon: "ðŸ ", href: "/vendor-dashboard" },
+      { label: "Orders", icon: "ðŸ“¦", href: "/vendor/orders", badge: "4" },
+      { label: "Products", icon: "ðŸ”", href: "/vendor/products" },
+      { label: "Menu", icon: "ðŸ“‹", href: "/vendor/menu" },
+      { label: "Finance & Earnings", icon: "ðŸ’°", href: "/vendor/finance" },
+      { label: "Customers", icon: "ðŸ‘¥", href: "/vendor/customers" },
+      { label: "Locations", icon: "ðŸ“", href: "/vendor/locations" },
+      { label: "Messages & Support", icon: "ðŸ’¬", href: "/vendor/messages", badge: "2" },
+      { label: "Notifications", icon: "ðŸ””", href: "/vendor/notifications", badge: "5" },
+      { label: "Settings", icon: "âš™ï¸", href: "/vendor/settings" },
     ],
     driver: [
-      { label: "Home", icon: "🏠", href: "/driver-dashboard" },
-      { label: "Requests", icon: "📬", href: "/driver/requests", badge: "3" },
-      { label: "Active Delivery", icon: "🚗", href: "/driver/active", badge: "ACTIVE" },
-      { label: "Map", icon: "🗺️", href: "/driver/map" },
-      { label: "Earnings", icon: "💵", href: "/driver/earnings" },
-      { label: "Payouts & Cash", icon: "💰", href: "/driver/payouts" },
-      { label: "History", icon: "📜", href: "/driver/history" },
-      { label: "Performance", icon: "📊", href: "/driver/performance" },
-      { label: "Messages", icon: "💬", href: "/driver/messages", badge: "2" },
-      { label: "Notifications", icon: "🔔", href: "/driver/notifications" },
-      { label: "Profile", icon: "👤", href: "/driver/profile" },
-      { label: "Documents", icon: "📄", href: "/driver/documents", badge: "!" },
-      { label: "Settings", icon: "⚙️", href: "/driver/settings" },
+      { label: "Home", icon: "ðŸ ", href: "/driver-dashboard" },
+      { label: "Requests", icon: "ðŸ“¬", href: "/driver/requests", badge: "3" },
+      { label: "Active Delivery", icon: "ðŸš—", href: "/driver/active", badge: "ACTIVE" },
+      { label: "Map", icon: "ðŸ—ºï¸", href: "/driver/map" },
+      { label: "Earnings", icon: "ðŸ’µ", href: "/driver/earnings" },
+      { label: "Payouts & Cash", icon: "ðŸ’°", href: "/driver/payouts" },
+      { label: "History", icon: "ðŸ“œ", href: "/driver/history" },
+      { label: "Performance", icon: "ðŸ“Š", href: "/driver/performance" },
+      { label: "Messages", icon: "ðŸ’¬", href: "/driver/messages", badge: "2" },
+      { label: "Notifications", icon: "ðŸ””", href: "/driver/notifications" },
+      { label: "Profile", icon: "ðŸ‘¤", href: "/driver/profile" },
+      { label: "Documents", icon: "ðŸ“„", href: "/driver/documents", badge: "!" },
+      { label: "Settings", icon: "âš™ï¸", href: "/driver/settings" },
     ],
   };
 
@@ -111,7 +111,7 @@ export default function DashboardLayout({
 
   const roleColors = {
     admin: "from-blue-600 to-indigo-600",
-    customer: "from-[#7a1c44] to-[#9d174d]",
+    customer: "from-[#0A5F99] to-[#064E75]",
     vendor: "from-purple-600 to-pink-600",
     driver: "from-orange-600 to-red-600",
   };
@@ -147,7 +147,7 @@ export default function DashboardLayout({
           {sidebarOpen ? (
             <Link href="/" className="flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition-transform border border-white/20">
-                🍓
+                ðŸ“
               </div>
               <div className="flex flex-col">
                 <span className="font-bold text-white text-lg leading-tight">
@@ -160,7 +160,7 @@ export default function DashboardLayout({
             </Link>
           ) : (
             <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center text-2xl shadow-lg mx-auto border border-white/20">
-              🍓
+              ðŸ“
             </div>
           )}
         </div>
@@ -186,7 +186,7 @@ export default function DashboardLayout({
                     : "text-blue-100 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <span className="text-xl flex-shrink-0">{item.icon || "📍"}</span>
+                <span className="text-xl flex-shrink-0">{item.icon || "ðŸ“"}</span>
                 {sidebarOpen && (
                   <>
                     <span className="flex-1 text-sm font-medium">{item.label}</span>
@@ -212,7 +212,7 @@ export default function DashboardLayout({
           onClick={() => setSidebarOpen(!sidebarOpen)}
           className="hidden lg:flex absolute bottom-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-white/15 backdrop-blur-sm text-white rounded-full shadow-lg hover:scale-105 transition-transform items-center justify-center font-bold border border-white/20"
         >
-          {sidebarOpen ? "←" : "→"}
+          {sidebarOpen ? "â†" : "â†’"}
         </button>
       </aside>
 
@@ -231,10 +231,10 @@ export default function DashboardLayout({
             position: 'fixed'
           }}
         >
-          <div className="flex items-center justify-between h-16 lg:h-20 px-4 lg:px-8"
-            style={{
-              marginLeft: window.innerWidth >= 1024 ? (sidebarOpen ? '16rem' : '5rem') : '0'
-            }}
+          <div
+            className={`flex items-center justify-between h-16 lg:h-20 px-4 lg:px-8 ${
+              sidebarOpen ? 'lg:ml-64' : 'lg:ml-20'
+            }`}
           >
             {/* Mobile Menu Button */}
             <button
@@ -368,15 +368,7 @@ export default function DashboardLayout({
         </header>
 
         {/* Scrollable Page Content - Only This Area Scrolls */}
-        <main 
-          className="flex-1 overflow-y-auto bg-slate-50 h-screen"
-          style={{
-            paddingTop: window.innerWidth >= 1024 ? '5rem' : '4rem',
-            paddingLeft: window.innerWidth >= 1024 ? '1rem' : '1rem',
-            paddingRight: window.innerWidth >= 1024 ? '2rem' : '1rem',
-            paddingBottom: '2rem'
-          }}
-        >
+        <main className="flex-1 overflow-y-auto bg-slate-50 h-screen pt-16 lg:pt-20 px-4 lg:pl-4 lg:pr-8 pb-8">
           <div className="w-full h-full">
             {children}
           </div>

@@ -3,6 +3,10 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 export default function RegisterRedirect() {
   const router = useRouter();
-  useEffect(() => { router.replace("/login?mode=register"); }, [router]);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("mode", "register");
+    router.replace(`/login?${params.toString()}`);
+  }, [router]);
   return <div className="min-h-screen flex items-center justify-center bg-white text-slate-600">Redirecting...</div>;
 }

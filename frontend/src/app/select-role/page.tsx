@@ -1,179 +1,155 @@
 "use client";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import {
+  ShoppingBag,
+  Truck,
+  Store,
+  Check,
+  ArrowRight,
+  ShieldCheck,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import { dashboardPath, isPendingRole } from "@/lib/dashboard-path";
 
 interface RoleOption {
   id: string;
   title: string;
-  icon: string;
+  badge: string;
+  icon: React.ComponentType<{ className?: string }>;
+  accentBg: string;
+  accentText: string;
   description: string;
   benefits: string[];
-  value: string;
+  value: "CUSTOMER" | "DRIVER" | "VENDOR";
 }
 
 const roles: RoleOption[] = [
   {
     id: "customer",
     title: "Customer",
-    icon: "??",
-    description: "Order food from restaurants",
+    badge: "Order & Track",
+    icon: ShoppingBag,
+    accentBg: "bg-sky-50 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800",
+    accentText: "text-[#064E75] dark:text-sky-300",
+    description: "Order food, groceries, and parcels with live map tracking.",
     benefits: [
-      "Browse 1,200+ vendors",
-      "Real-time tracking",
-      "Exclusive deals",
+      "Browse verified local vendors",
+      "Real-time rider tracking",
+      "Telebirr, CBE Birr, Chapa & cash",
     ],
     value: "CUSTOMER",
   },
   {
     id: "driver",
     title: "Driver",
-    icon: "??",
-    description: "Deliver orders and earn",
-    benefits: ["Flexible hours", "Weekly payouts", "Top earner rewards"],
+    badge: "Deliver & Earn",
+    icon: Truck,
+    accentBg: "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800",
+    accentText: "text-emerald-700 dark:text-emerald-300",
+    description: "Accept nearby delivery jobs and earn on your own schedule.",
+    benefits: [
+      "Flexible online/offline hours",
+      "Instant route & ETA guidance",
+      "Transparent earnings & payouts",
+    ],
     value: "DRIVER",
   },
   {
     id: "vendor",
     title: "Vendor",
-    icon: "??",
-    description: "Sell food to customers",
+    badge: "Sell & Grow",
+    icon: Store,
+    accentBg: "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800",
+    accentText: "text-amber-700 dark:text-amber-300",
+    description: "List your store, manage orders in real time, and grow sales.",
     benefits: [
-      "Reach thousands of customers",
-      "Easy management",
-      "Analytics dashboard",
+      "Reach customers across your city",
+      "Live order & inventory controls",
+      "Automated payouts & analytics",
     ],
     value: "VENDOR",
   },
 ];
 
 function SelectRoleContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
+  const [userName, setUserName] = useState("");
 
   useEffect(() => {
-    // Handle Google OAuth callback tokens
-    const token = searchParams.get("token");
-    const refresh = searchParams.get("refresh");
-    const from = searchParams.get("from");
-
-    if (from === 'google' && token) {
-      localStorage.setItem("access_token", token);
-      localStorage.setItem("auth_token", token);
-    }
-    if (from === 'google' && refresh) {
-      localStorage.setItem("refresh_token", refresh);
-    }
-
-    // Fetch user info if we have Google OAuth tokens
-    if (from === 'google' && token) {
-      fetch("/api/auth/me", {
-        headers: { 'Authorization': `Bearer ${token}` },
-        credentials: "include"
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          const user = data.user || data.data;
-          if (data.success && user) {
-            localStorage.setItem("user", JSON.stringify(user));
-            if (user.email) {
-              setEmail(user.email);
-              localStorage.setItem("selected_email", user.email);
-            }
-          }
-        })
-        .catch(() => {});
-
-      // Clean URL by removing OAuth parameters
-      window.history.replaceState({}, '', '/select-role');
-    }
-
     const emailParam = searchParams.get("email");
+    const from = searchParams.get("from");
     if (emailParam) {
-      setEmail(emailParam);
-      localStorage.setItem("selected_email", emailParam);
-      return;
+      const clean = emailParam.trim().toLowerCase();
+      setEmail(clean);
+      localStorage.setItem("selected_email", clean);
+    } else {
+      const cached = localStorage.getItem("selected_email");
+      if (cached) setEmail(cached);
     }
 
-    const cached = localStorage.getItem("selected_email");
-    if (cached) {
-      setEmail(cached);
-      return;
+    if (from === "google") {
+      window.history.replaceState({}, "", "/select-role");
     }
 
-    try {
-      const userObj = JSON.parse(localStorage.getItem("user") || "{}");
-      if (userObj.email) {
-        setEmail(userObj.email);
-        localStorage.setItem("selected_email", userObj.email);
-        return;
-      }
-    } catch {}
-
-    // Fallback: resolve current user from JWT cookie session
-    fetch("/api/auth/me", { credentials: "include" })
+    // Verify real-time session and redirect immediately if role was already chosen
+    fetch("/api/auth/me", { credentials: "include", cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         const me = data?.user || data?.data;
-        if (me?.email) {
-          setEmail(me.email);
-          localStorage.setItem("selected_email", me.email);
+        if (me) {
           localStorage.setItem("user", JSON.stringify(me));
+          if (me.email) {
+            setEmail(me.email);
+            localStorage.setItem("selected_email", me.email);
+          }
+          if (me.name || me.fullName) {
+            setUserName(me.name || me.fullName);
+          }
+          if (me.role && !isPendingRole(me.role)) {
+            localStorage.setItem("user_role", String(me.role).toLowerCase());
+            window.location.replace(dashboardPath(me.role));
+            return;
+          }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setCheckingSession(false));
   }, [searchParams]);
 
-  const handleSelectRole = async (roleValue: string) => {
+  const handleSelectRole = async (roleValue: RoleOption["value"]) => {
+    if (loading) return;
+
     const resolvedEmail =
       email ||
       searchParams.get("email") ||
-      (typeof window !== "undefined"
-        ? localStorage.getItem("selected_email") ||
-          (() => {
-            try {
-              return (
-                JSON.parse(localStorage.getItem("user") || "{}")?.email || ""
-              );
-            } catch {
-              return "";
-            }
-          })()
-        : "");
-
-    if (!resolvedEmail) {
-      return setError("Email is missing. Please go back and register again.");
-    }
+      (typeof window !== "undefined" ? localStorage.getItem("selected_email") || "" : "");
 
     setSelectedRole(roleValue);
     setLoading(true);
     setError("");
 
     try {
-      const token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("access_token")
-          : null;
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
       const res = await fetch("/api/auth/select-role", {
         method: "POST",
-        headers,
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
           role: roleValue,
-          email: resolvedEmail.trim().toLowerCase(),
+          ...(resolvedEmail ? { email: resolvedEmail.trim().toLowerCase() } : {}),
         }),
       });
 
@@ -185,12 +161,12 @@ function SelectRoleContent() {
         throw new Error(
           res.status >= 500
             ? "Server is waking up or temporarily unavailable. Please try again in a few seconds."
-            : "Unexpected server response. Please try again."
+            : "Unexpected server response. Please try again.",
         );
       }
 
       if (!res.ok) {
-        throw new Error(data.message || "Failed to select role");
+        throw new Error(data.message || data.error || "Failed to select role");
       }
 
       const user = data.user || data.data?.user;
@@ -205,214 +181,189 @@ function SelectRoleContent() {
         localStorage.setItem("refresh_token", refreshToken);
       }
       localStorage.setItem("user_role", roleValue.toLowerCase());
+      localStorage.setItem("berry_last_activity", String(Date.now()));
       if (user) {
+        sessionStorage.setItem("user", JSON.stringify(user));
         localStorage.setItem("user", JSON.stringify(user));
       }
 
-      // All self-serve roles complete their profile before entering the dashboard.
       const roleSlug = roleValue.toLowerCase();
       const targetPath =
         roleValue === "VENDOR"
           ? "/complete-profile/vendor"
           : `/complete-profile/${roleSlug}`;
-      router.replace(targetPath);
+      window.location.assign(targetPath);
     } catch (err: any) {
       setError(err.message || "Failed to select role. Please try again.");
-    } finally {
       setLoading(false);
       setSelectedRole(null);
     }
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col font-sans overflow-x-hidden transition-colors duration-300 bg-white">
-      {/* ── Header ── */}
-      <header className="sticky top-0 z-30 w-full bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="flex items-center gap-3 group flex-shrink-0"
-          >
-            <img loading="eager"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
-            <span className="font-bold text-lg tracking-tight text-slate-900">
-              Berry <span className="text-[#7a1c44]">Delivery</span>
-            </span>
-          </Link>
-          <Link
-            href="/login"
-            className="h-10 px-5 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all"
-          >
-            Sign In
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-[#f4f8fb] dark:bg-[#0b1220] text-slate-900 dark:text-slate-100 transition-colors">
+      <Navbar />
 
-      {/* ── Main Content ── */}
-      <main className="flex-1 w-full px-4 sm:px-6 py-12 sm:py-16">
-        <div className="max-w-6xl mx-auto">
-          {/* ── Header ── */}
-          <div className="mb-12 text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-950/40 border-2 border-emerald-800 mb-4">
-              <span className="w-2 h-2 rounded-full bg-[#7a1c44] animate-pulse" />
-              <span className="text-sm font-bold text-[#9d174d] uppercase tracking-wider">
-                Step 3 of 4 · Select Your Role
-              </span>
+      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex items-center justify-center">
+        <div className="w-full max-w-5xl mx-auto">
+          {/* Header Banner */}
+          <div className="rounded-3xl bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white p-6 sm:p-8 mb-8 shadow-lg relative overflow-hidden">
+            <div className="absolute -top-14 -right-14 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+            <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold tracking-wide mb-3">
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
+                  <span>Step 3 of 4 · Account Role</span>
+                </div>
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+                  {userName ? `Welcome, ${userName.split(" ")[0]}` : "Choose how you use Berry Delivery"}
+                </h1>
+                <p className="mt-1.5 text-sm sm:text-base text-sky-100/90 max-w-2xl">
+                  Select your role to tailor your dashboard and onboarding. You will complete your profile details next.
+                </p>
+              </div>
+              {email && (
+                <div className="self-start sm:self-center rounded-2xl bg-white/10 border border-white/20 px-4 py-2.5 text-xs backdrop-blur-sm">
+                  <p className="text-sky-200 uppercase tracking-wider font-semibold text-[10px]">
+                    Verified Account
+                  </p>
+                  <p className="font-semibold text-white truncate max-w-[220px]">{email}</p>
+                </div>
+              )}
             </div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
-              What brings you to Berry Delivery?
-            </h1>
-                          <p className="text-lg text-gray-400 max-w-2xl mx-auto">Choose your role to unlock personalized features. After this, you'll complete your profile information.</p>
           </div>
 
-          {/* ── Error Message ── */}
+          {/* Error Alert */}
           {error && (
-            <div className="mb-8 flex items-start gap-3 p-4 rounded-2xl bg-red-950/40 border-2 border-red-800 text-red-300 max-w-2xl mx-auto font-medium shadow-lg shadow-red-950/50">
-              <svg
-                className="w-6 h-6 flex-shrink-0 mt-0.5"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                  clipRule="evenodd"
-                />
-              </svg>
+            <div
+              role="alert"
+              aria-live="polite"
+              className="mb-6 flex items-start gap-3 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-sm shadow-sm"
+            >
+              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="font-bold mb-1">Selection Error</p>
-                <p>{error}</p>
+                <p className="font-semibold">Unable to set role</p>
+                <p className="text-xs sm:text-sm mt-0.5">{error}</p>
               </div>
             </div>
           )}
 
-          {/* ── Role Cards Grid ── */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {roles.map((role) => (
-              <button
-                key={role.id}
-                onClick={() => handleSelectRole(role.value)}
-                disabled={loading}
-                className={`relative group text-left rounded-2xl border-2 p-6 transition-all duration-300 ${
-                  selectedRole === role.value
-                    ? "border-[#7a1c44] bg-emerald-950/40 shadow-lg shadow-[#7a1c44]/20"
-                    : "border-gray-800 bg-gray-900 hover:border-[#7a1c44] hover:shadow-lg"
-                } ${loading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-              >
-                {/* Selected indicator */}
-                {selectedRole === role.value && (
-                  <div className="absolute -top-3 -right-3">
-                    <div className="w-8 h-8 rounded-full bg-[#7a1c44] flex items-center justify-center text-white shadow-lg">
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={3}
-                          d="M5 13l4 4L19 7"
-                        />
-                      </svg>
+          {/* Role Cards */}
+          {checkingSession ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse p-6"
+                />
+              ))}
+            </div>
+          ) : (
+            <div
+              role="radiogroup"
+              aria-label="Select your account role"
+              className="grid grid-cols-1 md:grid-cols-3 gap-5"
+            >
+              {roles.map((role) => {
+                const isSelected = selectedRole === role.value;
+                const Icon = role.icon;
+                return (
+                  <button
+                    key={role.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => handleSelectRole(role.value)}
+                    disabled={loading}
+                    className={`relative group text-left rounded-2xl border p-6 transition-all duration-200 flex flex-col justify-between min-h-[260px] focus:outline-none focus:ring-2 focus:ring-[#0A5F99] ${
+                      isSelected
+                        ? "border-[#064E75] ring-2 ring-[#0A5F99]/30 bg-white dark:bg-slate-900 shadow-lg"
+                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0A5F99] hover:shadow-md"
+                    } ${loading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-3 mb-4">
+                        <div
+                          className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-transform group-hover:scale-105 ${role.accentBg} ${role.accentText}`}
+                        >
+                          <Icon className="w-6 h-6" />
+                        </div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                          {role.badge}
+                        </span>
+                      </div>
+
+                      <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1.5">
+                        {role.title}
+                      </h2>
+                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                        {role.description}
+                      </p>
+
+                      <ul className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                        {role.benefits.map((benefit) => (
+                          <li
+                            key={benefit}
+                            className="flex items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300"
+                          >
+                            <Check className="w-4 h-4 text-[#0A5F99] dark:text-sky-400 flex-shrink-0" />
+                            <span>{benefit}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  </div>
-                )}
 
-                {/* Icon */}
-                <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">
-                  {role.icon}
-                </div>
-
-                {/* Title & Description */}
-                <h3 className="text-xl font-bold text-white mb-1">
-                  {role.title}
-                </h3>
-                <p className="text-sm text-gray-400 mb-4 leading-relaxed">
-                  {role.description}
-                </p>
-
-                {/* Benefits */}
-                <div className="space-y-2 pt-4 border-t border-gray-800">
-                  {role.benefits.map((benefit, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-2 text-sm text-gray-400"
-                    >
-                      <span className="text-[#9d174d] font-bold"></span>
-                      <span>{benefit}</span>
+                    <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-semibold text-[#064E75] dark:text-sky-300">
+                      <span>
+                        {isSelected && loading ? "Configuring account..." : `Continue as ${role.title}`}
+                      </span>
+                      {isSelected && loading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      )}
                     </div>
-                  ))}
-                </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-                {/* Loading indicator */}
-                {selectedRole === role.value && loading && (
-                  <div className="absolute inset-0 rounded-2xl bg-gray-800/50 flex items-center justify-center">
-                    <svg
-                      className="animate-spin h-6 w-6 text-[#9d174d]"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      />
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                      />
-                    </svg>
-                  </div>
-                )}
-              </button>
-            ))}
-          </div>
-
-          {/* ── Footer ── */}
-          <div className="text-center text-sm text-gray-400 space-y-6">
-            <p>
-              You can change your role later in settings.{""}
-              <Link
-                href="/verify-email"
-                className="text-[#9d174d] font-bold hover:underline"
-              >
-                ← Back to email verification
-              </Link>
-            </p>
-
-            {/* Progress Indicator */}
-            <div className="max-w-2xl mx-auto pt-6 border-t border-gray-800">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-bold text-gray-300">Your Journey</span>
-                  <span className="text-gray-500">Step 3/4</span>
-                </div>
-                <div className="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
-                  <div className="bg-[#7a1c44] h-full w-3/4 rounded-full transition-all duration-300"></div>
-                </div>
-                <div className="flex items-center justify-between text-xs text-gray-400">
-                  <span> Registration</span>
-                  <span> Email Verify</span>
-                  <span>Select Role</span>
-                  <span>Complete Profile</span>
-                </div>
+          {/* Progress & Navigation */}
+          <div className="mt-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex-1">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
+                <span>Onboarding Progress</span>
+                <span>Step 3 of 4</span>
+              </div>
+              <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div className="bg-gradient-to-r from-[#064E75] to-[#0A5F99] h-full w-3/4 rounded-full transition-all duration-300" />
+              </div>
+              <div className="hidden sm:flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
+                <span>1. Register</span>
+                <span>2. Verify Email</span>
+                <span className="font-semibold text-[#064E75] dark:text-sky-300">3. Select Role</span>
+                <span>4. Complete Profile</span>
               </div>
             </div>
+            <Link
+              href="/login"
+              className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            >
+              Use another account
+            </Link>
           </div>
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }
 
 export default function SelectRolePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#f4f8fb] dark:bg-[#0b1220]" />}>
       <SelectRoleContent />
     </Suspense>
   );

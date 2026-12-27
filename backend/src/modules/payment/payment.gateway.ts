@@ -60,6 +60,14 @@ async function initiateChapa(
     throw new AppError(500, 'Chapa secret key not configured');
   }
 
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { customer: { select: { email: true, fullName: true } } },
+  });
+
+  const [firstName, ...restName] = (order?.customer?.fullName || 'Berry Customer').split(' ');
+  const lastName = restName.join(' ') || 'User';
+
   const response = await fetch('https://api.chapa.co/v1/transaction/initialize', {
     method: 'POST',
     headers: {
@@ -67,20 +75,35 @@ async function initiateChapa(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      amount,
+      amount: Math.round(Number(amount)),
       currency: 'ETB',
+      email: order?.customer?.email || undefined,
+      first_name: firstName,
+      last_name: lastName,
       tx_ref: txRef,
-      callback_url: `${env.WEBHOOK_BASE_URL}/api/payments/webhook/chapa`,
+      callback_url: `${env.WEBHOOK_BASE_URL.replace(/\/$/, '')}/api/payments/chapa/webhook`,
       return_url: returnUrl,
     }),
   });
 
-  const json = (await response.json()) as { status: string; data: { checkout_url: string } };
-  if (json.status !== 'success') throw new AppError(502, 'Chapa init failed');
+  const json = (await response.json().catch(() => ({}))) as {
+    status?: string;
+    message?: string;
+    data?: { checkout_url?: string };
+  };
+  if (!response.ok || json.status !== 'success' || !json.data?.checkout_url) {
+    throw new AppError(502, json.message || 'Chapa payment initialization failed');
+  }
 
   await prisma.payment.update({
     where: { orderId },
-    data: { method: PaymentMethod.CHAPA, transactionRef: txRef, status: PaymentStatus.PROCESSING },
+    data: {
+      method: PaymentMethod.CHAPA,
+      transactionRef: txRef,
+      checkoutUrl: json.data.checkout_url,
+      status: PaymentStatus.PROCESSING,
+      failureReason: null,
+    },
   });
 
   return { checkoutUrl: json.data.checkout_url, txRef, message: 'Redirecting to Chapa checkout' };

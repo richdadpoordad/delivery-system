@@ -7,13 +7,18 @@ import { Router } from 'express';
 import { authenticate, authorize } from '../../middlewares/authenticate';
 import { aiChatLimiter, aiPublicLimiter } from '../../middlewares/rateLimiter';
 import * as AiController from './ai.controller';
+import advancedSuiteRoutes from './advanced-suite.routes';
 
 const router = Router();
+
+// Advanced AI Suite (Functions 31-45)
+router.use('/suite', advancedSuiteRoutes);
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CHATBOT (Requires Authentication)
 // ═════════════════════════════════════════════════════════════════════════════
 
+router.post('/guest-chat', aiPublicLimiter, AiController.guestChatWithAI);
 router.post('/chat', authenticate, aiChatLimiter, AiController.chatWithAI);
 router.get('/conversations', authenticate, AiController.listConversations);
 router.get('/conversations/:id', authenticate, AiController.getConversation);

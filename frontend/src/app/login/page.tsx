@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { Suspense, useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -29,11 +29,26 @@ function getStrength(pw: string) {
   if (/[A-Z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
-  const meta = [{ label: "Very weak", color: "bg-red-400", width: "w-1/5" },{ label: "Weak", color: "bg-orange-400", width: "w-2/5" },{ label: "Fair", color: "bg-yellow-400", width: "w-3/5" },{ label: "Strong", color: "bg-[#074d6e]", width: "w-4/5" },{ label: "Very strong", color: "bg-green-500", width: "w-full" }];
+  const meta = [{ label: "Very weak", color: "bg-red-400", width: "w-1/5" }, { label: "Weak", color: "bg-orange-400", width: "w-2/5" }, { label: "Fair", color: "bg-yellow-400", width: "w-3/5" }, { label: "Strong", color: "bg-[#074d6e]", width: "w-4/5" }, { label: "Very strong", color: "bg-green-500", width: "w-full" }];
   return { score, ...meta[score] };
 }
 
-export default function AuthPage() {
+function extractApiError(data: any, fallback: string): string {
+  if (!data || typeof data !== "object") return fallback;
+  if (typeof data.message === "string" && data.message.trim()) return data.message;
+  if (typeof data.error === "string" && data.error.trim()) return data.error;
+  if (Array.isArray(data.errors) && data.errors.length > 0 && data.errors[0]?.message) {
+    return String(data.errors[0].message);
+  }
+  const fieldErrors = data.errors?.fieldErrors;
+  if (fieldErrors && typeof fieldErrors === "object") {
+    const firstList = Object.values(fieldErrors).find((v) => Array.isArray(v) && v.length > 0) as string[] | undefined;
+    if (firstList?.[0]) return firstList[0];
+  }
+  return fallback;
+}
+
+function AuthPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -41,6 +56,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
+  const [keepSignedIn, setKeepSignedIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [gLoading, setGLoading] = useState(false);
   const [error, setError] = useState("");
@@ -64,13 +80,27 @@ export default function AuthPage() {
     const reasonParam = params.get("reason");
     const from = params.get("from");
     if (reasonParam === "timeout") { setError("Your session timed out. Please sign in again."); window.history.replaceState({}, "", "/login"); return; }
-    if (errorParam) { const msg = decodeURIComponent(errorParam); setError(msg); setRegError(msg); window.history.replaceState({}, "", window.location.pathname + window.location.search); return; }
-    if (from === "google" && token && refresh) {
-      localStorage.setItem("access_token", token);
-      localStorage.setItem("auth_token", token);
-      localStorage.setItem("refresh_token", refresh);
+    if (errorParam) {
+      const msg = decodeURIComponent(errorParam);
+      setError(msg);
+      setRegError(msg);
+      const cleanPath = params.get("mode") === "register" ? "/login?mode=register" : "/login";
+      window.history.replaceState({}, "", cleanPath);
+      return;
+    }
+    if (from === "google") {
+      if (token) {
+        localStorage.setItem("access_token", token);
+        localStorage.setItem("auth_token", token);
+      }
+      if (refresh) {
+        localStorage.setItem("refresh_token", refresh);
+      }
       localStorage.setItem("berry_last_activity", String(Date.now()));
-      fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` }, credentials: "include" })
+      fetch("/api/auth/me", {
+        ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+        credentials: "include",
+      })
         .then((res) => res.json())
         .then((data) => {
           const user = data.user || data.data;
@@ -84,7 +114,7 @@ export default function AuthPage() {
         })
         .catch(() => { setError("Failed to fetch user information. Please try again."); window.history.replaceState({}, "", "/login"); });
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getRedirectUrl = () => { if (typeof window === "undefined") return null; return new URLSearchParams(window.location.search).get("redirect"); };
@@ -110,15 +140,20 @@ export default function AuthPage() {
     setLoading(true);
     localStorage.removeItem("user"); localStorage.removeItem("user_role"); localStorage.removeItem("access_token"); localStorage.removeItem("auth_token"); localStorage.removeItem("refresh_token"); localStorage.removeItem("selected_email"); localStorage.removeItem("berry_last_activity"); sessionStorage.removeItem("user_cache"); sessionStorage.clear();
     try {
-      const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), password }), credentials: "include" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message ?? "Invalid email or password.");
+      const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim().toLowerCase(), password, keepSignedIn }), credentials: "include" });
+      const raw = await res.text();
+      let data: any = {};
+      try { data = raw ? JSON.parse(raw) : {}; } catch {
+        throw new Error(res.status >= 500 ? "Server is waking up or temporarily unavailable. Please try again in a few seconds." : "Unexpected server response. Please try again.");
+      }
+      if (!res.ok) throw new Error(extractApiError(data, "Invalid email or password."));
       const user = data.user || data.data?.user;
       if (user) { sessionStorage.setItem("user", JSON.stringify(user)); localStorage.setItem("user", JSON.stringify(user)); if (user.role) localStorage.setItem("user_role", user.role.toLowerCase()); }
       const accessToken = data.accessToken || data.data?.accessToken;
       const refreshToken = data.refreshToken || data.data?.refreshToken;
       if (accessToken) { localStorage.setItem("access_token", accessToken); localStorage.setItem("auth_token", accessToken); }
       if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
+      localStorage.setItem("berry_keep_signed_in", keepSignedIn ? "1" : "0");
       localStorage.setItem("berry_last_activity", String(Date.now()));
       const redirectUrl = getRedirectUrl();
       window.location.href = (redirectUrl && redirectUrl.startsWith("/dashboard")) ? redirectUrl : dashboardPath(user?.role || "customer");
@@ -149,10 +184,10 @@ export default function AuthPage() {
     setRegLoading(true);
     localStorage.removeItem("user"); localStorage.removeItem("user_role"); localStorage.removeItem("access_token"); localStorage.removeItem("auth_token"); localStorage.removeItem("refresh_token"); localStorage.removeItem("selected_email"); sessionStorage.removeItem("user_cache"); sessionStorage.clear();
     try {
-      const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ fullName: form.fullName, email: form.email, phone: form.phone, password: form.password }) });
+      const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ fullName: form.fullName.trim(), email: form.email.trim().toLowerCase(), phone: form.phone.trim(), password: form.password }) });
       const raw = await res.text(); let data: any = {}; try { data = raw ? JSON.parse(raw) : {}; } catch { throw new Error(res.status >= 500 ? "Server is waking up or temporarily unavailable. Please try again in a few seconds." : "Unexpected server response. Please try again."); }
-      if (!res.ok) throw new Error(data.message ?? "Registration failed. Please try again.");
-      window.location.href = `/verify-email?email=${encodeURIComponent(form.email)}`;
+      if (!res.ok) throw new Error(extractApiError(data, "Registration failed. Please try again."));
+      window.location.href = `/verify-email?email=${encodeURIComponent(form.email.trim().toLowerCase())}`;
     } catch (err: any) { setRegError(err.message || "Something went wrong. Please try again."); } finally { setRegLoading(false); }
   }
 
@@ -191,17 +226,18 @@ export default function AuthPage() {
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
               <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">{mode === 'login' ? 'Sign in to continue to your dashboard.' : 'Join Berry Delivery and get started in minutes.'}</p>
               <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 dark:bg-slate-800 p-1 mb-6">
-                <button type="button" onClick={() => { setMode('login'); router.replace('/login'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode==='login' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200')}>Sign in</button>
-                <button type="button" onClick={() => { setMode('register'); router.replace('/login?mode=register'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode==='register' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200')}>Create account</button>
+                <button type="button" onClick={() => { setMode('login'); router.replace('/login'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode === 'login' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200')}>Sign in</button>
+                <button type="button" onClick={() => { setMode('register'); router.replace('/login?mode=register'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode === 'register' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200')}>Create account</button>
               </div>
               {mode === 'login' ? (
                 <div>
                   <button type="button" onClick={handleLoginGoogle} disabled={gLoading} className="w-full flex items-center justify-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-60 text-slate-800 dark:text-slate-100 font-semibold py-3 px-4 rounded-xl transition-colors text-sm"><GoogleIcon />{gLoading ? 'Connecting...' : 'Continue with Google'}</button>
                   <div className="flex items-center gap-3 my-5"><div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" /><span className="text-xs text-slate-400 dark:text-slate-500 font-medium">or continue with email</span><div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" /></div>
-                  {error && <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-100 flex items-start gap-2.5"><span className="text-red-500 mt-0.5 shrink-0">!</span><p className="text-red-600 text-sm leading-snug">{error}{needsVerification && <><br /><a href={'/verify-email?email=' + encodeURIComponent(email.trim())} className="font-semibold underline text-[#7a1c44]">Go to email verification</a></>}</p></div>}
+                  {error && <div role="alert" aria-live="polite" className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-100 flex items-start gap-2.5"><span className="text-red-500 mt-0.5 shrink-0 font-bold">!</span><p className="text-red-600 text-sm leading-snug">{error}{needsVerification && <><br /><a href={'/verify-email?email=' + encodeURIComponent(email.trim())} className="font-semibold underline text-[#0A5F99]">Go to email verification</a></>}</p></div>}
                   <form onSubmit={handleLogin} className="space-y-4" noValidate>
                     <div><label htmlFor="email" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Email Address</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="yourname@example.com" autoComplete="email" className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
-                    <div><div className="flex items-center justify-between mb-1.5"><label htmlFor="password" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Password</label><a href="/forgot-password" className="text-xs text-[#7a1c44] dark:text-rose-300 hover:text-[#8a305c] font-medium">Forgot password?</a></div><div className="relative"><input id="password" type={showPwd ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" autoComplete="current-password" className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 pr-11 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /><button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Toggle password"><EyeIcon open={showPwd} /></button></div></div>
+                    <div><div className="flex items-center justify-between mb-1.5"><label htmlFor="password" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Password</label><a href="/forgot-password" className="text-xs text-[#0A5F99] dark:text-rose-300 hover:text-[#064E75] font-medium">Forgot password?</a></div><div className="relative"><input id="password" type={showPwd ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" autoComplete="current-password" className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 pr-11 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /><button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Toggle password"><EyeIcon open={showPwd} /></button></div></div>
+                    <label className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 select-none cursor-pointer"><input type="checkbox" checked={keepSignedIn} onChange={(e) => setKeepSignedIn(e.target.checked)} className="rounded border-slate-300 text-[#074868] focus:ring-[#074d6e]" /><span>Keep me signed in on this device</span></label>
                     <button type="submit" disabled={loading} className="w-full bg-[#074868] hover:bg-[#053752] disabled:opacity-60 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm">{loading ? 'Signing in...' : 'Sign in'}</button>
                   </form>
                 </div>
@@ -209,13 +245,13 @@ export default function AuthPage() {
                 <div>
                   <button type="button" onClick={handleRegisterGoogle} disabled={regGLoading} className="w-full flex items-center justify-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-60 text-slate-800 dark:text-slate-100 font-semibold py-3 px-4 rounded-xl transition-colors text-sm"><GoogleIcon />{regGLoading ? 'Connecting...' : 'Continue with Google'}</button>
                   <div className="flex items-center gap-3 my-5"><div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" /><span className="text-xs text-slate-400 dark:text-slate-500 font-medium">or register with email</span><div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" /></div>
-                  {regError && <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-100 flex items-start gap-2.5"><span className="text-red-500 mt-0.5 shrink-0">!</span><p className="text-red-600 text-sm leading-snug">{regError}</p></div>}
+                  {regError && <div role="alert" aria-live="polite" className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-100 flex items-start gap-2.5"><span className="text-red-500 mt-0.5 shrink-0 font-bold">!</span><p className="text-red-600 text-sm leading-snug">{regError}</p></div>}
                   <form onSubmit={handleRegister} className="space-y-4" noValidate>
-                    <div><label htmlFor="reg-fullName" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Full Name</label><input id="reg-fullName" name="fullName" type="text" value={form.fullName} onChange={handleRegChange} placeholder="Abebe Kebede" className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
-                    <div><label htmlFor="reg-email" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Email Address</label><input id="reg-email" name="email" type="email" value={form.email} onChange={handleRegChange} placeholder="yourname@example.com" className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
-                    <div><label htmlFor="reg-phone" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Phone (optional)</label><input id="reg-phone" name="phone" type="tel" value={form.phone} onChange={handleRegChange} placeholder="0911234567" className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
-                    <div><label htmlFor="reg-password" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Password</label><div className="relative"><input id="reg-password" name="password" type={showRegPwd ? 'text' : 'password'} value={form.password} onChange={handleRegChange} placeholder="Create a strong password" className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 pr-11 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /><button type="button" onClick={() => setShowRegPwd(!showRegPwd)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Toggle password"><EyeIcon open={showRegPwd} /></button></div>{form.password.length > 0 && <div className="mt-2"><div className="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div className={'h-full rounded-full transition-all ' + strength.color + ' ' + strength.width} /></div><p className="text-[11px] text-slate-500 mt-1">Password strength: {strength.label}</p></div>}</div>
-                    <label className="flex items-start gap-3 text-sm text-slate-600"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" /><span>I agree to the <a href="/terms" className="text-[#7a1c44] font-medium hover:underline">Terms</a> and <a href="/privacy" className="text-[#7a1c44] font-medium hover:underline">Privacy Policy</a>.</span></label>
+                    <div><label htmlFor="reg-fullName" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Full Name</label><input id="reg-fullName" name="fullName" type="text" value={form.fullName} onChange={handleRegChange} placeholder="Abebe Kebede" autoComplete="name" maxLength={100} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
+                    <div><label htmlFor="reg-email" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Email Address</label><input id="reg-email" name="email" type="email" value={form.email} onChange={handleRegChange} placeholder="yourname@example.com" autoComplete="email" className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
+                    <div><label htmlFor="reg-phone" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Phone (optional)</label><input id="reg-phone" name="phone" type="tel" value={form.phone} onChange={handleRegChange} placeholder="0911234567" autoComplete="tel" maxLength={20} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /></div>
+                    <div><label htmlFor="reg-password" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Password</label><div className="relative"><input id="reg-password" name="password" type={showRegPwd ? 'text' : 'password'} value={form.password} onChange={handleRegChange} placeholder="Create a strong password" autoComplete="new-password" maxLength={100} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 pr-11 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#074d6e]/20 focus:border-[#074d6e] transition-all" /><button type="button" onClick={() => setShowRegPwd(!showRegPwd)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Toggle password"><EyeIcon open={showRegPwd} /></button></div>{form.password.length > 0 && <div className="mt-2"><div className="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div className={'h-full rounded-full transition-all ' + strength.color + ' ' + strength.width} /></div><p className="text-[11px] text-slate-500 mt-1">Password strength: {strength.label}</p></div>}</div>
+                    <label className="flex items-start gap-3 text-sm text-slate-600"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" /><span>I agree to the <a href="/terms" className="text-[#0A5F99] font-medium hover:underline">Terms</a> and <a href="/privacy" className="text-[#0A5F99] font-medium hover:underline">Privacy Policy</a>.</span></label>
                     <button type="submit" disabled={regLoading} className="w-full bg-[#074868] hover:bg-[#053752] disabled:opacity-60 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm">{regLoading ? 'Creating account...' : 'Create account'}</button>
                   </form>
                 </div>
@@ -226,5 +262,13 @@ export default function AuthPage() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+export default function AuthPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#f4f8fb] dark:bg-[#0b1220]" />}>
+      <AuthPageContent />
+    </Suspense>
   );
 }

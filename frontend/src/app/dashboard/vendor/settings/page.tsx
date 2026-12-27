@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -154,9 +154,9 @@ export default function VendorSettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-5 py-2.5 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-bold transition disabled:opacity-50"
+            className="px-5 py-2.5 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-xs font-bold transition disabled:opacity-50"
           >
-            {saving ? "Saving…" : "Save Changes"}
+            {saving ? "Savingâ€¦" : "Save Changes"}
           </button>
           {saved && <span className="text-xs font-semibold text-emerald-600"> Settings saved!</span>}
         </div>

@@ -20,9 +20,9 @@ export default function CustomerShell({
   onSearchChange,
 }: CustomerShellProps) {
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans overflow-x-hidden">
       <CustomerSidebar />
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0">
         <CustomerHeader
           cartItemCount={cartItemCount}
           notificationCount={notificationCount}

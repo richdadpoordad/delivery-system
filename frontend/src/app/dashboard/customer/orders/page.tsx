@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -99,8 +99,23 @@ export default function OrdersPage() {
 
   useEffect(() => {
     loadOrders();
+    const onRealtime = (e: Event) => {
+      const evt = (e as CustomEvent)?.detail;
+      if (
+        evt?.type === 'order.new' ||
+        evt?.type === 'order.status' ||
+        evt?.type === 'order:delay_alert' ||
+        evt?.type === 'order:reschedule_offered'
+      ) {
+        void loadOrders();
+      }
+    };
+    window.addEventListener('berry:realtime', onRealtime);
     const t = setInterval(loadOrders, 15000);
-    return () => clearInterval(t);
+    return () => {
+      window.removeEventListener('berry:realtime', onRealtime);
+      clearInterval(t);
+    };
   }, [loadOrders]);
 
   const filteredOrders = ordersList.filter((order) => {
@@ -139,7 +154,7 @@ export default function OrdersPage() {
               onClick={() => setFilter("active")}
               className={`px-6 py-3 rounded-xl font-semibold transition-all ${
                 filter === "active"
-                  ? "bg-white text-[#7a1c44] shadow-sm border border-slate-200"
+                  ? "bg-white text-[#0A5F99] shadow-sm border border-slate-200"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
@@ -149,7 +164,7 @@ export default function OrdersPage() {
               onClick={() => setFilter("past")}
               className={`px-6 py-3 rounded-xl font-semibold transition-all ${
                 filter === "past"
-                  ? "bg-white text-[#7a1c44] shadow-sm border border-slate-200"
+                  ? "bg-white text-[#0A5F99] shadow-sm border border-slate-200"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
@@ -183,7 +198,7 @@ export default function OrdersPage() {
                       <div>
                         <h3 className="font-bold text-slate-900">{order.vendor}</h3>
                         <p className="text-sm text-slate-600">
-                          {order.date} • {order.time}
+                          {order.date} â€¢ {order.time}
                         </p>
                         <p className="text-xs text-slate-500 mt-1">Order #{order.id}</p>
                       </div>
@@ -243,14 +258,14 @@ export default function OrdersPage() {
                             href="/dashboard/customer/reviews"
                             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors"
                           >
-                            ⭐ Rate
+                            â­ Rate
                           </Link>
                         </>
                       )}
 
                       {(["pending","confirmed","preparing","ready","delivering","delivered"].includes(order.status)) && (
                         <>
-                          <button onClick={() => openOrderChat(order.id)} className="px-4 py-2 bg-[#7a1c44] hover:bg-[#611435] text-white rounded-lg font-semibold transition-colors">Message Vendor</button>
+                          <button onClick={() => openOrderChat(order.id)} className="px-4 py-2 bg-[#0A5F99] hover:bg-[#064E75] text-white rounded-lg font-semibold transition-colors">Message Vendor</button>
                           <Link
                             href="/dashboard/customer/tracking"
                             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors"

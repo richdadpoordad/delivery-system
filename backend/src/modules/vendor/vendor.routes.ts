@@ -8,9 +8,19 @@ const router = Router();
 router.use(authenticate);
 router.use(authorize('VENDOR'));
 
-// Dashboard
+// Dashboard & Stats
 router.get('/dashboard', VendorController.getVendorDashboard);
+router.get('/stats', VendorController.getVendorStats);
 router.get('/finance', VendorController.getVendorFinance);
+
+// Payouts
+router.get('/payouts', VendorController.getVendorPayouts);
+router.post('/payouts', VendorController.requestVendorPayout);
+
+// Customers, Locations & Notifications
+router.get('/customers', VendorController.getVendorCustomers);
+router.get('/locations', VendorController.getVendorLocations);
+router.get('/notifications', VendorController.getVendorNotifications);
 
 // Orders
 router.get('/orders', VendorController.getVendorOrders);
@@ -24,5 +34,6 @@ router.delete('/products/:productId', VendorController.deleteProduct);
 // Profile
 router.get('/profile', VendorController.getVendorProfile);
 router.put('/profile', VendorController.updateVendorProfile);
+router.patch('/profile', VendorController.updateVendorProfile);
 
 export default router;

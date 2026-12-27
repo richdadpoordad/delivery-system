@@ -505,10 +505,15 @@ model Order {
   discount           Float                @default(0)
   tip                Float                @default(0)
   total              Float
-  deliveryAddress    String?
-  deliveryLat        Float?
-  deliveryLng        Float?
-  paymentMethod      PaymentMethod
+  deliveryAddress       String?
+  deliveryLat           Float?
+  deliveryLng           Float?
+  pickupLat             Float?
+  pickupLng             Float?
+  distanceKm            Float?
+  mapEtaMinutes         Float?
+  actualDeliveryMinutes Float?
+  paymentMethod         PaymentMethod
   paymentStatus      PaymentStatus        @default(PENDING)
   note               String?
   cancellationReason String?
@@ -1403,6 +1408,7 @@ enum AuditSeverity {
 }
 
 enum AiProvider {
+  GROQ
   OPENAI
   ANTHROPIC
 }

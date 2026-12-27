@@ -11,6 +11,64 @@ import type { ChatMessage } from './providers/provider.interface';
 import { AppError } from '../../middlewares/errorHandler';
 import crypto from 'crypto';
 
+export async function guestChat(params: { message: string; page?: string }) {
+  const sanitizedMessage = sanitizeUserInput(params.message);
+  const lower = sanitizedMessage.toLowerCase();
+  const isSwahili =
+    lower.includes('oda') || lower.includes('malipo') || lower.includes('msaada') || lower.includes('habari') || lower.includes('bei');
+
+  let publicProducts: Array<{ name: string; price: number }> = [];
+  try {
+    publicProducts = await prisma.product.findMany({
+      where: { isAvailable: true },
+      orderBy: { orderCount: 'desc' },
+      take: 5,
+      select: { name: true, price: true },
+    });
+  } catch {
+    // Non-fatal in offline/test mode
+  }
+
+  try {
+    const provider = getAIProvider();
+    const res = await provider.chat({
+      messages: [
+        {
+          role: 'system',
+          content:
+            `You are Berry Delivery's public AI assistant (English & Swahili). Help guests browse products, understand delivery ETAs, M-Pesa/Chapa/COD payments, or sign up as Customer, Vendor, or Driver. Never invent private order data. Popular items: ${JSON.stringify(publicProducts)}. Page: ${params.page || '/'}`,
+        },
+        { role: 'user', content: sanitizedMessage },
+      ],
+      maxTokens: 200,
+    });
+    return { message: res.content, model: res.model, fallback: false };
+  } catch {
+    let reply = '';
+    if (lower.includes('register') || lower.includes('sign up') || lower.includes('jisajili')) {
+      reply = isSwahili
+        ? 'Unaweza kujisajili kupitia /register kwa barua pepe (OTP) au Google, kisha uchague jukumu lako (Mteja, Muuzaji, au Dereva).'
+        : 'You can register at /register using email (with OTP verification) or Google, then pick your role (Customer, Vendor, or Driver).';
+    } else if (lower.includes('pay') || lower.includes('mpesa') || lower.includes('chapa') || lower.includes('malipo')) {
+      reply = isSwahili
+        ? 'Tunakubali malipo kupitia M-Pesa, Chapa, au pesa taslimu wakati wa kupokea mzigo.'
+        : 'We support M-Pesa, Chapa, and Cash on Delivery.';
+    } else if (lower.includes('food') || lower.includes('menu') || lower.includes('product') || lower.includes('order')) {
+      const sample = publicProducts.length
+        ? publicProducts.map((p) => `${p.name} (${p.price})`).join(', ')
+        : 'meals, groceries, and daily essentials';
+      reply = isSwahili
+        ? `Unaweza kuagiza bidhaa maarufu kama: ${sample}. Ingia au jisajili ili kuweka oda.`
+        : `Popular items available now include: ${sample}. Sign in or register to place an order.`;
+    } else {
+      reply = isSwahili
+        ? 'Karibu Berry Delivery! Ninaweza kukusaidia kuchagua bidhaa, kujisajili, au kujua muda wa uwasilishaji.'
+        : 'Welcome to Berry Delivery! I can help you explore available items, delivery ETAs, payment options, or getting started.';
+    }
+    return { message: reply, model: 'fallback-rules', fallback: true };
+  }
+}
+
 /**
  * Chat with AI assistant
  */
@@ -33,6 +91,32 @@ export async function chat(userId: string, params: { conversationId?: string; me
     ? await getConversation(userId, params.conversationId)
     : await createConversation(userId);
 
+  // Load signed-in user's own recent orders only (strict ownership isolation)
+  const userOrders = await prisma.order.findMany({
+    where: { customerId: userId },
+    orderBy: { placedAt: 'desc' },
+    take: 5,
+    select: {
+      id: true,
+      orderNumber: true,
+      status: true,
+      total: true,
+      mapEtaMinutes: true,
+      estimatedDelivery: true,
+      placedAt: true,
+    },
+  });
+
+  const lowerMsg = sanitizedMessage.toLowerCase();
+  const needsHumanHandoff =
+    lowerMsg.includes('refund') ||
+    lowerMsg.includes('rejesha') ||
+    lowerMsg.includes('rudisha pesa') ||
+    lowerMsg.includes('complaint') ||
+    lowerMsg.includes('lalamiko') ||
+    lowerMsg.includes('damaged') ||
+    lowerMsg.includes('missing');
+
   // Load conversation history (last 10 messages for context)
   const history = await prisma.aiChatMessage.findMany({
     where: { conversationId: conversation.id },
@@ -40,9 +124,17 @@ export async function chat(userId: string, params: { conversationId?: string; me
     take: 10,
   });
 
+  const orderContextSummary =
+    userOrders.length > 0
+      ? `Signed-in user's recent orders (ONLY share these): ${JSON.stringify(userOrders)}`
+      : 'Signed-in user has no recent orders.';
+
   // Build messages array
   const messages: ChatMessage[] = [
-    { role: 'system', content: aiConfig.prompts.customerSupport },
+    {
+      role: 'system',
+      content: `${aiConfig.prompts.customerSupport}\nRespond in English or Swahili matching the user's language.\n${orderContextSummary}`,
+    },
     ...history.map((m) => ({
       role: m.role as 'user' | 'assistant',
       content: m.content,
@@ -58,15 +150,51 @@ export async function chat(userId: string, params: { conversationId?: string; me
     response = await provider.chat({ messages, user: userId });
   } catch (err: any) {
     fallback = true;
-    const q = sanitizedMessage.toLowerCase();
-    let msg = "I'm currently running in fallback mode (AI provider unavailable). ";
-    if (q.includes('track') || q.includes('order')) msg += "To track an order: go to Dashboard > My Orders, open the order, and view its live status.";
-    else if (q.includes('payment') || q.includes('pay') || q.includes('telebirr') || q.includes('chapa')) msg += "Payments: you can pay with Telebirr/CBE Birr/Chapa/cash depending on checkout options. Check Dashboard > Payments for your history.";
-    else if (q.includes('promo') || q.includes('discount')) msg += "Promotions: check available offers in your dashboard/checkout. If a code is invalid or expired, try another active offer.";
-    else if (q.includes('deliver')) msg += "Delivery: vendors prepare your order and a driver is assigned for delivery. You can see status updates in real time on your order page.";
-    else if (q.includes('register') || q.includes('login') || q.includes('password')) msg += "Account help: use Register/Login pages. If you forgot your password, use Forgot Password to receive a reset code.";
-    else msg += "I can help with orders, tracking, payments, delivery, and account help. Please try again in a moment for full AI responses.";
+    const q = lowerMsg;
+    const isSwahili =
+      q.includes('oda') || q.includes('malipo') || q.includes('rejesha') || q.includes('msaada') || q.includes('habari');
+    let msg = '';
+    if (needsHumanHandoff) {
+      msg = isSwahili
+        ? 'Ombi lako la kurejeshewa pesa au malalamiko limepelekwa kwa mhudumu wa kibinadamu (tiketi imefunguliwa).'
+        : 'I have handed your refund/complaint request over to a human support specialist (a priority ticket has been opened).';
+    } else if (q.includes('track') || q.includes('order') || q.includes('oda')) {
+      const latest = userOrders[0];
+      msg = latest
+        ? isSwahili
+          ? `Oda yako ya hivi karibuni (${latest.orderNumber || latest.id.slice(0, 8)}) iko katika hali ya ${latest.status}.`
+          : `Your latest order (${latest.orderNumber || latest.id.slice(0, 8)}) is currently ${latest.status}.`
+        : isSwahili
+        ? 'Huna oda za hivi karibuni bado. Angalia Dashibodi > Oda Zangu.'
+        : 'You have no recent orders yet. Check Dashboard > My Orders for updates.';
+    } else if (q.includes('payment') || q.includes('pay') || q.includes('mpesa') || q.includes('malipo')) {
+      msg = isSwahili
+        ? 'Malipo yanakubaliwa kupitia M-Pesa, Chapa, au pesa taslimu. Angalia Dashibodi > Malipo.'
+        : 'Payments are supported via M-Pesa, Chapa, or Cash on Delivery. Check Dashboard > Payments for your history.';
+    } else {
+      msg = isSwahili
+        ? 'Naweza kukusaidia kufuatilia oda yako, malipo, au kuunganisha na mhudumu wa kibinadamu.'
+        : 'I can help track your orders, check payments, or connect you to human support.';
+    }
     response = { content: msg, model: 'fallback-rules', usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 } };
+  }
+
+  if (needsHumanHandoff) {
+    try {
+      await prisma.supportTicket.create({
+        data: {
+          userId,
+          orderId: userOrders[0]?.id ?? null,
+          subject: 'AI Chat Escalation: Refund / Complaint',
+          message: sanitizedMessage.slice(0, 500),
+          category: lowerMsg.includes('refund') || lowerMsg.includes('rejesha') ? 'PAYMENT_ISSUE' : 'ORDER_ISSUE',
+          priority: 2,
+          status: 'OPEN',
+        },
+      });
+    } catch {
+      // Non-fatal if DB unavailable in unit test
+    }
   }
 
   const latencyMs = Date.now() - startTime;

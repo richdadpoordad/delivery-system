@@ -29,6 +29,23 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   // Check session and refresh token if needed
   const checkSession = useCallback(async () => {
     try {
+      // Hydrate Google OAuth callback tokens if present in URL before reading localStorage
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const urlFrom = params.get('from');
+        const urlToken = params.get('token');
+        const urlRefresh = params.get('refresh');
+        if (urlFrom === 'google' && urlToken) {
+          localStorage.setItem('access_token', urlToken);
+          localStorage.setItem('auth_token', urlToken);
+          if (urlRefresh) localStorage.setItem('refresh_token', urlRefresh);
+          localStorage.setItem('berry_last_activity', String(Date.now()));
+          if (!window.location.pathname.startsWith('/select-role')) {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+        }
+      }
+
       // Try to get user from localStorage first for instant load
       const localUser = localStorage.getItem('user');
       if (localUser) {

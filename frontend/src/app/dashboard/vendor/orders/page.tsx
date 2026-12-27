@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -151,7 +151,7 @@ export default function VendorOrdersPage() {
             onClick={() => setFilter(tab)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold capitalize border transition ${
               filter === tab
-                ? "bg-[#7a1c44] border-[#7a1c44] text-white"
+                ? "bg-[#0A5F99] border-[#0A5F99] text-white"
                 : "bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50"
             }`}
           >
@@ -178,7 +178,7 @@ export default function VendorOrdersPage() {
                 <div>
                   <div className="flex items-center gap-2.5">
                     <span className="text-sm font-bold text-slate-900">{order.orderNumber}</span>
-                    <span className="text-xs text-slate-500">• {order.time}</span>
+                    <span className="text-xs text-slate-500">â€¢ {order.time}</span>
                   </div>
                   <div className="text-xs font-semibold text-slate-800 mt-1">
                     {order.customer}
@@ -208,7 +208,7 @@ export default function VendorOrdersPage() {
                     <button
                       type="button"
                       onClick={() => updateStatus(order.id, "confirmed")}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-semibold"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-xs font-semibold"
                     >
                       Accept
                     </button>
@@ -217,7 +217,7 @@ export default function VendorOrdersPage() {
                     <button
                       type="button"
                       onClick={() => updateStatus(order.id, "preparing")}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-semibold"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-xs font-semibold"
                     >
                       Start Preparing
                     </button>

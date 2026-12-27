@@ -132,6 +132,18 @@ export async function updateUserRole(req: Request, res: Response) {
       data: { role },
     });
 
+    publishRealtime({ type: 'user.role_updated', userId, data: { userId, role } });
+    publishRealtime({ type: 'user.role_updated', role: 'ADMIN', data: { userId, role } });
+    await prisma.notification.create({
+      data: {
+        userId,
+        type: 'SYSTEM' as any,
+        title: 'Account role updated',
+        body: `Your account role was updated to ${role}.`,
+        data: { role } as any,
+      },
+    }).catch(() => undefined);
+
     res.json({ success: true, user });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({ error: error.message });
@@ -153,6 +165,21 @@ export async function updateUserStatus(req: Request, res: Response) {
         status: isActive ? 'ACTIVE' : 'SUSPENDED',
       },
     });
+
+    const nextStatus = isActive ? 'ACTIVE' : 'SUSPENDED';
+    publishRealtime({ type: 'user.status_updated', userId, data: { userId, isActive, status: nextStatus } });
+    publishRealtime({ type: 'user.status_updated', role: 'ADMIN', data: { userId, isActive, status: nextStatus } });
+    await prisma.notification.create({
+      data: {
+        userId,
+        type: 'SYSTEM' as any,
+        title: isActive ? 'Account reactivated' : 'Account suspended',
+        body: isActive
+          ? 'Your account has been reactivated by an administrator.'
+          : 'Your account has been suspended by an administrator. Contact support for help.',
+        data: { isActive, status: nextStatus } as any,
+      },
+    }).catch(() => undefined);
 
     res.json({ success: true, user });
   } catch (error: any) {
@@ -182,6 +209,9 @@ export async function deleteUser(req: Request, res: Response) {
         status: 'DELETED',
       },
     });
+
+    publishRealtime({ type: 'user.status_updated', userId, data: { userId, isActive: false, status: 'DELETED' } });
+    publishRealtime({ type: 'user.status_updated', role: 'ADMIN', data: { userId, isActive: false, status: 'DELETED' } });
 
     res.json({ success: true, message: 'User deleted successfully' });
   } catch (error: any) {
@@ -1189,5 +1219,296 @@ export async function verifyDriver(req: Request, res: Response) {
     res.json({ success: true, driver: updated });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({ error: error.message });
+  }
+}
+
+export async function getAdminTickets(_req: Request, res: Response) {
+  try {
+    const tickets = await prisma.supportTicket.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: {
+        user: { select: { id: true, name: true, fullName: true, email: true, role: true } },
+        order: { select: { id: true, orderNumber: true } },
+        messages: { orderBy: { createdAt: 'asc' } },
+      },
+    });
+    res.json({
+      success: true,
+      tickets: tickets.map((t) => ({
+        id: t.id,
+        orderNumber: t.order?.orderNumber || t.orderId?.slice(0, 8) || 'General',
+        userName: t.user?.fullName || t.user?.name || t.user?.email || 'User',
+        userRole: String(t.user?.role || 'customer').toLowerCase(),
+        subject: t.subject,
+        category: t.category,
+        priority: t.priority >= 2 ? 'HIGH' : 'NORMAL',
+        status: t.status,
+        createdAt: t.createdAt.toISOString(),
+        messages: [
+          { sender: 'USER', text: t.message, time: t.createdAt.toLocaleTimeString() },
+          ...t.messages.map((m) => ({
+            sender: m.isStaff ? 'ADMIN' : 'USER',
+            text: m.body,
+            time: m.createdAt.toLocaleTimeString(),
+          })),
+        ],
+      })),
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to load tickets' });
+  }
+}
+
+export async function replyAdminTicket(req: Request, res: Response) {
+  try {
+    const { ticketId } = req.params;
+    const message = String(req.body?.message || '').trim();
+    if (!message) return res.status(400).json({ error: 'Reply message is required' });
+
+    const ticket = await prisma.supportTicket.findUnique({ where: { id: ticketId } });
+    if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
+
+    const created = await prisma.ticketMessage.create({
+      data: {
+        ticketId,
+        senderId: req.user!.sub,
+        body: message,
+        isStaff: true,
+      },
+    });
+    await prisma.supportTicket.update({
+      where: { id: ticketId },
+      data: { status: 'WAITING_USER' },
+    });
+    publishRealtime({ type: 'ticket.updated', userId: ticket.userId, data: { ticketId, status: 'WAITING_USER' } });
+    publishRealtime({ type: 'notification.new', userId: ticket.userId, data: { ticketId } });
+    await prisma.notification.create({
+      data: {
+        userId: ticket.userId,
+        type: 'SUPPORT' as any,
+        title: `Support reply on: ${ticket.subject}`,
+        body: message.slice(0, 180),
+        data: { ticketId } as any,
+      },
+    }).catch(() => undefined);
+    res.json({ success: true, reply: created });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to send reply' });
+  }
+}
+
+export async function updateAdminTicketStatus(req: Request, res: Response) {
+  try {
+    const { ticketId } = req.params;
+    const status = String(req.body?.status || 'RESOLVED').toUpperCase();
+    const updated = await prisma.supportTicket.update({
+      where: { id: ticketId },
+      data: { status: status as any },
+    });
+    publishRealtime({ type: 'ticket.updated', userId: updated.userId, data: { ticketId, status } });
+    res.json({ success: true, ticket: updated });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to update ticket status' });
+  }
+}
+
+export async function getAdminReviews(_req: Request, res: Response) {
+  try {
+    const reviews = await prisma.review.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: {
+        customer: { select: { id: true, name: true, fullName: true, email: true } },
+        vendor: { select: { id: true, storeName: true } },
+        order: { select: { id: true, orderNumber: true } },
+      },
+    });
+    res.json({
+      success: true,
+      reviews: reviews.map((r) => ({
+        id: r.id,
+        orderNumber: r.order?.orderNumber || r.orderId.slice(0, 8),
+        customerName: r.customer?.fullName || r.customer?.name || 'Customer',
+        vendorName: r.vendor?.storeName || 'Vendor',
+        rating: r.rating,
+        comment: r.comment || '',
+        status: r.isPublished ? 'PUBLISHED' : 'HIDDEN',
+        createdAt: r.createdAt.toISOString(),
+      })),
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to load reviews' });
+  }
+}
+
+export async function toggleAdminReviewVisibility(req: Request, res: Response) {
+  try {
+    const { reviewId } = req.params;
+    const existing = await prisma.review.findUnique({ where: { id: reviewId } });
+    if (!existing) return res.status(404).json({ error: 'Review not found' });
+    const isPublished =
+      typeof req.body?.isPublished === 'boolean' ? req.body.isPublished : !existing.isPublished;
+    const updated = await prisma.review.update({
+      where: { id: reviewId },
+      data: { isPublished },
+    });
+    res.json({ success: true, review: updated });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to update review' });
+  }
+}
+
+export async function deleteAdminReview(req: Request, res: Response) {
+  try {
+    const { reviewId } = req.params;
+    await prisma.review.delete({ where: { id: reviewId } });
+    res.json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to delete review' });
+  }
+}
+
+export async function getAdminPromos(_req: Request, res: Response) {
+  try {
+    const promos = await prisma.promoCode.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+    res.json({
+      success: true,
+      promos: promos.map((p) => ({
+        id: p.id,
+        code: p.code,
+        discountType: p.type === 'PERCENTAGE' ? 'PERCENT' : p.type === 'FLAT_AMOUNT' ? 'FLAT' : 'FREE_DELIVERY',
+        discountValue: p.value,
+        minOrderEtb: p.minOrderAmount,
+        usageCount: p.usedCount,
+        maxUsage: p.maxUses ?? 100,
+        expiresAt: p.expiresAt.toISOString().slice(0, 10),
+        isActive: p.isActive,
+      })),
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to load promos' });
+  }
+}
+
+export async function createAdminPromo(req: Request, res: Response) {
+  try {
+    const code = String(req.body?.code || '').trim().toUpperCase();
+    if (!code) return res.status(400).json({ error: 'Promo code is required' });
+    const rawType = String(req.body?.discountType || 'PERCENT').toUpperCase();
+    const type = rawType === 'FLAT' ? 'FLAT_AMOUNT' : rawType === 'FREE_DELIVERY' ? 'FREE_DELIVERY' : 'PERCENTAGE';
+    const created = await prisma.promoCode.create({
+      data: {
+        code,
+        type: type as any,
+        value: Number(req.body?.discountValue ?? 10),
+        minOrderAmount: Number(req.body?.minOrderEtb ?? 0),
+        maxUses: req.body?.maxUsage ? Number(req.body.maxUsage) : null,
+        startsAt: new Date(),
+        expiresAt: req.body?.expiresAt ? new Date(req.body.expiresAt) : new Date(Date.now() + 90 * 86400000),
+        createdById: req.user!.sub,
+      },
+    });
+    res.status(201).json({ success: true, promo: created });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to create promo' });
+  }
+}
+
+export async function updateAdminPromo(req: Request, res: Response) {
+  try {
+    const { promoId } = req.params;
+    const existing = await prisma.promoCode.findUnique({ where: { id: promoId } });
+    if (!existing) return res.status(404).json({ error: 'Promo not found' });
+    const isActive = typeof req.body?.isActive === 'boolean' ? req.body.isActive : !existing.isActive;
+    const updated = await prisma.promoCode.update({
+      where: { id: promoId },
+      data: { isActive },
+    });
+    res.json({ success: true, promo: updated });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to update promo' });
+  }
+}
+
+export async function getAdminPayouts(_req: Request, res: Response) {
+  try {
+    const payouts = await prisma.payout.findMany({
+      orderBy: { requestedAt: 'desc' },
+      take: 100,
+      include: {
+        recipient: { select: { id: true, name: true, fullName: true } },
+        vendor: { select: { id: true, storeName: true } },
+        driver: { select: { id: true } },
+      },
+    });
+    res.json({
+      success: true,
+      payouts: payouts.map((p) => ({
+        id: p.id,
+        recipient: p.vendor?.storeName || p.recipient?.fullName || p.recipient?.name || 'Recipient',
+        type: p.vendorId ? 'VENDOR' : 'DRIVER',
+        grossSalesEtb: p.amount,
+        commissionEtb: Math.round(p.amount * 0.15),
+        netPayoutEtb: Math.round(p.amount * 0.85),
+        account: p.bankAccount || p.method,
+        status: p.status,
+      })),
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to load payouts' });
+  }
+}
+
+export async function updateAdminPayoutStatus(req: Request, res: Response) {
+  try {
+    const { payoutId } = req.params;
+    const status = String(req.body?.status || 'APPROVED').toUpperCase();
+    const updated = await prisma.payout.update({
+      where: { id: payoutId },
+      data: {
+        status: status as any,
+        processedAt: status === 'COMPLETED' || status === 'APPROVED' ? new Date() : undefined,
+      },
+    });
+    res.json({ success: true, payout: updated });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to update payout' });
+  }
+}
+
+export async function getAdminBroadcasts(_req: Request, res: Response) {
+  try {
+    const broadcasts = await prisma.broadcast.findMany({
+      orderBy: { sentAt: 'desc' },
+      take: 50,
+    });
+    res.json({ success: true, broadcasts });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to load broadcasts' });
+  }
+}
+
+export async function createAdminBroadcast(req: Request, res: Response) {
+  try {
+    const title = String(req.body?.title || '').trim();
+    const body = String(req.body?.message || req.body?.body || '').trim();
+    const target = String(req.body?.target || 'ALL').toUpperCase();
+    if (!title || !body) return res.status(400).json({ error: 'Title and message are required' });
+
+    const broadcast = await prisma.broadcast.create({
+      data: {
+        senderId: req.user!.sub,
+        target: (['ALL', 'CUSTOMERS', 'VENDORS', 'DRIVERS'].includes(target) ? target : 'ALL') as any,
+        title,
+        body,
+      },
+    });
+    res.status(201).json({ success: true, broadcast });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to send broadcast' });
   }
 }

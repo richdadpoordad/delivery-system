@@ -299,40 +299,40 @@ export default function CheckoutPage() {
       <div className="min-h-screen bg-[#f8f9fb] text-slate-900 pl-4 sm:pl-6 lg:pl-64 pr-4 sm:pr-6 py-4 sm:py-6 flex items-center justify-center min-w-0 overflow-x-hidden">
         <div className="max-w-2xl w-full">
           <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-12 border border-white/20 text-center">
-            <div className="w-24 h-24 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
-              <Check className="w-12 h-12 text-white" />
+            <div className="w-20 h-20 bg-gradient-to-r from-[#064E75] to-[#0A5F99] rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
+              <Check className="w-10 h-10 text-white" />
             </div>
-            
-            <h1 className="text-4xl font-bold text-gray-800 mb-3"> Order Placed Successfully!</h1>
-            <p className="text-xl text-gray-600 mb-8">We’ll notify you when the vendor confirms your order.</p>
+
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">Order Placed Successfully!</h1>
+            <p className="text-base sm:text-lg text-slate-600 mb-8">We’ll notify you when the vendor confirms your order.</p>
             {orderNotice && (
-              <p role="status"className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+              <p role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                 {orderNotice}
               </p>
             )}
 
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-2xl p-6 mb-8">
-              <div className="text-sm text-gray-600 mb-2">Order ID</div>
-              <div className="text-3xl font-bold text-green-600 font-mono">{orderId}</div>
+            <div className="bg-sky-50 border border-sky-200 rounded-2xl p-6 mb-8">
+              <div className="text-sm text-slate-600 mb-2">Order ID</div>
+              <div className="text-2xl sm:text-3xl font-bold text-[#064E75] font-mono break-all">{orderId}</div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-8">
-              <div className="bg-gray-50 rounded-2xl p-4">
-                <div className="text-sm text-gray-600 mb-1">Estimated Delivery</div>
-                <div className="text-sm font-bold text-gray-800">See order tracking</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+              <div className="bg-slate-50 rounded-2xl p-4">
+                <div className="text-sm text-slate-600 mb-1">Estimated Delivery</div>
+                <div className="text-sm font-bold text-slate-800">See order tracking</div>
               </div>
-              <div className="bg-gray-50 rounded-2xl p-4">
-                <div className="text-sm text-gray-600 mb-1">Order Total</div>
-                <div className="text-2xl font-bold text-green-600">ETB {placedOrderTotal || total}</div>
+              <div className="bg-slate-50 rounded-2xl p-4">
+                <div className="text-sm text-slate-600 mb-1">Order Total</div>
+                <div className="text-2xl font-bold text-[#0A5F99]">ETB {placedOrderTotal || total}</div>
               </div>
             </div>
 
             <div className="space-y-3">
               <button
                 onClick={() => window.location.href = `/dashboard/customer/tracking?id=${encodeURIComponent(orderId.split(',')[0])}`}
-                className="w-full py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
+                className="w-full py-3.5 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white rounded-xl font-semibold hover:opacity-95 transition-all"
               >
-                 Track Your Order
+                Track Your Order
               </button>
               <button
                 onClick={() => window.location.href = '/dashboard/customer/orders'}
@@ -348,16 +348,16 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f4f8fb] text-slate-900 font-sans">
       <CustomerSidebar />
-      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
+      <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader cartItemCount={cartItems.reduce((sum, item) => sum + item.quantity, 0)} />
-        <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-2">
-             Checkout
+        <div className="bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white rounded-2xl shadow-md p-6 sm:p-8">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-1">
+            Checkout
           </h1>
           <p className="text-gray-600">Complete your order in {step} of 3 steps</p>
         </div>
@@ -460,15 +460,15 @@ export default function CheckoutPage() {
                         onClick={() => setSelectedPayment(pm.id)}
                         className={`p-4 border-2 rounded-2xl cursor-pointer transition-all ${
                           selectedPayment === pm.id
-                            ? 'border-green-500 bg-green-50'
-                            : 'border-gray-200 hover:border-green-300'
+                            ? 'border-[#0A5F99] bg-sky-50'
+                            : 'border-slate-200 hover:border-[#0A5F99]/50'
                         }`}
                       >
                         <div className="flex items-center gap-4">
                           <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
                             selectedPayment === pm.id
-                              ? 'border-green-500 bg-green-500'
-                              : 'border-gray-300'
+                              ? 'border-[#0A5F99] bg-[#0A5F99]'
+                              : 'border-slate-300'
                           }`}>
                             {selectedPayment === pm.id && <Check className="w-4 h-4 text-white" />}
                           </div>
@@ -493,14 +493,14 @@ export default function CheckoutPage() {
                   </button>
                   <button
                     onClick={() => setStep(3)}
-                    className="flex-1 py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                    className="flex-1 py-4 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2"
                   >
                     Review Order
                     <ArrowRight className="w-5 h-5" />
                   </button>
                 </div>
                 {checkoutError && (
-                  <div role="alert"className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                  <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                     {checkoutError}
                   </div>
                 )}
@@ -528,9 +528,9 @@ export default function CheckoutPage() {
                   </div>
 
                   {/* Delivery Details */}
-                  <div className="border-t-2 border-gray-100 pt-6 mb-6">
+                  <div className="border-t-2 border-slate-100 pt-6 mb-6">
                     <div className="flex items-start gap-3 mb-4">
-                      <MapPin className="w-5 h-5 text-green-600 mt-1" />
+                      <MapPin className="w-5 h-5 text-[#0A5F99] mt-1" />
                       <div>
                         <div className="font-semibold text-gray-800 mb-1">Delivery Address</div>
                         <div className="text-sm text-gray-600">
@@ -539,7 +539,7 @@ export default function CheckoutPage() {
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
-                      <CreditCard className="w-5 h-5 text-green-600 mt-1" />
+                      <CreditCard className="w-5 h-5 text-[#0A5F99] mt-1" />
                       <div>
                         <div className="font-semibold text-gray-800 mb-1">Payment Method</div>
                         <div className="text-sm text-gray-600">
@@ -574,7 +574,7 @@ export default function CheckoutPage() {
                   <button
                     onClick={handlePlaceOrder}
                     disabled={isProcessing}
-                    className="flex-1 py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 py-4 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isProcessing ? (
                       <span className="flex items-center justify-center gap-2">
@@ -609,9 +609,9 @@ export default function CheckoutPage() {
                   <span>Delivery Fee</span>
                   <span className="font-semibold">ETB {deliveryFee}</span>
                 </div>
-                <div className="border-t-2 border-gray-200 pt-3 flex justify-between text-lg font-bold text-gray-800">
+                <div className="border-t-2 border-slate-200 pt-3 flex justify-between text-lg font-bold text-slate-800">
                   <span>Total</span>
-                  <span className="text-green-600">ETB {total}</span>
+                  <span className="text-[#064E75]">ETB {total}</span>
                 </div>
               </div>
 

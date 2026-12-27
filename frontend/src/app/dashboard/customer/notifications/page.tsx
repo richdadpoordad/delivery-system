@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -72,7 +72,7 @@ export default function NotificationsPage() {
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Notifications</h1>
-              <p className="text-sm text-slate-500 mt-1">Real-time updates about orders, messages, and account activity{lastUpdated ? ` • Updated ${lastUpdated.toLocaleTimeString()}` : ""}</p>
+              <p className="text-sm text-slate-500 mt-1">Real-time updates about orders, messages, and account activity{lastUpdated ? ` â€¢ Updated ${lastUpdated.toLocaleTimeString()}` : ""}</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-lg">{unreadCount} unread</span>
@@ -96,15 +96,15 @@ export default function NotificationsPage() {
                   key={n.id}
                   type="button"
                   onClick={() => markRead(n.id)}
-                  className={`w-full rounded-xl border p-5 text-left hover:bg-slate-50 flex items-start gap-3 transition-colors ${n.read ? "border-slate-200 bg-white" : "border-[#7a1c44]/20 bg-[#fff8fb]"}`}
+                  className={`w-full rounded-xl border p-5 text-left hover:bg-slate-50 flex items-start gap-3 transition-colors ${n.read ? "border-slate-200 bg-white" : "border-[#0A5F99]/20 bg-[#f0f9ff]"}`}
                 >
-                  <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? "bg-slate-200" : "bg-[#7a1c44]"}`} />
+                  <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? "bg-slate-200" : "bg-[#0A5F99]"}`} />
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-bold text-slate-900">{n.title}</span>
                     <span className="block text-sm text-slate-600 mt-0.5">{n.body}</span>
                     <span className="block text-[11px] text-slate-400 mt-1">{new Date(n.createdAt).toLocaleString()}</span>
                   </span>
-                  {!n.read && <span className="text-[11px] font-semibold text-[#7a1c44]">New</span>}
+                  {!n.read && <span className="text-[11px] font-semibold text-[#0A5F99]">New</span>}
                 </button>
               ))
             )}

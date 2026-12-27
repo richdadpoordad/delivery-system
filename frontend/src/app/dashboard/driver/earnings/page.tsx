@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import DriverSidebar from '@/components/dashboard/DriverSidebar';
@@ -92,7 +92,7 @@ export default function DriverEarningsPage() {
                 onClick={() => setPeriod(p)}
                 className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                   period === p
-                    ? 'bg-[#7a1c44] text-white shadow-sm'
+                    ? 'bg-[#0A5F99] text-white shadow-sm'
                     : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -127,7 +127,7 @@ export default function DriverEarningsPage() {
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-[#7a1c44]" />
+                  <TrendingUp className="w-5 h-5 text-[#0A5F99]" />
                 </div>
                 <span className="text-xs font-semibold text-slate-500">Avg per Delivery</span>
               </div>
@@ -151,7 +151,7 @@ export default function DriverEarningsPage() {
                   <div key={o.id} className="py-3.5 flex items-center justify-between gap-4">
                     <div>
                       <p className="text-sm font-bold text-slate-900">
-                        Order #{String(o.id).replace(/-/g, '').slice(0, 6).toUpperCase()} · {o.vendor?.storeName || 'Vendor'}
+                        Order #{String(o.id).replace(/-/g, '').slice(0, 6).toUpperCase()} Â· {o.vendor?.storeName || 'Vendor'}
                       </p>
                       <p className="text-xs text-slate-500">
                         {o.deliveredAt ? new Date(o.deliveredAt).toLocaleString() : 'Completed'}
@@ -162,7 +162,7 @@ export default function DriverEarningsPage() {
                         + ETB {Number((o.deliveryFee || 0) + (o.tip || 0)).toLocaleString()}
                       </p>
                       <p className="text-[11px] text-slate-400">
-                        Fee: ETB {o.deliveryFee || 0} {o.tip ? `· Tip: ETB ${o.tip}` : ''}
+                        Fee: ETB {o.deliveryFee || 0} {o.tip ? `Â· Tip: ETB ${o.tip}` : ''}
                       </p>
                     </div>
                   </div>

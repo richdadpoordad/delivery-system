@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 export const dynamic = 'force-dynamic';
 
@@ -173,7 +173,7 @@ function VerifyEmailContent() {
         <div className="text-center mb-6">
           <Link href="/" className="inline-flex items-center gap-3">
             <img loading="eager" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-10 w-auto rounded-lg object-contain" />
-            <span className="font-sans font-bold text-lg text-slate-900 tracking-tight">Berry <span className="text-[#7a1c44]">Delivery</span></span>
+            <span className="font-sans font-bold text-lg text-slate-900 tracking-tight">Berry <span className="text-[#0A5F99]">Delivery</span></span>
           </Link>
         </div>
         <div className="bg-white rounded-3xl shadow-2xl p-8">
@@ -280,7 +280,7 @@ function VerifyEmailContent() {
               onClick={() => router.push('/login')}
               className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
             >
-              ← Back to Login
+              â† Back to Login
             </button>
           </div>
         </div>

@@ -8,6 +8,7 @@ import { aiConfig } from '../config/ai';
 import * as SearchService from '../modules/ai/search.service';
 import * as SupportService from '../modules/ai/support.service';
 import * as RecommendationsService from '../modules/ai/recommendations.service';
+import { emitAutomationEvent } from '../modules/automation/automation.engine';
 import { logger } from '../utils/logger';
 
 /**
@@ -263,6 +264,19 @@ export function scheduleAIJobs() {
     cleanupExpiredData();
     setInterval(cleanupExpiredData, 24 * 60 * 60 * 1000);
   }, msUntilNextRun + 60 * 60 * 1000);
+
+  // Nightly AI Automation (reconciliation & payout prep) - every 24 hours
+  setTimeout(() => {
+    void emitAutomationEvent('schedule.nightly', { scheduledAt: new Date().toISOString() }).catch(() => {});
+    setInterval(() => {
+      void emitAutomationEvent('schedule.nightly', { scheduledAt: new Date().toISOString() }).catch(() => {});
+    }, 24 * 60 * 60 * 1000);
+  }, msUntilNextRun);
+
+  // Weekly AI Automation (demand forecast & performance report) - every 7 days
+  setInterval(() => {
+    void emitAutomationEvent('schedule.weekly', { scheduledAt: new Date().toISOString() }).catch(() => {});
+  }, 7 * 24 * 60 * 60 * 1000);
 
   logger.info('[AI Jobs] All AI background tasks scheduled');
 }

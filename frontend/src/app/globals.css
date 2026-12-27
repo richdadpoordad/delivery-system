@@ -1,14 +1,14 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ──────────────────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    Berry Delivery design tokens
 
    Values are `r g b` channel triples so Tailwind can apply opacity modifiers
    (e.g. `bg-berry/10`). Light is the default; `.dark` on <html> swaps them.
    Every pairing below meets WCAG AA for its intended text size.
-   ────────────────────────────────────────────────────────────────────────── */
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 :root {
   /* Legacy aliases so older components referencing these variables keep the
@@ -24,35 +24,35 @@
   --line-strong: 203 213 225;  /* #CBD5E1 */
 
   /* Text */
-  --ink: 30 41 59;             /* #1E293B — 12.7:1 on white */
-  --ink-muted: 71 85 105;      /* #475569 — 7.5:1 on white */
-  --ink-faint: 100 116 139;    /* #64748B — 4.8:1 on white */
+  --ink: 30 41 59;             /* #1E293B â€” 12.7:1 on white */
+  --ink-muted: 71 85 105;      /* #475569 â€” 7.5:1 on white */
+  --ink-faint: 100 116 139;    /* #64748B â€” 4.8:1 on white */
 
   /* Brand */
-  --berry: 122 28 68;          /* #7A1C44 fill, white text */
-  --berry-hover: 98 22 54;     /* #621636 */
-  --berry-soft: 253 242 248;   /* #FDF2F8 */
-  --berry-ink: 122 28 68;      /* #7A1C44 links/active on light — 8.9:1 */
+  --berry: 10 95 153;          /* #0A5F99 fill, white text */
+  --berry-hover: 6 78 117;     /* #621636 */
+  --berry-soft: 239 246 255;   /* #eff6ff */
+  --berry-ink: 6 78 117;      /* #0A5F99 links/active on light â€” 8.9:1 */
 
   /* Secondary */
   --leaf: 12 78 53;            /* #0C4E35 fill, white text */
   --leaf-soft: 236 253 245;    /* #ECFDF5 */
-  --leaf-ink: 12 78 53;        /* #0C4E35 text — 10:1 on white */
+  --leaf-ink: 12 78 53;        /* #0C4E35 text â€” 10:1 on white */
 
   /* Accent (offers + ratings only) */
   --amber: 245 158 11;         /* #F59E0B */
   --amber-soft: 255 251 235;   /* #FFFBEB */
-  --amber-ink: 146 64 14;      /* #92400E text on amber-soft — 6.9:1 */
+  --amber-ink: 146 64 14;      /* #92400E text on amber-soft â€” 6.9:1 */
 
   /* Status */
-  --success: 21 128 61;        /* #15803D — 5.0:1 on white */
+  --success: 21 128 61;        /* #15803D â€” 5.0:1 on white */
   --success-soft: 240 253 244;
   --warning: 245 158 11;       /* #F59E0B */
   --warning-soft: 255 251 235;
   --warning-ink: 146 64 14;
-  --danger: 185 28 28;         /* #B91C1C — 6.4:1 on white */
+  --danger: 185 28 28;         /* #B91C1C â€” 6.4:1 on white */
   --danger-soft: 254 242 242;
-  --info: 29 78 216;           /* #1D4ED8 — 7.3:1 on white */
+  --info: 29 78 216;           /* #1D4ED8 â€” 7.3:1 on white */
   --info-soft: 239 246 255;
 
   --foreground-rgb: 30, 41, 59;
@@ -66,18 +66,18 @@
   --line: 38 48 65;            /* #263041 */
   --line-strong: 55 68 90;
 
-  --ink: 230 234 242;          /* #E6EAF2 — 14:1 */
-  --ink-muted: 163 174 192;    /* #A3AEC0 — 8.2:1 */
-  --ink-faint: 133 145 163;    /* #8591A3 — 5.3:1 */
+  --ink: 230 234 242;          /* #E6EAF2 â€” 14:1 */
+  --ink-muted: 163 174 192;    /* #A3AEC0 â€” 8.2:1 */
+  --ink-faint: 133 145 163;    /* #8591A3 â€” 5.3:1 */
 
   --berry: 138 32 76;          /* lifted fill so white text still passes */
   --berry-hover: 158 41 89;
   --berry-soft: 42 18 32;      /* #2A1220 */
-  --berry-ink: 240 167 196;    /* #F0A7C4 links/active — 9:1 on surface */
+  --berry-ink: 240 167 196;    /* #F0A7C4 links/active â€” 9:1 on surface */
 
   --leaf: 18 92 63;
   --leaf-soft: 13 38 29;
-  --leaf-ink: 111 207 165;     /* #6FCFA5 — 8.6:1 */
+  --leaf-ink: 111 207 165;     /* #6FCFA5 â€” 8.6:1 */
 
   --amber: 245 158 11;
   --amber-soft: 46 33 10;
@@ -108,7 +108,7 @@
   --ink: 30 41 59;
   --ink-muted: 71 85 105;
   --ink-faint: 100 116 139;
-  --berry-ink: 122 28 68;
+  --berry-ink: 6 78 117;
   --leaf-ink: 12 78 53;
 }
 

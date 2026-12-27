@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -73,7 +73,7 @@ export default function VendorCustomersPage() {
       )}
       {loading ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
-          Loading customers…
+          Loading customersâ€¦
         </div>
       ) : customers.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
@@ -84,13 +84,13 @@ export default function VendorCustomersPage() {
           {customers.map((c) => (
             <div key={c.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#fdf2f8] text-[#7a1c44] font-bold text-xs flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-[#eff6ff] text-[#0A5F99] font-bold text-xs flex items-center justify-center">
                   {c.name.split(" ").map((w) => w[0]).join("")}
                 </div>
                 <div>
                   <div className="text-sm font-bold text-slate-900">{c.name}</div>
                   <div className="text-xs text-slate-500">
-                    {c.ordersCount} orders • Last ordered {relativeTime(c.lastOrderAt)}
+                    {c.ordersCount} orders â€¢ Last ordered {relativeTime(c.lastOrderAt)}
                   </div>
                 </div>
               </div>
@@ -99,7 +99,7 @@ export default function VendorCustomersPage() {
                 <span className="font-bold text-slate-900">ETB {c.totalSpent.toLocaleString()}</span>
                 <Link
                   href="/dashboard/vendor/messages"
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold text-[#7a1c44]"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold text-[#0A5F99]"
                 >
                   Message
                 </Link>

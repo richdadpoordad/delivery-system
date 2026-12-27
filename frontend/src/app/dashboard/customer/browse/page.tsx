@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 export const dynamic = 'force-dynamic';
 
@@ -140,7 +140,7 @@ export default function BrowsePage() {
             <div>
               <h1 className="text-2xl font-extrabold text-slate-900">Browse Menu</h1>
               <p className="text-sm text-slate-500">
-                Real dishes from local vendors — tap + to add to your cart
+                Real dishes from local vendors â€” tap + to add to your cart
               </p>
             </div>
             <div className="relative w-full sm:w-80">
@@ -148,7 +148,7 @@ export default function BrowsePage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search dishes…"
+                placeholder="Search dishesâ€¦"
                 className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
               />
             </div>
@@ -160,7 +160,7 @@ export default function BrowsePage() {
                 onClick={() => setCategory('all')}
                 className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
                   category === 'all'
-                    ? 'bg-[#7a1c44] text-white'
+                    ? 'bg-[#0A5F99] text-white'
                     : 'bg-white border border-slate-200 text-slate-600'
                 }`}
               >
@@ -172,7 +172,7 @@ export default function BrowsePage() {
                   onClick={() => setCategory(name)}
                   className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
                     category === name
-                      ? 'bg-[#7a1c44] text-white'
+                      ? 'bg-[#0A5F99] text-white'
                       : 'bg-white border border-slate-200 text-slate-600'
                   }`}
                 >
@@ -226,16 +226,16 @@ export default function BrowsePage() {
                       <div className="text-sm font-bold text-slate-900 line-clamp-1">{p.name}</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
                         {p.vendor?.storeName || 'Vendor'}
-                        {p.category?.name ? ` · ${p.category.name}` : ''}
+                        {p.category?.name ? ` Â· ${p.category.name}` : ''}
                       </div>
                       <div className="mt-auto pt-2 flex items-center justify-between">
-                        <span className="font-extrabold text-[#7a1c44] text-sm">ETB {price}</span>
+                        <span className="font-extrabold text-[#0A5F99] text-sm">ETB {price}</span>
                         <button
                           onClick={() => addToCart(p)}
                           className={`w-8 h-8 rounded-full flex items-center justify-center text-white transition ${
                             addedId === p.id
                               ? 'bg-emerald-500'
-                              : 'bg-[#7a1c44] hover:bg-[#611435]'
+                              : 'bg-[#0A5F99] hover:bg-[#064E75]'
                           }`}
                           title="Add to cart"
                         >

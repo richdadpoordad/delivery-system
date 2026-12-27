@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useWebSocket } from '@/contexts/WebSocketContext';
-import { FaTruck, FaMapMarkerAlt, FaDollarSign, FaStar, FaClock, FaBolt, FaChartLine, FaBox } from 'react-icons/fa';
+import { Truck as FaTruck, MapPin as FaMapMarkerAlt, DollarSign as FaDollarSign, Star as FaStar, Clock as FaClock, Zap as FaBolt, TrendingUp as FaChartLine, Package as FaBox } from 'lucide-react';
 
 interface DashboardStats {
   availableRequests: number;
@@ -41,7 +41,7 @@ interface ActiveDelivery {
 }
 
 export default function DriverDashboard() {
-  const { socket, isConnected } = useWebSocket();
+  const { socket, connected: isConnected } = useWebSocket();
   const [stats, setStats] = useState<DashboardStats>({
     availableRequests: 0,
     activeDeliveries: 0,

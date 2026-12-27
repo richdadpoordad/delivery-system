@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
 
@@ -42,7 +42,7 @@ export default function Footer() {
               Fast, reliable delivery across Ethiopia.
             </p>
             <div className="flex gap-3">
-              {["𝕏", "f", "◉", "in"].map((icon) => (
+              {["ð•", "f", "â—‰", "in"].map((icon) => (
                 <a
                   key={icon}
                   href="#"
@@ -77,10 +77,10 @@ export default function Footer() {
 
         <div className="py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>
-            © {new Date().getFullYear()} Berry Delivery. All rights reserved.
+            Â© {new Date().getFullYear()} Berry Delivery. All rights reserved.
           </p>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#7a1c44] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#0A5F99] animate-pulse" />
             <span>All systems operational</span>
           </div>
         </div>

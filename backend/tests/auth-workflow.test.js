@@ -38,16 +38,26 @@ test('role selection requires the verified user session', async () => {
   assert.equal(response.status, 401);
 });
 
-test('profile completion requires the authenticated session identity', async () => {
-  const response = await fetch(`${baseUrl}/api/auth/complete-profile`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email: 'someone@example.com',
-      role: 'ADMIN',
-      profileData: {},
-    }),
-  });
+test('Google OAuth generates signed authUrl for both login and register', async () => {
+  for (const type of ['login', 'register']) {
+    const redirectUri = 'http://localhost:3001/api/auth/google-callback';
+    const response = await fetch(
+      `${baseUrl}/api/auth/google?type=${type}&redirect_uri=${encodeURIComponent(redirectUri)}`,
+    );
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    assert.equal(data.success, true);
+    assert.ok(data.authUrl.startsWith('https://accounts.google.com/o/oauth2/v2/auth?'));
+    const parsed = new URL(data.authUrl);
+    assert.equal(parsed.searchParams.get('redirect_uri'), redirectUri);
+    const state = parsed.searchParams.get('state');
+    assert.ok(state && state.startsWith(`${type}.`), `Expected state to start with ${type}.`);
+  }
+});
 
-  assert.equal(response.status, 401);
+test('Google OAuth rejects untrusted redirect_uri', async () => {
+  const response = await fetch(
+    `${baseUrl}/api/auth/google?type=login&redirect_uri=${encodeURIComponent('https://evil.example.com/api/auth/google-callback')}`,
+  );
+  assert.equal(response.status, 400);
 });

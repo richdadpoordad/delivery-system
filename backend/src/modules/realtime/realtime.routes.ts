@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import { authenticate } from '../../middlewares/authenticate';
 import { subscribeRealtime } from '../../lib/realtime';
 
@@ -14,6 +14,15 @@ router.get('/stream', (req, res) => {
 
   const userId = req.user!.sub;
   const role = String(req.user!.role || '');
+  const roleMatches = (targetRole?: string) => {
+    if (!targetRole) return true;
+    if (targetRole === role) return true;
+    if (targetRole === 'ADMIN' && role === 'ADMINISTRATOR') return true;
+    if (targetRole === 'DRIVER' && (role === 'COURIER' || role === 'DELIVERY_WORKER')) return true;
+    if (targetRole === 'CUSTOMER' && role === 'BUYER') return true;
+    if (targetRole === 'VENDOR' && role === 'FARMER') return true;
+    return false;
+  };
   const send = (event: any) => {
     res.write(`event: ${event.type || 'message'}\n`);
     res.write(`data: ${JSON.stringify(event)}\n\n`);
@@ -26,7 +35,7 @@ router.get('/stream', (req, res) => {
 
   const unsubscribe = subscribeRealtime((event) => {
     if (event.userId && event.userId !== userId) return;
-    if (!event.userId && event.role && event.role !== role) return;
+    if (!event.userId && event.role && !roleMatches(event.role)) return;
     if (!event.userId && !event.role) return; // only scoped events
     send(event);
   });

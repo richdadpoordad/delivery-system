@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import DriverSidebar from '@/components/dashboard/DriverSidebar';
@@ -76,7 +76,7 @@ export default function DriverHistoryPage() {
                   onClick={() => setFilter(tab)}
                   className={`px-4 py-2 rounded-xl text-xs font-semibold border transition ${
                     filter === tab
-                      ? 'bg-[#7a1c44] border-[#7a1c44] text-white'
+                      ? 'bg-[#0A5F99] border-[#0A5F99] text-white'
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -92,7 +92,7 @@ export default function DriverHistoryPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search order, vendor, customer..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#7a1c44]"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
               />
             </div>
           </div>
@@ -113,7 +113,7 @@ export default function DriverHistoryPage() {
                     <div key={o.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <Package className="w-4 h-4 text-[#7a1c44]" />
+                          <Package className="w-4 h-4 text-[#0A5F99]" />
                           <span className="font-bold text-sm text-slate-900">
                             #BRY-{String(o.id).replace(/-/g, '').slice(0, 6).toUpperCase()}
                           </span>
@@ -122,7 +122,7 @@ export default function DriverHistoryPage() {
                           </span>
                         </div>
                         <p className="text-xs font-medium text-slate-700">
-                          {o.vendor?.storeName || 'Vendor'} → {o.customer?.fullName || o.customer?.name || 'Customer'}
+                          {o.vendor?.storeName || 'Vendor'} â†’ {o.customer?.fullName || o.customer?.name || 'Customer'}
                         </p>
                         <p className="text-xs text-slate-500 flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5" /> {dropoff}

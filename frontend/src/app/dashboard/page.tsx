@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +28,7 @@ export default function CustomerDashboard() {
     fetchDashboardData();
   }, []);
 
-  // ✅ Subscribe to real-time updates
+  // âœ… Subscribe to real-time updates
   useEffect(() => {
     if (!connected) return;
 
@@ -69,10 +69,10 @@ export default function CustomerDashboard() {
   }
 
   const quickActions = [
-    { title: 'Browse Restaurants', icon: '🔍', href: '/dashboard/browse', color: 'from-[#074868] to-[#0a5a80]' },
-    { title: 'My Orders', icon: '📦', href: '/dashboard/orders', color: 'from-emerald-500 to-emerald-600' },
-    { title: 'Track Order', icon: '📍', href: '/dashboard/tracking', color: 'from-amber-500 to-amber-600' },
-    { title: 'Support', icon: '💬', href: '/dashboard/messages', color: 'from-purple-500 to-purple-600' },
+    { title: 'Browse Restaurants', icon: 'ðŸ”', href: '/dashboard/browse', color: 'from-[#074868] to-[#0a5a80]' },
+    { title: 'My Orders', icon: 'ðŸ“¦', href: '/dashboard/orders', color: 'from-emerald-500 to-emerald-600' },
+    { title: 'Track Order', icon: 'ðŸ“', href: '/dashboard/tracking', color: 'from-amber-500 to-amber-600' },
+    { title: 'Support', icon: 'ðŸ’¬', href: '/dashboard/messages', color: 'from-purple-500 to-purple-600' },
   ];
 
   return (
@@ -80,7 +80,7 @@ export default function CustomerDashboard() {
       <div className="space-y-6">
         {/* Welcome Section */}
         <div className="bg-gradient-to-r from-[#074868] to-[#0a5a80] rounded-2xl p-8 text-white shadow-xl">
-          <h1 className="text-3xl font-bold mb-2">Welcome back! 👋</h1>
+          <h1 className="text-3xl font-bold mb-2">Welcome back! ðŸ‘‹</h1>
           <p className="text-blue-100">Here's what's happening with your orders today</p>
         </div>
 
@@ -96,7 +96,7 @@ export default function CustomerDashboard() {
                 </h3>
               </div>
               <div className="w-12 h-12 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl flex items-center justify-center">
-                <span className="text-2xl">📦</span>
+                <span className="text-2xl">ðŸ“¦</span>
               </div>
             </div>
           </div>
@@ -111,7 +111,7 @@ export default function CustomerDashboard() {
                 </h3>
               </div>
               <div className="w-12 h-12 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl flex items-center justify-center">
-                <span className="text-2xl">✅</span>
+                <span className="text-2xl">âœ…</span>
               </div>
             </div>
           </div>
@@ -126,13 +126,13 @@ export default function CustomerDashboard() {
                 </h3>
               </div>
               <div className="w-12 h-12 bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl flex items-center justify-center">
-                <span className="text-2xl">🛒</span>
+                <span className="text-2xl">ðŸ›’</span>
               </div>
             </div>
           </div>
 
           {/* Reward Points */}
-          <div className="bg-gradient-to-br from-[#7a1c44] to-[#9d174d] rounded-xl shadow-md p-6 text-white hover:shadow-lg transition-shadow">
+          <div className="bg-gradient-to-br from-[#0A5F99] to-[#064E75] rounded-xl shadow-md p-6 text-white hover:shadow-lg transition-shadow">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-white/80 mb-2">Reward Points</p>
@@ -141,7 +141,7 @@ export default function CustomerDashboard() {
                 </h3>
               </div>
               <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                <span className="text-2xl">🎁</span>
+                <span className="text-2xl">ðŸŽ</span>
               </div>
             </div>
           </div>
@@ -169,7 +169,7 @@ export default function CustomerDashboard() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-[#074868]">Recent Orders</h2>
             <Link href="/dashboard/orders" className="text-sm font-medium text-[#074868] hover:underline">
-              View All →
+              View All â†’
             </Link>
           </div>
 
@@ -177,7 +177,7 @@ export default function CustomerDashboard() {
             <div className="text-center py-12 text-slate-500">Loading orders...</div>
           ) : recentOrders.length === 0 ? (
             <div className="bg-white rounded-xl border-2 border-dashed border-slate-200 p-12 text-center">
-              <div className="text-6xl mb-4">📦</div>
+              <div className="text-6xl mb-4">ðŸ“¦</div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">No orders yet</h3>
               <p className="text-slate-500 mb-6">Start browsing and place your first order!</p>
               <Link
@@ -206,7 +206,7 @@ export default function CustomerDashboard() {
                         </span>
                       </div>
                       <p className="text-sm text-slate-500">
-                        {order.vendor?.storeName || 'Restaurant'} • {order.items?.length || 0} items
+                        {order.vendor?.storeName || 'Restaurant'} â€¢ {order.items?.length || 0} items
                       </p>
                       <p className="text-xs text-slate-400 mt-1">
                         {new Date(order.placedAt).toLocaleDateString()} at {new Date(order.placedAt).toLocaleTimeString()}
@@ -218,7 +218,7 @@ export default function CustomerDashboard() {
                         href={`/dashboard/orders/${order.id}`}
                         className="text-sm text-[#074868] hover:underline font-medium"
                       >
-                        View Details →
+                        View Details â†’
                       </Link>
                     </div>
                   </div>
@@ -232,7 +232,7 @@ export default function CustomerDashboard() {
         <div className="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-8 text-white shadow-xl">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold mb-2">Get 20% OFF on your next order! 🎉</h2>
+              <h2 className="text-2xl font-bold mb-2">Get 20% OFF on your next order! ðŸŽ‰</h2>
               <p className="text-amber-100 mb-4">Use code: WELCOME20</p>
               <Link
                 href="/dashboard/browse"
@@ -241,7 +241,7 @@ export default function CustomerDashboard() {
                 Order Now
               </Link>
             </div>
-            <div className="text-8xl hidden md:block">🍔</div>
+            <div className="text-8xl hidden md:block">ðŸ”</div>
           </div>
         </div>
       </div>

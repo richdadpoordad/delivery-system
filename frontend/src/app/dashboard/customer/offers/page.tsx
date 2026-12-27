@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -104,7 +104,7 @@ export default function OffersPage() {
               <p className="mt-2 text-sm text-slate-500">
                 When vendors add discounts or featured products, they will appear here automatically.
               </p>
-              <Link href="/dashboard/customer/browse" className="mt-4 inline-block text-sm font-semibold text-[#7a1c44] hover:underline">
+              <Link href="/dashboard/customer/browse" className="mt-4 inline-block text-sm font-semibold text-[#0A5F99] hover:underline">
                 Browse available products
               </Link>
             </div>
@@ -132,7 +132,7 @@ export default function OffersPage() {
                       <div className="min-w-0">
                         <h3 className="font-semibold text-slate-900 truncate">{p.name}</h3>
                         <p className="text-xs text-slate-500 mt-0.5 truncate">
-                          {p.vendor?.storeName || "Vendor"}{p.category?.name ? ` • ${p.category.name}` : ""}
+                          {p.vendor?.storeName || "Vendor"}{p.category?.name ? ` â€¢ ${p.category.name}` : ""}
                         </p>
                       </div>
                     </div>
@@ -141,16 +141,16 @@ export default function OffersPage() {
                       <div className="flex items-baseline gap-2">
                         {p.hasDiscount ? (
                           <>
-                            <span className="text-lg font-extrabold text-[#7a1c44]">ETB {Number(p.discountPrice).toLocaleString()}</span>
+                            <span className="text-lg font-extrabold text-[#0A5F99]">ETB {Number(p.discountPrice).toLocaleString()}</span>
                             <span className="text-sm text-slate-400 line-through">ETB {p.price.toLocaleString()}</span>
                           </>
                         ) : (
-                          <span className="text-lg font-extrabold text-[#7a1c44]">ETB {p.price.toLocaleString()}</span>
+                          <span className="text-lg font-extrabold text-[#0A5F99]">ETB {p.price.toLocaleString()}</span>
                         )}
                       </div>
                       <Link
                         href={`/dashboard/customer/browse?q=${encodeURIComponent(p.name)}`}
-                        className="px-3 py-2 rounded-lg bg-[#7a1c44] hover:bg-[#611435] text-white text-xs font-semibold"
+                        className="px-3 py-2 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-xs font-semibold"
                       >
                         View
                       </Link>

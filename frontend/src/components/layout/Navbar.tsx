@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -140,7 +140,7 @@ export default function Navbar() {
                         <span
                           className={cn(
                             "absolute -bottom-1 left-0 w-0 h-0.5 rounded-full transition-all duration-300 group-hover:w-full",
-                            isDark ? "bg-sky-400" : "bg-[#7a1c44]",
+                            isDark ? "bg-sky-400" : "bg-[#0A5F99]",
                           )}
                         />
                       </Link>
@@ -156,7 +156,7 @@ export default function Navbar() {
                         <span
                           className={cn(
                             "absolute -bottom-1 left-0 w-0 h-0.5 rounded-full transition-all duration-300 group-hover:w-full",
-                            isDark ? "bg-sky-400" : "bg-[#7a1c44]",
+                            isDark ? "bg-sky-400" : "bg-[#0A5F99]",
                           )}
                         />
                       </a>
@@ -198,7 +198,7 @@ export default function Navbar() {
               <ProfileMenu
                 initials={initials}
                 name={displayName || user.email || "Account"}
-                subtitle={user.role ? `${String(user.role).toUpperCase()} • Dashboard` : "Signed In"}
+                subtitle={user.role ? `${String(user.role).toUpperCase()} â€¢ Dashboard` : "Signed In"}
                 profileHref={userDashboardHref}
                 profileLabel="Go to Dashboard"
               />
@@ -317,9 +317,9 @@ export default function Navbar() {
                 <Link
                   href={userDashboardHref}
                   onClick={() => setOpen(false)}
-                  className="w-full py-2.5 rounded-xl text-sm font-bold text-center bg-[#7a1c44] text-white hover:bg-[#611435] transition-colors"
+                  className="w-full py-2.5 rounded-xl text-sm font-bold text-center bg-[#0A5F99] text-white hover:bg-[#064E75] transition-colors"
                 >
-                  {displayName || "Go to Dashboard"} →
+                  {displayName || "Go to Dashboard"} â†’
                 </Link>
               ) : null}
             </div>

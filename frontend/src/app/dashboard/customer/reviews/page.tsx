@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 
@@ -105,14 +105,14 @@ export default function ReviewsPage() {
                           <div className="flex items-center justify-between gap-3">
                             <div>
                               <p className="font-semibold text-slate-900">{o.vendor?.storeName || "Vendor"}</p>
-                              <p className="text-xs text-slate-500">Order #{o.id.slice(0,8).toUpperCase()} ï¿½?ï¿½ {o.placedAt ? new Date(o.placedAt).toLocaleDateString() : ""}</p>
+                              <p className="text-xs text-slate-500">Order #{o.id.slice(0,8).toUpperCase()} Ã¯Â¿Â½?Ã¯Â¿Â½ {o.placedAt ? new Date(o.placedAt).toLocaleDateString() : ""}</p>
                             </div>
                             <select value={d.rating} onChange={(e)=>setDrafts((p)=>({...p,[o.id]:{...d,rating:Number(e.target.value)}}))} className="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white">
                               {[5,4,3,2,1].map(n => <option key={n} value={n}>{n} star{n>1?'s':''}</option>)}
                             </select>
                           </div>
                           <textarea value={d.comment} onChange={(e)=>setDrafts((p)=>({...p,[o.id]:{...d,comment:e.target.value}}))} rows={2} placeholder="How was the food and delivery?"className="mt-3 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm resize-none" />
-                          <button onClick={()=>submit(o)} disabled={saving===o.id} className="mt-3 px-4 py-2 rounded-lg bg-[#7a1c44] text-white text-xs font-bold disabled:opacity-60">{saving===o.id ? 'Saving...' : 'Submit review'}</button>
+                          <button onClick={()=>submit(o)} disabled={saving===o.id} className="mt-3 px-4 py-2 rounded-lg bg-[#0A5F99] text-white text-xs font-bold disabled:opacity-60">{saving===o.id ? 'Saving...' : 'Submit review'}</button>
                         </div>
                       );
                     })}
@@ -136,7 +136,7 @@ export default function ReviewsPage() {
                             <div className="text-amber-500 text-sm">{"".repeat(Math.max(1, Math.min(5, r.rating)))}<span className="text-slate-300">{"".repeat(5-Math.max(1,Math.min(5,r.rating)))}</span></div>
                           </div>
                           {r.comment && <p className="text-sm text-slate-600 mt-2">{r.comment}</p>}
-                          <button onClick={()=>setDrafts((p)=>({...p,[o.id]:{rating:r.rating, comment:r.comment}}))} className="mt-3 text-xs font-semibold text-[#7a1c44] hover:underline">Edit</button>
+                          <button onClick={()=>setDrafts((p)=>({...p,[o.id]:{rating:r.rating, comment:r.comment}}))} className="mt-3 text-xs font-semibold text-[#0A5F99] hover:underline">Edit</button>
                         </div>
                       );
                     })}

@@ -78,6 +78,13 @@ export async function PATCH(
   return handle(req, 'PATCH', params.path || []);
 }
 
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: { path: string[] } },
+) {
+  return handle(req, 'PUT', params.path || []);
+}
+
 export async function DELETE(
   req: NextRequest,
   { params }: { params: { path: string[] } },

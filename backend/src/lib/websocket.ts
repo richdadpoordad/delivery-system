@@ -14,6 +14,7 @@ import { Server as SocketIOServer, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { logger } from '../utils/logger';
+import { subscribeRealtime } from './realtime';
 
 export interface AuthSocket extends Socket {
   userId?: string;
@@ -21,6 +22,7 @@ export interface AuthSocket extends Socket {
 }
 
 let io: SocketIOServer | null = null;
+let realtimeBridgeUnsubscribe: (() => void) | null = null;
 
 /**
  * Initialize WebSocket server
@@ -28,12 +30,16 @@ let io: SocketIOServer | null = null;
 export function initializeWebSocket(httpServer: HTTPServer): SocketIOServer {
   io = new SocketIOServer(httpServer, {
     cors: {
-      origin: [
-        'http://localhost:3000',
-        'http://localhost:3001',
-        process.env.FRONTEND_URL,
-        'https://berry-delivery.vercel.app',
-      ].filter(Boolean) as string[],
+      origin: Array.from(
+        new Set(
+          [
+            'http://localhost:3001',
+            env.FRONTEND_URL,
+            ...env.ALLOWED_ORIGINS,
+            'https://berry-delivery.vercel.app',
+          ].filter(Boolean) as string[],
+        ),
+      ),
       credentials: true,
       methods: ['GET', 'POST'],
     },
@@ -117,6 +123,24 @@ export function initializeWebSocket(httpServer: HTTPServer): SocketIOServer {
       logger.info(`WebSocket disconnected: ${socket.userId} - Reason: ${reason}`);
     });
   });
+
+  if (!realtimeBridgeUnsubscribe) {
+    realtimeBridgeUnsubscribe = subscribeRealtime((event) => {
+      if (!io) return;
+      const payload = event.data ?? event;
+      if (event.userId) {
+        io.to(`user:${event.userId}`).emit(event.type, payload);
+        return;
+      }
+      if (event.role === 'ADMIN' || event.role === 'ADMINISTRATOR') {
+        io.to('admin:dashboard').emit(event.type, payload);
+        return;
+      }
+      if (event.role) {
+        io.to(`role:${event.role}`).emit(event.type, payload);
+      }
+    });
+  }
 
   logger.info('WebSocket server initialized');
   return io;

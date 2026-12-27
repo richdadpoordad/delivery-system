@@ -28,24 +28,24 @@ export default function SidebarProfileFooter({
   };
 
   return (
-    <div className="p-4 border-t border-slate-100 flex items-center gap-3 shrink-0">
+    <div className="p-4 border-t border-white/15 flex items-center gap-3 shrink-0">
       {avatarSrc && !imgFailed ? (
         <img loading="lazy" decoding="async"
           src={avatarSrc}
           alt={resolvedName}
           onError={() => setImgFailed(true)}
-          className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0"
+          className="w-9 h-9 rounded-full object-cover border border-white/30 shrink-0"
         />
       ) : (
-        <div className="w-9 h-9 rounded-full bg-[#7a1c44] text-white font-bold text-xs flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-full bg-white/20 text-white font-bold text-xs flex items-center justify-center shrink-0">
           {initials}
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <div className="text-xs font-bold text-slate-900 truncate">
+        <div className="text-xs font-bold text-white truncate">
           {resolvedName}
         </div>
-        <div className="text-[11px] text-slate-500 truncate">
+        <div className="text-[11px] text-sky-100/80 truncate">
           {resolvedSub}
         </div>
       </div>
@@ -55,7 +55,7 @@ export default function SidebarProfileFooter({
         disabled={loggingOut}
         title="Sign out"
         aria-label="Sign out"
-        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition disabled:opacity-50 cursor-pointer shrink-0"
+        className="p-1.5 rounded-lg text-sky-100/80 hover:text-white hover:bg-white/15 transition disabled:opacity-50 cursor-pointer shrink-0"
       >
         <LogOut size={16} />
       </button>

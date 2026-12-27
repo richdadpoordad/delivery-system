@@ -42,17 +42,17 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     const errorDescription = searchParams.get('error_description') || 'Authentication cancelled';
-    const targetPage = authType === 'register' ? '/register' : '/login';
-    return NextResponse.redirect(
-      `${origin}${targetPage}?error=${encodeURIComponent(errorDescription)}`,
-    );
+    const targetUrl = authType === 'register'
+      ? `${origin}/login?mode=register&error=${encodeURIComponent(errorDescription)}`
+      : `${origin}/login?error=${encodeURIComponent(errorDescription)}`;
+    return NextResponse.redirect(targetUrl);
   }
 
   if (!code) {
-    const targetPage = authType === 'register' ? '/register' : '/login';
-    return NextResponse.redirect(
-      `${origin}${targetPage}?error=${encodeURIComponent('Missing authorization code')}`,
-    );
+    const targetUrl = authType === 'register'
+      ? `${origin}/login?mode=register&error=${encodeURIComponent('Missing authorization code')}`
+      : `${origin}/login?error=${encodeURIComponent('Missing authorization code')}`;
+    return NextResponse.redirect(targetUrl);
   }
 
   try {
@@ -77,21 +77,15 @@ export async function GET(request: NextRequest) {
 
     console.log('[Google OAuth Callback] Success - User role:', user?.role, 'Needs role selection:', needsRoleSelection, 'Redirect to:', redirectTo);
 
-    // Use redirectTo from backend if available, otherwise fall back to role-based logic
+    // Never expose access/refresh JWTs in URL query strings; HttpOnly cookies are attached below.
     if (needsRoleSelection || !user?.role || user.role === 'PENDING' || user.role === 'pending' || redirectTo === '/select-role') {
       targetUrl =
         `${origin}/select-role?` +
         `email=${encodeURIComponent(user?.email || '')}` +
-        `&token=${encodeURIComponent(accessToken || '')}` +
-        `&refresh=${encodeURIComponent(refreshToken || '')}` +
         `&from=google`;
     } else {
       const targetPath = (redirectTo && redirectTo !== '/select-role') ? redirectTo : dashboardPath(user.role);
-      // Redirect directly to the user's dashboard with HttpOnly session cookies attached
-      const qs = new URLSearchParams({ from: 'google' });
-      if (accessToken) qs.set('token', accessToken);
-      if (refreshToken) qs.set('refresh', refreshToken);
-      targetUrl = `${origin}${targetPath}?${qs.toString()}`;
+      targetUrl = `${origin}${targetPath}`;
     }
 
     console.log('[Google OAuth Callback] Redirecting to:', targetUrl);
@@ -105,22 +99,23 @@ export async function GET(request: NextRequest) {
     console.log('[Google OAuth Callback] Auth type:', authType, 'Error message:', errorMessage);
 
     // Determine redirect target based on error message and auth type
-    let targetPage = authType === 'register' ? '/register' : '/login';
+    let targetPath = authType === 'register' ? '/login?mode=register' : '/login';
 
     // Special handling: if trying to login but user doesn't exist, redirect to register
     if (authType === 'login' && (errorMessage.includes('No account found') || errorMessage.includes('Please use "Sign up with Google"'))) {
       console.log('[Google OAuth Callback] User not found during login, redirecting to register');
-      targetPage = '/register';
+      targetPath = '/login?mode=register';
     }
     // Special handling: if trying to register but user already exists, redirect to login
     else if (authType === 'register' && (errorMessage.includes('already registered') || errorMessage.includes('Please use "Login with Google"'))) {
       console.log('[Google OAuth Callback] User already exists during register, redirecting to login');
-      targetPage = '/login';
+      targetPath = '/login';
     }
 
-    console.log('[Google OAuth Callback] Redirecting to:', targetPage);
+    const sep = targetPath.includes('?') ? '&' : '?';
+    console.log('[Google OAuth Callback] Redirecting to:', targetPath);
     return NextResponse.redirect(
-      `${origin}${targetPage}?error=${encodeURIComponent(errorMessage)}`,
+      `${origin}${targetPath}${sep}error=${encodeURIComponent(errorMessage)}`,
     );
   }
 }

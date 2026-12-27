@@ -76,4 +76,23 @@ router.post('/products/:productId/approve', AdminController.approveAdminProduct)
 router.patch('/products/:productId/approve', AdminController.approveAdminProduct);
 router.post('/products/:productId/flag', AdminController.flagAdminProduct);
 
+// ── Support Tickets, Reviews, Promos, Payouts & Broadcasts (Real DB) ────────
+router.get('/tickets', AdminController.getAdminTickets);
+router.post('/tickets/:ticketId/reply', AdminController.replyAdminTicket);
+router.patch('/tickets/:ticketId/status', AdminController.updateAdminTicketStatus);
+
+router.get('/reviews', AdminController.getAdminReviews);
+router.patch('/reviews/:reviewId/hide', AdminController.toggleAdminReviewVisibility);
+router.delete('/reviews/:reviewId', AdminController.deleteAdminReview);
+
+router.get('/promos', AdminController.getAdminPromos);
+router.post('/promos', AdminController.createAdminPromo);
+router.patch('/promos/:promoId', AdminController.updateAdminPromo);
+
+router.get('/payouts', AdminController.getAdminPayouts);
+router.patch('/payouts/:payoutId/status', AdminController.updateAdminPayoutStatus);
+
+router.get('/broadcasts', AdminController.getAdminBroadcasts);
+router.post('/broadcasts', AdminController.createAdminBroadcast);
+
 export default router;

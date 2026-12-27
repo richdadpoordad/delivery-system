@@ -88,7 +88,7 @@ export default function DashboardSidebar({
       <button
         type="button"
         onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="fixed bottom-5 right-5 z-50 lg:hidden w-12 h-12 rounded-full bg-[#7a1c44] hover:bg-[#611435] text-white shadow-lg flex items-center justify-center transition-transform active:scale-95"
+        className="fixed bottom-5 right-5 z-50 lg:hidden w-12 h-12 rounded-full bg-[#0A5F99] hover:bg-[#064E75] text-white shadow-lg flex items-center justify-center transition-transform active:scale-95"
         aria-label="Toggle menu"
       >
         {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -97,7 +97,7 @@ export default function DashboardSidebar({
     <aside
       className={
         isBerry
-          ? `fixed left-0 top-0 bottom-0 w-64 bg-white text-slate-800 flex flex-col z-40 border-r border-slate-200/80 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
+          ? `fixed left-0 top-0 bottom-0 w-64 bg-gradient-to-br from-[#064E75] to-[#0A5F99] text-white flex flex-col z-40 border-r border-white/15 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
           : isIndigo
             ? `fixed left-4 top-4 bottom-4 w-60 rounded-[1.75rem] bg-gradient-to-b from-emerald-600 via-teal-600 to-emerald-700 text-white flex flex-col z-40 shadow-2xl border border-white/20 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-[120%]"} lg:translate-x-0`
             : `fixed left-0 top-0 h-screen w-64 bg-gray-900 text-white flex flex-col z-40 shadow-2xl border-r border-gray-800 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
@@ -107,7 +107,7 @@ export default function DashboardSidebar({
       <div
         className={
           isBerry
-            ? "px-5 h-16 flex items-center border-b border-slate-100 shrink-0"
+            ? "px-5 h-16 flex items-center border-b border-white/15 shrink-0"
             : isIndigo
               ? "p-6 border-b border-white/15"
               : "p-6 border-b border-gray-800"
@@ -116,7 +116,7 @@ export default function DashboardSidebar({
         <Link href="/"className="flex items-center gap-3">
           <img loading="lazy"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-9 w-9 rounded-xl object-contain bg-white" />
           <div>
-            <div className={isBerry ? "font-bold text-base text-slate-900 leading-tight" : "font-bold text-lg tracking-tight"}>
+            <div className={isBerry ? "font-bold text-base text-white leading-tight" : "font-bold text-lg tracking-tight"}>
               Berry Delivery
             </div>
             <div
@@ -168,7 +168,7 @@ export default function DashboardSidebar({
               {item.badge && (
                 <span
                   className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${isBerry
-                    ? "bg-white text-slate-700 border border-slate-200"
+                    ? "bg-white/20 text-white"
                     : item.badgeColor || "bg-emerald-600 text-white"
                     }`}
                 >
@@ -180,8 +180,8 @@ export default function DashboardSidebar({
 
           const className = isBerry
             ? `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all relative ${isActive
-              ? "bg-white text-slate-900 font-semibold border border-slate-200 shadow-sm before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-slate-900"
-              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              ? "bg-white/20 text-white font-semibold shadow-sm before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-sky-300"
+              : "text-sky-100/85 hover:bg-white/10 hover:text-white"
             }`
             : isIndigo
               ? `w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all relative ${isActive

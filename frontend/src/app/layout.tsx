@@ -1,6 +1,12 @@
 import "./globals.css";
 import Providers from "@/components/providers/Providers";
 import "@/lib/clear-session";
+import nextDynamic from "next/dynamic";
+
+const AIAssistant = nextDynamic(() => import("@/components/dashboard/AIAssistant"), {
+  ssr: false,
+  loading: () => null,
+});
 
 // Local font stack keeps builds offline-safe and prevents Amharic/Latin fallback
 // mismatch without a network fetch at build time.
@@ -107,6 +113,7 @@ export default function RootLayout({
       <body style={{ fontFamily: fontStack }}>
         <Providers>
           {children}
+          <AIAssistant />
         </Providers>
       </body>
     </html>

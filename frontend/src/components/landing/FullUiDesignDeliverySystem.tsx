@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState } from "react";
 
 export default function FullUiDesignDeliverySystem() {
@@ -75,8 +75,8 @@ export default function FullUiDesignDeliverySystem() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7a1c44]/10 text-[#9d174d] border border-[#7a1c44]/30 text-xs font-mono">
-              <span className="w-2 h-2 rounded-full bg-[#9d174d] animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A5F99]/10 text-[#064E75] border border-[#0A5F99]/30 text-xs font-mono">
+              <span className="w-2 h-2 rounded-full bg-[#064E75] animate-pulse" />
               Live Tokens Synced
             </span>
             <button
@@ -105,9 +105,9 @@ export default function FullUiDesignDeliverySystem() {
       {/* 8-Column Grid Architecture */}
       <div className="max-w-[1720px] mx-auto overflow-x-auto pb-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-8 gap-4 min-w-[1550px] 2xl:min-w-full">
-          {/* ══════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               COLUMN 1: Strategy & Governance (Cyan)
-          ══════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-cyan-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             {/* Header */}
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
@@ -166,7 +166,7 @@ export default function FullUiDesignDeliverySystem() {
                 <span className="text-[10px] text-slate-500">CI/CD</span>
               </div>
               <div className="flex flex-col items-center gap-1.5 text-[9px] font-mono">
-                <div className="px-3 py-1 rounded-full bg-[#7a1c44]/20 text-[#9d174d] border border-[#7a1c44]/40 font-bold">
+                <div className="px-3 py-1 rounded-full bg-[#0A5F99]/20 text-[#064E75] border border-[#0A5F99]/40 font-bold">
                   Start
                 </div>
                 <div className="w-0.5 h-2 bg-slate-700" />
@@ -196,9 +196,9 @@ export default function FullUiDesignDeliverySystem() {
             </div>
           </div>
 
-          {/* ══════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               COLUMN 2: Design System Foundations (Amber)
-          ══════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-orange-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             {/* Header */}
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
@@ -342,9 +342,9 @@ export default function FullUiDesignDeliverySystem() {
             </div>
           </div>
 
-          {/* ══════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               COLUMN 3: Asset Libraries (Sky / Cyan)
-          ══════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-sky-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-sky-400 font-semibold text-xs tracking-wider uppercase font-display">
@@ -389,7 +389,7 @@ export default function FullUiDesignDeliverySystem() {
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-2 text-center">
-                {["", "", "", "", "⭐", "", "", ""].map(
+                {["", "", "", "", "â­", "", "", ""].map(
                   (icon, idx) => (
                     <div
                       key={idx}
@@ -445,9 +445,9 @@ export default function FullUiDesignDeliverySystem() {
             </div>
           </div>
 
-          {/* ══════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               COLUMN 4: Component Architecture (Purple)
-          ══════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-purple-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-purple-400 font-semibold text-xs tracking-wider uppercase font-display">
@@ -552,19 +552,19 @@ export default function FullUiDesignDeliverySystem() {
                 </div>
                 <div className="p-1 border-t border-slate-800/80 flex justify-between text-slate-300">
                   <span>Orders Sync</span>
-                  <span className="text-[#9d174d]">● 99.8%</span>
+                  <span className="text-[#064E75]">â— 99.8%</span>
                 </div>
                 <div className="p-1 border-t border-slate-800/80 flex justify-between text-slate-300">
                   <span>Driver Routing</span>
-                  <span className="text-cyan-400">● Live</span>
+                  <span className="text-cyan-400">â— Live</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ══════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               COLUMN 5: Interactive Prototyping (Blue)
-          ══════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-blue-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-blue-400 font-semibold text-xs tracking-wider uppercase font-display">
@@ -599,7 +599,7 @@ export default function FullUiDesignDeliverySystem() {
                   </span>
                 </div>
                 <div className="w-0.5 h-2 bg-slate-700" />
-                <div className="px-2 py-0.5 rounded bg-emerald-950/30 border border-[#7a1c44]/40 text-[8px] text-[#9d174d] font-mono">
+                <div className="px-2 py-0.5 rounded bg-emerald-950/30 border border-[#0A5F99]/40 text-[8px] text-[#064E75] font-mono">
                   Dispatch Driver
                 </div>
               </div>
@@ -681,9 +681,9 @@ export default function FullUiDesignDeliverySystem() {
             </div>
           </div>
 
-          {/* ══════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               COLUMN 6: Accessibility Compliance (Pink)
-          ══════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-pink-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-pink-400 font-semibold text-xs tracking-wider uppercase font-display">
@@ -699,25 +699,25 @@ export default function FullUiDesignDeliverySystem() {
                 <span className="text-xs font-semibold text-slate-200">
                   WCAG Standards
                 </span>
-                <span className="text-[9px] text-[#9d174d] font-mono">
+                <span className="text-[9px] text-[#064E75] font-mono">
                   AAA Passed
                 </span>
               </div>
               <div className="space-y-1.5 text-[9px] text-slate-300">
                 <div className="flex items-center gap-2">
-                  <span className="text-[#9d174d]"></span>
+                  <span className="text-[#064E75]"></span>
                   <span>WCAG 2.2 AA Color Contrast</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[#9d174d]"></span>
+                  <span className="text-[#064E75]"></span>
                   <span>Screen Reader Semantic Flow</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[#9d174d]"></span>
+                  <span className="text-[#064E75]"></span>
                   <span>Keyboard Focus Ring Guides</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[#9d174d]"></span>
+                  <span className="text-[#064E75]"></span>
                   <span>Motion Reduce Compliance</span>
                 </div>
               </div>
@@ -729,12 +729,12 @@ export default function FullUiDesignDeliverySystem() {
                 <span className="text-xs font-semibold text-slate-200">
                   Contrast Ratio Analyzer
                 </span>
-                <span className="text-[9px] text-[#9d174d] font-mono font-bold">
+                <span className="text-[9px] text-[#064E75] font-mono font-bold">
                   8.4:1 AAA
                 </span>
               </div>
               <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#9d174d] mb-1">
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#064E75] mb-1">
                   <span>Score: 500 / 500</span>
                   <span>Super Pass</span>
                 </div>
@@ -766,9 +766,9 @@ export default function FullUiDesignDeliverySystem() {
             </div>
           </div>
 
-          {/* ══════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               COLUMN 7: Developer Handoff (Orange / Redline)
-          ══════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-orange-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-orange-400 font-semibold text-xs tracking-wider uppercase font-display">
@@ -791,7 +791,7 @@ export default function FullUiDesignDeliverySystem() {
               {/* Component with redline padding guides */}
               <div className="p-2 rounded bg-slate-950 border border-slate-800 relative">
                 <div className="text-[7px] text-rose-400 font-mono text-center mb-1">
-                  ↑ 8px margin
+                  â†‘ 8px margin
                 </div>
                 <div className="border border-rose-500/60 bg-rose-500/10 rounded p-1.5 text-center">
                   <div className="text-[8px] text-cyan-300 font-mono font-bold">
@@ -802,7 +802,7 @@ export default function FullUiDesignDeliverySystem() {
                   </div>
                 </div>
                 <div className="text-[7px] text-rose-400 font-mono text-center mt-1">
-                  ↓ 8px margin
+                  â†“ 8px margin
                 </div>
               </div>
             </div>
@@ -826,7 +826,7 @@ export default function FullUiDesignDeliverySystem() {
                 </div>
                 <div className="pl-4">
                   <span className="text-cyan-400">"type"</span>:{""}
-                  <span className="text-[#9d174d]">"cyber-cyan"</span>
+                  <span className="text-[#064E75]">"cyber-cyan"</span>
                 </div>
                 <div className="pl-2">&#125;</div>
                 <div className="text-slate-500">&#125;</div>
@@ -846,7 +846,7 @@ export default function FullUiDesignDeliverySystem() {
               <div className="space-y-1 text-[9px] font-mono">
                 <div className="p-1.5 rounded bg-slate-900 border border-slate-800 flex items-center justify-between text-slate-300">
                   <span> Storybook</span>
-                  <span className="text-[#9d174d]">v8.2 Ready</span>
+                  <span className="text-[#064E75]">v8.2 Ready</span>
                 </div>
                 <div className="p-1.5 rounded bg-slate-900 border border-slate-800 flex items-center justify-between text-slate-300">
                   <span> Git Branch</span>
@@ -856,9 +856,9 @@ export default function FullUiDesignDeliverySystem() {
             </div>
           </div>
 
-          {/* ══════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               COLUMN 8: Maintenance & QA (Red)
-          ══════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <div className="flex flex-col gap-4 bg-[#0a0f1b]/90 border border-rose-500/20 rounded-2xl p-3 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <div className="flex items-center gap-2 text-rose-400 font-semibold text-xs tracking-wider uppercase font-display">
@@ -889,13 +889,13 @@ export default function FullUiDesignDeliverySystem() {
                   </div>
                 </div>
                 <div className="p-1 rounded bg-slate-900 border border-slate-800 text-slate-300">
-                  <div className="text-[#9d174d] font-bold mb-0.5">
+                  <div className="text-[#064E75] font-bold mb-0.5">
                     PASSED (12)
                   </div>
-                  <div className="bg-slate-950 p-1 rounded mb-1 border border-[#7a1c44]/30 text-emerald-300">
+                  <div className="bg-slate-950 p-1 rounded mb-1 border border-[#0A5F99]/30 text-emerald-300">
                     Cart Sheet
                   </div>
-                  <div className="bg-slate-950 p-1 rounded border border-[#7a1c44]/30 text-emerald-300">
+                  <div className="bg-slate-950 p-1 rounded border border-[#0A5F99]/30 text-emerald-300">
                     TopBar UI
                   </div>
                 </div>
@@ -924,7 +924,7 @@ export default function FullUiDesignDeliverySystem() {
                     className="flex items-center justify-between p-1 rounded bg-slate-900 border border-slate-800 text-slate-300"
                   >
                     <span>{browser.name}</span>
-                    <span className="text-[#9d174d]">● 100% PASS</span>
+                    <span className="text-[#064E75]">â— 100% PASS</span>
                   </div>
                 ))}
               </div>

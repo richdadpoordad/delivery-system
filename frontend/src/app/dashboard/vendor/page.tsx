@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -203,7 +203,7 @@ export default function VendorDashboardHome() {
             </div>
           </div>
           <ProfileMenu
-            subtitle={`Vendor${stats?.isOpen ? " • Open" : stats ? " • Closed" : ""}`}
+            subtitle={`Vendor${stats?.isOpen ? " â€¢ Open" : stats ? " â€¢ Closed" : ""}`}
             subtitleClassName={stats?.isOpen ? "text-emerald-600" : "text-slate-500"}
             profileHref="/dashboard/vendor/settings"
             profileLabel="Store Settings"
@@ -266,7 +266,7 @@ export default function VendorDashboardHome() {
             <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-bold">Orders requiring action</h2>
-                <Link href="/dashboard/vendor/orders" className="text-sm font-semibold text-[#7a1c44] hover:underline">
+                <Link href="/dashboard/vendor/orders" className="text-sm font-semibold text-[#0A5F99] hover:underline">
                   All orders
                 </Link>
               </div>
@@ -289,7 +289,7 @@ export default function VendorDashboardHome() {
                         <div>
                           <p className="font-semibold">Order {order.id.slice(0, 8)}</p>
                           <p className="mt-1 text-xs text-slate-500">
-                            {order.customer?.fullName || order.customer?.name || "Customer"} · {order.items?.reduce((count, item) => count + item.qty, 0) || 0} items
+                            {order.customer?.fullName || order.customer?.name || "Customer"} Â· {order.items?.reduce((count, item) => count + item.qty, 0) || 0} items
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
                             {order.items?.map((item) => `${item.qty}x ${item.product?.name || "Product"}`).join(", ") || "No item details"}
@@ -307,7 +307,7 @@ export default function VendorDashboardHome() {
                           type="button"
                           disabled={updatingOrder === order.id}
                           onClick={() => updateOrder(order.id, "CONFIRMED")}
-                          className="rounded-lg bg-[#7a1c44] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                          className="rounded-lg bg-[#0A5F99] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
                         >
                           Accept
                         </button>
@@ -338,7 +338,7 @@ export default function VendorDashboardHome() {
               <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-bold">Low stock</h2>
-                  <Link href="/dashboard/vendor/products" className="text-xs font-semibold text-[#7a1c44] hover:underline">
+                  <Link href="/dashboard/vendor/products" className="text-xs font-semibold text-[#0A5F99] hover:underline">
                     Manage products
                   </Link>
                 </div>

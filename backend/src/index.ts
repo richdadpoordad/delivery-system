@@ -1,4 +1,4 @@
-﻿import 'dotenv/config';
+import 'dotenv/config';
 import express from 'express';
 import http from 'http';
 import cors from 'cors';
@@ -42,9 +42,12 @@ import notificationRoutes from './modules/notifications/notifications.routes';
 import customerRoutes from './modules/customer/customer.routes';
 import aiRoutes from './modules/ai/ai.routes';
 import advancedAIRoutes from './modules/ai/advanced.routes';
+import automationRoutes from './modules/automation/automation.routes';
+import opsManagerRoutes from './modules/ops-manager/ops-manager.routes';
 import { fraudCheckMiddleware } from './middlewares/fraudCheck';
 import { createOrder, getOrder, listOrders, updateOrderStatus } from './modules/order/order.controller';
 import { cancelStalePendingOrders } from './modules/order/order.service';
+import { ensureConfiguredAdminAccount } from './modules/auth/auth.service';
 import { chapaWebhook } from './modules/payment/webhook.controller';
 import { initiatePayment } from './modules/payment/payment.gateway';
 
@@ -66,13 +69,17 @@ app.use(createRequestLogger());
 app.use(apiMetricsMiddleware);
 
 // ── CORS Configuration (Security Fix: Only allow configured origins) ─────
-const allowedOrigins = [
-  'http://localhost:3001', // Development frontend only
-  'http://localhost:3000',
-  process.env.FRONTEND_URL,
-  'https://berry-delivery.vercel.app', // Production Vercel
-  'https://berry-delivery-username.vercel.app', // Vercel preview
-].filter(Boolean) as string[];
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      'http://localhost:3001', // Development frontend
+      env.FRONTEND_URL,
+      ...env.ALLOWED_ORIGINS,
+      'https://berry-delivery.vercel.app', // Production Vercel
+      'https://berry-delivery-username.vercel.app', // Vercel preview
+    ].filter(Boolean) as string[],
+  ),
+);
 
 // In production, use environment variable
 if (process.env.NODE_ENV === 'production') {
@@ -143,11 +150,12 @@ app.use('/api/sessions', sessionRoutes);
 app.use('/api/driver', driverRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/vendor', vendorRoutes);
-app.use('/api/vendor', vendorRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/addresses', addressRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/customer', customerRoutes);
+app.use('/api/ai/ops', opsManagerRoutes);
+app.use('/api/ai/automation', automationRoutes);
 app.use('/api/ai/advanced', advancedAIRoutes);
 app.use('/api/ai', aiRoutes);
 
@@ -183,6 +191,12 @@ app.use('/api/payments/chapa', chapaRoutes);
 // Payment screenshot routes
 import screenshotRoutes from './modules/payment/screenshot.routes';
 app.use('/api/payments', screenshotRoutes);
+
+// Safaricom M-Pesa Daraja STK Push routes
+import mpesaRoutes from './modules/payment/mpesa.routes';
+import { assertMpesaStartupConfigIfRequired } from './modules/payment/mpesa.service';
+assertMpesaStartupConfigIfRequired();
+app.use('/api/payments/mpesa', mpesaRoutes);
 
 // ── Root info & Health check ─────────────────────────────────────────────────
 app.get('/', (_req, res) => {
@@ -239,6 +253,7 @@ app.use(errorHandler);
 // ── Start ─────────────────────────────────────────────────────────────────────
 async function bootstrap(): Promise<void> {
   await connectDB();
+  await ensureConfiguredAdminAccount();
   try {
     await connectRedis();
   } catch (err: any) {

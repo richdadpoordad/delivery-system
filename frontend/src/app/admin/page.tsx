@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +18,7 @@ export default function AdminDashboard() {
     return () => clearInterval(interval);
   }, []);
 
-  // ✅ Subscribe to real-time updates
+  // âœ… Subscribe to real-time updates
   useEffect(() => {
     if (!connected) return;
 
@@ -169,7 +169,7 @@ export default function AdminDashboard() {
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Canceled</p>
               <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : (stats?.statusCounts?.CANCELLED || 0)}</h3>
-              <p className="text-xs text-[#7a1c44] mt-2 flex items-center gap-1 font-medium">
+              <p className="text-xs text-[#0A5F99] mt-2 flex items-center gap-1 font-medium">
                 <TrendingDown className="w-3 h-3" />
                 25% decrease
               </p>
@@ -469,7 +469,7 @@ export default function AdminDashboard() {
                     <div className="flex items-center justify-between mb-1">
                       <h4 className="text-sm font-semibold text-[#074868]">{review.name}</h4>
                       <div className="flex items-center gap-1">
-                        <span className="text-amber-400">★</span>
+                        <span className="text-amber-400">â˜…</span>
                         <span className="text-xs font-semibold text-[#074868]">{review.rating}</span>
                       </div>
                     </div>

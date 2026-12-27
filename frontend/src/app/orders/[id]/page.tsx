@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useSession } from '@/context/SessionContext';
+import MpesaStkPayButton from '@/components/payments/MpesaStkPayButton';
 
 interface OrderDetail {
   id: string;
@@ -66,8 +67,9 @@ export default function OrderDetailPage() {
 
   const loadOrder = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/${orderId}`, {
+      const response = await fetch(`/api/orders/${encodeURIComponent(String(orderId))}`, {
         credentials: 'include',
+        cache: 'no-store',
       });
       
       if (response.ok) {
@@ -90,8 +92,8 @@ export default function OrderDetailPage() {
     setVerifying(true);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/payments/chapa/verify/${order.payment.transactionRef}`,
-        { credentials: 'include' }
+        `/api/payments/chapa/verify/${encodeURIComponent(order.payment.transactionRef)}`,
+        { credentials: 'include', cache: 'no-store' }
       );
 
       if (response.ok) {
@@ -303,7 +305,7 @@ export default function OrderDetailPage() {
           <div className="bg-white rounded-lg shadow-sm p-6">
             <h3 className="font-bold text-gray-900 mb-3">Payment</h3>
             <p className="text-gray-600 mb-2">
-              Method: {order.paymentMethod.replace(/_/g, '')}
+              Method: {order.paymentMethod.replace(/_/g, ' ')}
             </p>
             <p className={`text-sm font-semibold ${
               order.paymentStatus === 'COMPLETED'
@@ -318,6 +320,15 @@ export default function OrderDetailPage() {
               <p className="text-sm text-gray-500 mt-1">
                 Paid: {new Date(order.payment.paidAt).toLocaleString()}
               </p>
+            )}
+            {order.paymentStatus !== 'COMPLETED' && (
+              <div className="mt-4">
+                <MpesaStkPayButton
+                  orderId={order.id}
+                  amountKes={order.total}
+                  onPaid={loadOrder}
+                />
+              </div>
             )}
           </div>
         </div>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 
 import { apiFetch } from '@/lib/api-fetch';
@@ -26,7 +26,7 @@ function initials(name?: string | null, email?: string | null) {
   return src.slice(0, 2).toUpperCase();
 }
 
-export default function ProfileSettingsPage({ accent = '#7a1c44' }: { accent?: string }) {
+export default function ProfileSettingsPage({ accent = '#0A5F99' }: { accent?: string }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [name, setName] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
@@ -172,10 +172,10 @@ export default function ProfileSettingsPage({ accent = '#7a1c44' }: { accent?: s
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
           <h3 className="text-sm font-bold text-slate-900">Personal information</h3>
           <InfoRow icon={User} label="Full name" value={displayName} />
-          <InfoRow icon={Mail} label="Email" value={profile?.email || '—'} />
-          <InfoRow icon={Phone} label="Phone" value={profile?.phone || '—'} />
-          <InfoRow icon={Shield} label="Role" value={String(profile?.role || '—')} />
-          <InfoRow icon={Calendar} label="Member since" value={profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString() : '—'} />
+          <InfoRow icon={Mail} label="Email" value={profile?.email || 'â€”'} />
+          <InfoRow icon={Phone} label="Phone" value={profile?.phone || 'â€”'} />
+          <InfoRow icon={Shield} label="Role" value={String(profile?.role || 'â€”')} />
+          <InfoRow icon={Calendar} label="Member since" value={profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString() : 'â€”'} />
         </div>
 
         <form onSubmit={save} className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">

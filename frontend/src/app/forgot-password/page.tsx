@@ -1,28 +1,28 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import React, { useState, useRef } from "react";
 import Link from "next/link";
 
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    STEP TYPES
-   1. email   → enter email address
-   2. otp     → enter 6-digit code sent to email
-   3. reset   → enter new password + confirm
-   4. done    → success screen
-───────────────────────────────────────────────────────────── */
+   1. email   â†’ enter email address
+   2. otp     â†’ enter 6-digit code sent to email
+   3. reset   â†’ enter new password + confirm
+   4. done    â†’ success screen
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 type Step = "email" | "otp" | "reset" | "done";
 
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    PASSWORD STRENGTH
-───────────────────────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function getStrength(pwd: string) {
   const checks = [
     { label: "At least 8 characters", passed: pwd.length >= 8 },
     { label: "Uppercase letter", passed: /[A-Z]/.test(pwd) },
     { label: "Lowercase letter", passed: /[a-z]/.test(pwd) },
-    { label: "Number (0–9)", passed: /\d/.test(pwd) },
-    { label: "Special character (!@#$…)", passed: /[^A-Za-z0-9]/.test(pwd) },
+    { label: "Number (0â€“9)", passed: /\d/.test(pwd) },
+    { label: "Special character (!@#$â€¦)", passed: /[^A-Za-z0-9]/.test(pwd) },
   ];
   const score = checks.filter((c) => c.passed).length;
   const meta = [
@@ -30,15 +30,15 @@ function getStrength(pwd: string) {
     { label: "Very weak", color: "bg-red-500", text: "text-red-500" },
     { label: "Weak", color: "bg-orange-400", text: "text-orange-400" },
     { label: "Fair", color: "bg-yellow-400", text: "text-yellow-500" },
-    { label: "Strong", color: "bg-[#9d174d]", text: "text-[#9d174d]" },
-    { label: "Very strong", color: "bg-[#7a1c44]", text: "text-[#7a1c44]" },
+    { label: "Strong", color: "bg-[#064E75]", text: "text-[#064E75]" },
+    { label: "Very strong", color: "bg-[#0A5F99]", text: "text-[#0A5F99]" },
   ];
   return { score, checks, ...meta[score] };
 }
 
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    ICONS
-───────────────────────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function EyeIcon({ open }: { open: boolean }) {
   return open ? (
     <svg
@@ -77,9 +77,9 @@ function EyeIcon({ open }: { open: boolean }) {
   );
 }
 
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    STEP INDICATOR
-───────────────────────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const STEPS = ["Email", "Verify", "Reset"];
 
 function StepIndicator({ current }: { current: number }) {
@@ -91,9 +91,9 @@ function StepIndicator({ current }: { current: number }) {
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
                 i < current
-                  ? "bg-[#7a1c44] text-white"
+                  ? "bg-[#0A5F99] text-white"
                   : i === current
-                    ? "bg-[#7a1c44] text-white ring-4 ring-emerald-500/20 scale-110"
+                    ? "bg-[#0A5F99] text-white ring-4 ring-emerald-500/20 scale-110"
                     : "bg-slate-100 text-slate-400"
               }`}
             >
@@ -123,7 +123,7 @@ function StepIndicator({ current }: { current: number }) {
           </div>
           {i < STEPS.length - 1 && (
             <div
-              className={`h-px w-10 mb-5 transition-all duration-300 ${i < current ? "bg-[#7a1c44]" : "bg-slate-200"}`}
+              className={`h-px w-10 mb-5 transition-all duration-300 ${i < current ? "bg-[#0A5F99]" : "bg-slate-200"}`}
             />
           )}
         </React.Fragment>
@@ -132,9 +132,9 @@ function StepIndicator({ current }: { current: number }) {
   );
 }
 
-/* ─────────────────────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    PAGE
-───────────────────────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 async function safeParseJson(res: Response) {
   const raw = await res.text();
   try {
@@ -177,7 +177,7 @@ export default function ForgotPasswordPage() {
     done: 3,
   };
 
-  /* ── OTP input helpers ── */
+  /* â”€â”€ OTP input helpers â”€â”€ */
   function handleOtpChange(i: number, val: string) {
     if (!/^\d?$/.test(val)) return;
     const next = [...otp];
@@ -202,7 +202,7 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
   }
 
-  /* ── Step 1: send reset code to email ── */
+  /* â”€â”€ Step 1: send reset code to email â”€â”€ */
   async function submitEmail(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -230,7 +230,7 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  /* ── Resend code ── */
+  /* â”€â”€ Resend code â”€â”€ */
   async function resendCode() {
     setError("");
     setResent(false);
@@ -255,7 +255,7 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  /* ── Step 2: verify OTP ── */
+  /* â”€â”€ Step 2: verify OTP â”€â”€ */
   async function submitOtp(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -291,7 +291,7 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  /* ── Step 3: set new password ── */
+  /* â”€â”€ Step 3: set new password â”€â”€ */
   async function submitReset(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -328,33 +328,33 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  /* ─────────────────────────────────────────────────────
+  /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
      RENDER
-  ───────────────────────────────────────────────────── */
+  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#fdf2f8] via-white to-[#f8f9fb] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      {/* ── Header ── */}
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#eff6ff] via-white to-[#f8f9fb] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+      {/* â”€â”€ Header â”€â”€ */}
       <header className="sticky top-0 z-50 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/"className="flex items-center gap-3 group">
             <img loading="eager"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
             <span className="font-sans font-bold text-lg text-slate-900 dark:text-white tracking-tight">
-              Berry <span className="text-[#7a1c44]">Delivery</span>
+              Berry <span className="text-[#0A5F99]">Delivery</span>
             </span>
           </Link>
           <Link
             href="/login"
-            className="h-10 px-5 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all inline-flex items-center"
+            className="h-10 px-5 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all inline-flex items-center"
           >
             Back to Login
           </Link>
         </div>
       </header>
 
-      {/* ── Main ── */}
+      {/* â”€â”€ Main â”€â”€ */}
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          {/* ── DONE ── */}
+          {/* â”€â”€ DONE â”€â”€ */}
           {step === "done" && (
             <div className="text-center space-y-6 animate-fade-in">
               <div className="w-20 h-20 rounded-full bg-[#f8eff3] flex items-center justify-center text-4xl mx-auto">
@@ -371,9 +371,9 @@ export default function ForgotPasswordPage() {
               </div>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 h-12 px-8 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white font-bold text-base shadow-lg shadow-[#7a1c44]/30 hover:shadow-[#7a1c44]/40 transition-all"
+                className="inline-flex items-center gap-2 h-12 px-8 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-base shadow-lg shadow-[#0A5F99]/30 hover:shadow-[#0A5F99]/40 transition-all"
               >
-                Go to Login →
+                Go to Login â†’
               </Link>
             </div>
           )}
@@ -383,7 +383,7 @@ export default function ForgotPasswordPage() {
               {/* Step indicator */}
               <StepIndicator current={stepIndex[step]} />
 
-              {/* ── STEP 1: EMAIL ── */}
+              {/* â”€â”€ STEP 1: EMAIL â”€â”€ */}
               {step === "email" && (
                 <form onSubmit={submitEmail} className="space-y-6"noValidate>
                   <div className="text-center space-y-2">
@@ -430,7 +430,7 @@ export default function ForgotPasswordPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         autoFocus
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#7a1c44]:ring-emerald-400 focus:border-transparent transition-all"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0A5F99]:ring-emerald-400 focus:border-transparent transition-all"
                       />
                     </div>
                   </div>
@@ -440,14 +440,14 @@ export default function ForgotPasswordPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-12 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white font-bold text-base shadow-lg shadow-[#7a1c44]/30 hover:shadow-[#7a1c44]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-base shadow-lg shadow-[#0A5F99]/30 hover:shadow-[#0A5F99]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <Spinner />
                     ) : (
                       <>
                         <span>Send Reset Code</span>
-                        <span>→</span>
+                        <span>â†’</span>
                       </>
                     )}
                   </button>
@@ -464,7 +464,7 @@ export default function ForgotPasswordPage() {
                 </form>
               )}
 
-              {/* ── STEP 2: OTP ── */}
+              {/* â”€â”€ STEP 2: OTP â”€â”€ */}
               {step === "otp" && (
                 <form onSubmit={submitOtp} className="space-y-6"noValidate>
                   <div className="text-center space-y-2">
@@ -506,8 +506,8 @@ export default function ForgotPasswordPage() {
                           autoFocus={i === 0}
                           className={`w-11 h-13 text-center text-xl font-bold rounded-xl border-2 transition-all duration-150 focus:outline-none ${
                             digit
-                              ? "border-[#7a1c44] bg-[#7a1c44]/10 text-slate-900"
-                              : "border-slate-200 bg-slate-50 text-slate-900 focus:border-[#7a1c44]:border-emerald-400"
+                              ? "border-[#0A5F99] bg-[#0A5F99]/10 text-slate-900"
+                              : "border-slate-200 bg-slate-50 text-slate-900 focus:border-[#0A5F99]:border-emerald-400"
                           }`}
                           style={{ height: "52px" }}
                         />
@@ -521,7 +521,7 @@ export default function ForgotPasswordPage() {
                   {error && <ErrorBox message={error} />}
 
                   {resent && (
-                    <div className="flex items-center gap-2 bg-[#fdf2f8] border border-rose-200 text-[#7a1c44] px-4 py-3 rounded-xl text-sm">
+                    <div className="flex items-center gap-2 bg-[#eff6ff] border border-rose-200 text-[#0A5F99] px-4 py-3 rounded-xl text-sm">
                        New code sent to {email}
                     </div>
                   )}
@@ -529,14 +529,14 @@ export default function ForgotPasswordPage() {
                   <button
                     type="submit"
                     disabled={loading || otp.join("").length < 6}
-                    className="w-full h-12 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white font-bold text-base shadow-lg shadow-[#7a1c44]/30 hover:shadow-[#7a1c44]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-base shadow-lg shadow-[#0A5F99]/30 hover:shadow-[#0A5F99]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <Spinner />
                     ) : (
                       <>
                         <span>Verify Code</span>
-                        <span>→</span>
+                        <span>â†’</span>
                       </>
                     )}
                   </button>
@@ -562,13 +562,13 @@ export default function ForgotPasswordPage() {
                       }}
                       className="text-gray-400 hover:text-gray-700:text-gray-300 text-xs transition-colors"
                     >
-                      ← Change email address
+                      â† Change email address
                     </button>
                   </div>
                 </form>
               )}
 
-              {/* ── STEP 3: NEW PASSWORD ── */}
+              {/* â”€â”€ STEP 3: NEW PASSWORD â”€â”€ */}
               {step === "reset" && (
                 <form onSubmit={submitReset} className="space-y-5"noValidate>
                   <div className="text-center space-y-2">
@@ -611,7 +611,7 @@ export default function ForgotPasswordPage() {
                         value={newPwd}
                         onChange={(e) => setNewPwd(e.target.value)}
                         autoFocus
-                        className="w-full pl-10 pr-11 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#7a1c44]:ring-emerald-400 focus:border-transparent transition-all"
+                        className="w-full pl-10 pr-11 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0A5F99]:ring-emerald-400 focus:border-transparent transition-all"
                       />
                       <button
                         type="button"
@@ -680,7 +680,7 @@ export default function ForgotPasswordPage() {
                             ? "border-red-300 focus:ring-red-200:ring-red-900"
                             : confirmPwd && confirmPwd === newPwd
                               ? "border-emerald-400 focus:ring-emerald-100:ring-emerald-900"
-                              : "border-slate-200 focus:ring-[#7a1c44]:ring-emerald-400 focus:border-transparent"
+                              : "border-slate-200 focus:ring-[#0A5F99]:ring-emerald-400 focus:border-transparent"
                         }`}
                       />
                       <button
@@ -695,7 +695,7 @@ export default function ForgotPasswordPage() {
                       {confirmPwd && (
                         <span className="absolute right-10 top-1/2 -translate-y-1/2">
                           {confirmPwd === newPwd ? (
-                            <span className="text-[#9d174d] text-sm"></span>
+                            <span className="text-[#064E75] text-sm"></span>
                           ) : (
                             <span className="text-red-400 text-sm"></span>
                           )}
@@ -709,14 +709,14 @@ export default function ForgotPasswordPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-12 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white font-bold text-base shadow-lg shadow-[#7a1c44]/30 hover:shadow-[#7a1c44]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-base shadow-lg shadow-[#0A5F99]/30 hover:shadow-[#0A5F99]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <Spinner />
                     ) : (
                       <>
                         <span>Reset Password</span>
-                        <span>→</span>
+                        <span>â†’</span>
                       </>
                     )}
                   </button>
@@ -730,7 +730,7 @@ export default function ForgotPasswordPage() {
   );
 }
 
-/* ─── Shared micro-components ─── */
+/* â”€â”€â”€ Shared micro-components â”€â”€â”€ */
 function Spinner() {
   return (
     <svg className="animate-spin h-4 w-4"fill="none"viewBox="0 0 24 24">

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -306,7 +306,7 @@ export default function CourierDashboardPage() {
               ? ""
               : toast.type === "error"
                 ? ""
-                : "ℹ"}
+                : "â„¹"}
           </span>
           <span>{toast.message}</span>
         </div>
@@ -346,7 +346,7 @@ export default function CourierDashboardPage() {
             </button>
 
             <ProfileMenu
-              subtitle={`Courier • ${isOnline ? "Active" : "Offline"}`}
+              subtitle={`Courier â€¢ ${isOnline ? "Active" : "Offline"}`}
               subtitleClassName={isOnline ? "text-emerald-600" : "text-slate-500"}
               onProfileClick={() => setCurrentView("profile")}
               profileLabel="Courier Profile"
@@ -370,12 +370,12 @@ export default function CourierDashboardPage() {
           <div className="py-24 text-center space-y-3">
             <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-slate-600 font-semibold text-sm">
-              Loading courier portal…
+              Loading courier portalâ€¦
             </p>
           </div>
         ) : (
           <>
-            {/* ── VIEW 1: ACTIVE TRIP ── */}
+            {/* â”€â”€ VIEW 1: ACTIVE TRIP â”€â”€ */}
             {currentView === "active" && (
               <div className="space-y-6">
                 {/* Active Trip Card */}
@@ -396,7 +396,7 @@ export default function CourierDashboardPage() {
                           <span className="font-bold text-slate-700">
                             {activeTrip.vendorName}
                           </span>{""}
-                          → Deliver to{""}
+                          â†’ Deliver to{""}
                           <span className="font-bold text-slate-700">
                             {activeTrip.customerName}
                           </span>
@@ -579,7 +579,7 @@ export default function CourierDashboardPage() {
                         {activeTrip.status === "ARRIVED_AT_CUSTOMER" &&
                           "Settle & Complete Delivery"}
                       </span>
-                      <span>→</span>
+                      <span>â†’</span>
                     </button>
                   </div>
                 ) : (
@@ -635,14 +635,14 @@ export default function CourierDashboardPage() {
                        4.92
                     </div>
                     <div className="text-xs text-slate-400 mt-0.5">
-                      142 reviews · Bole Fleet
+                      142 reviews Â· Bole Fleet
                     </div>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* ── VIEW 2: DISPATCH REQUESTS ── */}
+            {/* â”€â”€ VIEW 2: DISPATCH REQUESTS â”€â”€ */}
             {currentView === "requests" && (
               <div className="space-y-6">
                 <h3 className="font-black text-lg text-white">
@@ -662,7 +662,7 @@ export default function CourierDashboardPage() {
                           </span>
                         </div>
                         <p className="text-xs text-slate-500 mt-0.5">
-                          {incomingRequest.vendorName} →{""}
+                          {incomingRequest.vendorName} â†’{""}
                           {incomingRequest.customerName}
                         </p>
                       </div>
@@ -728,7 +728,7 @@ export default function CourierDashboardPage() {
                         onClick={() => {
                           setIncomingRequest(null);
                           triggerToast(
-                            "Offer declined. Standing by for next dispatch…",
+                            "Offer declined. Standing by for next dispatchâ€¦",
                             "info",
                           );
                         }}
@@ -742,7 +742,7 @@ export default function CourierDashboardPage() {
                   <div className="p-12 text-center rounded-[28px] bg-white#0d1424] border border-slate-200 space-y-3">
                     <div className="text-4xl"></div>
                     <h4 className="font-bold text-slate-700">
-                      Scanning for new delivery jobs…
+                      Scanning for new delivery jobsâ€¦
                     </h4>
                     <p className="text-xs text-slate-400 max-w-sm mx-auto">
                       Orders are dispatched automatically based on your
@@ -753,7 +753,7 @@ export default function CourierDashboardPage() {
               </div>
             )}
 
-            {/* ── VIEW 3: COD SETTLEMENT ── */}
+            {/* â”€â”€ VIEW 3: COD SETTLEMENT â”€â”€ */}
             {currentView === "cod" && (
               <div className="space-y-6">
                 <div className="p-6 rounded-[28px] bg-white#0d1424] border border-slate-200/80 space-y-6 shadow-sm">
@@ -812,7 +812,7 @@ export default function CourierDashboardPage() {
               </div>
             )}
 
-            {/* ── VIEW 4: TRIP EARNINGS ── */}
+            {/* â”€â”€ VIEW 4: TRIP EARNINGS â”€â”€ */}
             {currentView === "earnings" && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -876,7 +876,7 @@ export default function CourierDashboardPage() {
               </div>
             )}
 
-            {/* ── VIEW 5: TRIP HISTORY ── */}
+            {/* â”€â”€ VIEW 5: TRIP HISTORY â”€â”€ */}
             {currentView === "history" && (
               <div className="p-6 rounded-[28px] bg-white#0d1424] border border-slate-200/80 space-y-4 shadow-sm">
                 <h3 className="font-black text-lg text-white">Recent Trips</h3>
@@ -899,7 +899,7 @@ export default function CourierDashboardPage() {
                     },
                     {
                       num: "BRY-7650",
-                      from: "Kaldi’s Coffee",
+                      from: "Kaldiâ€™s Coffee",
                       to: "Kazanchis",
                       fee: 120,
                       time: "Today, 11:30 AM",
@@ -926,7 +926,7 @@ export default function CourierDashboardPage() {
                           </span>
                         </div>
                         <div className="text-slate-500 mt-0.5">
-                          {trip.from} → {trip.to} · {trip.time}
+                          {trip.from} â†’ {trip.to} Â· {trip.time}
                         </div>
                       </div>
 
@@ -939,7 +939,7 @@ export default function CourierDashboardPage() {
               </div>
             )}
 
-            {/* ── VIEW 6: DRIVER PROFILE ── */}
+            {/* â”€â”€ VIEW 6: DRIVER PROFILE â”€â”€ */}
             {currentView === "profile" && (
               <div className="p-6 rounded-[28px] bg-white#0d1424] border border-slate-200/80 space-y-5 shadow-sm max-w-2xl">
                 <h3 className="font-black text-lg text-white">
@@ -993,7 +993,7 @@ export default function CourierDashboardPage() {
                   <button
                     type="button"
                     onClick={() => notify("Driver profile saved successfully!")}
-                    className="px-5 py-2.5 rounded-xl bg-[#7a1c44] hover:bg-[#611435] text-white font-bold text-xs shadow transition-all"
+                    className="px-5 py-2.5 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-xs shadow transition-all"
                   >
                     Save Changes
                   </button>

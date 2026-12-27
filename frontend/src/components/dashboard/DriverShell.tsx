@@ -20,10 +20,10 @@ export default function DriverShell({
   children,
 }: DriverShellProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 font-sans overflow-x-hidden">
       <DriverSidebar />
 
-      <div className="lg:pl-64 min-h-screen flex flex-col">
+      <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0">
         <DriverHeader />
 
         <main className="flex-1 p-4 lg:p-6 w-full mx-auto space-y-6">

@@ -18,6 +18,23 @@ import { z } from 'zod';
 // CHATBOT
 // ═════════════════════════════════════════════════════════════════════════════
 
+export async function guestChatWithAI(req: Request, res: Response, next: NextFunction) {
+  try {
+    const schema = z.object({
+      message: z.string().min(1).max(1000),
+      page: z.string().max(120).optional(),
+    });
+    const params = schema.parse(req.body);
+    const result = await AiService.guestChat(params);
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return next(new AppError(400, 'Invalid request: ' + err.errors[0].message));
+    }
+    next(err);
+  }
+}
+
 /**
  * POST /api/ai/chat
  * Send message to AI chatbot

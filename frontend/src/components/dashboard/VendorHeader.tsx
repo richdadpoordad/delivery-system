@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { Bell, Search, Menu, User, TrendingUp, Package, DollarSign, Clock } from 'lucide-react';
@@ -78,7 +78,7 @@ export default function VendorHeader() {
 
           <Link href="/dashboard/vendor/messages"className="relative p-2 hover:bg-slate-100 rounded-lg transition-colors"title="Messages">
             <span className="text-slate-600 text-base">??</span>
-            {messageCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{messageCount > 99 ? '99+' : messageCount}</span>}
+            {messageCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0A5F99] text-white text-[10px] font-bold flex items-center justify-center">{messageCount > 99 ? '99+' : messageCount}</span>}
           </Link>
           {/* Notifications */}
           <Link
@@ -87,7 +87,7 @@ export default function VendorHeader() {
             title="Notifications"
           >
             <Bell className="w-5 h-5 text-slate-600" />
-            {notificationCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7a1c44] text-white text-[10px] font-bold flex items-center justify-center">{notificationCount > 99 ? '99+' : notificationCount}</span>}
+            {notificationCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0A5F99] text-white text-[10px] font-bold flex items-center justify-center">{notificationCount > 99 ? '99+' : notificationCount}</span>}
           </Link>
 
           {/* Profile */}

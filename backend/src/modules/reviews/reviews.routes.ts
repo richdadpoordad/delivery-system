@@ -1,4 +1,4 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import { prisma } from "../../config/database";
 import { authenticate } from "../../middlewares/authenticate";
 import { AppError } from "../../middlewares/errorHandler";
@@ -39,6 +39,21 @@ router.post("/", async (req, res, next) => {
     // update vendor aggregate (best effort)
     const agg = await prisma.review.aggregate({ where: { vendorId: order.vendorId, isPublished: true }, _avg: { rating: true }, _count: { rating: true } });
     await prisma.vendor.update({ where: { id: order.vendorId }, data: { rating: agg._avg.rating || 0, reviewCount: agg._count.rating || 0 } }).catch(() => undefined);
+
+    if (rating <= 2) {
+      import("../automation/automation.engine")
+        .then(({ emitAutomationEvent }) =>
+          emitAutomationEvent("review.low_rating_or_complaint", {
+            orderId,
+            reviewId: review.id,
+            customerId: req.user!.sub,
+            vendorId: order.vendorId,
+            rating,
+            comment,
+          }),
+        )
+        .catch(() => undefined);
+    }
 
     res.status(201).json({ success: true, data: review });
   } catch (e) { next(e); }

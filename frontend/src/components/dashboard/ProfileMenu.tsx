@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -11,6 +11,7 @@ interface ProfileMenuProps {
   subtitle?: string;
   subtitleClassName?: string;
   compact?: boolean;
+  onDarkHeader?: boolean;
   profileHref?: string;
   profileLabel?: string;
   onProfileClick?: () => void;
@@ -22,6 +23,7 @@ export default function ProfileMenu({
   subtitle: fallbackSubtitle,
   subtitleClassName = "text-slate-500",
   compact = false,
+  onDarkHeader = false,
   profileHref,
   profileLabel = "Profile & Settings",
   onProfileClick,
@@ -74,27 +76,37 @@ export default function ProfileMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         title={resolvedName}
-        className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-xl hover:bg-slate-50 transition cursor-pointer"
+        className={`flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-xl transition cursor-pointer ${
+          onDarkHeader ? "hover:bg-white/15" : "hover:bg-slate-50"
+        }`}
       >
         {avatarSrc && !imgFailed ? (
           <img loading="lazy" decoding="async"
             src={avatarSrc}
             alt={resolvedName}
             onError={() => setImgFailed(true)}
-            className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
+            className={`w-8 h-8 rounded-full object-cover shrink-0 ${
+              onDarkHeader ? "border border-white/30" : "border border-slate-200"
+            }`}
           />
         ) : (
-          <div className="w-8 h-8 rounded-full bg-[#7a1c44] text-white font-bold text-xs flex items-center justify-center shrink-0">
+          <div className={`w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center shrink-0 ${
+            onDarkHeader ? "bg-white/20 text-white" : "bg-[#0A5F99] text-white"
+          }`}>
             {resolvedInitials}
           </div>
         )}
         {!compact && (
           <div className="hidden md:block text-left leading-tight">
-            <div className="text-xs font-bold text-slate-900 max-w-[150px] truncate">
+            <div className={`text-xs font-bold max-w-[150px] truncate ${
+              onDarkHeader ? "text-white" : "text-slate-900"
+            }`}>
               {resolvedName}
             </div>
             {resolvedSubtitle && (
-              <div className={`text-[10px] font-semibold max-w-[150px] truncate ${subtitleClassName}`}>
+              <div className={`text-[10px] font-semibold max-w-[150px] truncate ${
+                onDarkHeader ? "text-sky-100/85" : subtitleClassName
+              }`}>
                 {resolvedSubtitle}
               </div>
             )}
@@ -102,7 +114,9 @@ export default function ProfileMenu({
         )}
         <ChevronDown
           size={14}
-          className={`text-slate-400 transition-transform duration-150 ${
+          className={`transition-transform duration-150 ${
+            onDarkHeader ? "text-sky-100/80" : "text-slate-400"
+          } ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -122,7 +136,7 @@ export default function ProfileMenu({
                 className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0"
               />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-[#7a1c44] text-white font-bold text-xs flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[#0A5F99] text-white font-bold text-xs flex items-center justify-center shrink-0">
                 {resolvedInitials}
               </div>
             )}
@@ -144,7 +158,7 @@ export default function ProfileMenu({
                 href={profileHref}
                 onClick={() => setOpen(false)}
                 role="menuitem"
-                className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#fdf2f8] hover:text-[#7a1c44] transition-colors"
+                className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#eff6ff] hover:text-[#0A5F99] transition-colors"
               >
                 <User size={15} />
                 <span>{profileLabel}</span>
@@ -157,7 +171,7 @@ export default function ProfileMenu({
                   onProfileClick();
                 }}
                 role="menuitem"
-                className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#fdf2f8] hover:text-[#7a1c44] transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#eff6ff] hover:text-[#0A5F99] transition-colors cursor-pointer"
               >
                 <Settings size={15} />
                 <span>{profileLabel}</span>
