@@ -737,12 +737,16 @@ export class DriverController {
       }
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const [activeOrders, todayDeliveries, driver] = await Promise.all([
+      const [activeOrders, todayDeliveries, allDeliveries, driver] = await Promise.all([
         prisma.order.count({
           where: { driverId, status: { in: ['DRIVER_ASSIGNED', 'PICKED_UP', 'ON_THE_WAY', 'OUT_FOR_DELIVERY'] } },
         }),
         prisma.order.findMany({
           where: { driverId, status: 'DELIVERED', deliveredAt: { gte: today } },
+          select: { deliveryFee: true, tip: true },
+        }),
+        prisma.order.findMany({
+          where: { driverId, status: 'DELIVERED' },
           select: { deliveryFee: true, tip: true },
         }),
         prisma.driver.findUnique({ where: { id: driverId }, select: { rating: true, isOnline: true } }),
@@ -751,12 +755,18 @@ export class DriverController {
         (sum: number, o: any) => sum + (o.deliveryFee || 0) * 0.8 + (o.tip || 0),
         0,
       );
+      const totalEarnings = allDeliveries.reduce(
+        (sum: number, o: any) => sum + (o.deliveryFee || 0) * 0.8 + (o.tip || 0),
+        0,
+      );
       res.json({
         success: true,
         data: {
           activeOrders,
           completedToday: todayDeliveries.length,
+          totalDeliveries: allDeliveries.length,
           todayEarnings,
+          totalEarnings,
           rating: driver?.rating ?? 5.0,
           isOnline: driver?.isOnline ?? false,
         },
@@ -869,6 +879,135 @@ export class DriverController {
       publishRealtime({ type: 'order.status', userId: updated.customerId, data: { orderId, status: 'DELIVERED' } });
       publishRealtime({ type: 'order.status', role: 'ADMIN', data: { orderId, status: 'DELIVERED' } });
       res.json({ success: true, data: updated });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async getDocuments(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) return res.json({ success: true, data: [] });
+      const docs = await prisma.driverDocument.findMany({
+        where: { driverId },
+        orderBy: { updatedAt: 'desc' },
+      });
+      res.json({ success: true, data: docs });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async createDocument(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) return res.status(404).json({ success: false, error: 'Driver profile not found' });
+      const { name, type, fileSize, dataUrl, expiryDate, required } = req.body || {};
+      if (!type || !dataUrl) {
+        return res.status(400).json({ success: false, error: 'Document type and file data are required' });
+      }
+      const doc = await prisma.driverDocument.create({
+        data: {
+          driverId,
+          name: String(name || type),
+          type: String(type),
+          status: 'pending',
+          fileSize: fileSize ? String(fileSize) : null,
+          dataUrl: String(dataUrl),
+          required: Boolean(required),
+          ...(expiryDate ? { expiryDate: new Date(expiryDate) } : {}),
+        },
+      });
+      res.status(201).json({ success: true, data: doc });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async updateDocument(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) return res.status(404).json({ success: false, error: 'Driver profile not found' });
+      const { docId } = req.params;
+      const existing = await prisma.driverDocument.findFirst({ where: { id: docId, driverId } });
+      if (!existing) return res.status(404).json({ success: false, error: 'Document not found' });
+      const { fileSize, dataUrl, expiryDate } = req.body || {};
+      const updated = await prisma.driverDocument.update({
+        where: { id: docId },
+        data: {
+          status: 'pending',
+          uploadDate: new Date(),
+          ...(fileSize ? { fileSize: String(fileSize) } : {}),
+          ...(dataUrl ? { dataUrl: String(dataUrl) } : {}),
+          ...(expiryDate ? { expiryDate: new Date(expiryDate) } : {}),
+        },
+      });
+      res.json({ success: true, data: updated });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async getPayouts(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) return res.json({ success: true, data: [] });
+      const payouts = await prisma.payout.findMany({
+        where: { driverId },
+        orderBy: { requestedAt: 'desc' },
+        take: 50,
+      });
+      res.json({ success: true, data: payouts });
+    } catch (error: any) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async requestPayout(req: Request, res: Response) {
+    try {
+      const driverId = await resolveDriverId(req);
+      if (!driverId) return res.status(404).json({ success: false, error: 'Driver profile not found' });
+      const amount = Number(req.body?.amount);
+      if (!Number.isFinite(amount) || amount < 500) {
+        return res.status(400).json({ success: false, error: 'Minimum payout is 500 ETB' });
+      }
+      const rawMethod = String(req.body?.method || 'TELEBIRR').toUpperCase();
+      const validMethods = new Set(['TELEBIRR', 'CBE_BIRR', 'CHAPA', 'CASH_ON_DELIVERY']);
+      const method = (validMethods.has(rawMethod) ? rawMethod : 'TELEBIRR') as
+        | 'TELEBIRR'
+        | 'CBE_BIRR'
+        | 'CHAPA'
+        | 'CASH_ON_DELIVERY';
+
+      const [deliveredOrders, existingPayouts] = await Promise.all([
+        prisma.order.findMany({
+          where: { driverId, status: 'DELIVERED' },
+          select: { deliveryFee: true, tip: true },
+        }),
+        prisma.payout.aggregate({
+          where: { driverId, status: { in: ['REQUESTED', 'PROCESSING', 'COMPLETED'] } },
+          _sum: { amount: true },
+        }),
+      ]);
+      const earned = deliveredOrders.reduce(
+        (sum: number, o: any) => sum + (o.deliveryFee || 0) * 0.8 + (o.tip || 0),
+        0,
+      );
+      const available = Math.max(0, earned - (existingPayouts._sum.amount || 0));
+      if (amount > available) {
+        return res.status(400).json({ success: false, error: 'Amount exceeds your available balance' });
+      }
+
+      const payout = await prisma.payout.create({
+        data: {
+          recipientId: req.user!.sub,
+          driverId,
+          amount,
+          method,
+          status: 'REQUESTED',
+        },
+      });
+      res.status(201).json({ success: true, data: payout });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error.message });
     }

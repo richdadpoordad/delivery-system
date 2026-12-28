@@ -29,8 +29,13 @@ router.put('/deliveries/:deliveryId/status', driverController.updateDeliveryStat
 // GPS tracking
 router.post('/location', driverController.updateLocation.bind(driverController));
 
-// Earnings & History
+// Earnings, Payouts, Documents & History
 router.get('/earnings', driverController.getEarnings.bind(driverController));
+router.get('/payouts', driverController.getPayouts.bind(driverController));
+router.post('/payouts', driverController.requestPayout.bind(driverController));
+router.get('/documents', driverController.getDocuments.bind(driverController));
+router.post('/documents', driverController.createDocument.bind(driverController));
+router.patch('/documents/:docId', driverController.updateDocument.bind(driverController));
 router.get('/history', driverController.getHistory.bind(driverController));
 
 // Performance
