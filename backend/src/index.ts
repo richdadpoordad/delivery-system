@@ -53,6 +53,9 @@ import { initiatePayment } from './modules/payment/payment.gateway';
 
 const app = express();
 const httpServer = http.createServer(app);
+// Keep HTTP connections alive longer than upstream Render/Nginx timeouts to avoid cold TCP reconnects
+httpServer.keepAliveTimeout = 65_000;
+httpServer.headersTimeout = 66_000;
 
 // ── Security & logging ───────────────────────────────────────────────────────
 // Helmet defaults are fine; don't enforce Trusted Types CSP (it breaks third-party scripts/extensions).

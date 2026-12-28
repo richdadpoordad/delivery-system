@@ -11,20 +11,25 @@ async function drainWarmQueue() {
   queueRunning = true;
   try {
     while (pendingQueue.length > 0) {
-      const href = pendingQueue.shift()!;
-      if (warmedRoutes.has(href)) continue;
-      warmedRoutes.add(href);
-      try {
-        await fetch(href, {
-          method: "GET",
-          credentials: "include",
-          headers: { Purpose: "prefetch" },
-        });
-      } catch {
-        // Ignore network/abort errors during background warmup
+      const batch = pendingQueue.splice(0, 3).filter((href) => {
+        if (warmedRoutes.has(href)) return false;
+        warmedRoutes.add(href);
+        return true;
+      });
+      if (batch.length > 0) {
+        await Promise.allSettled(
+          batch.map((href) =>
+            fetch(href, {
+              method: "GET",
+              credentials: "include",
+              headers: { Purpose: "prefetch" },
+            }).catch(() => undefined),
+          ),
+        );
       }
-      // Small pause so active UI requests always get priority
-      await new Promise((r) => setTimeout(r, 120));
+      if (pendingQueue.length > 0) {
+        await new Promise((r) => setTimeout(r, 20));
+      }
     }
   } finally {
     queueRunning = false;
