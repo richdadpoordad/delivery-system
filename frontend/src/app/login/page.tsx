@@ -204,7 +204,7 @@ function AuthPageContent() {
             <div className="relative">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-semibold tracking-wide">
                 <span className="h-2 w-2 rounded-full bg-amber-300" />
-                Berry Delivery
+                Smart Delivery System
               </div>
               <h2 className="mt-6 text-4xl font-extrabold leading-tight">Fast. Fresh.<br />Delivered.</h2>
               <p className="mt-4 text-sky-100/90 max-w-sm leading-relaxed">Order from trusted local vendors across Addis Ababa with real-time tracking and secure payments.</p>
@@ -222,9 +222,9 @@ function AuthPageContent() {
           </div>
           <div className="p-6 sm:p-8 lg:p-10 flex items-center">
             <div className="w-full max-w-md mx-auto">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#074868] dark:text-sky-300 mb-2">Berry Delivery</p>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#074868] dark:text-sky-300 mb-2">Smart Delivery System</p>
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">{mode === 'login' ? 'Sign in to continue to your dashboard.' : 'Join Berry Delivery and get started in minutes.'}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">{mode === 'login' ? 'Sign in to continue to your dashboard.' : 'Join Smart Delivery System and get started in minutes.'}</p>
               <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 dark:bg-slate-800 p-1 mb-6">
                 <button type="button" onClick={() => { setMode('login'); router.replace('/login'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode === 'login' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200')}>Sign in</button>
                 <button type="button" onClick={() => { setMode('register'); router.replace('/login?mode=register'); }} className={'rounded-xl px-4 py-2.5 text-sm font-semibold transition ' + (mode === 'register' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200')}>Create account</button>

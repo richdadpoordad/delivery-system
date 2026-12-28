@@ -1,5 +1,5 @@
 /**
- * Unified theme configuration for Berry Delivery
+ * Unified theme configuration for Smart Delivery System
  * Ensures consistent colors, gradients, and styles across all pages
  */
 

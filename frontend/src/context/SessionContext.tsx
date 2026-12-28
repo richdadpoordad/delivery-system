@@ -355,13 +355,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
             <div className="p-6 space-y-4">
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Your Berry Delivery session has been inactive for <strong>2 minutes</strong>. For your account security, your screen is locked until you confirm.
+                Your Smart Delivery System session has been inactive for <strong>2 minutes</strong>. For your account security, your screen is locked until you confirm.
               </p>
 
               <div className="rounded-xl bg-sky-50 dark:bg-slate-800/80 border border-sky-200 dark:border-slate-700 p-3.5 text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-[#0A5F99] dark:text-sky-300 shrink-0 mt-0.5" />
                 <span>
-                  By continuing, you confirm that you are on a trusted device and agree to keep your active session protected under Berry Delivery security policies.
+                  By continuing, you confirm that you are on a trusted device and agree to keep your active session protected under Smart Delivery System security policies.
                 </span>
               </div>
 

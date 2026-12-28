@@ -13,13 +13,13 @@ const AIAssistant = nextDynamic(() => import("@/components/dashboard/AIAssistant
 const fontStack = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 export const metadata = {
-  title: "Berry Delivery - Fast Delivery in Ethiopia",
+  title: "Smart Delivery System - Fast Delivery in Ethiopia",
   description: "Order food, groceries, and everyday essentials from hundreds of local vendors in Ethiopia",
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Berry Delivery',
+    title: 'Smart Delivery System',
   },
   formatDetection: {
     telephone: false,
@@ -56,7 +56,7 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Berry Delivery" />
+        <meta name="apple-mobile-web-app-title" content="Smart Delivery System" />
         
         {/* Theme Detection Script */}
         <script

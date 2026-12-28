@@ -12,7 +12,7 @@ export default function Hero() {
         <div className="grid min-h-[100svh] grid-cols-1 lg:grid-cols-2 items-center gap-10 pt-28 pb-12">
           <div className="max-w-xl order-2 lg:order-1">
             <p className="inline-flex items-center rounded-full bg-white dark:bg-slate-800 border border-sky-100 dark:border-slate-700 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#074868] dark:text-sky-300 shadow-sm">
-              Berry Delivery
+              Smart Delivery System
             </p>
             <h1 className="mt-6 font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.06] tracking-tight text-slate-900 dark:text-white">
               Fresh food,

@@ -163,7 +163,7 @@ export default function CustomerDashboardHome() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Customer Home</h1>
-              <p className="text-sm text-slate-500 mt-1">Live menu and order updates from Berry Delivery.</p>
+              <p className="text-sm text-slate-500 mt-1">Live menu and order updates from Smart Delivery System.</p>
             </div>
             <button
               type="button"

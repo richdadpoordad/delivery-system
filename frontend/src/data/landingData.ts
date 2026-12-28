@@ -56,7 +56,7 @@ export const testimonials = [
     name: 'Selam T.',
     role: 'Customer – Addis Ababa',
     avatar: '/images/avatar1.jpg',
-    quote: 'Berry Delivery changed how I order food. The tracking feature is incredibly accurate!',
+    quote: 'Smart Delivery System changed how I order food. The tracking feature is incredibly accurate!',
     rating: 5,
   },
   {
@@ -77,7 +77,7 @@ export const testimonials = [
 
 export const faqs = [
   {
-    question: 'Which cities does Berry Delivery operate in?',
+    question: 'Which cities does Smart Delivery System operate in?',
     answer: 'We currently serve Addis Ababa, Dire Dawa, and Bahir Dar, with more cities launching soon.',
   },
   {

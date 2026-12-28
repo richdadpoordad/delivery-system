@@ -133,7 +133,7 @@ export default function VendorOrdersPage() {
     <VendorShell
       breadcrumb="Orders"
       title="Orders Management"
-      subtitle="Accept, prepare, and hand off orders to Berry Delivery drivers"
+      subtitle="Accept, prepare, and hand off orders to Smart Delivery System drivers"
     >
       {msg && (
         <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">

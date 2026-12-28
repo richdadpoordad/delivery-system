@@ -114,10 +114,10 @@ export default function DashboardSidebar({
         }
       >
         <Link href="/"className="flex items-center gap-3">
-          <img loading="lazy"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-9 w-9 rounded-xl object-contain bg-white" />
+          <img loading="lazy"decoding="async"src="/images/logo.png"alt="Smart Delivery System logo"className="h-9 w-9 rounded-xl object-contain bg-white" />
           <div>
             <div className={isBerry ? "font-bold text-base text-white leading-tight" : "font-bold text-lg tracking-tight"}>
-              Berry Delivery
+              Smart Delivery System
             </div>
             <div
               className={

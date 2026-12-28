@@ -77,7 +77,7 @@ export default function Footer() {
 
         <div className="py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>
-            Â© {new Date().getFullYear()} Berry Delivery. All rights reserved.
+            Â© {new Date().getFullYear()} Smart Delivery System. All rights reserved.
           </p>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#0A5F99] animate-pulse" />

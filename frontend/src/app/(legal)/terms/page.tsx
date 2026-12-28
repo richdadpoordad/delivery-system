@@ -29,21 +29,21 @@ export default function TermsPage() {
             <div className="prose prose-slate prose-headings:font-display prose-a:text-emerald-600 hover:prose-a:underline max-w-none">
               <h2>1. Acceptance of Terms</h2>
               <p>
-                By accessing or using the Berry Delivery platform, you agree to
+                By accessing or using the Smart Delivery System platform, you agree to
                 be bound by these Terms of Service. If you do not agree, please
                 do not use our service.
               </p>
 
               <h2>2. Use of the Platform</h2>
               <p>
-                You must be at least 18 years old to use Berry Delivery. You
+                You must be at least 18 years old to use Smart Delivery System. You
                 agree to provide accurate information and to use the service
                 only for lawful purposes.
               </p>
 
               <h2>3. Orders and Delivery</h2>
               <p>
-                Berry Delivery acts as an intermediary between customers,
+                Smart Delivery System acts as an intermediary between customers,
                 vendors, and drivers. Estimated delivery times are indicative.
                 We are not liable for delays caused by circumstances outside our
                 control.
@@ -65,7 +65,7 @@ export default function TermsPage() {
 
               <h2>6. Limitation of Liability</h2>
               <p>
-                Berry Delivery's liability is limited to the value of the
+                Smart Delivery System's liability is limited to the value of the
                 affected order. We are not liable for indirect or consequential
                 damages.
               </p>

@@ -73,10 +73,10 @@ export default function Sidebar({
             href="/"
             className="flex items-center gap-2.5 font-display font-bold text-base text-white truncate group"
           >
-            <img loading="lazy"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="w-8 h-8 rounded-xl object-contain bg-white flex-shrink-0" />
+            <img loading="lazy"decoding="async"src="/images/logo.png"alt="Smart Delivery System logo"className="w-8 h-8 rounded-xl object-contain bg-white flex-shrink-0" />
             <div className="min-w-0">
               <span className="block truncate text-white group-hover:text-cyan-400 transition-colors">
-                Berry Delivery
+                Smart Delivery System
               </span>
               <span className="block text-[9px] font-mono text-slate-500 uppercase tracking-widest">
                 v2.11 · {role}

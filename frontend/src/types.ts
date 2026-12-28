@@ -1,5 +1,5 @@
 // ──────────────────────────────────────────────────────────────
-// Shared TypeScript interfaces for Berry Delivery frontend
+// Shared TypeScript interfaces for Smart Delivery System frontend
 // ──────────────────────────────────────────────────────────────
 
 export type Role = 'CUSTOMER' | 'VENDOR' | 'DRIVER' | 'ADMIN' | 'ADMINISTRATOR' | 'COURIER' | 'DELIVERY_WORKER' | 'DISPATCHER' | 'PENDING';

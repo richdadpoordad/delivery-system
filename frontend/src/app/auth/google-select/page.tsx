@@ -69,8 +69,8 @@ function GoogleSelectContent() {
   const pageTitle = type === "register" ? "Create Account" : "Welcome Back";
   const pageSubtitle =
     type === "register"
-      ? "Get started with Berry Delivery today."
-      : "Sign in to your Berry Delivery account";
+      ? "Get started with Smart Delivery System today."
+      : "Sign in to your Smart Delivery System account";
   const emailButtonText =
     type === "register" ? "Create Account with Email" : "Sign In with Email";
   const googleButtonText =
@@ -86,7 +86,7 @@ function GoogleSelectContent() {
               
             </div>
             <span className="font-display font-bold text-base text-gray-900 tracking-tight">
-              Berry <span className="text-gray-400">Delivery</span>
+              Smart <span>Delivery System</span>
             </span>
           </Link>
           <div className="flex items-center gap-3">

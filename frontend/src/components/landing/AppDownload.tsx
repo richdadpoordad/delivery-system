@@ -13,7 +13,7 @@ export default function AppDownload() {
               Download Our App
             </h2>
             <p className="text-lg text-emerald-100 mb-8">
-              Get the full Berry Delivery experience on your mobile. Order
+              Get the full Smart Delivery System experience on your mobile. Order
               faster, track in real-time, and never miss exclusive deals.
             </p>
 
@@ -72,7 +72,7 @@ export default function AppDownload() {
                   <div className="p-4 h-full flex flex-col">
                     <div className="flex items-center justify-between mb-4">
                       <span className="text-white text-xs font-bold">
-                        Berry Delivery
+                        Smart Delivery System
                       </span>
                       <div className="w-2 h-2 rounded-full bg-white" />
                     </div>

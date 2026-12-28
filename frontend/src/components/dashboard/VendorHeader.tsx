@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Bell, Search, Menu, User, TrendingUp, Package, DollarSign, Clock, MessageSquare } from 'lucide-react';
@@ -96,11 +96,10 @@ export default function VendorHeader() {
             type="button"
             onClick={toggleOpen}
             disabled={updatingStatus}
-            className={`px-3.5 py-1.5 rounded-full font-semibold text-xs sm:text-sm transition-all ${
-              stats.isOpen
-                ? 'bg-emerald-400/20 text-emerald-100 border border-emerald-300/30 hover:bg-emerald-400/30'
-                : 'bg-white/15 text-sky-100 border border-white/20 hover:bg-white/25'
-            }`}
+            className={`px-3.5 py-1.5 rounded-full font-semibold text-xs sm:text-sm transition-all ${stats.isOpen
+              ? 'bg-emerald-400/20 text-emerald-100 border border-emerald-300/30 hover:bg-emerald-400/30'
+              : 'bg-white/15 text-sky-100 border border-white/20 hover:bg-white/25'
+              }`}
           >
             <span className="flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${stats.isOpen ? 'bg-emerald-300 animate-pulse' : 'bg-slate-300'}`} />

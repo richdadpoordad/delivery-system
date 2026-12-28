@@ -255,7 +255,7 @@ export default function DashboardLayout({
             </div>
             
             {/* Mobile Title */}
-            <h1 className="lg:hidden font-bold text-[#074868] text-lg">Berry Delivery</h1>
+            <h1 className="lg:hidden font-bold text-[#074868] text-lg">Smart Delivery System</h1>
 
             {/* Right: Search, Notifications, Profile */}
             <div className="flex items-center gap-4">

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -109,9 +109,9 @@ export default function Navbar() {
         <nav className="flex items-center justify-between h-20 px-4">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 group">
-            <img loading="eager" decoding="async" fetchPriority="high" src="/images/logo.png" alt="Berry Delivery logo" className="h-10 w-auto rounded-lg object-contain bg-white/95 p-0.5 transition-transform duration-200 group-hover:scale-[1.02]" />
+            <img loading="eager" decoding="async" fetchPriority="high" src="/images/logo.png" alt="Smart Delivery System logo" className="h-10 w-auto rounded-lg object-contain bg-white/95 p-0.5 transition-transform duration-200 group-hover:scale-[1.02]" />
             <span className="font-display font-bold text-lg tracking-tight text-white">
-              Berry <span className="text-sky-200">Delivery</span>
+              Smart <span>Delivery System</span>
             </span>
           </Link>
 

@@ -112,7 +112,7 @@ export default function AdminDashboard() {
                 )}
               </div>
             </div>
-            <p className="text-sm text-slate-500 mt-1">Hi, Admin! Welcome back to Berry Delivery</p>
+            <p className="text-sm text-slate-500 mt-1">Hi, Admin! Welcome back to Smart Delivery System</p>
           </div>
           <div className="flex items-center gap-3">
             <button className="px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm">

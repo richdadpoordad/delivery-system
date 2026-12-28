@@ -216,7 +216,7 @@ function SelectRoleContent() {
                   <span>Step 3 of 4 · Account Role</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
-                  {userName ? `Welcome, ${userName.split(" ")[0]}` : "Choose how you use Berry Delivery"}
+                  {userName ? `Welcome, ${userName.split(" ")[0]}` : "Choose how you use Smart Delivery System"}
                 </h1>
                 <p className="mt-1.5 text-sm sm:text-base text-sky-100/90 max-w-2xl">
                   Select your role to tailor your dashboard and onboarding. You will complete your profile details next.

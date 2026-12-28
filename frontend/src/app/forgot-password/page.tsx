@@ -337,9 +337,9 @@ export default function ForgotPasswordPage() {
       <header className="sticky top-0 z-50 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/"className="flex items-center gap-3 group">
-            <img loading="eager"decoding="async"src="/images/logo.png"alt="Berry Delivery logo"className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
+            <img loading="eager"decoding="async"src="/images/logo.png"alt="Smart Delivery System logo"className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
             <span className="font-sans font-bold text-lg text-slate-900 dark:text-white tracking-tight">
-              Berry <span className="text-[#0A5F99]">Delivery</span>
+              Smart <span>Delivery System</span>
             </span>
           </Link>
           <Link

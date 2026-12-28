@@ -722,7 +722,7 @@ function AdminDashboardContent() {
 
   // 12. Settings State
   const [platformSettings, setPlatformSettings] = useState({
-    platformName: "Berry Delivery",
+    platformName: "Smart Delivery System",
     currency: "ETB",
     language: "English",
     commissionPct: 15,

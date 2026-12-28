@@ -200,9 +200,9 @@ function VerifyEmailContent() {
       <div className="max-w-md w-full">
         <div className="text-center mb-6">
           <Link href="/" className="inline-flex items-center gap-3">
-            <img loading="eager" decoding="async" src="/images/logo.png" alt="Berry Delivery logo" className="h-10 w-auto rounded-lg object-contain" />
+            <img loading="eager" decoding="async" src="/images/logo.png" alt="Smart Delivery System logo" className="h-10 w-auto rounded-lg object-contain" />
             <span className="font-sans font-bold text-lg text-slate-900 dark:text-white tracking-tight">
-              Berry <span className="text-[#0A5F99] dark:text-sky-300">Delivery</span>
+              Smart <span>Delivery System</span>
             </span>
           </Link>
         </div>

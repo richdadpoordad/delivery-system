@@ -915,7 +915,7 @@ export default function VendorPersonalInfoPage() {
               
             </span>
             <span className="font-display text-base font-bold tracking-tight text-ink">
-              Berry <span className="text-ink-faint">Delivery</span>
+              Smart <span>Delivery System</span>
             </span>
           </Link>
           <span className="text-xs font-semibold text-ink-muted">
@@ -1670,7 +1670,7 @@ function SealedSummary({ data }: { data: any }) {
               
             </span>
             <span className="font-display text-base font-bold tracking-tight text-ink">
-              Berry <span className="text-ink-faint">Delivery</span>
+              Smart <span>Delivery System</span>
             </span>
           </Link>
           <VerifiedChip>Submitted</VerifiedChip>
