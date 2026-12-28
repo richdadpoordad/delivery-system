@@ -6,7 +6,6 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { LoadingProvider } from "@/context/LoadingContext";
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
 import GlobalLoader from "@/components/ui/GlobalLoader";
-import TopProgressBar from "@/components/ui/TopProgressBar";
 import { useEffect, useState } from "react";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
@@ -28,7 +27,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <AuthProvider>
           <WebSocketProvider token={token}>
             <LoadingProvider>
-              <TopProgressBar />
               <GlobalLoader />
               {children}
             </LoadingProvider>
