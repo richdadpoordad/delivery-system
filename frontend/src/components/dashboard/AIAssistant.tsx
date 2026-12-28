@@ -356,9 +356,9 @@ export default function AIAssistant() {
       {open && (
         <div
           role="dialog"
-          aria-modal="true"
-          aria-label="Berry AI Full Chat Workspace"
-          className="fixed inset-0 z-[120] bg-[#f4f8fb] dark:bg-slate-950 flex flex-col overflow-hidden"
+          aria-modal="false"
+          aria-label="Berry AI Chat Panel"
+          className="fixed top-0 bottom-0 left-0 w-full md:w-1/2 z-[120] bg-[#f4f8fb] dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
         >
           {/* Top Header Bar with X Close Icon */}
           <div className="px-4 sm:px-6 h-16 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white flex items-center justify-between gap-3 shrink-0 shadow-md border-b border-white/15">
