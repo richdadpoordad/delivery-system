@@ -36,21 +36,31 @@ export const sessionMiddleware = async (
 
     if (!session) {
       // Invalid or expired session
-      res.clearCookie('session_token');
+      res.clearCookie('session_token', {
+        path: '/',
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+      });
       return next();
     }
 
     // Check if user is active
     if (!session.user.isActive || session.user.status !== 'ACTIVE') {
       await SessionService.terminateSession(session.id, 'USER_INACTIVE');
-      res.clearCookie('session_token');
+      res.clearCookie('session_token', {
+        path: '/',
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+      });
       return res.status(403).json({
         success: false,
         message: 'Your account has been deactivated',
       });
     }
 
-    // Attach session data to request
+    // Attach session data to request (including expiresAt for extendSessionOnActivity)
     req.sessionId = session.id;
     req.sessionData = {
       sessionId: session.id,
@@ -63,6 +73,7 @@ export const sessionMiddleware = async (
       ip: session.ip,
       location: session.location,
       lastActivityAt: session.lastActivityAt,
+      expiresAt: session.expiresAt,
       createdAt: session.createdAt,
     };
 
@@ -85,6 +96,13 @@ export const requireSession = (
     return res.status(401).json({
       success: false,
       message: 'Valid session required',
+    });
+  }
+
+  if (req.user?.sub && req.sessionData.userId && req.sessionData.userId !== req.user.sub) {
+    return res.status(403).json({
+      success: false,
+      message: 'Session ownership mismatch',
     });
   }
 
