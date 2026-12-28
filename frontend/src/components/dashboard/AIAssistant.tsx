@@ -108,6 +108,15 @@ export default function AIAssistant() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
   const runSuiteQuickAction = async () => {
     if (loading) return;
     setLoading(true);
@@ -288,21 +297,35 @@ export default function AIAssistant() {
         ? { message, conversationId }
         : { message, page: typeof window !== 'undefined' ? window.location.pathname : '/' };
 
-      const res = await apiFetch(endpoint, {
+      let res = await apiFetch(endpoint, {
         method: 'POST',
         headers,
         credentials: 'include',
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      if (res.status === 401 && endpoint === '/api/ai/chat') {
+        res = await apiFetch('/api/ai/guest-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            message,
+            page: typeof window !== 'undefined' ? window.location.pathname : '/',
+          }),
+        });
+      }
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message || 'AI unavailable');
       const reply = data?.data?.message || data?.message || 'Sorry, I could not respond.';
       if (data?.data?.conversationId) setConversationId(data.data.conversationId);
       setMessages((m) => [...m, { role: 'assistant', content: reply }]);
-    } catch {
+    } catch (err: any) {
       setMessages((m) => [
         ...m,
-        { role: 'assistant', content: 'AI assistant is temporarily unavailable. Please try again.' },
+        {
+          role: 'assistant',
+          content: err?.message || 'AI assistant is temporarily unavailable. Please try again.',
+        },
       ]);
     } finally {
       setLoading(false);
@@ -311,38 +334,46 @@ export default function AIAssistant() {
 
   return (
     <>
-      {/* Floating button */}
-      <button
-        onClick={() => {
-          setOpen((v) => !v);
-          setLiveBadge(0);
-        }}
-        className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-[#064E75] to-[#0A5F99] text-white shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
-        aria-label="AI Assistant"
-      >
-        {open ? <X className="w-6 h-6" /> : <Bot className="w-6 h-6" />}
-        {!open && liveBadge > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center">
-            {liveBadge}
-          </span>
-        )}
-      </button>
+      {/* Floating button (when chat is closed) */}
+      {!open && (
+        <button
+          onClick={() => {
+            setOpen(true);
+            setLiveBadge(0);
+          }}
+          className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-[#064E75] to-[#0A5F99] text-white shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
+          aria-label="Open AI Assistant"
+        >
+          <Bot className="w-6 h-6" />
+          {liveBadge > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center">
+              {liveBadge}
+            </span>
+          )}
+        </button>
+      )}
 
       {open && (
-        <div className="fixed bottom-36 lg:bottom-24 right-4 lg:right-6 z-50 w-[calc(100vw-2rem)] max-w-sm h-[500px] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
-          <div className="px-4 py-3 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white flex items-center justify-between gap-2">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Berry AI Full Chat Workspace"
+          className="fixed inset-0 z-[120] bg-[#f4f8fb] dark:bg-slate-950 flex flex-col overflow-hidden"
+        >
+          {/* Top Header Bar with X Close Icon */}
+          <div className="px-4 sm:px-6 h-16 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white flex items-center justify-between gap-3 shrink-0 shadow-md border-b border-white/15">
             <div className="min-w-0">
-              <div className="font-bold text-sm flex items-center gap-1.5 truncate">
+              <div className="font-bold text-base flex items-center gap-2 truncate">
                 <Sparkles className="w-4 h-4 text-sky-200 shrink-0" />
-                Berry AI Assistant
+                <span>Berry AI Assistant</span>
               </div>
-              <div className="text-[11px] text-sky-100/90 truncate">{pageCtx.label}</div>
+              <div className="text-xs text-sky-100/90 truncate">{pageCtx.label}</div>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setLanguage((l) => (l === 'en' ? 'sw' : 'en'))}
-                className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white transition"
+                className="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition"
                 title="Switch English / Swahili"
               >
                 {language.toUpperCase()}
@@ -351,100 +382,109 @@ export default function AIAssistant() {
                 type="button"
                 onClick={talkToPerson}
                 disabled={escalating}
-                className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white transition"
+                className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition"
               >
-                {escalating ? 'Connecting...' : 'Human'}
+                {escalating ? 'Connecting...' : 'Talk to a person'}
               </button>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/15"
-                aria-label="Close AI Assistant"
+                className="w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition"
+                aria-label="Close AI Chat"
+                title="Close chat"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3 space-y-3">
-            {messages.map((m, i) => (
-              <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div
-                  className={`max-w-[85%] px-3 py-2 rounded-2xl text-sm whitespace-pre-wrap ${
-                    m.role === 'user'
-                      ? 'bg-[#0A5F99] text-white rounded-br-sm'
-                      : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+          {/* Full-Page Scrollable Conversation */}
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+            <div className="max-w-4xl w-full mx-auto space-y-4">
+              {messages.map((m, i) => (
+                <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${
+                      m.role === 'user'
+                        ? 'bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white rounded-br-sm'
+                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-sm'
+                    }`}
+                  >
+                    {m.content}
+                  </div>
+                </div>
+              ))}
+              {loading && (
+                <div className="flex justify-start">
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 rounded-2xl rounded-bl-sm text-sm text-slate-500">
+                    Thinking…
+                  </div>
+                </div>
+              )}
+              <div ref={bottomRef} />
+            </div>
+          </div>
+
+          {/* Quick Suggestions & Input Bar */}
+          <div className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-4 shrink-0">
+            <div className="max-w-4xl w-full mx-auto space-y-3">
+              {messages.length <= 1 && (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={runSuiteQuickAction}
+                    className="text-xs px-3 py-1.5 rounded-full bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white font-semibold hover:opacity-95"
+                  >
+                    Live AI Insights
+                  </button>
+                  {pageCtx.suggestions.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => send(s)}
+                      className="text-xs px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-[#064E75] dark:text-sky-200 border border-sky-200 dark:border-sky-800 hover:bg-sky-100"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  send();
+                }}
+                className="flex gap-2 items-center"
+              >
+                <button
+                  type="button"
+                  onClick={toggleVoiceInput}
+                  aria-label={listening ? 'Listening' : 'Voice input'}
+                  className={`p-2.5 rounded-xl border transition ${
+                    listening
+                      ? 'bg-rose-50 border-rose-300 text-rose-600 animate-pulse'
+                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
-                  {m.content}
-                </div>
-              </div>
-            ))}
-            {loading && (
-              <div className="flex justify-start">
-                <div className="bg-slate-100 px-3 py-2 rounded-2xl rounded-bl-sm text-sm text-slate-500">
-                  Thinking…
-                </div>
-              </div>
-            )}
-            <div ref={bottomRef} />
-          </div>
-
-          {messages.length <= 1 && (
-            <div className="px-3 pb-2 flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={runSuiteQuickAction}
-                className="text-[11px] px-2.5 py-1 rounded-full bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white font-semibold hover:opacity-95"
-              >
-                Live AI Insights
-              </button>
-              {pageCtx.suggestions.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => send(s)}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-[#064E75] dark:text-sky-200 border border-sky-200 dark:border-sky-800 hover:bg-sky-100"
-                >
-                  {s}
+                  {listening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
                 </button>
-              ))}
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={language === 'sw' ? 'Uliza Berry AI...' : 'Ask Berry AI…'}
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
+                  maxLength={1000}
+                />
+                <button
+                  type="submit"
+                  disabled={loading || !input.trim()}
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white text-sm font-semibold disabled:opacity-40"
+                >
+                  Send
+                </button>
+              </form>
             </div>
-          )}
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send();
-            }}
-            className="p-3 border-t border-slate-100 dark:border-slate-800 flex gap-2 items-center"
-          >
-            <button
-              type="button"
-              onClick={toggleVoiceInput}
-              aria-label={listening ? 'Listening' : 'Voice input'}
-              className={`p-2 rounded-xl border transition ${
-                listening
-                  ? 'bg-rose-50 border-rose-300 text-rose-600 animate-pulse'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-            </button>
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={language === 'sw' ? 'Uliza Berry AI...' : 'Ask Berry AI…'}
-              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:border-[#0A5F99]"
-              maxLength={1000}
-            />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white text-sm font-semibold disabled:opacity-40"
-            >
-              Send
-            </button>
-          </form>
+          </div>
         </div>
       )}
     </>
