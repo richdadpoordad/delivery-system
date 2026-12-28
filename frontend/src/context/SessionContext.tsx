@@ -58,13 +58,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      // Skip /api/auth/me round-trip if no session hints exist in localStorage
-      if (!localUser && !localStorage.getItem('access_token')) {
-        setIsLoading(false);
-        return;
-      }
-
-      // Verify with backend in background (non-blocking)
+      // Hydrate from HttpOnly cookie session via /api/auth/me even when localStorage has no hints yet
+      // (for example, right after Google OAuth callback sets HttpOnly session cookies).
       try {
         const response = await fetchCurrentUser();
 

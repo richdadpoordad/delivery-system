@@ -159,6 +159,12 @@ export function attachSessionCookies(
   setCookies: string[] = [],
 ) {
   for (const cookie of setCookies) {
+    if (
+      (accessToken && cookie.startsWith('access_token=')) ||
+      (refreshToken && cookie.startsWith('refresh_token='))
+    ) {
+      continue;
+    }
     response.headers.append('Set-Cookie', cookie);
   }
 

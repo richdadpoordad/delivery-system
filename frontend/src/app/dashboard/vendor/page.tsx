@@ -185,26 +185,27 @@ export default function VendorDashboardHome() {
   return (
     <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <VendorSidebar />
-      <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-3 sm:px-6 flex items-center justify-between gap-3">
+      <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
+        <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 h-16 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white border-b border-white/15 px-3 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("berry:vendor-toggle-menu"))}
-              className="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-600 shrink-0"
+              className="lg:hidden p-2 rounded-lg hover:bg-white/15 text-white shrink-0"
               aria-label="Open navigation menu"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <div className="text-xs font-medium text-slate-500 truncate">
-              Dashboard <span className="mx-1.5 sm:mx-2">/</span><strong className="text-slate-900">Home</strong>
+            <div className="text-xs font-medium text-sky-100/80 truncate">
+              Dashboard <span className="mx-1.5 sm:mx-2">/</span><strong className="text-white">Home</strong>
             </div>
           </div>
           <ProfileMenu
-            subtitle={`Vendor${stats?.isOpen ? " â€¢ Open" : stats ? " â€¢ Closed" : ""}`}
-            subtitleClassName={stats?.isOpen ? "text-emerald-600" : "text-slate-500"}
+            onDarkHeader
+            subtitle={`Vendor${stats?.isOpen ? " · Open" : stats ? " · Closed" : ""}`}
+            subtitleClassName={stats?.isOpen ? "text-emerald-200" : "text-sky-100/80"}
             profileHref="/dashboard/vendor/settings"
             profileLabel="Store Settings"
           />
