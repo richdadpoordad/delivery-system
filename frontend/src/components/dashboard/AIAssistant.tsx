@@ -4,7 +4,7 @@
 import { apiFetch } from '@/lib/api-fetch';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Bot, Mic, MicOff, Sparkles, X } from 'lucide-react';
+import { Bot, Mic, MicOff, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -84,8 +84,34 @@ export default function AIAssistant() {
   const [escalating, setEscalating] = useState(false);
   const [language, setLanguage] = useState<'en' | 'sw'>('en');
   const [listening, setListening] = useState(false);
+  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true);
   const [conversationId, setConversationId] = useState<string | undefined>();
   const bottomRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+
+  const speakReply = (text: string, force = false) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (!force && !voiceReplyEnabled) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text.replace(/[*_`#]/g, ''));
+      utterance.lang = language === 'sw' ? 'sw-KE' : 'en-US';
+      utterance.rate = 1;
+      window.speechSynthesis.speak(utterance);
+    } catch {}
+  };
+
+  const stopSpeechAndMic = () => {
+    try {
+      recognitionRef.current?.stop?.();
+    } catch {}
+    setListening(false);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {}
+    }
+  };
 
   useEffect(() => {
     const onRealtime = (e: Event) => {
@@ -109,7 +135,10 @@ export default function AIAssistant() {
   }, [messages, open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      stopSpeechAndMic();
+      return;
+    }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
@@ -178,29 +207,53 @@ export default function AIAssistant() {
   };
 
   const toggleVoiceInput = () => {
-    if (typeof window === 'undefined' || listening) return;
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) {
-      setMessages((m) => [
-        ...m,
-        {
-          role: 'assistant',
-          content: 'Voice recognition is not supported in this browser. Please type your request below.',
-        },
-      ]);
+    if (typeof window === 'undefined') return;
+    if (listening && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+      setListening(false);
       return;
     }
 
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      const msg = 'Voice recognition is not supported in this browser. Please type your request below.';
+      setMessages((m) => [...m, { role: 'assistant', content: msg }]);
+      return;
+    }
+
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {}
+
     const recognition = new SR();
+    recognitionRef.current = recognition;
     recognition.lang = language === 'sw' ? 'sw-KE' : 'en-US';
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.maxAlternatives = 1;
     setListening(true);
 
+    let finalTranscript = '';
+
     recognition.onresult = async (event: any) => {
-      const transcript = event?.results?.[0]?.[0]?.transcript || '';
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const chunk = event.results[i]?.[0]?.transcript || '';
+        if (event.results[i].isFinal) {
+          finalTranscript += chunk;
+        } else {
+          interim += chunk;
+        }
+      }
+      if (interim.trim()) {
+        setInput(interim.trim());
+      }
+      if (!finalTranscript.trim()) return;
+
+      const transcript = finalTranscript.trim();
       setListening(false);
-      if (!transcript.trim()) return;
+      setInput('');
 
       if (pathname.startsWith('/dashboard/driver')) {
         setMessages((m) => [...m, { role: 'user', content: `[Voice] ${transcript}` }]);
@@ -211,15 +264,16 @@ export default function AIAssistant() {
           body: JSON.stringify({ transcript, language }),
         }).catch(() => null);
         const j = r ? await r.json().catch(() => null) : null;
-        if (j?.data) {
-          setMessages((m) => [
-            ...m,
-            { role: 'assistant', content: `${j.data.reason}${j.data.requiresConfirmation ? ' Please confirm before updating order state.' : ''}` },
-          ]);
+        if (j?.data && j.data.intent !== 'UNKNOWN') {
+          const replyText = `${j.data.reason}${j.data.requiresConfirmation ? ' Please confirm before updating order state.' : ''}`;
+          setMessages((m) => [...m, { role: 'assistant', content: replyText }]);
+          speakReply(replyText, true);
           return;
         }
-      } else if (pathname.startsWith('/dashboard/customer') || pathname === '/') {
-        setMessages((m) => [...m, { role: 'user', content: `[Voice] ${transcript}` }]);
+      } else if (
+        (pathname.startsWith('/dashboard/customer') || pathname === '/') &&
+        /\b(order|agiza|buy|nataka|add to cart)\b/i.test(transcript)
+      ) {
         const r = await apiFetch('/api/ai/suite/voice-order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -227,18 +281,29 @@ export default function AIAssistant() {
           body: JSON.stringify({ transcript, language }),
         }).catch(() => null);
         const j = r ? await r.json().catch(() => null) : null;
-        if (j?.data) {
-          const itemsText = Array.isArray(j.data.items) && j.data.items.length
-            ? `\nMatched: ${j.data.items.map((it: any) => `${it.quantity}x ${it.name} (ETB ${it.price})`).join(', ')}`
-            : '';
-          setMessages((m) => [...m, { role: 'assistant', content: `${j.data.reason}${itemsText}` }]);
+        if (j?.data && Array.isArray(j.data.items) && j.data.items.length > 0) {
+          const itemsText = j.data.items.map((it: any) => `${it.quantity}x ${it.name} (ETB ${it.price})`).join(', ');
+          const replyText = `${j.data.reason}\nMatched: ${itemsText}`;
+          setMessages((m) => [
+            ...m,
+            { role: 'user', content: `[Voice] ${transcript}` },
+            { role: 'assistant', content: replyText },
+          ]);
+          speakReply(replyText, true);
           return;
         }
       }
 
-      void send(transcript);
+      void send(transcript, { fromVoice: true });
     };
-    recognition.onerror = () => setListening(false);
+
+    recognition.onerror = (event: any) => {
+      setListening(false);
+      if (event?.error === 'not-allowed' || event?.error === 'service-not-allowed') {
+        const errMsg = 'Microphone access was denied. Allow microphone permission in your browser to use voice chat.';
+        setMessages((m) => [...m, { role: 'assistant', content: errMsg }]);
+      }
+    };
     recognition.onend = () => setListening(false);
     recognition.start();
   };
@@ -280,11 +345,11 @@ export default function AIAssistant() {
     }
   };
 
-  const send = async (text?: string) => {
+  const send = async (text?: string, opts?: { fromVoice?: boolean }) => {
     const message = (text ?? input).trim();
     if (!message || loading) return;
     setInput('');
-    setMessages((m) => [...m, { role: 'user', content: message }]);
+    setMessages((m) => [...m, { role: 'user', content: opts?.fromVoice ? `[Voice] ${message}` : message }]);
     setLoading(true);
     try {
       const token = localStorage.getItem('access_token');
@@ -319,14 +384,21 @@ export default function AIAssistant() {
       const reply = data?.data?.message || data?.message || 'Sorry, I could not respond.';
       if (data?.data?.conversationId) setConversationId(data.data.conversationId);
       setMessages((m) => [...m, { role: 'assistant', content: reply }]);
+      if (opts?.fromVoice) {
+        speakReply(reply, true);
+      }
     } catch (err: any) {
+      const errReply = err?.message || 'AI assistant is temporarily unavailable. Please try again.';
       setMessages((m) => [
         ...m,
         {
           role: 'assistant',
-          content: err?.message || 'AI assistant is temporarily unavailable. Please try again.',
+          content: errReply,
         },
       ]);
+      if (opts?.fromVoice) {
+        speakReply(errReply, true);
+      }
     } finally {
       setLoading(false);
     }
@@ -370,6 +442,21 @@ export default function AIAssistant() {
               <div className="text-xs text-sky-100/90 truncate">{pageCtx.label}</div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !voiceReplyEnabled;
+                  setVoiceReplyEnabled(next);
+                  if (!next && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                  }
+                }}
+                className="w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition"
+                aria-label={voiceReplyEnabled ? 'Mute voice answers' : 'Enable voice answers'}
+                title={voiceReplyEnabled ? 'Voice answers ON' : 'Voice answers muted'}
+              >
+                {voiceReplyEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              </button>
               <button
                 type="button"
                 onClick={() => setLanguage((l) => (l === 'en' ? 'sw' : 'en'))}
