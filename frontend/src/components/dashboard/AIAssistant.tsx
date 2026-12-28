@@ -206,7 +206,7 @@ export default function AIAssistant() {
     }
   };
 
-  const toggleVoiceInput = () => {
+  const toggleVoiceInput = async () => {
     if (typeof window === 'undefined') return;
     if (listening && recognitionRef.current) {
       try {
@@ -221,6 +221,18 @@ export default function AIAssistant() {
       const msg = 'Voice recognition is not supported in this browser. Please type your request below.';
       setMessages((m) => [...m, { role: 'assistant', content: msg }]);
       return;
+    }
+
+    // Explicitly prompt for microphone permission if getUserMedia is available, then release tracks immediately
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+      } catch {
+        const errMsg = 'Microphone access is blocked. Please click the lock/site icon in your browser address bar, set Microphone to Allow, and try again.';
+        setMessages((m) => [...m, { role: 'assistant', content: errMsg }]);
+        return;
+      }
     }
 
     try {
