@@ -378,8 +378,8 @@ async function executeSingleAction(
         actionType: action.type,
         status: 'SUCCEEDED',
         reason: addressValid
-          ? `Validated address and priced order ${orderId} at ${deliveryFee} ${String(action.params?.currency ?? 'KES')} (ETA ~${estimatedMinutes}m).`
-          : `Order ${orderId} has an incomplete address; priced using fallback bounds (${deliveryFee} ${String(action.params?.currency ?? 'KES')}).`,
+          ? `Validated address and priced order ${orderId} at ${deliveryFee} ${String(action.params?.currency ?? process.env.DEFAULT_CURRENCY ?? 'ETB')} (ETA ~${estimatedMinutes}m).`
+          : `Order ${orderId} has an incomplete address; priced using fallback bounds (${deliveryFee} ${String(action.params?.currency ?? process.env.DEFAULT_CURRENCY ?? 'ETB')}).`,
         usedFallback: !addressValid,
         output: { orderId, addressValid, deliveryFee, estimatedMinutes, distanceKm },
       };
@@ -503,7 +503,7 @@ async function executeSingleAction(
         status: 'SUCCEEDED',
         reason: 'Dry-run nightly reconciliation and payout preparation simulated.',
         usedFallback: false,
-        output: { currency: action.params?.currency ?? 'KES' },
+        output: { currency: action.params?.currency ?? process.env.DEFAULT_CURRENCY ?? 'ETB' },
       };
     }
     case 'weekly_demand_and_performance_report': {

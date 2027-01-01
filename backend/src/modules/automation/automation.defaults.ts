@@ -17,7 +17,7 @@ export function buildDefaultWorkflows(nowIso = new Date().toISOString()): Automa
       actions: [
         {
           type: 'validate_address_and_price',
-          params: { minFee: 50, maxFee: 1500, currency: 'KES' },
+          params: { minFee: 50, maxFee: 1500, currency: process.env.DEFAULT_CURRENCY || 'ETB' },
         },
       ],
       updatedAt: nowIso,
@@ -201,7 +201,7 @@ export function buildDefaultWorkflows(nowIso = new Date().toISOString()): Automa
           type: 'nightly_reconcile_and_payout_prep',
           requiresApproval: true,
           approvalCategory: 'payout',
-          params: { currency: 'KES' },
+          params: { currency: process.env.DEFAULT_CURRENCY || 'ETB' },
         },
       ],
       updatedAt: nowIso,
