@@ -32,11 +32,11 @@ export default function Hero() {
             </div>
           </div>
 
-          <div className="order-1 lg:order-2">
+          <div className="order-1 lg:order-2 flex items-center justify-center">
             <img
-              src="/images/hero-home-2.png"
-              alt="Berry delivery"
-              className="w-full h-[320px] sm:h-[440px] lg:h-[620px] object-cover rounded-2xl"
+              src="/images/hero-express-delivery.png"
+              alt="Smart Delivery System express delivery"
+              className="w-full h-auto max-h-[540px] object-contain drop-shadow-xl"
               loading="eager"
               decoding="async"
             />
