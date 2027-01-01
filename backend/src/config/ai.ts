@@ -52,6 +52,15 @@ export const aiConfig = {
     },
   },
 
+  // Embedding Configuration (Jina / OpenAI)
+  embeddings: {
+    provider: env.AI_EMBEDDING_PROVIDER,
+    apiKey: env.AI_EMBEDDING_API_KEY,
+    model: env.AI_EMBEDDING_MODEL,
+    baseUrl: env.AI_EMBEDDING_BASE_URL,
+    dimensions: env.AI_EMBEDDING_DIMENSIONS,
+  },
+
   // Usage Limits
   limits: {
     maxTokens: env.AI_MAX_TOKENS,

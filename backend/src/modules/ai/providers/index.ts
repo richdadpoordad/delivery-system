@@ -7,6 +7,7 @@ import { aiConfig } from '../../../config/ai';
 import { OpenAIProvider } from './openai.provider';
 import { AnthropicProvider } from './anthropic.provider';
 import { GroqProvider } from './groq.provider';
+import { JinaProvider } from './jina.provider';
 import { ResilientAIProvider } from './resilient';
 import type { AIProvider, ChatCompletionRequest, ChatCompletionResponse, EmbeddingRequest, EmbeddingResponse } from './provider.interface';
 import { AppError } from '../../../middlewares/errorHandler';
@@ -75,17 +76,26 @@ export function getAIProvider(): AIProvider {
 }
 
 /**
- * Get embedding provider (always OpenAI since Anthropic doesn't support it)
+ * Get embedding provider (prefers Jina when configured, falls back to OpenAI)
  */
 export function getEmbeddingProvider(): AIProvider {
+  const jina = new JinaProvider();
   const openai = new OpenAIProvider();
-  if (!openai.isAvailable()) {
-    throw new AppError(503, 'OpenAI API key required for embeddings');
+
+  if (aiConfig.embeddings.provider === 'jina' && jina.isAvailable()) {
+    return new ResilientAIProvider(jina, aiConfig.limits.timeout);
   }
-  return new ResilientAIProvider(openai, aiConfig.limits.timeout);
+  if (openai.isAvailable()) {
+    return new ResilientAIProvider(openai, aiConfig.limits.timeout);
+  }
+  if (jina.isAvailable()) {
+    return new ResilientAIProvider(jina, aiConfig.limits.timeout);
+  }
+  throw new AppError(503, 'No embedding API key configured (set AI_EMBEDDING_API_KEY or OPENAI_API_KEY)');
 }
 
 export * from './provider.interface';
 export { OpenAIProvider } from './openai.provider';
 export { AnthropicProvider } from './anthropic.provider';
 export { GroqProvider } from './groq.provider';
+export { JinaProvider } from './jina.provider';
