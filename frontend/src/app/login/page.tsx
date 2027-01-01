@@ -194,10 +194,10 @@ function AuthPageContent() {
   const needsVerification = /verify your email/i.test(error);
 
   return (
-    <div className="min-h-screen bg-[#f4f8fb] dark:bg-[#0b1220] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="h-screen overflow-hidden flex flex-col bg-[#f4f8fb] dark:bg-[#0b1220] text-slate-900 dark:text-slate-100 transition-colors">
       <Navbar />
-      <main className="min-h-[calc(100svh-5rem)] px-4 py-8 sm:px-6 lg:px-8 flex items-center justify-center">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl">
+      <main className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-4 py-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl my-auto">
           <div className="relative hidden lg:flex flex-col justify-between p-10 bg-[#282C4B] text-white overflow-hidden">
             <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
             <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-amber-300/20 blur-2xl" />
@@ -220,7 +220,7 @@ function AuthPageContent() {
               </div>
             </div>
           </div>
-          <div className="p-6 sm:p-8 lg:p-10 flex items-center">
+          <div className="p-5 sm:p-7 lg:p-8 flex items-center">
             <div className="w-full max-w-md mx-auto">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#282C4B] dark:text-sky-300 mb-2">Smart Delivery System</p>
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
@@ -260,7 +260,6 @@ function AuthPageContent() {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }
