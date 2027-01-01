@@ -40,8 +40,8 @@ function sanitizedRedisTarget(): string {
 
 export const redis = new Redis(isRedisConfigured ? rawRedisUrl : 'redis://127.0.0.1:6379', {
   lazyConnect: true,
-  maxRetriesPerRequest: isProduction && isRedisConfigured ? 3 : 0,
-  connectTimeout: isProduction ? 5000 : 1500,
+  maxRetriesPerRequest: isRedisConfigured ? 3 : 0,
+  connectTimeout: isProduction || useTls ? 5000 : 1500,
   enableOfflineQueue: false,
   autoResubscribe: isProduction && isRedisConfigured,
   autoResendUnfulfilledCommands: false,
