@@ -42,7 +42,7 @@ export default function FoodTypes() {
   };
 
   return (
-    <section id="food-types"className="py-16 sm:py-24 bg-gradient-to-br from-white via-emerald-50 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <section id="food-types" className="py-16 sm:py-24 bg-[#f8f9fb]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
@@ -80,30 +80,30 @@ export default function FoodTypes() {
         </div>
 
         {selectedFood && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"onClick={() => setSelectedFood(null)}>
-            <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden"onClick={(e) => e.stopPropagation()}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#282C4B]/70 backdrop-blur-sm p-4" onClick={() => setSelectedFood(null)}>
+            <div className="relative bg-[#282C4B] text-white rounded-3xl shadow-2xl border border-white/15 max-w-3xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
               <div className="grid md:grid-cols-2">
-                <div className="p-6 sm:p-8 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800">
-                  <button onClick={() => setSelectedFood(null)} className="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 backdrop-blur flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-110 transition-transform"aria-label="Close">×</button>
+                <div className="relative p-6 sm:p-8 bg-[#282C4B] text-white">
+                  <button onClick={() => setSelectedFood(null)} className="absolute top-4 left-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur flex items-center justify-center text-white hover:scale-110 transition-all" aria-label="Close">×</button>
                   <div className="mt-8">
                     <div className="text-5xl mb-4">{selectedFood.icon}</div>
-                    <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-3">Start Ordering</h3>
-                    <p className="text-slate-600 dark:text-slate-300 mb-6">
+                    <h3 className="text-2xl font-extrabold text-white mb-3">Start Ordering</h3>
+                    <p className="text-white/80 mb-6">
                       Register or login to browse {selectedFood.vendorCount} {selectedFood.name} restaurants and place your first order.
                     </p>
                     <div className="space-y-3">
-                      <Link href="/register"onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2">
+                      <Link href="/register" onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-[#6675A5] hover:bg-[#576696] text-white font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2">
                         <span>Create Account</span>
                       </Link>
-                      <Link href="/login"onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-base border-2 border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2">
+                      <Link href="/login" onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-base border border-white/25 transition-all flex items-center justify-center gap-2">
                         <span>Sign In</span>
                       </Link>
                     </div>
-                    <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700">
+                    <div className="mt-6 pt-6 border-t border-white/15">
                       <div className="flex items-center gap-4">
-                        <Link href="/register"onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#282C4B] dark:text-sky-400 hover:underline transition-colors">Register</Link>
-                        <span className="text-gray-400">|</span>
-                        <Link href="/login"onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#282C4B] dark:text-sky-400 hover:underline transition-colors">Login</Link>
+                        <Link href="/register" onClick={() => setSelectedFood(null)} className="text-sm font-medium text-white/90 hover:text-white hover:underline transition-colors">Register</Link>
+                        <span className="text-white/40">|</span>
+                        <Link href="/login" onClick={() => setSelectedFood(null)} className="text-sm font-medium text-white/90 hover:text-white hover:underline transition-colors">Login</Link>
                       </div>
                     </div>
                   </div>
