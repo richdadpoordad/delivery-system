@@ -16,7 +16,7 @@ export default function FAQ() {
             Still have questions?{" "}
             <a
               href="#contact"
-              className="text-[#074868] dark:text-sky-400 font-semibold underline underline-offset-2 hover:opacity-70 transition-opacity"
+              className="text-[#282C4B] dark:text-sky-400 font-semibold underline underline-offset-2 hover:opacity-70 transition-opacity"
             >
               Contact support
             </a>

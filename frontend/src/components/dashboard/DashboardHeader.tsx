@@ -24,7 +24,7 @@ export default function DashboardHeader({
   userAvatar,
 }: DashboardHeaderProps) {
   return (
-    <header className="flex-shrink-0 h-20 flex items-center justify-between px-6 bg-gray-900 border-b border-gray-800 sticky top-0 z-30 transition-colors shadow-sm w-full">
+    <header className="flex-shrink-0 h-20 flex items-center justify-between px-6 bg-[#282C4B] border-b border-white/15 sticky top-0 z-30 transition-colors shadow-sm w-full">
       <div className="flex items-center gap-4">
         <div>
           <div className="flex items-center gap-3">

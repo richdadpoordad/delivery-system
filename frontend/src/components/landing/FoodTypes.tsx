@@ -56,9 +56,9 @@ export default function FoodTypes() {
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 max-w-7xl mx-auto">
           {foodTypes.map((food) => (
             <div key={food.id} onClick={() => setSelectedFood(food)} className="group relative cursor-pointer">
-              <div className="relative aspect-square rounded-lg overflow-hidden bg-white dark:bg-slate-900 shadow-sm hover:shadow-lg transition-all duration-300 group-hover:scale-105 border border-slate-200 dark:border-slate-700 hover:border-[#074868]">
+              <div className="relative aspect-square rounded-lg overflow-hidden bg-white dark:bg-slate-900 shadow-sm hover:shadow-lg transition-all duration-300 group-hover:scale-105 border border-slate-200 dark:border-slate-700 hover:border-[#282C4B]">
                 <img loading="lazy"decoding="async"src={food.image} alt={food.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#074868]/75 via-[#074868]/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#282C4B]/75 via-[#282C4B]/20 to-transparent" />
                 <button
                   onClick={(e) => toggleFavorite(e, food.id)}
                   className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-white/95 dark:bg-slate-900/90 backdrop-blur flex items-center justify-center shadow hover:scale-110 transition-transform"
@@ -92,7 +92,7 @@ export default function FoodTypes() {
                       Register or login to browse {selectedFood.vendorCount} {selectedFood.name} restaurants and place your first order.
                     </p>
                     <div className="space-y-3">
-                      <Link href="/register"onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-[#074868] hover:bg-[#053752] text-white font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2">
+                      <Link href="/register"onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2">
                         <span>Create Account</span>
                       </Link>
                       <Link href="/login"onClick={() => setSelectedFood(null)} className="w-full py-3.5 px-6 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-base border-2 border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2">
@@ -101,16 +101,16 @@ export default function FoodTypes() {
                     </div>
                     <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700">
                       <div className="flex items-center gap-4">
-                        <Link href="/register"onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#1976d2] dark:text-sky-400 hover:underline transition-colors">Register</Link>
+                        <Link href="/register"onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#282C4B] dark:text-sky-400 hover:underline transition-colors">Register</Link>
                         <span className="text-gray-400">|</span>
-                        <Link href="/login"onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#1976d2] dark:text-sky-400 hover:underline transition-colors">Login</Link>
+                        <Link href="/login"onClick={() => setSelectedFood(null)} className="text-sm font-medium text-[#282C4B] dark:text-sky-400 hover:underline transition-colors">Login</Link>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div className="relative h-64 md:h-auto">
                   <img loading="lazy"decoding="async"src={selectedFood.image} alt={selectedFood.name} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#074868]/70 via-[#074868]/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#282C4B]/70 via-[#282C4B]/20 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
                     <div className="text-5xl mb-2">{selectedFood.icon}</div>
                     <h3 className="text-3xl font-extrabold text-white mb-2">{selectedFood.name}</h3>

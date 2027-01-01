@@ -19,7 +19,7 @@ export default function PaymentMethods() {
         {paymentLogos.map((logo) => (
           <div
             key={logo.name}
-            className="flex flex-col items-center justify-center gap-2.5 w-36 py-6 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-[#074868] hover:-translate-y-1.5 hover:shadow-lg transition-all duration-300 cursor-default"
+            className="flex flex-col items-center justify-center gap-2.5 w-36 py-6 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-[#282C4B] hover:-translate-y-1.5 hover:shadow-lg transition-all duration-300 cursor-default"
           >
             <div className="w-14 h-10 flex items-center justify-center bg-[#e8f4fa] dark:bg-slate-800 rounded-xl">
               <span className="text-xs font-bold text-gray-500 dark:text-slate-300 text-center leading-tight px-1">

@@ -110,10 +110,10 @@ export default function DashboardLayout({
   };
 
   const roleColors = {
-    admin: "from-blue-600 to-indigo-600",
+    admin: "from-[#282C4B] to-[#282C4B]",
     customer: "from-[#282C4B] to-[#282C4B]",
-    vendor: "from-purple-600 to-pink-600",
-    driver: "from-orange-600 to-red-600",
+    vendor: "from-[#282C4B] to-[#282C4B]",
+    driver: "from-[#282C4B] to-[#282C4B]",
   };
 
   const roleTitles = {
@@ -139,7 +139,7 @@ export default function DashboardLayout({
           sidebarOpen ? "w-64" : "w-20 -translate-x-full lg:translate-x-0"
         } shadow-2xl overflow-y-auto`}
         style={{
-          background: 'linear-gradient(180deg, #1a6b8c 0%, #15597a 25%, #104d6b 50%, #0c3f5a 75%, #083248 100%)'
+          background: '#282C4B'
         }}
       >
         {/* Logo */}
@@ -224,7 +224,7 @@ export default function DashboardLayout({
       >
         {/* Fixed Header - Always Visible */}
         <header 
-          className="fixed top-0 right-0 z-30 bg-white border-b border-slate-200 shadow-sm transition-all duration-300 h-16 lg:h-20"
+          className="fixed top-0 right-0 z-30 bg-[#282C4B] text-white border-b border-white/15 shadow-sm transition-all duration-300 h-16 lg:h-20"
           style={{ 
             left: sidebarOpen ? '0' : '0',
             width: '100%',
@@ -239,23 +239,23 @@ export default function DashboardLayout({
             {/* Mobile Menu Button */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center"
+              className="lg:hidden w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 transition-colors flex items-center justify-center text-white"
             >
-              <svg className="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
             {/* Left: Title - Hidden on Mobile */}
             <div className="hidden lg:flex items-center gap-4">
               <div
-                className={`bg-gradient-to-r ${roleColors[role]} text-white px-4 py-2 rounded-xl shadow-lg`}
+                className="bg-white/10 border border-white/15 text-white px-4 py-2 rounded-xl shadow-sm"
               >
                 <h1 className="font-bold text-base lg:text-lg">{roleTitles[role]}</h1>
               </div>
             </div>
             
             {/* Mobile Title */}
-            <h1 className="lg:hidden font-bold text-[#074868] text-lg">Smart Delivery System</h1>
+            <h1 className="lg:hidden font-bold text-white text-lg">Smart Delivery System</h1>
 
             {/* Right: Search, Notifications, Profile */}
             <div className="flex items-center gap-4">

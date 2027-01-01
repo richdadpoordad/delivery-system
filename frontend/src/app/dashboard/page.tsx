@@ -69,7 +69,7 @@ export default function CustomerDashboard() {
   }
 
   const quickActions = [
-    { title: 'Browse Restaurants', icon: 'ðŸ”', href: '/dashboard/browse', color: 'from-[#074868] to-[#0a5a80]' },
+    { title: 'Browse Restaurants', icon: 'ðŸ”', href: '/dashboard/browse', color: 'from-[#282C4B] to-[#282C4B]' },
     { title: 'My Orders', icon: 'ðŸ“¦', href: '/dashboard/orders', color: 'from-emerald-500 to-emerald-600' },
     { title: 'Track Order', icon: 'ðŸ“', href: '/dashboard/tracking', color: 'from-amber-500 to-amber-600' },
     { title: 'Support', icon: 'ðŸ’¬', href: '/dashboard/messages', color: 'from-purple-500 to-purple-600' },
@@ -79,7 +79,7 @@ export default function CustomerDashboard() {
     <DashboardLayout role="customer" userName="Customer">
       <div className="space-y-6">
         {/* Welcome Section */}
-        <div className="bg-gradient-to-r from-[#074868] to-[#0a5a80] rounded-2xl p-8 text-white shadow-xl">
+        <div className="bg-[#282C4B] rounded-2xl p-8 text-white shadow-xl">
           <h1 className="text-3xl font-bold mb-2">Welcome back! ðŸ‘‹</h1>
           <p className="text-blue-100">Here's what's happening with your orders today</p>
         </div>
@@ -91,7 +91,7 @@ export default function CustomerDashboard() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 mb-2">Active Orders</p>
-                <h3 className="text-3xl font-bold text-[#074868]">
+                <h3 className="text-3xl font-bold text-[#282C4B]">
                   {loading ? "..." : stats?.activeOrders || 0}
                 </h3>
               </div>
@@ -106,7 +106,7 @@ export default function CustomerDashboard() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 mb-2">Delivered</p>
-                <h3 className="text-3xl font-bold text-[#074868]">
+                <h3 className="text-3xl font-bold text-[#282C4B]">
                   {loading ? "..." : stats?.deliveredOrders || 0}
                 </h3>
               </div>
@@ -121,7 +121,7 @@ export default function CustomerDashboard() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 mb-2">Cart Items</p>
-                <h3 className="text-3xl font-bold text-[#074868]">
+                <h3 className="text-3xl font-bold text-[#282C4B]">
                   {loading ? "..." : stats?.cartItems || 0}
                 </h3>
               </div>
@@ -149,7 +149,7 @@ export default function CustomerDashboard() {
 
         {/* Quick Actions */}
         <div>
-          <h2 className="text-xl font-bold text-[#074868] mb-4">Quick Actions</h2>
+          <h2 className="text-xl font-bold text-[#282C4B] mb-4">Quick Actions</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {quickActions.map((action, index) => (
               <Link
@@ -167,8 +167,8 @@ export default function CustomerDashboard() {
         {/* Recent Orders */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-[#074868]">Recent Orders</h2>
-            <Link href="/dashboard/orders" className="text-sm font-medium text-[#074868] hover:underline">
+            <h2 className="text-xl font-bold text-[#282C4B]">Recent Orders</h2>
+            <Link href="/dashboard/orders" className="text-sm font-medium text-[#282C4B] hover:underline">
               View All â†’
             </Link>
           </div>
@@ -182,7 +182,7 @@ export default function CustomerDashboard() {
               <p className="text-slate-500 mb-6">Start browsing and place your first order!</p>
               <Link
                 href="/dashboard/browse"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#074868] to-[#0a5a80] text-white font-semibold rounded-xl hover:shadow-lg transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#282C4B] text-white font-semibold rounded-xl hover:shadow-lg transition-all"
               >
                 Browse Restaurants
               </Link>
@@ -194,7 +194,7 @@ export default function CustomerDashboard() {
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="font-semibold text-[#074868]">Order #{order.id.slice(0, 8)}</h3>
+                        <h3 className="font-semibold text-[#282C4B]">Order #{order.id.slice(0, 8)}</h3>
                         <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
                           order.status === 'DELIVERED' ? 'bg-emerald-100 text-emerald-700' :
                           order.status === 'OUT_FOR_DELIVERY' ? 'bg-blue-100 text-blue-700' :
@@ -213,10 +213,10 @@ export default function CustomerDashboard() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold text-[#074868]">{order.total.toFixed(2)} ETB</p>
+                      <p className="text-lg font-bold text-[#282C4B]">{order.total.toFixed(2)} ETB</p>
                       <Link
                         href={`/dashboard/orders/${order.id}`}
-                        className="text-sm text-[#074868] hover:underline font-medium"
+                        className="text-sm text-[#282C4B] hover:underline font-medium"
                       >
                         View Details â†’
                       </Link>

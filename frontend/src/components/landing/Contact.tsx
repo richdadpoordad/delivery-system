@@ -63,7 +63,7 @@ export default function Contact() {
               href={card.link}
               target={card.link.startsWith("http") ? "_blank" : undefined}
               rel={card.link.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="group flex flex-col items-center text-center gap-4 p-8 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#074868] hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300"
+              className="group flex flex-col items-center text-center gap-4 p-8 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#282C4B] hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300"
             >
               <div className="w-16 h-16 rounded-2xl bg-[#e8f4fa] dark:bg-slate-800 flex items-center justify-center text-2xl shadow-sm group-hover:scale-110 transition-all duration-300 flex-shrink-0">
                 <span>{card.icon}</span>
@@ -73,7 +73,7 @@ export default function Contact() {
                 <p className="font-display font-bold text-slate-900 dark:text-white text-base leading-tight">{card.value}</p>
                 <p className="text-sm text-slate-500 dark:text-slate-400">{card.sub}</p>
               </div>
-              <div className="mt-auto flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 group-hover:text-[#074868] dark:group-hover:text-sky-400 transition-colors duration-200">
+              <div className="mt-auto flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 group-hover:text-[#282C4B] dark:group-hover:text-sky-400 transition-colors duration-200">
                 <span>Contact now</span>
                 <svg className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200"fill="none"stroke="currentColor"viewBox="0 0 24 24">
                   <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -88,25 +88,25 @@ export default function Contact() {
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Have a question about an order, partnering as a vendor, or joining as a driver?</p>
 
           {submitted ? (
-            <div className="p-5 rounded-2xl bg-[#e8f4fa] dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-[#074868] dark:text-sky-300 text-sm font-semibold flex items-center justify-between gap-4">
+            <div className="p-5 rounded-2xl bg-[#e8f4fa] dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-[#282C4B] dark:text-sky-300 text-sm font-semibold flex items-center justify-between gap-4">
               <span>Thank you! Your message has been received. Our team will reply within 2 hours.</span>
               <button type="button"onClick={() => setSubmitted(false)} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-sky-200 dark:border-slate-700 text-xs font-bold cursor-pointer">Send another</button>
             </div>
           ) : (
             <form onSubmit={handleInquiry} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <input type="text"value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]" />
-                <input type="email"value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]" />
-                <select value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} aria-label="Inquiry topic"className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]">
+                <input type="text"value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#282C4B]" />
+                <input type="email"value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#282C4B]" />
+                <select value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} aria-label="Inquiry topic"className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#282C4B]">
                   <option>Customer Order</option>
                   <option>Become a Vendor</option>
                   <option>Become a Driver</option>
                   <option>General Support</option>
                 </select>
               </div>
-              <textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#074868]" />
+              <textarea rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#282C4B]" />
               {formError && <p className="text-xs font-semibold text-sky-700 dark:text-sky-300">{formError}</p>}
-              <button type="submit"className="px-6 py-3 rounded-xl bg-[#074868] hover:bg-[#053752] text-white text-sm font-bold shadow-md transition-all cursor-pointer">Send Message</button>
+              <button type="submit"className="px-6 py-3 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white text-sm font-bold shadow-md transition-all cursor-pointer">Send Message</button>
             </form>
           )}
         </div>

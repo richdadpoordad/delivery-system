@@ -37,7 +37,7 @@ export default function Features() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
                 <div className="absolute bottom-4 left-5 flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-[#074868] flex items-center justify-center text-2xl shadow-md flex-shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#282C4B] flex items-center justify-center text-2xl shadow-md flex-shrink-0">
                     {feature.icon}
                   </div>
                   <h3 className="font-display font-bold text-lg text-white drop-shadow-lg">
@@ -51,7 +51,7 @@ export default function Features() {
                   {feature.items.map((item) => (
                     <li key={item} className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
                       <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[#f8eff3] dark:bg-slate-800 flex items-center justify-center">
-                        <svg className="w-3 h-3 text-[#074868] dark:text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-3 h-3 text-[#282C4B] dark:text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                         </svg>
                       </span>

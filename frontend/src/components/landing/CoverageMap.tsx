@@ -103,16 +103,16 @@ export default function CoverageMap() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           <div className="relative bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800 rounded-3xl p-8 min-h-[400px] flex items-center justify-center border-2 border-slate-200 dark:border-slate-700">
             <div className="text-center w-full max-w-md">
-              <MapPin className="w-16 h-16 text-[#1976d2] mx-auto mb-4" />
+              <MapPin className="w-16 h-16 text-[#282C4B] mx-auto mb-4" />
               <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Addis Ababa</h3>
               <p className="text-slate-600 dark:text-slate-300 mb-4">Live Delivery Tracking</p>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#074868] text-white mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#282C4B] text-white mb-4">
                 <Navigation className="w-4 h-4" />
                 <span className="text-sm font-semibold">Real-time GPS</span>
               </div>
 
               <div className="mt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button type="button" onClick={() => locate(false)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1976d2] hover:bg-[#1565c0] text-white text-sm font-semibold">
+                <button type="button" onClick={() => locate(false)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white text-sm font-semibold">
                   <LocateFixed className="w-4 h-4" />
                   {gps.status === "locating" ? "Locating..." : "Use my location"}
                 </button>
@@ -139,7 +139,7 @@ export default function CoverageMap() {
 
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-6">
-              <CheckCircle className="w-5 h-5 text-[#1976d2]" />
+              <CheckCircle className="w-5 h-5 text-[#282C4B]" />
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                 10 Subcities Fully Covered
               </span>
@@ -158,7 +158,7 @@ export default function CoverageMap() {
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-semibold text-slate-900 dark:text-white">{area.name}</span>
                     {area.status === "covered" ? (
-                      <CheckCircle className="w-4 h-4 text-[#1976d2]" />
+                      <CheckCircle className="w-4 h-4 text-[#282C4B]" />
                     ) : (
                       <span className="text-xs px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">Coming Soon</span>
                     )}

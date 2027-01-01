@@ -85,7 +85,7 @@ export default function AdminDashboard() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-[#074868]">Dashboard</h1>
+              <h1 className="text-2xl font-bold text-[#282C4B]">Dashboard</h1>
               {/* Real-time connection indicator */}
               <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${
                 connectionStatus === 'connected' 
@@ -119,7 +119,7 @@ export default function AdminDashboard() {
               <Filter className="w-4 h-4" />
               Filter Periods
             </button>
-            <button className="px-4 py-2.5 bg-gradient-to-r from-[#074868] to-[#0a5a80] text-white rounded-xl text-sm font-semibold hover:from-[#053752] hover:to-[#074868] transition-all shadow-md flex items-center gap-2">
+            <button className="px-4 py-2.5 bg-[#282C4B] text-white rounded-xl text-sm font-semibold hover:bg-[#1E213A] transition-all shadow-md flex items-center gap-2">
               <Download className="w-4 h-4" />
               Export Report
             </button>
@@ -134,14 +134,14 @@ export default function AdminDashboard() {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Orders</p>
-              <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : stats?.totalOrders || 0}</h3>
+              <h3 className="text-3xl font-bold text-[#282C4B]">{loading ? "..." : stats?.totalOrders || 0}</h3>
               <p className="text-xs text-emerald-600 mt-2 flex items-center gap-1 font-medium">
                 <TrendingUp className="w-3 h-3" />
                 4% increase
               </p>
             </div>
-            <div className="w-14 h-14 bg-gradient-to-br from-[#074868]/10 to-[#0a5a80]/10 rounded-xl flex items-center justify-center">
-              <Package className="w-7 h-7 text-[#074868]" />
+            <div className="w-14 h-14 bg-gradient-to-br from-[#282C4B]/10 to-[#282C4B]/10 rounded-xl flex items-center justify-center">
+              <Package className="w-7 h-7 text-[#282C4B]" />
             </div>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function AdminDashboard() {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Delivered</p>
-              <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : (stats?.statusCounts?.DELIVERED || 0)}</h3>
+              <h3 className="text-3xl font-bold text-[#282C4B]">{loading ? "..." : (stats?.statusCounts?.DELIVERED || 0)}</h3>
               <p className="text-xs text-emerald-600 mt-2 flex items-center gap-1 font-medium">
                 <TrendingUp className="w-3 h-3" />
                 4% increase
@@ -168,7 +168,7 @@ export default function AdminDashboard() {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Canceled</p>
-              <h3 className="text-3xl font-bold text-[#074868]">{loading ? "..." : (stats?.statusCounts?.CANCELLED || 0)}</h3>
+              <h3 className="text-3xl font-bold text-[#282C4B]">{loading ? "..." : (stats?.statusCounts?.CANCELLED || 0)}</h3>
               <p className="text-xs text-[#282C4B] mt-2 flex items-center gap-1 font-medium">
                 <TrendingDown className="w-3 h-3" />
                 25% decrease
@@ -183,7 +183,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Total Revenue */}
-        <div className="bg-gradient-to-br from-[#074868] to-[#0a5a80] rounded-xl shadow-md p-6 text-white hover:shadow-lg transition-shadow">
+        <div className="bg-[#282C4B] rounded-xl shadow-md p-6 text-white hover:shadow-lg transition-shadow">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-white/80 mb-2">Total Revenue</p>
@@ -206,9 +206,9 @@ export default function AdminDashboard() {
         {/* Pie Chart - Order Status Distribution */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-base font-bold text-[#074868]">Order Distribution</h3>
+            <h3 className="text-base font-bold text-[#282C4B]">Order Distribution</h3>
             <div className="flex items-center gap-4">
-              <button className="text-sm text-[#074868] font-medium">Chart</button>
+              <button className="text-sm text-[#282C4B] font-medium">Chart</button>
               <button className="text-sm text-slate-400">Values</button>
             </div>
           </div>
@@ -228,14 +228,14 @@ export default function AdminDashboard() {
                 />
                 <defs>
                   <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#074868" />
-                    <stop offset="100%" stopColor="#1976d2" />
+                    <stop offset="0%" stopColor="#282C4B" />
+                    <stop offset="100%" stopColor="#282C4B" />
                   </linearGradient>
                 </defs>
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-[#074868]">81%</div>
+                  <div className="text-2xl font-bold text-[#282C4B]">81%</div>
                   <div className="text-xs text-slate-500">Complete</div>
                 </div>
               </div>
@@ -245,24 +245,24 @@ export default function AdminDashboard() {
           <div className="space-y-3">
             <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#074868] to-[#1976d2]"></div>
+                <div className="w-3 h-3 rounded-full bg-[#282C4B]"></div>
                 <span className="text-sm text-slate-600">Total Orders</span>
               </div>
-              <span className="text-sm font-semibold text-[#074868]">{loading ? "..." : stats?.totalOrders || 0}</span>
+              <span className="text-sm font-semibold text-[#282C4B]">{loading ? "..." : stats?.totalOrders || 0}</span>
             </div>
             <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
                 <span className="text-sm text-slate-600">Completed</span>
               </div>
-              <span className="text-sm font-semibold text-[#074868]">{loading ? "..." : (stats?.statusCounts?.DELIVERED || 0)}</span>
+              <span className="text-sm font-semibold text-[#282C4B]">{loading ? "..." : (stats?.statusCounts?.DELIVERED || 0)}</span>
             </div>
             <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-amber-500"></div>
                 <span className="text-sm text-slate-600">Pending</span>
               </div>
-              <span className="text-sm font-semibold text-[#074868]">{loading ? "..." : stats?.pendingOrders || 0}</span>
+              <span className="text-sm font-semibold text-[#282C4B]">{loading ? "..." : stats?.pendingOrders || 0}</span>
             </div>
           </div>
         </div>
@@ -270,8 +270,8 @@ export default function AdminDashboard() {
         {/* Chart Order - Line Chart */}
         <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-100 p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-base font-bold text-[#074868]">Weekly Orders Trend</h3>
-            <button className="px-3 py-1.5 bg-gradient-to-r from-[#074868] to-[#0a5a80] text-white text-sm font-medium rounded-lg flex items-center gap-2 hover:from-[#053752] hover:to-[#074868] transition-all">
+            <h3 className="text-base font-bold text-[#282C4B]">Weekly Orders Trend</h3>
+            <button className="px-3 py-1.5 bg-[#282C4B] text-white text-sm font-medium rounded-lg flex items-center gap-2 hover:bg-[#1E213A] transition-all">
               <Download className="w-4 h-4" />
               Export
             </button>
@@ -305,23 +305,23 @@ export default function AdminDashboard() {
               {/* Gradient definitions */}
               <defs>
                 <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#074868" />
-                  <stop offset="100%" stopColor="#1976d2" />
+                  <stop offset="0%" stopColor="#282C4B" />
+                  <stop offset="100%" stopColor="#282C4B" />
                 </linearGradient>
                 <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#074868" stopOpacity="0.3"/>
-                  <stop offset="100%" stopColor="#074868" stopOpacity="0"/>
+                  <stop offset="0%" stopColor="#282C4B" stopOpacity="0.3"/>
+                  <stop offset="100%" stopColor="#282C4B" stopOpacity="0"/>
                 </linearGradient>
               </defs>
 
               {/* Data points */}
-              <circle cx="50" cy="120" r="4" fill="#074868" className="cursor-pointer hover:r-6 transition-all" />
-              <circle cx="150" cy="80" r="4" fill="#074868" />
-              <circle cx="250" cy="100" r="4" fill="#074868" />
-              <circle cx="350" cy="60" r="4" fill="#074868" />
-              <circle cx="450" cy="90" r="4" fill="#074868" />
-              <circle cx="550" cy="70" r="4" fill="#074868" />
-              <circle cx="650" cy="100" r="4" fill="#074868" />
+              <circle cx="50" cy="120" r="4" fill="#282C4B" className="cursor-pointer hover:r-6 transition-all" />
+              <circle cx="150" cy="80" r="4" fill="#282C4B" />
+              <circle cx="250" cy="100" r="4" fill="#282C4B" />
+              <circle cx="350" cy="60" r="4" fill="#282C4B" />
+              <circle cx="450" cy="90" r="4" fill="#282C4B" />
+              <circle cx="550" cy="70" r="4" fill="#282C4B" />
+              <circle cx="650" cy="100" r="4" fill="#282C4B" />
 
               {/* X-axis labels */}
               <text x="50" y="195" fontSize="11" fill="#64748b" textAnchor="middle">Sun</text>
@@ -340,11 +340,11 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Total Revenue Chart */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
-          <h3 className="text-base font-bold text-[#074868] mb-6">Revenue Growth</h3>
+          <h3 className="text-base font-bold text-[#282C4B] mb-6">Revenue Growth</h3>
           
           <div className="mb-6">
             <div className="flex items-baseline gap-2 mb-1">
-              <span className="text-2xl font-bold text-[#074868]">
+              <span className="text-2xl font-bold text-[#282C4B]">
                 ${loading ? "..." : ((stats?.totalRevenue || 0) / 50).toFixed(0)}K
               </span>
               <span className="text-sm text-emerald-600 font-medium">+12%</span>
@@ -372,8 +372,8 @@ export default function AdminDashboard() {
 
               <defs>
                 <linearGradient id="revenueGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#074868" />
-                  <stop offset="100%" stopColor="#1976d2" />
+                  <stop offset="0%" stopColor="#282C4B" />
+                  <stop offset="100%" stopColor="#282C4B" />
                 </linearGradient>
               </defs>
 
@@ -393,7 +393,7 @@ export default function AdminDashboard() {
 
           <div className="flex items-center gap-4 mt-4 pt-4 border-t border-slate-100">
             <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#074868] to-[#1976d2]"></div>
+              <div className="w-3 h-3 rounded-full bg-[#282C4B]"></div>
               <span className="text-xs text-slate-600">2024</span>
             </div>
             <div className="flex items-center gap-2">
@@ -406,8 +406,8 @@ export default function AdminDashboard() {
         {/* Customer Map - Bar Chart */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-base font-bold text-[#074868]">Daily Activity</h3>
-            <select className="text-xs text-slate-600 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[#074868]/20">
+            <h3 className="text-base font-bold text-[#282C4B]">Daily Activity</h3>
+            <select className="text-xs text-slate-600 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[#282C4B]/20">
               <option>This Week</option>
               <option>This Month</option>
               <option>This Year</option>
@@ -416,13 +416,13 @@ export default function AdminDashboard() {
 
           <div className="h-48 flex items-end justify-between gap-2">
             {[
-              { day: 'Sun', value: 70, color: '#074868' },
-              { day: 'Mon', value: 85, color: '#0a5a80' },
-              { day: 'Tue', value: 95, color: '#1976d2' },
-              { day: 'Wed', value: 60, color: '#074868' },
-              { day: 'Thu', value: 75, color: '#0a5a80' },
-              { day: 'Fri', value: 50, color: '#1976d2' },
-              { day: 'Sat', value: 90, color: '#074868' },
+              { day: 'Sun', value: 70, color: '#282C4B' },
+              { day: 'Mon', value: 85, color: '#282C4B' },
+              { day: 'Tue', value: 95, color: '#282C4B' },
+              { day: 'Wed', value: 60, color: '#282C4B' },
+              { day: 'Thu', value: 75, color: '#282C4B' },
+              { day: 'Fri', value: 50, color: '#282C4B' },
+              { day: 'Sat', value: 90, color: '#282C4B' },
             ].map((bar, index) => (
               <div key={index} className="flex-1 flex flex-col items-center gap-2">
                 <div className="w-full bg-slate-100 rounded-t-lg overflow-hidden relative group cursor-pointer" style={{ height: '160px' }}>
@@ -449,7 +449,7 @@ export default function AdminDashboard() {
 
         {/* Customer Review */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
-          <h3 className="text-base font-bold text-[#074868] mb-2">Recent Reviews</h3>
+          <h3 className="text-base font-bold text-[#282C4B] mb-2">Recent Reviews</h3>
           <p className="text-xs text-slate-400 mb-6">Latest customer feedback</p>
 
           <div className="space-y-4">
@@ -461,16 +461,16 @@ export default function AdminDashboard() {
                 <div className="flex items-start gap-3">
                   <div 
                     className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-semibold flex-shrink-0"
-                    style={{ background: 'linear-gradient(135deg, #074868, #1976d2)' }}
+                    style={{ background: 'linear-gradient(135deg, #282C4B, #282C4B)' }}
                   >
                     {review.avatar}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1">
-                      <h4 className="text-sm font-semibold text-[#074868]">{review.name}</h4>
+                      <h4 className="text-sm font-semibold text-[#282C4B]">{review.name}</h4>
                       <div className="flex items-center gap-1">
                         <span className="text-amber-400">â˜…</span>
-                        <span className="text-xs font-semibold text-[#074868]">{review.rating}</span>
+                        <span className="text-xs font-semibold text-[#282C4B]">{review.rating}</span>
                       </div>
                     </div>
                     <p className="text-xs text-slate-400 mb-2">{review.time}</p>
@@ -482,12 +482,12 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-slate-100">
-            <button className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-50 hover:border-[#074868] transition-colors">
+            <button className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-50 hover:border-[#282C4B] transition-colors">
               <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-            <button className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-50 hover:border-[#074868] transition-colors">
+            <button className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-50 hover:border-[#282C4B] transition-colors">
               <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>

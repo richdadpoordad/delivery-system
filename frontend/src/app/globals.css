@@ -123,11 +123,11 @@
   --ink: 15 23 42;
   --ink-muted: 71 85 105;
   --ink-faint: 100 116 139;
-  --berry: 7 72 104;            /* #074868 deep navy-teal */
-  --berry-hover: 5 55 82;       /* #053752 */
+  --berry: 7 72 104;            /* #282C4B deep navy-teal */
+  --berry-hover: 5 55 82;       /* #1E213A */
   --berry-soft: 232 244 250;    /* #E8F4FA */
-  --berry-ink: 7 72 104;        /* #074868 */
-  --leaf: 25 118 210;           /* #1976D2 ocean blue */
+  --berry-ink: 7 72 104;        /* #282C4B */
+  --leaf: 25 118 210;           /* #282C4B ocean blue */
   --leaf-soft: 227 242 253;     /* #E3F2FD */
   --leaf-ink: 13 71 161;        /* #0D47A1 */
 }

@@ -62,7 +62,7 @@ export default function Sidebar({
   return (
     <aside
       className={cn(
-        "hidden md:flex flex-col bg-[#080d18] border-r border-slate-800/80 h-screen sticky top-0 transition-all duration-300 shadow-xl shadow-slate-900/30",
+        "hidden md:flex flex-col bg-[#282C4B] border-r border-white/15 h-screen sticky top-0 transition-all duration-300 shadow-xl shadow-slate-900/30",
         collapsed ? "w-[68px]" : "w-64",
       )}
     >

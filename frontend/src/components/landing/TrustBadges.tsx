@@ -13,7 +13,7 @@ export default function TrustBadges() {
   ];
 
   const colorClasses: Record<string, string> = {
-    emerald: "bg-[#f8eff3] dark:bg-slate-800 text-[#074868] dark:text-sky-300",
+    emerald: "bg-[#f8eff3] dark:bg-slate-800 text-[#282C4B] dark:text-sky-300",
     blue: "bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-300",
     purple: "bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-300",
     amber: "bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300",
@@ -37,7 +37,7 @@ export default function TrustBadges() {
           {badges.map((badge, index) => (
             <div
               key={index}
-              className="flex items-start gap-4 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:shadow-lg hover:border-[#074868] transition-all duration-300"
+              className="flex items-start gap-4 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:shadow-lg hover:border-[#282C4B] transition-all duration-300"
             >
               <div className={`flex-shrink-0 inline-flex items-center justify-center w-14 h-14 rounded-xl ${colorClasses[badge.color]}`}>
                 {badge.icon}
@@ -58,7 +58,7 @@ export default function TrustBadges() {
           ].map((item) => (
             <div key={item.label} className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
               <div className="w-10 h-10 rounded-lg bg-[#f8eff3] dark:bg-slate-800 flex items-center justify-center">
-                <span className="text-sm font-bold text-[#074868] dark:text-sky-300">{item.label.charAt(0)}</span>
+                <span className="text-sm font-bold text-[#282C4B] dark:text-sky-300">{item.label.charAt(0)}</span>
               </div>
               <span className="text-sm font-medium">{item.label}</span>
             </div>

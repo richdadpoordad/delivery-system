@@ -54,7 +54,7 @@ const popularShops: Shop[] = [
     etaLabel: "15-25 min",
     badge: "Free Delivery",
     image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80&auto=format&fit=crop",
-    accent: "bg-[#e8f4fa] text-[#074868]",
+    accent: "bg-[#e8f4fa] text-[#282C4B]",
     menu: [
       { id: "bb-1", name: "Double Berry Burger", price: 380, desc: "Double beef patty, cheddar, house berry glaze & fries" },
       { id: "bb-2", name: "Crispy Chicken Club", price: 320, desc: "Golden chicken breast, garlic aioli, brioche bun" },
@@ -111,7 +111,7 @@ const popularShops: Shop[] = [
     etaLabel: "25-35 min",
     badge: "20% OFF",
     image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80&auto=format&fit=crop",
-    accent: "bg-sky-50 text-[#074868]",
+    accent: "bg-sky-50 text-[#282C4B]",
     menu: [
       { id: "bp-1", name: "Margherita Wood-Fired", price: 420, desc: "San Marzano tomato, fresh mozzarella & basil" },
       { id: "bp-2", name: "Pepperoni Supreme", price: 490, desc: "Crispy beef pepperoni, oregano & extra cheese" },
@@ -230,7 +230,7 @@ export default function PopularShops() {
   return (
     <section id="popular-shops" className="py-16 bg-[#f8f9fb] border-y border-slate-200/70">
       <Container>
-        <div className="mb-10 rounded-3xl bg-gradient-to-r from-[#074868] via-[#881337] to-[#1976d2] text-white p-6 sm:p-8 shadow-lg shadow-[#074868]/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="mb-10 rounded-3xl bg-[#282C4B] text-white p-6 sm:p-8 shadow-lg shadow-[#282C4B]/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
@@ -244,7 +244,7 @@ export default function PopularShops() {
               <button
                 type="button"
                 onClick={handleCopyPromo}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white text-[#074868] font-extrabold tracking-wide text-sm hover:bg-sky-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white text-[#282C4B] font-extrabold tracking-wide text-sm hover:bg-sky-50 transition-colors cursor-pointer"
               >
                 <span>BERRY25</span>
                 {copiedPromo ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -254,7 +254,7 @@ export default function PopularShops() {
           </div>
           <Link
             href="/register"
-            className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-[#074868] hover:bg-sky-50 font-bold text-sm shadow-md transition-all"
+            className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-[#282C4B] hover:bg-sky-50 font-bold text-sm shadow-md transition-all"
           >
             <span>Claim Offer</span>
             <ArrowRight className="w-4 h-4" />
@@ -264,11 +264,11 @@ export default function PopularShops() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#074868]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#282C4B]">
                 Customer Favorites
               </p>
               {deliveryAddress && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e8f4fa] border border-sky-200 text-[11px] font-semibold text-[#074868]">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e8f4fa] border border-sky-200 text-[11px] font-semibold text-[#282C4B]">
                   <MapPin className="w-3 h-3" />
                   Delivering to: {deliveryAddress}
                 </span>
@@ -283,7 +283,7 @@ export default function PopularShops() {
             <button
               type="button"
               onClick={handleProceedToCheckout}
-              className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#074868] hover:bg-[#053752] text-white text-sm font-bold shadow-md transition-all cursor-pointer self-start lg:self-auto"
+              className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white text-sm font-bold shadow-md transition-all cursor-pointer self-start lg:self-auto"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>
@@ -302,8 +302,8 @@ export default function PopularShops() {
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   activeCategory === cat
-                    ? "bg-[#074868] text-white shadow-sm"
-                    : "bg-white text-slate-600 border border-slate-200 hover:border-sky-200 hover:text-[#074868]"
+                    ? "bg-[#282C4B] text-white shadow-sm"
+                    : "bg-white text-slate-600 border border-slate-200 hover:border-sky-200 hover:text-[#282C4B]"
                 }`}
               >
                 {cat}
@@ -319,14 +319,14 @@ export default function PopularShops() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search shops or dishes..."
-                className="pl-9 pr-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#074868]"
+                className="pl-9 pr-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#282C4B]"
               />
             </div>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
               aria-label="Sort restaurants"
-              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#074868]"
+              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#282C4B]"
             >
               <option value="rating">Sort: Top Rated</option>
               <option value="eta">Sort: Fastest ETA</option>
@@ -346,7 +346,7 @@ export default function PopularShops() {
                 setSearchQuery("");
                 setActiveCategory("All");
               }}
-              className="text-xs font-bold text-[#074868] underline cursor-pointer"
+              className="text-xs font-bold text-[#282C4B] underline cursor-pointer"
             >
               Reset filters
             </button>
@@ -368,12 +368,12 @@ export default function PopularShops() {
                     decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 text-[#074868] border border-sky-200 text-[11px] font-bold shadow-sm">
+                  <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 text-[#282C4B] border border-sky-200 text-[11px] font-bold shadow-sm">
                     {shop.badge}
                   </span>
                 </div>
                 <div className="p-5 w-full">
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-[#074868] transition-colors">
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-[#282C4B] transition-colors">
                     {shop.name}
                   </h3>
                   <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -390,7 +390,7 @@ export default function PopularShops() {
                       {shop.distanceKm} km
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#074868]" />
+                      <Clock className="w-3.5 h-3.5 text-[#282C4B]" />
                       {shop.etaLabel}
                     </span>
                   </div>
@@ -443,7 +443,7 @@ export default function PopularShops() {
                     <div>
                       <p className="font-bold text-sm text-slate-900">{item.name}</p>
                       <p className="text-xs text-slate-500 mt-0.5">{item.desc}</p>
-                      <p className="text-sm font-extrabold text-[#074868] mt-1.5">ETB {item.price}</p>
+                      <p className="text-sm font-extrabold text-[#282C4B] mt-1.5">ETB {item.price}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {qty > 0 ? (
@@ -451,7 +451,7 @@ export default function PopularShops() {
                           <button
                             type="button"
                             onClick={() => updateCart(item, selectedShop.name, -1)}
-                            className="w-6 h-6 rounded-lg bg-white text-[#074868] flex items-center justify-center cursor-pointer"
+                            className="w-6 h-6 rounded-lg bg-white text-[#282C4B] flex items-center justify-center cursor-pointer"
                             aria-label="Decrease quantity"
                           >
                             <Minus className="w-3.5 h-3.5" />
@@ -462,7 +462,7 @@ export default function PopularShops() {
                           <button
                             type="button"
                             onClick={() => updateCart(item, selectedShop.name, 1)}
-                            className="w-6 h-6 rounded-lg bg-[#074868] text-white flex items-center justify-center cursor-pointer"
+                            className="w-6 h-6 rounded-lg bg-[#282C4B] text-white flex items-center justify-center cursor-pointer"
                             aria-label="Increase quantity"
                           >
                             <Plus className="w-3.5 h-3.5" />
@@ -472,7 +472,7 @@ export default function PopularShops() {
                         <button
                           type="button"
                           onClick={() => updateCart(item, selectedShop.name, 1)}
-                          className="px-3.5 py-2 rounded-xl bg-[#074868] hover:bg-[#053752] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                          className="px-3.5 py-2 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           Add
@@ -494,7 +494,7 @@ export default function PopularShops() {
               <button
                 type="button"
                 onClick={handleProceedToCheckout}
-                className="px-5 py-3 rounded-xl bg-[#074868] hover:bg-[#053752] text-white text-xs font-bold shadow-md flex items-center gap-2 cursor-pointer"
+                className="px-5 py-3 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white text-xs font-bold shadow-md flex items-center gap-2 cursor-pointer"
               >
                 <span>{cartCount > 0 ? "Checkout & Order" : "Sign Up to Order"}</span>
                 <ArrowRight className="w-4 h-4" />

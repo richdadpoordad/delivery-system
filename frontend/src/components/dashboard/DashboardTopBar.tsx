@@ -71,8 +71,8 @@ export default function DashboardTopBar({
       className={cn(
         "sticky top-0 z-40 w-full transition-all duration-300",
         scrolled
-          ? "bg-[#080d18]/95 backdrop-blur-md shadow-xl shadow-slate-900/50 border-b border-slate-800"
-          : "bg-[#080d18]/80 backdrop-blur-sm border-b border-slate-800/50"
+          ? "bg-[#282C4B]/95 backdrop-blur-md shadow-xl shadow-slate-900/50 border-b border-white/15"
+          : "bg-[#282C4B] border-b border-white/15"
       )}
     >
       <div className="flex items-center justify-between h-16 px-4 sm:px-6">

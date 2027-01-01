@@ -73,7 +73,7 @@ export default function VendorDashboard() {
     <DashboardLayout role="vendor" userName="Vendor">
       <div className="space-y-6">
         {/* Welcome Section */}
-        <div className="bg-gradient-to-r from-[#074868] to-[#0a5a80] rounded-2xl p-8 text-white shadow-xl">
+        <div className="bg-[#282C4B] rounded-2xl p-8 text-white shadow-xl">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold mb-2">Welcome to Your Restaurant Dashboard 👨‍🍳</h1>
@@ -94,14 +94,14 @@ export default function VendorDashboard() {
 
         {/* Today's Stats Grid */}
         <div>
-          <h2 className="text-xl font-bold text-[#074868] mb-4">Today's Overview</h2>
+          <h2 className="text-xl font-bold text-[#282C4B] mb-4">Today's Overview</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Today Orders */}
             <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-500 mb-2">Today's Orders</p>
-                  <h3 className="text-3xl font-bold text-[#074868]">
+                  <h3 className="text-3xl font-bold text-[#282C4B]">
                     {loading ? "..." : stats?.todayOrders || 0}
                   </h3>
                 </div>
@@ -160,17 +160,17 @@ export default function VendorDashboard() {
 
         {/* Business Stats */}
         <div>
-          <h2 className="text-xl font-bold text-[#074868] mb-4">Business Stats</h2>
+          <h2 className="text-xl font-bold text-[#282C4B] mb-4">Business Stats</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Total Revenue */}
             <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-[#074868] to-[#0a5a80] rounded-xl flex items-center justify-center text-white text-xl">
+                <div className="w-12 h-12 bg-[#282C4B] rounded-xl flex items-center justify-center text-white text-xl">
                   💵
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-500">Total Revenue</p>
-                  <h3 className="text-xl font-bold text-[#074868]">
+                  <h3 className="text-xl font-bold text-[#282C4B]">
                     {loading ? "..." : `${(stats?.totalRevenue || 0).toFixed(0)} ETB`}
                   </h3>
                 </div>
@@ -185,7 +185,7 @@ export default function VendorDashboard() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-500">Total Products</p>
-                  <h3 className="text-xl font-bold text-[#074868]">
+                  <h3 className="text-xl font-bold text-[#282C4B]">
                     {loading ? "..." : stats?.totalProducts || 0}
                     <span className="text-sm text-emerald-600 ml-2">
                       ({stats?.activeProducts || 0} active)
@@ -203,7 +203,7 @@ export default function VendorDashboard() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-500">Total Customers</p>
-                  <h3 className="text-xl font-bold text-[#074868]">
+                  <h3 className="text-xl font-bold text-[#282C4B]">
                     {loading ? "..." : stats?.totalCustomers || 0}
                   </h3>
                 </div>
@@ -218,7 +218,7 @@ export default function VendorDashboard() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-500">Completed Orders</p>
-                  <h3 className="text-xl font-bold text-[#074868]">
+                  <h3 className="text-xl font-bold text-[#282C4B]">
                     {loading ? "..." : stats?.completedOrders || 0}
                   </h3>
                 </div>
@@ -229,11 +229,11 @@ export default function VendorDashboard() {
 
         {/* Quick Actions */}
         <div>
-          <h2 className="text-xl font-bold text-[#074868] mb-4">Quick Actions</h2>
+          <h2 className="text-xl font-bold text-[#282C4B] mb-4">Quick Actions</h2>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {[
               { title: 'New Orders', icon: '📦', href: '/vendor/orders?status=PENDING', color: 'from-amber-500 to-amber-600' },
-              { title: 'Add Product', icon: '➕', href: '/vendor/products/new', color: 'from-[#074868] to-[#0a5a80]' },
+              { title: 'Add Product', icon: '➕', href: '/vendor/products/new', color: 'from-[#282C4B] to-[#282C4B]' },
               { title: 'View Menu', icon: '📋', href: '/vendor/menu', color: 'from-purple-500 to-purple-600' },
               { title: 'Earnings', icon: '💰', href: '/vendor/finance', color: 'from-emerald-500 to-emerald-600' },
               { title: 'Messages', icon: '💬', href: '/vendor/messages', color: 'from-pink-500 to-pink-600' },
@@ -253,8 +253,8 @@ export default function VendorDashboard() {
         {/* Recent Orders */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-[#074868]">Recent Orders</h2>
-            <Link href="/vendor/orders" className="text-sm font-medium text-[#074868] hover:underline">
+            <h2 className="text-xl font-bold text-[#282C4B]">Recent Orders</h2>
+            <Link href="/vendor/orders" className="text-sm font-medium text-[#282C4B] hover:underline">
               View All →
             </Link>
           </div>
@@ -286,7 +286,7 @@ export default function VendorDashboard() {
                     {recentOrders.slice(0, 10).map((order) => (
                       <tr key={order.id} className="hover:bg-slate-50 transition-colors">
                         <td className="px-6 py-4">
-                          <span className="font-mono text-sm font-semibold text-[#074868]">
+                          <span className="font-mono text-sm font-semibold text-[#282C4B]">
                             #{order.id.slice(0, 8)}
                           </span>
                         </td>
@@ -301,7 +301,7 @@ export default function VendorDashboard() {
                         <td className="px-6 py-4 text-sm text-slate-900">
                           {order.items?.length || 0} items
                         </td>
-                        <td className="px-6 py-4 text-sm font-semibold text-[#074868]">
+                        <td className="px-6 py-4 text-sm font-semibold text-[#282C4B]">
                           {order.total.toFixed(2)} ETB
                         </td>
                         <td className="px-6 py-4">
@@ -323,7 +323,7 @@ export default function VendorDashboard() {
                         <td className="px-6 py-4">
                           <Link
                             href={`/vendor/orders/${order.id}`}
-                            className="text-sm font-medium text-[#074868] hover:underline"
+                            className="text-sm font-medium text-[#282C4B] hover:underline"
                           >
                             View →
                           </Link>

@@ -35,7 +35,7 @@ export default function HowItWorks() {
           >
             {/* Image circle */}
             <div className="relative mb-7">
-              <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-[#074868] shadow-lg shadow-[#074868]/30 group-hover:scale-105 transition-transform duration-300">
+              <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-[#282C4B] shadow-lg shadow-[#282C4B]/30 group-hover:scale-105 transition-transform duration-300">
                 <img loading="lazy" decoding="async"
                   src={stepImages[i]}
                   alt={step.title}
@@ -43,7 +43,7 @@ export default function HowItWorks() {
                 />
               </div>
               {/* Step badge */}
-              <div className="absolute -top-1 -right-1 w-9 h-9 rounded-full bg-[#074868] text-white font-display font-black text-lg flex items-center justify-center shadow-md z-10">
+              <div className="absolute -top-1 -right-1 w-9 h-9 rounded-full bg-[#282C4B] text-white font-display font-black text-lg flex items-center justify-center shadow-md z-10">
                 {step.step}
               </div>
             </div>
