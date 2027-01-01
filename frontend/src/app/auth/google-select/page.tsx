@@ -77,12 +77,12 @@ function GoogleSelectContent() {
     type === "register" ? "Sign up with Google" : "Login with Google";
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-[#6675A5]">
       {/* ── Header ── */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/"className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-white text-base group-hover:opacity-80 transition-opacity">
+            <div className="w-8 h-8 rounded-lg bg-[#6675A5] flex items-center justify-center text-white text-base group-hover:opacity-80 transition-opacity">
               
             </div>
             <span className="font-display font-bold text-base text-gray-900 tracking-tight">
@@ -97,7 +97,7 @@ function GoogleSelectContent() {
                 </span>
                 <Link
                   href="/login"
-                  className="h-8 px-4 rounded-lg bg-white text-white text-sm font-semibold hover:opacity-80 active:scale-95 transition-all inline-flex items-center"
+                  className="h-8 px-4 rounded-lg bg-[#6675A5] text-white text-sm font-semibold hover:opacity-80 active:scale-95 transition-all inline-flex items-center"
                 >
                   Log in
                 </Link>
@@ -109,7 +109,7 @@ function GoogleSelectContent() {
                 </span>
                 <Link
                   href="/register"
-                  className="h-8 px-4 rounded-lg bg-white text-white text-sm font-semibold hover:opacity-80 active:scale-95 transition-all inline-flex items-center"
+                  className="h-8 px-4 rounded-lg bg-[#6675A5] text-white text-sm font-semibold hover:opacity-80 active:scale-95 transition-all inline-flex items-center"
                 >
                   Create account
                 </Link>
@@ -135,7 +135,7 @@ function GoogleSelectContent() {
             type="button"
             onClick={handleContinueGoogle}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 h-11 rounded-xl border border-gray-200 bg-white text-gray-800 text-sm font-semibold hover:bg-gray-50:bg-white/10 active:scale-[.98] transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-3 h-11 rounded-xl border border-gray-200 bg-[#6675A5] text-gray-800 text-sm font-semibold hover:bg-gray-50:bg-white/10 active:scale-[.98] transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? (
               <svg
@@ -176,7 +176,7 @@ function GoogleSelectContent() {
           <button
             type="button"
             onClick={handleContinueEmail}
-            className="w-full h-11 rounded-xl bg-white text-white font-bold text-sm hover:opacity-85 active:scale-[.98] transition-all flex items-center justify-center gap-2"
+            className="w-full h-11 rounded-xl bg-[#6675A5] text-white font-bold text-sm hover:opacity-85 active:scale-[.98] transition-all flex items-center justify-center gap-2"
           >
             <svg
               className="w-4 h-4"
@@ -222,7 +222,7 @@ export default function GoogleSelectPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="min-h-screen flex items-center justify-center bg-[#6675A5]">
           <div className="text-center space-y-4">
             <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-3xl mx-auto">
               <svg

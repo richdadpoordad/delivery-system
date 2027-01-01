@@ -19,7 +19,7 @@ export default function ProfilePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
+    <div className="min-h-screen bg-[#6675A5] text-slate-900">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader cartItemCount={cartCount} />

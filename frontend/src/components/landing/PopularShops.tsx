@@ -228,7 +228,7 @@ export default function PopularShops() {
   };
 
   return (
-    <section id="popular-shops" className="py-16 bg-[#f8f9fb] border-y border-slate-200/70">
+    <section id="popular-shops" className="py-16 bg-[#6675A5] border-y border-slate-200/70">
       <Container>
         <div className="mb-10 rounded-3xl bg-[#282C4B] text-white p-6 sm:p-8 shadow-lg shadow-[#282C4B]/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
@@ -244,7 +244,7 @@ export default function PopularShops() {
               <button
                 type="button"
                 onClick={handleCopyPromo}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white text-[#282C4B] font-extrabold tracking-wide text-sm hover:bg-sky-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#6675A5] text-[#282C4B] font-extrabold tracking-wide text-sm hover:bg-sky-50 transition-colors cursor-pointer"
               >
                 <span>BERRY25</span>
                 {copiedPromo ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -254,7 +254,7 @@ export default function PopularShops() {
           </div>
           <Link
             href="/register"
-            className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-[#282C4B] hover:bg-sky-50 font-bold text-sm shadow-md transition-all"
+            className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#6675A5] text-[#282C4B] hover:bg-sky-50 font-bold text-sm shadow-md transition-all"
           >
             <span>Claim Offer</span>
             <ArrowRight className="w-4 h-4" />
@@ -303,7 +303,7 @@ export default function PopularShops() {
                 className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   activeCategory === cat
                     ? "bg-[#282C4B] text-white shadow-sm"
-                    : "bg-white text-slate-600 border border-slate-200 hover:border-sky-200 hover:text-[#282C4B]"
+                    : "bg-[#6675A5] text-slate-600 border border-slate-200 hover:border-sky-200 hover:text-[#282C4B]"
                 }`}
               >
                 {cat}
@@ -319,14 +319,14 @@ export default function PopularShops() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search shops or dishes..."
-                className="pl-9 pr-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#282C4B]"
+                className="pl-9 pr-4 py-2 rounded-xl bg-[#6675A5] border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#282C4B]"
               />
             </div>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
               aria-label="Sort restaurants"
-              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#282C4B]"
+              className="px-3.5 py-2 rounded-xl bg-[#6675A5] border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#282C4B]"
             >
               <option value="rating">Sort: Top Rated</option>
               <option value="eta">Sort: Fastest ETA</option>
@@ -336,7 +336,7 @@ export default function PopularShops() {
         </div>
 
         {filteredShops.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+          <div className="bg-[#6675A5] rounded-2xl border border-slate-200 p-10 text-center">
             <p className="text-slate-600 font-semibold mb-2">
               No matching shops found for &quot;{searchQuery}&quot;.
             </p>
@@ -358,7 +358,7 @@ export default function PopularShops() {
                 key={shop.id}
                 type="button"
                 onClick={() => setSelectedShop(shop)}
-                className="text-left group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:border-sky-200 transition-all duration-300 flex flex-col justify-between cursor-pointer"
+                className="text-left group bg-[#6675A5] rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:border-sky-200 transition-all duration-300 flex flex-col justify-between cursor-pointer"
               >
                 <div className="relative h-44 bg-slate-100 overflow-hidden">
                   <img
@@ -407,12 +407,12 @@ export default function PopularShops() {
           onClick={() => setSelectedShop(null)}
         >
           <div
-            className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden"
+            className="bg-[#6675A5] rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-[#e8f4fa]/60">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl overflow-hidden bg-white border border-sky-200 shrink-0">
+                <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#6675A5] border border-sky-200 shrink-0">
                   <img src={selectedShop.image} alt={selectedShop.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </div>
                 <div>
@@ -426,7 +426,7 @@ export default function PopularShops() {
                 type="button"
                 onClick={() => setSelectedShop(null)}
                 aria-label="Close menu"
-                className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#6675A5] border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -451,7 +451,7 @@ export default function PopularShops() {
                           <button
                             type="button"
                             onClick={() => updateCart(item, selectedShop.name, -1)}
-                            className="w-6 h-6 rounded-lg bg-white text-[#282C4B] flex items-center justify-center cursor-pointer"
+                            className="w-6 h-6 rounded-lg bg-[#6675A5] text-[#282C4B] flex items-center justify-center cursor-pointer"
                             aria-label="Decrease quantity"
                           >
                             <Minus className="w-3.5 h-3.5" />

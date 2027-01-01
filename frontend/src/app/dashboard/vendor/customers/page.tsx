@@ -72,15 +72,15 @@ export default function VendorCustomersPage() {
         </div>
       )}
       {loading ? (
-        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           Loading customersâ€¦
         </div>
       ) : customers.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           No customers have ordered from your store yet.
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
+        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
           {customers.map((c) => (
             <div key={c.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">

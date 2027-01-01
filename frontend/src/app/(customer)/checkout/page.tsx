@@ -76,7 +76,7 @@ export default function CheckoutPage() {
 
   if (placed)
     return (
-      <div className="min-h-full bg-white">
+      <div className="min-h-full bg-[#6675A5]">
         <TopBar
           title="Order Placed!"
           subtitle="Your order has been dispatched"
@@ -114,7 +114,7 @@ export default function CheckoutPage() {
     );
 
   return (
-    <div className="min-h-full bg-white">
+    <div className="min-h-full bg-[#6675A5]">
       <TopBar
         title="Checkout"
         subtitle="Review your cart and confirm payment"

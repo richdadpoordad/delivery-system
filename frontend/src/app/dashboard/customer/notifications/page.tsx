@@ -64,7 +64,7 @@ export default function NotificationsPage() {
   const unreadCount = items.filter((n) => !n.read).length;
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
+    <div className="min-h-screen bg-[#6675A5] text-slate-900">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -75,17 +75,17 @@ export default function NotificationsPage() {
               <p className="text-sm text-slate-500 mt-1">Real-time updates about orders, messages, and account activity{lastUpdated ? ` â€¢ Updated ${lastUpdated.toLocaleTimeString()}` : ""}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-lg">{unreadCount} unread</span>
-              <button onClick={markAllRead} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"><CheckCheck size={14}/>Mark all read</button>
-              <button onClick={() => load(false)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"><RefreshCw size={14}/>Refresh</button>
+              <span className="text-xs font-semibold text-slate-600 bg-[#6675A5] border border-slate-200 px-3 py-2 rounded-lg">{unreadCount} unread</span>
+              <button onClick={markAllRead} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-[#6675A5] text-xs font-semibold text-slate-700 hover:bg-slate-50"><CheckCheck size={14}/>Mark all read</button>
+              <button onClick={() => load(false)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-[#6675A5] text-xs font-semibold text-slate-700 hover:bg-slate-50"><RefreshCw size={14}/>Refresh</button>
             </div>
           </div>
 
           <div className="mt-5 space-y-3">
             {loading ? (
-              <div className="space-y-3">{Array.from({length:4}).map((_,i)=><div key={i} className="h-20 rounded-xl bg-white border border-slate-200 animate-pulse" />)}</div>
+              <div className="space-y-3">{Array.from({length:4}).map((_,i)=><div key={i} className="h-20 rounded-xl bg-[#6675A5] border border-slate-200 animate-pulse" />)}</div>
             ) : items.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+              <div className="rounded-xl border border-slate-200 bg-[#6675A5] p-10 text-center">
                 <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3"><Bell className="text-slate-400" size={20} /></div>
                 <h2 className="font-semibold">No notifications yet</h2>
                 <p className="mt-2 text-sm text-slate-500">New order, delivery, and account notifications will appear here automatically.</p>
@@ -96,7 +96,7 @@ export default function NotificationsPage() {
                   key={n.id}
                   type="button"
                   onClick={() => markRead(n.id)}
-                  className={`w-full rounded-xl border p-5 text-left hover:bg-slate-50 flex items-start gap-3 transition-colors ${n.read ? "border-slate-200 bg-white" : "border-[#282C4B]/20 bg-[#f0f9ff]"}`}
+                  className={`w-full rounded-xl border p-5 text-left hover:bg-slate-50 flex items-start gap-3 transition-colors ${n.read ? "border-slate-200 bg-[#6675A5]" : "border-[#282C4B]/20 bg-[#f0f9ff]"}`}
                 >
                   <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? "bg-slate-200" : "bg-[#282C4B]"}`} />
                   <span className="flex-1 min-w-0">

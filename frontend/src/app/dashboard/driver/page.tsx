@@ -206,7 +206,7 @@ export default function DriverHomePage() {
           </div>
 
           <div className="flex items-center justify-end">
-            <button onClick={() => loadDriverData({ silent: true })} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <button onClick={() => loadDriverData({ silent: true })} className="px-3 py-2 rounded-lg border border-slate-200 bg-[#6675A5] text-xs font-semibold text-slate-700 hover:bg-slate-50">
               Refresh{lastUpdated ? ` ? ${lastUpdated.toLocaleTimeString()}` : ''}
             </button>
           </div>
@@ -228,7 +228,7 @@ export default function DriverHomePage() {
 
           {/* Active Delivery Card */}
           {activeDelivery ? (
-            <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-6">
+            <div className="bg-[#6675A5] rounded-2xl shadow-sm border border-emerald-100 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-slate-900"> Active Assigned Delivery</h3>
                 <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold">
@@ -294,14 +294,14 @@ export default function DriverHomePage() {
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center text-sm text-slate-500">
+            <div className="bg-[#6675A5] rounded-2xl shadow-sm border border-slate-200 p-6 text-center text-sm text-slate-500">
               {loading ? 'Loading assigned deliveries...' : 'No active delivery assigned right now. Orders assigned by Admin or accepted from Requests will appear here.'}
             </div>
           )}
 
           {/* Stats Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-emerald-100">
+            <div className="bg-[#6675A5] rounded-2xl p-5 shadow-sm border border-emerald-100">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center">
                   <DollarSign className="w-6 h-6 text-emerald-600" />
@@ -313,7 +313,7 @@ export default function DriverHomePage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-teal-100">
+            <div className="bg-[#6675A5] rounded-2xl p-5 shadow-sm border border-teal-100">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-teal-100 flex items-center justify-center">
                   <Package className="w-6 h-6 text-teal-600" />
@@ -325,7 +325,7 @@ export default function DriverHomePage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-cyan-100">
+            <div className="bg-[#6675A5] rounded-2xl p-5 shadow-sm border border-cyan-100">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-cyan-100 flex items-center justify-center">
                   <Clock className="w-6 h-6 text-cyan-600" />
@@ -337,7 +337,7 @@ export default function DriverHomePage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 shadow-sm border border-amber-100">
+            <div className="bg-[#6675A5] rounded-2xl p-5 shadow-sm border border-amber-100">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center">
                   <Star className="w-6 h-6 text-amber-600" />
@@ -351,7 +351,7 @@ export default function DriverHomePage() {
           </div>
 
           {/* Recent Trips */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-[#6675A5] rounded-2xl shadow-sm border border-slate-200 p-6">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-bold text-slate-900">Recent Deliveries</h3>
               <Link href="/dashboard/driver/history"className="text-emerald-600 hover:text-emerald-700 font-semibold text-sm flex items-center gap-1">
@@ -390,7 +390,7 @@ export default function DriverHomePage() {
           {/* Quick Actions */}
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <Link href="/dashboard/driver/earnings">
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow cursor-pointer">
+              <div className="bg-[#6675A5] p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow cursor-pointer">
                 <div className="w-12 h-12 rounded-xl bg-teal-100 flex items-center justify-center mb-3">
                   <TrendingUp className="w-6 h-6 text-teal-600" />
                 </div>
@@ -400,7 +400,7 @@ export default function DriverHomePage() {
             </Link>
 
             <Link href="/dashboard/driver/performance">
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow cursor-pointer">
+              <div className="bg-[#6675A5] p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow cursor-pointer">
                 <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center mb-3">
                   <Star className="w-6 h-6 text-emerald-600" />
                 </div>
@@ -410,7 +410,7 @@ export default function DriverHomePage() {
             </Link>
 
             <Link href="/dashboard/driver/settings">
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow cursor-pointer">
+              <div className="bg-[#6675A5] p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow cursor-pointer">
                 <div className="w-12 h-12 rounded-xl bg-cyan-100 flex items-center justify-center mb-3">
                   <Clock className="w-6 h-6 text-cyan-600" />
                 </div>

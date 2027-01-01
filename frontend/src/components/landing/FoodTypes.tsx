@@ -56,7 +56,7 @@ export default function FoodTypes() {
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 max-w-7xl mx-auto">
           {foodTypes.map((food) => (
             <div key={food.id} onClick={() => setSelectedFood(food)} className="group relative cursor-pointer">
-              <div className="relative aspect-square rounded-lg overflow-hidden bg-white dark:bg-slate-900 shadow-sm hover:shadow-lg transition-all duration-300 group-hover:scale-105 border border-slate-200 dark:border-slate-700 hover:border-[#282C4B]">
+              <div className="relative aspect-square rounded-lg overflow-hidden bg-[#6675A5] dark:bg-slate-900 shadow-sm hover:shadow-lg transition-all duration-300 group-hover:scale-105 border border-slate-200 dark:border-slate-700 hover:border-[#282C4B]">
                 <img loading="lazy"decoding="async"src={food.image} alt={food.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#282C4B]/75 via-[#282C4B]/20 to-transparent" />
                 <button
@@ -81,7 +81,7 @@ export default function FoodTypes() {
 
         {selectedFood && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"onClick={() => setSelectedFood(null)}>
-            <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden"onClick={(e) => e.stopPropagation()}>
+            <div className="bg-[#6675A5] dark:bg-slate-900 rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden"onClick={(e) => e.stopPropagation()}>
               <div className="grid md:grid-cols-2">
                 <div className="p-6 sm:p-8 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800">
                   <button onClick={() => setSelectedFood(null)} className="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 backdrop-blur flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-110 transition-transform"aria-label="Close">×</button>

@@ -8,7 +8,7 @@ import CustomerHeader from '@/components/dashboard/CustomerHeader';
 
 export default function RewardsPage() {
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -16,7 +16,7 @@ export default function RewardsPage() {
         <div className="max-w-4xl">
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">⭐ Rewards</h1>
 
-          <div className="bg-white rounded-3xl p-8 shadow-xl mb-6">
+          <div className="bg-[#6675A5] rounded-3xl p-8 shadow-xl mb-6">
             <div className="text-center mb-8">
               <div className="text-6xl font-black text-indigo-600">850</div>
               <p className="text-lg font-semibold text-slate-700 mt-2">Total Points</p>
@@ -38,7 +38,7 @@ export default function RewardsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 shadow-lg">
+          <div className="bg-[#6675A5] rounded-2xl p-6 shadow-lg">
             <h3 className="font-bold text-slate-900 mb-4">Available Rewards</h3>
             <div className="space-y-3">
               <div className="p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200">

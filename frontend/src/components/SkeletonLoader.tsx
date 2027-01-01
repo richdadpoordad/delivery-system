@@ -1,6 +1,6 @@
 export function CardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-6 animate-pulse">
+    <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6 animate-pulse">
       <div className="flex items-center justify-between mb-4">
         <div className="bg-gray-200 rounded-lg w-12 h-12"></div>
         <div className="bg-gray-200 rounded w-16 h-6"></div>
@@ -32,7 +32,7 @@ export function TableRowSkeleton() {
 
 export function ListItemSkeleton() {
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-6 animate-pulse">
+    <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6 animate-pulse">
       <div className="flex items-start space-x-4">
         <div className="bg-gray-200 rounded-xl w-16 h-16"></div>
         <div className="flex-1 space-y-3">
@@ -52,7 +52,7 @@ export function ListItemSkeleton() {
 
 export function ChartSkeleton() {
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-6 animate-pulse">
+    <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6 animate-pulse">
       <div className="bg-gray-200 rounded w-48 h-6 mb-6"></div>
       <div className="space-y-4">
         {[...Array(7)].map((_, i) => (

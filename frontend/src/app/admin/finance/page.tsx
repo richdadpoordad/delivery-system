@@ -204,7 +204,7 @@ export default function AdminFinancePage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
         {/* Finance Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-2xl p-2 rounded-xl bg-rose-100"></span>
               <span className="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
@@ -219,7 +219,7 @@ export default function AdminFinancePage() {
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-2xl p-2 rounded-xl bg-emerald-100"></span>
               <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -234,7 +234,7 @@ export default function AdminFinancePage() {
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-2xl p-2 rounded-xl bg-blue-100"></span>
               <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
@@ -251,7 +251,7 @@ export default function AdminFinancePage() {
         </div>
 
         {/* Refund Requests */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+        <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-bold text-slate-900">
               Refund Requests
@@ -314,7 +314,7 @@ export default function AdminFinancePage() {
         </div>
 
         {/* Payouts */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+        <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-bold text-slate-900">
               Vendor & Driver Payouts
@@ -399,7 +399,7 @@ export default function AdminFinancePage() {
         </div>
 
         {/* Webhook Logs */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+        <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-bold text-slate-900">
               Payment Gateway Webhooks

@@ -130,7 +130,7 @@ export default function OrdersPage() {
   ).length;
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -144,7 +144,7 @@ export default function OrdersPage() {
               onClick={() => setFilter("all")}
               className={`px-6 py-3 rounded-xl font-semibold transition-all ${
                 filter === "all"
-                  ? "bg-white text-indigo-600 shadow-lg"
+                  ? "bg-[#6675A5] text-indigo-600 shadow-lg"
                   : "bg-white/20 text-white hover:bg-white/30"
               }`}
             >
@@ -154,7 +154,7 @@ export default function OrdersPage() {
               onClick={() => setFilter("active")}
               className={`px-6 py-3 rounded-xl font-semibold transition-all ${
                 filter === "active"
-                  ? "bg-white text-[#282C4B] shadow-sm border border-slate-200"
+                  ? "bg-[#6675A5] text-[#282C4B] shadow-sm border border-slate-200"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
@@ -164,7 +164,7 @@ export default function OrdersPage() {
               onClick={() => setFilter("past")}
               className={`px-6 py-3 rounded-xl font-semibold transition-all ${
                 filter === "past"
-                  ? "bg-white text-[#282C4B] shadow-sm border border-slate-200"
+                  ? "bg-[#6675A5] text-[#282C4B] shadow-sm border border-slate-200"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
@@ -173,7 +173,7 @@ export default function OrdersPage() {
           </div>
 
           {loading ? (
-            <div className="bg-white rounded-2xl p-10 text-center text-slate-500 border border-slate-200">
+            <div className="bg-[#6675A5] rounded-2xl p-10 text-center text-slate-500 border border-slate-200">
               Loading your orders...
             </div>
           ) : null}
@@ -188,7 +188,7 @@ export default function OrdersPage() {
             {filteredOrders.map((order) => {
               const config = statusConfig[order.status];
               return (
-                <div key={order.id} className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+                <div key={order.id} className="bg-[#6675A5] rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow">
                   {/* Header */}
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-4">
@@ -293,7 +293,7 @@ export default function OrdersPage() {
 
           {/* Empty State */}
           {filteredOrders.length === 0 && (
-            <div className="bg-white rounded-3xl p-12 text-center shadow-2xl">
+            <div className="bg-[#6675A5] rounded-3xl p-12 text-center shadow-2xl">
               <p className="text-7xl mb-4"></p>
               <h3 className="text-2xl font-bold text-slate-900 mb-2">No orders found</h3>
               <p className="text-slate-600 mb-6">Start ordering from your favorite vendors!</p>

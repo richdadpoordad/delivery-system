@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-[60vh] bg-white transition-colors duration-200">
+      <main className="min-h-[60vh] bg-[#6675A5] transition-colors duration-200">
         <Container narrow>
           <article className="py-12 sm:py-16">
             {/* Page header */}

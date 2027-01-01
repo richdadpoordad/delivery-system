@@ -301,7 +301,7 @@ export default function AdminVendorsPage() {
           <>
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-xl">
                     
@@ -317,7 +317,7 @@ export default function AdminVendorsPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-xl">
                     
@@ -333,7 +333,7 @@ export default function AdminVendorsPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl">
                     
@@ -349,7 +349,7 @@ export default function AdminVendorsPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl">
                     ⭐
@@ -367,7 +367,7 @@ export default function AdminVendorsPage() {
             </div>
 
             {/* Filters */}
-            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+            <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="lg:col-span-2">
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
@@ -424,7 +424,7 @@ export default function AdminVendorsPage() {
               {filteredVendors.map((vendor) => (
                 <div
                   key={vendor.id}
-                  className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg transition-all overflow-hidden"
+                  className="bg-[#6675A5] rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg transition-all overflow-hidden"
                 >
                   {/* Vendor Header */}
                   <div className="relative h-32 bg-gradient-to-br from-purple-500 to-pink-500">
@@ -458,7 +458,7 @@ export default function AdminVendorsPage() {
                   <div className="p-5 space-y-4">
                     {/* Logo & Name */}
                     <div className="flex items-start gap-3 -mt-10">
-                      <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-2xl flex-shrink-0">
+                      <div className="w-16 h-16 rounded-2xl bg-[#6675A5] border-4 border-white shadow-lg flex items-center justify-center text-2xl flex-shrink-0">
                         {vendor.logoUrl ? (
                           <img loading="lazy"decoding="async"
                             src={vendor.logoUrl}
@@ -572,7 +572,7 @@ export default function AdminVendorsPage() {
       {/* Vendor Details Modal */}
       {showDetailsModal && selectedVendor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 my-8">
+          <div className="w-full max-w-3xl bg-[#6675A5] rounded-2xl shadow-2xl border border-slate-200 my-8">
             {/* Modal Header */}
             <div className="p-6 border-b border-slate-200 flex items-center justify-between">
               <h3 className="text-xl font-bold text-slate-900">
@@ -600,7 +600,7 @@ export default function AdminVendorsPage() {
                   )}
                 </div>
                 <div className="absolute -bottom-8 left-6">
-                  <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-3xl">
+                  <div className="w-20 h-20 rounded-2xl bg-[#6675A5] border-4 border-white shadow-lg flex items-center justify-center text-3xl">
                     {selectedVendor.logoUrl ? (
                       <img loading="lazy"decoding="async"
                         src={selectedVendor.logoUrl}
@@ -786,7 +786,7 @@ export default function AdminVendorsPage() {
       {/* Edit Vendor Modal */}
       {showEditModal && selectedVendor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
+          <div className="w-full max-w-md bg-[#6675A5] rounded-2xl shadow-2xl p-6 border border-slate-200">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-bold text-slate-900">
                 Manage Vendor Settings
@@ -825,7 +825,7 @@ export default function AdminVendorsPage() {
                       commissionRate: parseFloat(e.target.value),
                     })
                   }
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-[#6675A5] text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
                 <p className="text-xs text-slate-500 mt-2">
                   Platform commission on orders from this vendor

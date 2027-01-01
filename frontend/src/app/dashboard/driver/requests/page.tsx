@@ -159,7 +159,7 @@ export default function RequestsPage() {
                 {requests.length} {requests.length === 1 ? 'order' : 'orders'} waiting for pickup ? Real-time{lastUpdated ? ` ? Updated ${lastUpdated.toLocaleTimeString()}` : ''}
               </p>
             </div>
-            <button onClick={() => loadRequests({ silent: true })} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 self-start">
+            <button onClick={() => loadRequests({ silent: true })} className="px-3 py-2 rounded-lg border border-slate-200 bg-[#6675A5] text-xs font-semibold text-slate-700 hover:bg-slate-50 self-start">
               Refresh
             </button>
           </div>
@@ -171,11 +171,11 @@ export default function RequestsPage() {
           )}
 
           {loading ? (
-            <div className="bg-white rounded-2xl p-12 text-center shadow-sm border border-slate-200 text-slate-500">
+            <div className="bg-[#6675A5] rounded-2xl p-12 text-center shadow-sm border border-slate-200 text-slate-500">
               Loading delivery requests...
             </div>
           ) : requests.length === 0 ? (
-            <div className="bg-white rounded-2xl p-12 text-center shadow-sm border border-slate-200">
+            <div className="bg-[#6675A5] rounded-2xl p-12 text-center shadow-sm border border-slate-200">
               <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
                 <Package className="w-10 h-10 text-slate-400" />
               </div>
@@ -187,7 +187,7 @@ export default function RequestsPage() {
               {requests.map((request) => (
                 <div
                   key={request.id}
-                  className={`bg-white rounded-2xl shadow-sm border ${
+                  className={`bg-[#6675A5] rounded-2xl shadow-sm border ${
                     request.assignedByAdmin
                       ? 'border-emerald-300 ring-2 ring-emerald-100'
                       : 'border-slate-200'

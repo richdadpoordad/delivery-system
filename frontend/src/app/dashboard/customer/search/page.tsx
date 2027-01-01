@@ -39,14 +39,14 @@ export default function SearchPage() {
   }, [searchQuery]);
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
           <div className="max-w-4xl">
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5">Search</h1>
-            <div className="bg-white rounded-3xl p-8 shadow-xl">
+            <div className="bg-[#6675A5] rounded-3xl p-8 shadow-xl">
               <input
                 type="text"
                 value={searchQuery}

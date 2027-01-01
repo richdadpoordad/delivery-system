@@ -379,7 +379,7 @@ export default function ForgotPasswordPage() {
           )}
 
           {step !== "done" && (
-            <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-900/20 p-8 sm:p-10 space-y-7 border border-slate-100">
+            <div className="bg-[#6675A5] rounded-[2.5rem] shadow-2xl shadow-slate-900/20 p-8 sm:p-10 space-y-7 border border-slate-100">
               {/* Step indicator */}
               <StepIndicator current={stepIndex[step]} />
 

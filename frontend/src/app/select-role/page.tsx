@@ -201,7 +201,7 @@ function SelectRoleContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f8fb] dark:bg-[#0b1220] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#6675A5] dark:bg-[#0b1220] text-slate-900 dark:text-slate-100 transition-colors">
       <Navbar />
 
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex items-center justify-center">
@@ -254,7 +254,7 @@ function SelectRoleContent() {
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse p-6"
+                  className="h-64 rounded-2xl bg-[#6675A5] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse p-6"
                 />
               ))}
             </div>
@@ -277,8 +277,8 @@ function SelectRoleContent() {
                     disabled={loading}
                     className={`relative group text-left rounded-2xl border p-6 transition-all duration-200 flex flex-col justify-between min-h-[260px] focus:outline-none focus:ring-2 focus:ring-[#282C4B] ${
                       isSelected
-                        ? "border-[#282C4B] ring-2 ring-[#282C4B]/30 bg-white dark:bg-slate-900 shadow-lg"
-                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#282C4B] hover:shadow-md"
+                        ? "border-[#282C4B] ring-2 ring-[#282C4B]/30 bg-[#6675A5] dark:bg-slate-900 shadow-lg"
+                        : "border-slate-200 dark:border-slate-800 bg-[#6675A5] dark:bg-slate-900 hover:border-[#282C4B] hover:shadow-md"
                     } ${loading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
                   >
                     <div>
@@ -330,7 +330,7 @@ function SelectRoleContent() {
           )}
 
           {/* Progress & Navigation */}
-          <div className="mt-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="mt-8 rounded-2xl bg-[#6675A5] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex-1">
               <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
                 <span>Onboarding Progress</span>
@@ -363,7 +363,7 @@ function SelectRoleContent() {
 
 export default function SelectRolePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f4f8fb] dark:bg-[#0b1220]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#6675A5] dark:bg-[#0b1220]" />}>
       <SelectRoleContent />
     </Suspense>
   );

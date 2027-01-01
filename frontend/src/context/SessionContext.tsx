@@ -338,7 +338,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           aria-labelledby="session-agreement-title"
           className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+          <div className="w-full max-w-md rounded-2xl bg-[#6675A5] dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
             <div className="bg-[#282C4B] text-white px-6 py-5 flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
                 <Lock className="w-5 h-5 text-white" />

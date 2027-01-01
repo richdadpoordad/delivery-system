@@ -77,17 +77,17 @@ export default function VendorLocationsPage() {
         </div>
       )}
       {loading ? (
-        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           Loading locations…
         </div>
       ) : branches.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           No store location has been configured yet.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {branches.map((b) => (
-            <div key={b.id} className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+            <div key={b.id} className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">

@@ -196,7 +196,7 @@ function VerifyEmailContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f8fb] dark:bg-[#0b1220] flex items-center justify-center p-4 sm:p-6">
+    <div className="min-h-screen bg-[#6675A5] dark:bg-[#0b1220] flex items-center justify-center p-4 sm:p-6">
       <div className="max-w-md w-full">
         <div className="text-center mb-6">
           <Link href="/" className="inline-flex items-center gap-3">
@@ -207,7 +207,7 @@ function VerifyEmailContent() {
           </Link>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden">
+        <div className="bg-[#6675A5] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden">
           <div className="bg-[#282C4B] text-white px-6 py-7 text-center">
             <div className="inline-flex items-center justify-center w-14 h-14 bg-white/15 border border-white/20 rounded-2xl mb-3">
               <Mail className="w-7 h-7 text-white" />
@@ -231,7 +231,7 @@ function VerifyEmailContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="yourname@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#6675A5] dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
                 />
               </div>
             )}
@@ -352,7 +352,7 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#f4f8fb] dark:bg-[#0b1220] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[#6675A5] dark:bg-[#0b1220] flex items-center justify-center p-6">
           <div className="w-10 h-10 border-4 border-[#282C4B] border-t-transparent rounded-full animate-spin" />
         </div>
       }

@@ -18,7 +18,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -28,7 +28,7 @@ export default function SettingsPage() {
 
           <div className="space-y-4">
             {/* Notification Preferences */}
-            <div className="bg-white rounded-2xl p-6 shadow-lg">
+            <div className="bg-[#6675A5] rounded-2xl p-6 shadow-lg">
               <h3 className="font-bold text-slate-900 mb-4"> Notification Preferences</h3>
               <div className="space-y-3">
                 {Object.entries(notifications).map(([key, value]) => (
@@ -42,7 +42,7 @@ export default function SettingsPage() {
                         value ? "bg-indigo-600" : "bg-slate-300"
                       }`}
                     >
-                      <div className={`w-5 h-5 bg-white rounded-full transition-transform ${
+                      <div className={`w-5 h-5 bg-[#6675A5] rounded-full transition-transform ${
                         value ? "translate-x-6" : "translate-x-1"
                       }`} />
                     </button>
@@ -52,7 +52,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Account Security */}
-            <div className="bg-white rounded-2xl p-6 shadow-lg">
+            <div className="bg-[#6675A5] rounded-2xl p-6 shadow-lg">
               <h3 className="font-bold text-slate-900 mb-4"> Account Security</h3>
               <div className="space-y-3">
                 <button className="w-full text-left p-4 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors">
@@ -71,7 +71,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Language & Region */}
-            <div className="bg-white rounded-2xl p-6 shadow-lg">
+            <div className="bg-[#6675A5] rounded-2xl p-6 shadow-lg">
               <h3 className="font-bold text-slate-900 mb-4"> Language & Region</h3>
               <div className="space-y-3">
                 <div className="p-4 bg-slate-50 rounded-xl">
@@ -92,7 +92,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Danger Zone */}
-            <div className="bg-white rounded-2xl p-6 shadow-lg border-2 border-rose-200">
+            <div className="bg-[#6675A5] rounded-2xl p-6 shadow-lg border-2 border-rose-200">
               <h3 className="font-bold text-rose-600 mb-4"> Danger Zone</h3>
               <button className="w-full p-4 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold rounded-xl transition-colors">
                 Delete Account

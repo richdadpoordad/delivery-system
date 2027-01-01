@@ -17,8 +17,8 @@
   --font-poppins: var(--font-noto);
 
   /* Surfaces */
-  --surface: 248 249 251;      /* #F8F9FB page */
-  --card: 255 255 255;         /* #FFFFFF raised */
+  --surface: 102 117 165;      /* #6675A5 Muted Blue page */
+  --card: 102 117 165;         /* #6675A5 Muted Blue cards */
   --sunken: 241 245 249;       /* #F1F5F9 recessed fields */
   --line: 226 232 240;         /* #E2E8F0 */
   --line-strong: 203 213 225;  /* #CBD5E1 */
@@ -56,7 +56,7 @@
   --info-soft: 239 246 255;
 
   --foreground-rgb: 30, 41, 59;
-  --background-rgb: 248, 249, 251;
+  --background-rgb: 102, 117, 165;
 }
 
 .dark {
@@ -115,8 +115,8 @@
 /* Keep the public landing page in the Delivery Service navy/ocean-blue palette
    regardless of the user's app theme. */
 .landing-page {
-  --surface: 248 250 252;
-  --card: 255 255 255;
+  --surface: 102 117 165;
+  --card: 102 117 165;
   --sunken: 241 245 249;
   --line: 226 232 240;
   --line-strong: 203 213 225;
@@ -350,7 +350,7 @@ a {
 
 /* Global dark-mode compatibility for common hardcoded utility classes.
    This keeps legacy/dashboard/landing sections readable when dark mode is on. */
-.dark [class~="bg-white"] { background-color: rgb(var(--card)) !important; }
+.dark [class~="bg-[#6675A5]"] { background-color: rgb(var(--card)) !important; }
 .dark [class*="bg-white/95"],
 .dark [class*="bg-white/90"],
 .dark [class*="bg-white/80"] { background-color: rgb(var(--card) / 0.92) !important; }
@@ -359,8 +359,8 @@ a {
 .dark [class~="bg-slate-100"],
 .dark [class~="bg-gray-50"],
 .dark [class~="bg-gray-100"] { background-color: rgb(var(--sunken)) !important; }
-.dark [class*="bg-[#f8f9fb]"],
-.dark [class*="bg-[#F8F9FB]"],
+.dark [class*="bg-[#6675A5]"],
+.dark [class*="bg-[#6675A5]"],
 .dark [class*="bg-[#f6f7f8]"],
 .dark [class*="bg-[#fafafa]"],
 .dark [class*="bg-[#fbfbfc]"] { background-color: rgb(var(--surface)) !important; }
@@ -381,7 +381,7 @@ a {
 .dark [class~="hover:bg-slate-50"]:hover,
 .dark [class~="hover:bg-slate-100"]:hover,
 .dark [class~="hover:bg-gray-50"]:hover { background-color: rgb(var(--sunken)) !important; }
-.dark [class~="hover:bg-white"]:hover { background-color: rgb(var(--card)) !important; }
+.dark [class~="hover:bg-[#6675A5]"]:hover { background-color: rgb(var(--card)) !important; }
 
 .dark input, .dark select, .dark textarea {
   background-color: rgb(var(--sunken));

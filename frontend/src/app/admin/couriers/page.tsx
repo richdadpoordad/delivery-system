@@ -183,7 +183,7 @@ export default function AdminCouriersPage() {
           <>
             {/* Fleet Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-blue-100">
                     
@@ -200,7 +200,7 @@ export default function AdminCouriersPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-emerald-100">
                     
@@ -217,7 +217,7 @@ export default function AdminCouriersPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl p-2 rounded-xl bg-amber-100">
                     
@@ -236,7 +236,7 @@ export default function AdminCouriersPage() {
             </div>
 
             {/* Couriers Table */}
-            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+            <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-bold text-slate-900">
                   All Couriers ({couriers.length})

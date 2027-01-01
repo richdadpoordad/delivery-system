@@ -140,7 +140,7 @@ export function DashboardHeader({
 
               {/* Dropdown menu */}
               {showMenu && (
-                <div className="absolute top-12 right-0 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50">
+                <div className="absolute top-12 right-0 w-48 bg-[#6675A5] rounded-xl shadow-xl border border-slate-200 py-2 z-50">
                   <div className="px-4 py-2 border-b border-slate-200">
                     <p className="text-sm font-semibold text-slate-900 truncate">
                       {userName}

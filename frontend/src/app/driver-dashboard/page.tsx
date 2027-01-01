@@ -256,7 +256,7 @@ export default function DriverDashboard() {
 
       {/* Performance Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+        <div className="bg-[#6675A5] dark:bg-gray-800 rounded-lg p-4 shadow">
           <div className="flex items-center gap-3">
             <FaChartLine className="text-2xl text-blue-500" />
             <div>
@@ -266,7 +266,7 @@ export default function DriverDashboard() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+        <div className="bg-[#6675A5] dark:bg-gray-800 rounded-lg p-4 shadow">
           <div className="flex items-center gap-3">
             <FaClock className="text-2xl text-green-500" />
             <div>
@@ -276,7 +276,7 @@ export default function DriverDashboard() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+        <div className="bg-[#6675A5] dark:bg-gray-800 rounded-lg p-4 shadow">
           <div className="flex items-center gap-3">
             <FaBolt className="text-2xl text-yellow-500" />
             <div>
@@ -286,7 +286,7 @@ export default function DriverDashboard() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+        <div className="bg-[#6675A5] dark:bg-gray-800 rounded-lg p-4 shadow">
           <div className="flex items-center gap-3">
             <FaStar className="text-2xl text-purple-500" />
             <div>
@@ -299,7 +299,7 @@ export default function DriverDashboard() {
 
       {/* Active Deliveries */}
       {activeDeliveries.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
+        <div className="bg-[#6675A5] dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">🚚 Active Deliveries</h2>
           <div className="space-y-4">
             {activeDeliveries.map((delivery) => (
@@ -343,7 +343,7 @@ export default function DriverDashboard() {
       )}
 
       {/* Available Requests */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+      <div className="bg-[#6675A5] dark:bg-gray-800 rounded-xl shadow-lg p-6">
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
           📦 Available Delivery Requests ({requests.length})
         </h2>

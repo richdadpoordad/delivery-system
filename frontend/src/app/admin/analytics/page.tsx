@@ -85,7 +85,7 @@ export default function AdminAnalyticsPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
         {/* KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-2xl p-2 rounded-xl bg-emerald-100"></span>
               <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -101,7 +101,7 @@ export default function AdminAnalyticsPage() {
             <div className="text-xs text-slate-500 mt-1">vs last period</div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-2xl p-2 rounded-xl bg-blue-100"></span>
               <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
@@ -115,7 +115,7 @@ export default function AdminAnalyticsPage() {
             <div className="text-xs text-slate-500 mt-1">orders completed</div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-2xl p-2 rounded-xl bg-purple-100"></span>
               <span className="text-[11px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">
@@ -129,7 +129,7 @@ export default function AdminAnalyticsPage() {
             <div className="text-xs text-slate-500 mt-1">unique customers</div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <span className="text-2xl p-2 rounded-xl bg-amber-100">⏱</span>
               <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
@@ -147,7 +147,7 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Revenue Chart */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+        <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-base font-bold text-slate-900">
@@ -188,7 +188,7 @@ export default function AdminAnalyticsPage() {
         {/* Top Vendors & Couriers */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Top Vendors */}
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+          <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-slate-900">
                 Top Vendors
@@ -227,7 +227,7 @@ export default function AdminAnalyticsPage() {
           </div>
 
           {/* Top Couriers */}
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+          <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-slate-900">
                 Top Couriers
@@ -268,7 +268,7 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Zone Performance */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+        <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-bold text-slate-900">
               Zone Performance

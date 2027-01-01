@@ -125,7 +125,7 @@ export default function ProfileMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl py-2 z-50"
+          className="absolute right-0 mt-2 w-60 rounded-2xl bg-[#6675A5] border border-slate-200 shadow-xl py-2 z-50"
         >
           <div className="px-4 py-2.5 border-b border-slate-100 flex items-center gap-2.5">
             {avatarSrc && !imgFailed ? (

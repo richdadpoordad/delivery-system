@@ -108,7 +108,7 @@ export default function VendorMenuPage() {
       {loading ? (
         <div className="text-center py-12 text-sm text-slate-500">Loading menu sectionsâ€¦</div>
       ) : sections.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           <div className="mb-4">
             <p className="font-semibold text-slate-700 mb-2">No menu items yet</p>
             <p className="text-slate-500">Add your first product to start building your menu</p>
@@ -122,7 +122,7 @@ export default function VendorMenuPage() {
         </div>
       ) : (
         <>
-          <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
+          <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
             {sections.map((sec) => (
               <div key={sec.id} className="p-4 sm:p-5 flex items-center justify-between gap-4">
                 <div>

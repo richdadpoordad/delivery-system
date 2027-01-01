@@ -132,7 +132,7 @@ export default function DriverSidebar() {
         {/* Brand Header */}
         <div className="px-5 h-16 flex items-center border-b border-white/15 shrink-0">
           <Link href="/"className="flex items-center gap-3">
-            <img loading="lazy"decoding="async"src="/images/logo.png"alt="Smart Delivery System logo"className="h-9 w-9 rounded-xl object-contain bg-white" />
+            <img loading="lazy"decoding="async"src="/images/logo.png"alt="Smart Delivery System logo"className="h-9 w-9 rounded-xl object-contain bg-[#6675A5]" />
             <div>
               <p className="font-bold text-base text-white leading-tight">Smart Delivery System</p>
               <p className="text-[11px] text-sky-100/80 font-medium">Driver Portal</p>

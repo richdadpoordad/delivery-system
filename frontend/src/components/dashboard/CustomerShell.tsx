@@ -20,7 +20,7 @@ export default function CustomerShell({
   onSearchChange,
 }: CustomerShellProps) {
   return (
-    <div className="h-screen overflow-hidden bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="h-screen overflow-hidden bg-[#6675A5] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 pt-16 h-screen flex flex-col min-w-0 overflow-hidden">
         <CustomerHeader

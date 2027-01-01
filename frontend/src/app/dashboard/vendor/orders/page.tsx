@@ -152,7 +152,7 @@ export default function VendorOrdersPage() {
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold capitalize border transition ${
               filter === tab
                 ? "bg-[#282C4B] border-[#282C4B] text-white"
-                : "bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50"
+                : "bg-[#6675A5] border-slate-200/80 text-slate-600 hover:bg-slate-50"
             }`}
           >
             {tab}
@@ -161,7 +161,7 @@ export default function VendorOrdersPage() {
       </div>
 
       {/* Orders Table Card */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">Loading vendor orders...</div>
         ) : filtered.length === 0 ? (

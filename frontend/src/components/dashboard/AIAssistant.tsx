@@ -442,7 +442,7 @@ export default function AIAssistant() {
           role="dialog"
           aria-modal="false"
           aria-label="Berry AI Chat Panel"
-          className="fixed top-0 bottom-0 right-0 w-full md:w-1/2 z-[120] bg-[#f4f8fb] dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
+          className="fixed top-0 bottom-0 right-0 w-full md:w-1/2 z-[120] bg-[#6675A5] dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
         >
           {/* Top Header Bar with X Close Icon */}
           <div className="px-4 sm:px-6 h-16 bg-[#282C4B] text-white flex items-center justify-between gap-3 shrink-0 shadow-md border-b border-white/15">
@@ -506,7 +506,7 @@ export default function AIAssistant() {
                     className={`max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${
                       m.role === 'user'
                         ? 'bg-[#282C4B] text-white rounded-br-sm'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-sm'
+                        : 'bg-[#6675A5] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-sm'
                     }`}
                   >
                     {m.content}
@@ -515,7 +515,7 @@ export default function AIAssistant() {
               ))}
               {loading && (
                 <div className="flex justify-start">
-                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 rounded-2xl rounded-bl-sm text-sm text-slate-500">
+                  <div className="bg-[#6675A5] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 rounded-2xl rounded-bl-sm text-sm text-slate-500">
                     Thinking…
                   </div>
                 </div>
@@ -525,7 +525,7 @@ export default function AIAssistant() {
           </div>
 
           {/* Quick Suggestions & Input Bar */}
-          <div className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-4 shrink-0">
+          <div className="bg-[#6675A5] dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-4 shrink-0">
             <div className="max-w-4xl w-full mx-auto space-y-3">
               {messages.length <= 1 && (
                 <div className="flex flex-wrap gap-2">
@@ -571,7 +571,7 @@ export default function AIAssistant() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={language === 'sw' ? 'Uliza Berry AI...' : 'Ask Berry AI…'}
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#6675A5] dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
                   maxLength={1000}
                 />
                 <button

@@ -153,7 +153,7 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="bg-[#6675A5] rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center gap-4">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
@@ -175,7 +175,7 @@ export default function AdminUsersPage() {
                     onClick={() => setRoleFilter(r)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                       roleFilter === r
-                        ? "bg-white text-gray-900 shadow-sm"
+                        ? "bg-[#6675A5] text-gray-900 shadow-sm"
                         : "text-gray-500 hover:text-gray-700"
                     }`}
                   >
@@ -270,7 +270,7 @@ export default function AdminUsersPage() {
                         }`}
                       >
                         <span
-                          className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all duration-200 ${
+                          className={`absolute top-0.5 w-4 h-4 rounded-full bg-[#6675A5] shadow transition-all duration-200 ${
                             u.isActive ? "left-5" : "left-0.5"
                           }`}
                         />

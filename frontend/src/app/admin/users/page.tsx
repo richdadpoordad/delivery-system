@@ -303,7 +303,7 @@ export default function AdminUsersPage() {
         ) : (
           <>
             {/* Filters */}
-            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+            <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="flex-1">
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
@@ -352,7 +352,7 @@ export default function AdminUsersPage() {
             </div>
 
             {/* Users Table */}
-            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+            <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-bold text-slate-900">
                   All Users ({filteredUsers.length})
@@ -485,7 +485,7 @@ export default function AdminUsersPage() {
       {/* Add User Modal */}
       {showAddUserModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
+          <div className="w-full max-w-md bg-[#6675A5] rounded-2xl shadow-2xl p-6 border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-slate-900">Add New User</h3>
               <button
@@ -590,7 +590,7 @@ export default function AdminUsersPage() {
       {/* User Details Modal */}
       {selectedUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
+          <div className="w-full max-w-md bg-[#6675A5] rounded-2xl shadow-2xl p-6 border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-slate-900">User Details</h3>
               <button
@@ -684,7 +684,7 @@ export default function AdminUsersPage() {
       {/* Customer Order History Modal */}
       {orderHistoryUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
+          <div className="w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-[#6675A5] rounded-2xl shadow-2xl p-6 border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">

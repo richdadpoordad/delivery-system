@@ -279,7 +279,7 @@ export default function CourierDashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
       <DashboardSidebar
         role="courier"
         variant="berry"
@@ -314,7 +314,7 @@ export default function CourierDashboardPage() {
 
       {/* Main Content Area with Static Header */}
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between gap-4 shrink-0">
+        <header className="sticky top-0 z-30 h-16 bg-[#6675A5] border-b border-slate-200/80 px-6 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
             <span>Dashboard</span>
             <span>/</span>
@@ -340,7 +340,7 @@ export default function CourierDashboardPage() {
               }`}
             >
               <span
-                className={`w-2 h-2 rounded-full ${isOnline ? "bg-white animate-pulse" : "bg-slate-500"}`}
+                className={`w-2 h-2 rounded-full ${isOnline ? "bg-[#6675A5] animate-pulse" : "bg-slate-500"}`}
               />
               {isOnline ? "ONLINE" : "OFFLINE"}
             </button>
@@ -380,7 +380,7 @@ export default function CourierDashboardPage() {
               <div className="space-y-6">
                 {/* Active Trip Card */}
                 {activeTrip && activeTrip.status !== "DELIVERED" ? (
-                  <div className="p-6 rounded-[28px] bg-white#0d1424] border border-blue-500/30 shadow-lg space-y-6">
+                  <div className="p-6 rounded-[28px] bg-[#6675A5]#0d1424] border border-blue-500/30 shadow-lg space-y-6">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
@@ -583,7 +583,7 @@ export default function CourierDashboardPage() {
                     </button>
                   </div>
                 ) : (
-                  <div className="p-12 text-center rounded-[28px] bg-white#0d1424] border border-slate-200 space-y-3">
+                  <div className="p-12 text-center rounded-[28px] bg-[#6675A5]#0d1424] border border-slate-200 space-y-3">
                     <div className="text-5xl"></div>
                     <h3 className="text-lg font-bold text-slate-800">
                       No Active Trip Right Now
@@ -603,7 +603,7 @@ export default function CourierDashboardPage() {
 
                 {/* Quick stats grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-5 rounded-2xl bg-white#0d1424] border border-slate-200/80 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-[#6675A5]#0d1424] border border-slate-200/80 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                       Today's Earnings
                     </div>
@@ -615,7 +615,7 @@ export default function CourierDashboardPage() {
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-white#0d1424] border border-slate-200/80 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-[#6675A5]#0d1424] border border-slate-200/80 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                       COD Held in Cash
                     </div>
@@ -627,7 +627,7 @@ export default function CourierDashboardPage() {
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-white#0d1424] border border-slate-200/80 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-[#6675A5]#0d1424] border border-slate-200/80 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                       Driver Rating
                     </div>
@@ -678,7 +678,7 @@ export default function CourierDashboardPage() {
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                      <div className="p-3 rounded-xl bg-white border border-slate-200">
+                      <div className="p-3 rounded-xl bg-[#6675A5] border border-slate-200">
                         <div className="text-slate-400 font-bold">
                           Trip Distance
                         </div>
@@ -686,7 +686,7 @@ export default function CourierDashboardPage() {
                           {incomingRequest.distanceKm} km
                         </div>
                       </div>
-                      <div className="p-3 rounded-xl bg-white border border-slate-200">
+                      <div className="p-3 rounded-xl bg-[#6675A5] border border-slate-200">
                         <div className="text-slate-400 font-bold">
                           Est. Duration
                         </div>
@@ -694,7 +694,7 @@ export default function CourierDashboardPage() {
                           {incomingRequest.estimatedMinutes} mins
                         </div>
                       </div>
-                      <div className="p-3 rounded-xl bg-white border border-slate-200">
+                      <div className="p-3 rounded-xl bg-[#6675A5] border border-slate-200">
                         <div className="text-slate-400 font-bold">
                           Payment Mode
                         </div>
@@ -702,7 +702,7 @@ export default function CourierDashboardPage() {
                           {incomingRequest.paymentMethod.replace(/_/g, "")}
                         </div>
                       </div>
-                      <div className="p-3 rounded-xl bg-white border border-slate-200">
+                      <div className="p-3 rounded-xl bg-[#6675A5] border border-slate-200">
                         <div className="text-slate-400 font-bold">
                           Items Count
                         </div>
@@ -739,7 +739,7 @@ export default function CourierDashboardPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-12 text-center rounded-[28px] bg-white#0d1424] border border-slate-200 space-y-3">
+                  <div className="p-12 text-center rounded-[28px] bg-[#6675A5]#0d1424] border border-slate-200 space-y-3">
                     <div className="text-4xl"></div>
                     <h4 className="font-bold text-slate-700">
                       Scanning for new delivery jobsâ€¦
@@ -756,7 +756,7 @@ export default function CourierDashboardPage() {
             {/* â”€â”€ VIEW 3: COD SETTLEMENT â”€â”€ */}
             {currentView === "cod" && (
               <div className="space-y-6">
-                <div className="p-6 rounded-[28px] bg-white#0d1424] border border-slate-200/80 space-y-6 shadow-sm">
+                <div className="p-6 rounded-[28px] bg-[#6675A5]#0d1424] border border-slate-200/80 space-y-6 shadow-sm">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                     <div>
                       <h3 className="font-black text-lg text-white">
@@ -816,7 +816,7 @@ export default function CourierDashboardPage() {
             {currentView === "earnings" && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-5 rounded-2xl bg-white#0d1424] border border-slate-200/80 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-[#6675A5]#0d1424] border border-slate-200/80 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                       Available for Payout
                     </div>
@@ -827,7 +827,7 @@ export default function CourierDashboardPage() {
                       Updated after each delivery
                     </div>
                   </div>
-                  <div className="p-5 rounded-2xl bg-white#0d1424] border border-slate-200/80 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-[#6675A5]#0d1424] border border-slate-200/80 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                       Weekly Earnings
                     </div>
@@ -838,7 +838,7 @@ export default function CourierDashboardPage() {
                       36 trips completed
                     </div>
                   </div>
-                  <div className="p-5 rounded-2xl bg-white#0d1424] border border-slate-200/80 shadow-sm">
+                  <div className="p-5 rounded-2xl bg-[#6675A5]#0d1424] border border-slate-200/80 shadow-sm">
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                       Tips Received
                     </div>
@@ -851,7 +851,7 @@ export default function CourierDashboardPage() {
                   </div>
                 </div>
 
-                <div className="p-6 rounded-[28px] bg-white#0d1424] border border-slate-200/80 space-y-4 shadow-sm">
+                <div className="p-6 rounded-[28px] bg-[#6675A5]#0d1424] border border-slate-200/80 space-y-4 shadow-sm">
                   <div className="flex items-center justify-between">
                     <h3 className="font-black text-base text-white">
                       Instant Payout Request
@@ -878,7 +878,7 @@ export default function CourierDashboardPage() {
 
             {/* â”€â”€ VIEW 5: TRIP HISTORY â”€â”€ */}
             {currentView === "history" && (
-              <div className="p-6 rounded-[28px] bg-white#0d1424] border border-slate-200/80 space-y-4 shadow-sm">
+              <div className="p-6 rounded-[28px] bg-[#6675A5]#0d1424] border border-slate-200/80 space-y-4 shadow-sm">
                 <h3 className="font-black text-lg text-white">Recent Trips</h3>
 
                 <div className="space-y-3">
@@ -941,7 +941,7 @@ export default function CourierDashboardPage() {
 
             {/* â”€â”€ VIEW 6: DRIVER PROFILE â”€â”€ */}
             {currentView === "profile" && (
-              <div className="p-6 rounded-[28px] bg-white#0d1424] border border-slate-200/80 space-y-5 shadow-sm max-w-2xl">
+              <div className="p-6 rounded-[28px] bg-[#6675A5]#0d1424] border border-slate-200/80 space-y-5 shadow-sm max-w-2xl">
                 <h3 className="font-black text-lg text-white">
                   Driver & Vehicle Details
                 </h3>

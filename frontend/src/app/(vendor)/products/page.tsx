@@ -128,7 +128,7 @@ export default function VendorProductsPage() {
   }
 
   return (
-    <div className="min-h-full bg-white">
+    <div className="min-h-full bg-[#6675A5]">
       <TopBar
         title="Products"
         subtitle="Manage your menu"
@@ -249,7 +249,7 @@ export default function VendorProductsPage() {
                         className={`relative inline-flex h-6 w-11 rounded-full border-2 transition-all duration-200 ${p.available ? "bg-emerald-500 border-emerald-500" : "bg-gray-700 border-gray-700"}`}
                       >
                         <span
-                          className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all duration-200 ${p.available ? "left-5" : "left-0.5"}`}
+                          className={`absolute top-0.5 w-4 h-4 rounded-full bg-[#6675A5] shadow transition-all duration-200 ${p.available ? "left-5" : "left-0.5"}`}
                         />
                       </button>
                     </td>

@@ -115,7 +115,7 @@ export default function DriverMapPage() {
         )}
 
         {!loading && !order && (
-          <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
+          <div className="rounded-2xl bg-[#6675A5] p-8 text-center shadow-lg">
             <h2 className="text-xl font-bold text-gray-900 mb-2">No active delivery</h2>
             <p className="text-gray-600 mb-4">Accept a request to see live navigation here.</p>
             <Link
@@ -128,7 +128,7 @@ export default function DriverMapPage() {
         )}
 
         {/* Map Container */}
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-[#6675A5] rounded-2xl shadow-xl overflow-hidden">
           {/* Map Header */}
           <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4">
             <div className="flex items-center justify-between">
@@ -173,7 +173,7 @@ export default function DriverMapPage() {
               <div className="bg-blue-500 rounded-full p-3 shadow-lg animate-pulse">
                 <Package className="w-6 h-6 text-white" />
               </div>
-              <div className="absolute top-full mt-2 left-1/2 transform -translate-x-1/2 bg-white px-3 py-1 rounded-lg shadow-lg whitespace-nowrap text-sm font-medium">
+              <div className="absolute top-full mt-2 left-1/2 transform -translate-x-1/2 bg-[#6675A5] px-3 py-1 rounded-lg shadow-lg whitespace-nowrap text-sm font-medium">
                 {activeDelivery.pickup}
               </div>
             </div>
@@ -183,7 +183,7 @@ export default function DriverMapPage() {
               <div className="bg-red-500 rounded-full p-3 shadow-lg animate-bounce">
                 <MapPin className="w-6 h-6 text-white" />
               </div>
-              <div className="absolute top-full mt-2 left-1/2 transform -translate-x-1/2 bg-white px-3 py-1 rounded-lg shadow-lg whitespace-nowrap text-sm font-medium">
+              <div className="absolute top-full mt-2 left-1/2 transform -translate-x-1/2 bg-[#6675A5] px-3 py-1 rounded-lg shadow-lg whitespace-nowrap text-sm font-medium">
                 {activeDelivery.delivery}
               </div>
             </div>

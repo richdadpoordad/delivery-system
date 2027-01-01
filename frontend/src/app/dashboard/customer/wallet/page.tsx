@@ -51,7 +51,7 @@ export default function WalletPage() {
   }, [orders]);
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -61,7 +61,7 @@ export default function WalletPage() {
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Wallet / Payment Summary</h1>
               <p className="text-sm text-slate-500 mt-1">Real-time summary from your order payments{lastUpdated ? ` â€¢ Updated ${lastUpdated.toLocaleTimeString()}` : ''}</p>
             </div>
-            <button onClick={() => load(false)} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
+            <button onClick={() => load(false)} className="px-3 py-2 rounded-lg border border-slate-200 bg-[#6675A5] text-xs font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -70,14 +70,14 @@ export default function WalletPage() {
               <div className="text-4xl font-black mb-2">ETB {summary.paidTotal.toLocaleString()}</div>
               <p className="text-sm opacity-90">{summary.paidCount} paid order(s)</p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+            <div className="bg-[#6675A5] rounded-2xl p-6 shadow-sm border border-slate-200">
               <p className="text-sm text-slate-500 mb-2">Pending Payment Amount</p>
               <div className="text-4xl font-black text-slate-900 mb-2">ETB {summary.pendingTotal.toLocaleString()}</div>
               <p className="text-sm text-amber-600">{summary.pendingCount} pending order(s)</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div className="bg-[#6675A5] rounded-2xl p-6 shadow-sm border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-slate-900">Recent Payment Activity</h3>
               <Link href="/dashboard/customer/payments"className="text-xs font-semibold text-[#282C4B] hover:underline">Full payment history</Link>
