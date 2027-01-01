@@ -80,11 +80,11 @@ export const env = {
 
   // Email Configuration - Brevo (Primary, free) & Resend (Fallback)
   BREVO_API_KEY: process.env.BREVO_API_KEY ?? '',
-  BREVO_FROM_EMAIL: process.env.BREVO_FROM_EMAIL ?? '',
-  BREVO_FROM_NAME: process.env.BREVO_FROM_NAME ?? 'Delivery System',
+  BREVO_FROM_EMAIL: process.env.BREVO_FROM_EMAIL ?? process.env.BREVO_SENDER_EMAIL ?? '',
+  BREVO_FROM_NAME: process.env.BREVO_FROM_NAME ?? process.env.BREVO_SENDER_NAME ?? 'Smart Delivery System',
   BREVO_SMTP_SERVER: process.env.BREVO_SMTP_SERVER ?? 'smtp-relay.brevo.com',
   BREVO_SMTP_PORT: parseInt(process.env.BREVO_SMTP_PORT ?? '587', 10),
-  BREVO_SMTP_USER: process.env.BREVO_SMTP_USER ?? '',
+  BREVO_SMTP_USER: process.env.BREVO_SMTP_USER ?? process.env.BREVO_USER ?? '',
   BREVO_SMTP_KEY: process.env.BREVO_SMTP_KEY ?? '',
   RESEND_API_KEY: process.env.RESEND_API_KEY ?? '',
   EMAIL_FROM: process.env.EMAIL_FROM ?? 'Berry Delivery <onboarding@resend.dev>',
