@@ -99,9 +99,10 @@ export default function Navbar() {
   }, [router, pathname, userDashboardHref]);
 
   return (
+    <>
     <header
       className={cn(
-        "sticky top-0 z-[90] w-full bg-[#282C4B] text-white border-b border-white/15 transition-all duration-300",
+        "fixed top-0 left-0 right-0 z-[90] w-full bg-[#282C4B] text-white border-b border-white/15 transition-all duration-300",
         scrolled ? "shadow-lg" : "",
       )}
     >
@@ -282,6 +283,8 @@ export default function Navbar() {
         </div>
       )}
     </header>
+    <div className="h-20 w-full shrink-0" aria-hidden="true" />
+    </>
   );
 }
 

@@ -16,7 +16,7 @@ export default function TopBar({
   actions,
 }: TopBarProps) {
   return (
-    <div className="h-16 flex items-center justify-between px-6 bg-[#282C4B] backdrop-blur-xl border-b border-white/15 sticky top-0 z-30 transition-colors">
+    <div className="h-16 flex items-center justify-between px-6 bg-[#282C4B] backdrop-blur-xl border-b border-white/15 fixed top-0 left-0 right-0 z-30 transition-colors">
       <div>
         <div className="flex items-center gap-2">
           <h1 className="font-display font-bold text-base text-white leading-tight">
