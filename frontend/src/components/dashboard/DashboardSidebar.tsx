@@ -88,7 +88,7 @@ export default function DashboardSidebar({
       <button
         type="button"
         onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="fixed bottom-5 right-5 z-50 lg:hidden w-12 h-12 rounded-full bg-[#0A5F99] hover:bg-[#064E75] text-white shadow-lg flex items-center justify-center transition-transform active:scale-95"
+        className="fixed bottom-5 right-5 z-50 lg:hidden w-12 h-12 rounded-full bg-[#282C4B] hover:bg-[#1E213A] text-white shadow-lg flex items-center justify-center transition-transform active:scale-95"
         aria-label="Toggle menu"
       >
         {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -97,7 +97,7 @@ export default function DashboardSidebar({
     <aside
       className={
         isBerry
-          ? `fixed left-0 top-0 bottom-0 w-64 bg-gradient-to-br from-[#064E75] to-[#0A5F99] text-white flex flex-col z-40 border-r border-white/15 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
+          ? `fixed left-0 top-0 bottom-0 w-64 bg-[#282C4B] text-white flex flex-col z-40 border-r border-white/15 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
           : isIndigo
             ? `fixed left-4 top-4 bottom-4 w-60 rounded-[1.75rem] bg-gradient-to-b from-emerald-600 via-teal-600 to-emerald-700 text-white flex flex-col z-40 shadow-2xl border border-white/20 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-[120%]"} lg:translate-x-0`
             : `fixed left-0 top-0 h-screen w-64 bg-gray-900 text-white flex flex-col z-40 shadow-2xl border-r border-gray-800 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`

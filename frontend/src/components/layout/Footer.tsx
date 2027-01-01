@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
 
@@ -80,7 +80,7 @@ export default function Footer() {
             Â© {new Date().getFullYear()} Smart Delivery System. All rights reserved.
           </p>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#0A5F99] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#282C4B] animate-pulse" />
             <span>All systems operational</span>
           </div>
         </div>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import React, { useState, useRef } from "react";
@@ -30,8 +30,8 @@ function getStrength(pwd: string) {
     { label: "Very weak", color: "bg-red-500", text: "text-red-500" },
     { label: "Weak", color: "bg-orange-400", text: "text-orange-400" },
     { label: "Fair", color: "bg-yellow-400", text: "text-yellow-500" },
-    { label: "Strong", color: "bg-[#064E75]", text: "text-[#064E75]" },
-    { label: "Very strong", color: "bg-[#0A5F99]", text: "text-[#0A5F99]" },
+    { label: "Strong", color: "bg-[#282C4B]", text: "text-[#282C4B]" },
+    { label: "Very strong", color: "bg-[#282C4B]", text: "text-[#282C4B]" },
   ];
   return { score, checks, ...meta[score] };
 }
@@ -91,9 +91,9 @@ function StepIndicator({ current }: { current: number }) {
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
                 i < current
-                  ? "bg-[#0A5F99] text-white"
+                  ? "bg-[#282C4B] text-white"
                   : i === current
-                    ? "bg-[#0A5F99] text-white ring-4 ring-emerald-500/20 scale-110"
+                    ? "bg-[#282C4B] text-white ring-4 ring-emerald-500/20 scale-110"
                     : "bg-slate-100 text-slate-400"
               }`}
             >
@@ -123,7 +123,7 @@ function StepIndicator({ current }: { current: number }) {
           </div>
           {i < STEPS.length - 1 && (
             <div
-              className={`h-px w-10 mb-5 transition-all duration-300 ${i < current ? "bg-[#0A5F99]" : "bg-slate-200"}`}
+              className={`h-px w-10 mb-5 transition-all duration-300 ${i < current ? "bg-[#282C4B]" : "bg-slate-200"}`}
             />
           )}
         </React.Fragment>
@@ -344,7 +344,7 @@ export default function ForgotPasswordPage() {
           </Link>
           <Link
             href="/login"
-            className="h-10 px-5 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all inline-flex items-center"
+            className="h-10 px-5 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all inline-flex items-center"
           >
             Back to Login
           </Link>
@@ -371,7 +371,7 @@ export default function ForgotPasswordPage() {
               </div>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 h-12 px-8 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-base shadow-lg shadow-[#0A5F99]/30 hover:shadow-[#0A5F99]/40 transition-all"
+                className="inline-flex items-center gap-2 h-12 px-8 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white font-bold text-base shadow-lg shadow-[#282C4B]/30 hover:shadow-[#282C4B]/40 transition-all"
               >
                 Go to Login â†’
               </Link>
@@ -430,7 +430,7 @@ export default function ForgotPasswordPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         autoFocus
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0A5F99]:ring-emerald-400 focus:border-transparent transition-all"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#282C4B]:ring-emerald-400 focus:border-transparent transition-all"
                       />
                     </div>
                   </div>
@@ -440,7 +440,7 @@ export default function ForgotPasswordPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-12 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-base shadow-lg shadow-[#0A5F99]/30 hover:shadow-[#0A5F99]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white font-bold text-base shadow-lg shadow-[#282C4B]/30 hover:shadow-[#282C4B]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <Spinner />
@@ -506,8 +506,8 @@ export default function ForgotPasswordPage() {
                           autoFocus={i === 0}
                           className={`w-11 h-13 text-center text-xl font-bold rounded-xl border-2 transition-all duration-150 focus:outline-none ${
                             digit
-                              ? "border-[#0A5F99] bg-[#0A5F99]/10 text-slate-900"
-                              : "border-slate-200 bg-slate-50 text-slate-900 focus:border-[#0A5F99]:border-emerald-400"
+                              ? "border-[#282C4B] bg-[#282C4B]/10 text-slate-900"
+                              : "border-slate-200 bg-slate-50 text-slate-900 focus:border-[#282C4B]:border-emerald-400"
                           }`}
                           style={{ height: "52px" }}
                         />
@@ -521,7 +521,7 @@ export default function ForgotPasswordPage() {
                   {error && <ErrorBox message={error} />}
 
                   {resent && (
-                    <div className="flex items-center gap-2 bg-[#eff6ff] border border-rose-200 text-[#0A5F99] px-4 py-3 rounded-xl text-sm">
+                    <div className="flex items-center gap-2 bg-[#eff6ff] border border-rose-200 text-[#282C4B] px-4 py-3 rounded-xl text-sm">
                        New code sent to {email}
                     </div>
                   )}
@@ -529,7 +529,7 @@ export default function ForgotPasswordPage() {
                   <button
                     type="submit"
                     disabled={loading || otp.join("").length < 6}
-                    className="w-full h-12 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-base shadow-lg shadow-[#0A5F99]/30 hover:shadow-[#0A5F99]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white font-bold text-base shadow-lg shadow-[#282C4B]/30 hover:shadow-[#282C4B]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <Spinner />
@@ -611,7 +611,7 @@ export default function ForgotPasswordPage() {
                         value={newPwd}
                         onChange={(e) => setNewPwd(e.target.value)}
                         autoFocus
-                        className="w-full pl-10 pr-11 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0A5F99]:ring-emerald-400 focus:border-transparent transition-all"
+                        className="w-full pl-10 pr-11 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#282C4B]:ring-emerald-400 focus:border-transparent transition-all"
                       />
                       <button
                         type="button"
@@ -680,7 +680,7 @@ export default function ForgotPasswordPage() {
                             ? "border-red-300 focus:ring-red-200:ring-red-900"
                             : confirmPwd && confirmPwd === newPwd
                               ? "border-emerald-400 focus:ring-emerald-100:ring-emerald-900"
-                              : "border-slate-200 focus:ring-[#0A5F99]:ring-emerald-400 focus:border-transparent"
+                              : "border-slate-200 focus:ring-[#282C4B]:ring-emerald-400 focus:border-transparent"
                         }`}
                       />
                       <button
@@ -695,7 +695,7 @@ export default function ForgotPasswordPage() {
                       {confirmPwd && (
                         <span className="absolute right-10 top-1/2 -translate-y-1/2">
                           {confirmPwd === newPwd ? (
-                            <span className="text-[#064E75] text-sm"></span>
+                            <span className="text-[#282C4B] text-sm"></span>
                           ) : (
                             <span className="text-red-400 text-sm"></span>
                           )}
@@ -709,7 +709,7 @@ export default function ForgotPasswordPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-12 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-base shadow-lg shadow-[#0A5F99]/30 hover:shadow-[#0A5F99]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white font-bold text-base shadow-lg shadow-[#282C4B]/30 hover:shadow-[#282C4B]/40 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <Spinner />

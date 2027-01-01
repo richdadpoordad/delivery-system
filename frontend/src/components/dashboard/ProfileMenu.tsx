@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -91,7 +91,7 @@ export default function ProfileMenu({
           />
         ) : (
           <div className={`w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center shrink-0 ${
-            onDarkHeader ? "bg-white/20 text-white" : "bg-[#0A5F99] text-white"
+            onDarkHeader ? "bg-white/20 text-white" : "bg-[#282C4B] text-white"
           }`}>
             {resolvedInitials}
           </div>
@@ -136,7 +136,7 @@ export default function ProfileMenu({
                 className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0"
               />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-[#0A5F99] text-white font-bold text-xs flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[#282C4B] text-white font-bold text-xs flex items-center justify-center shrink-0">
                 {resolvedInitials}
               </div>
             )}
@@ -158,7 +158,7 @@ export default function ProfileMenu({
                 href={profileHref}
                 onClick={() => setOpen(false)}
                 role="menuitem"
-                className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#eff6ff] hover:text-[#0A5F99] transition-colors"
+                className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#eff6ff] hover:text-[#282C4B] transition-colors"
               >
                 <User size={15} />
                 <span>{profileLabel}</span>
@@ -171,7 +171,7 @@ export default function ProfileMenu({
                   onProfileClick();
                 }}
                 role="menuitem"
-                className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#eff6ff] hover:text-[#0A5F99] transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#eff6ff] hover:text-[#282C4B] transition-colors cursor-pointer"
               >
                 <Settings size={15} />
                 <span>{profileLabel}</span>

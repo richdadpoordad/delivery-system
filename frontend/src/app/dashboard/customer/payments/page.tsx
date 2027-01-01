@@ -124,7 +124,7 @@ export default function PaymentsPage() {
         <CustomerHeader />
         <main className="flex-1 p-4 sm:p-6 max-w-[1200px] w-full mx-auto space-y-6">
           {/* Header Banner */}
-          <div className="rounded-2xl bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="rounded-2xl bg-[#282C4B] text-white p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-200">
                 Real-Time Billing & Checkout
@@ -154,7 +154,7 @@ export default function PaymentsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
               <p className="text-xs font-semibold text-slate-500 uppercase">Total Paid</p>
-              <p className="text-2xl font-extrabold text-[#064E75] mt-2">
+              <p className="text-2xl font-extrabold text-[#282C4B] mt-2">
                 ETB {stats.totalPaid.toLocaleString()}
               </p>
               <p className="text-xs text-emerald-600 mt-1">{stats.paidCount} paid order(s)</p>
@@ -173,9 +173,9 @@ export default function PaymentsPage() {
 
           {/* Inline M-Pesa STK Push Drawer when customer clicks Pay */}
           {activeOrder && (
-            <div className="rounded-2xl border-2 border-[#0A5F99]/30 bg-sky-50/50 p-4 sm:p-5 space-y-3">
+            <div className="rounded-2xl border-2 border-[#282C4B]/30 bg-sky-50/50 p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-bold text-[#064E75]">
+                <p className="text-sm font-bold text-[#282C4B]">
                   Complete Payment for Order #{String(activeOrder.orderNumber || activeOrder.id).slice(0, 10)}
                 </p>
                 <button
@@ -200,7 +200,7 @@ export default function PaymentsPage() {
           {/* Supported Methods */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
             <div className="flex items-center gap-2 mb-4">
-              <Shield className="text-[#0A5F99]" size={18} />
+              <Shield className="text-[#282C4B]" size={18} />
               <h2 className="font-bold text-slate-900">Supported Payment Methods</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -209,7 +209,7 @@ export default function PaymentsPage() {
                 return (
                   <div key={m.name} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#064E75] to-[#0A5F99] text-white flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-[#282C4B] text-white flex items-center justify-center shrink-0">
                         <Icon size={18} />
                       </div>
                       <div className="min-w-0">
@@ -227,7 +227,7 @@ export default function PaymentsPage() {
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <h2 className="font-bold text-slate-900">Payment History</h2>
-              <Link href="/dashboard/customer/orders" className="text-xs font-semibold text-[#0A5F99] hover:underline">
+              <Link href="/dashboard/customer/orders" className="text-xs font-semibold text-[#282C4B] hover:underline">
                 View all orders
               </Link>
             </div>
@@ -244,7 +244,7 @@ export default function PaymentsPage() {
                 <p className="text-sm text-slate-500 mt-1">Your order payments will appear here in real time.</p>
                 <Link
                   href="/dashboard/customer/browse"
-                  className="inline-block mt-4 px-4 py-2 rounded-xl bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white text-xs font-semibold"
+                  className="inline-block mt-4 px-4 py-2 rounded-xl bg-[#282C4B] text-white text-xs font-semibold"
                 >
                   Browse products
                 </Link>
@@ -280,14 +280,14 @@ export default function PaymentsPage() {
                               <button
                                 type="button"
                                 onClick={() => setPayingOrderId(o.id)}
-                                className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white text-xs font-semibold"
+                                className="px-3 py-1.5 rounded-lg bg-[#282C4B] text-white text-xs font-semibold"
                               >
                                 Pay with M-Pesa
                               </button>
                             )}
                             <Link
                               href={`/orders/${o.id}`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0A5F99]"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#282C4B]"
                             >
                               Details <ExternalLink size={12} />
                             </Link>
@@ -340,14 +340,14 @@ export default function PaymentsPage() {
                                 <button
                                   type="button"
                                   onClick={() => setPayingOrderId(o.id)}
-                                  className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white text-xs font-semibold hover:opacity-95"
+                                  className="px-3 py-1.5 rounded-lg bg-[#282C4B] text-white text-xs font-semibold hover:opacity-95"
                                 >
                                   Pay M-Pesa
                                 </button>
                               )}
                               <Link
                                 href={`/orders/${o.id}`}
-                                className="text-xs font-semibold text-[#0A5F99] hover:underline"
+                                className="text-xs font-semibold text-[#282C4B] hover:underline"
                               >
                                 View
                               </Link>

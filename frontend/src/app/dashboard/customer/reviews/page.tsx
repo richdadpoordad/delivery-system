@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 
@@ -112,7 +112,7 @@ export default function ReviewsPage() {
                             </select>
                           </div>
                           <textarea value={d.comment} onChange={(e)=>setDrafts((p)=>({...p,[o.id]:{...d,comment:e.target.value}}))} rows={2} placeholder="How was the food and delivery?"className="mt-3 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm resize-none" />
-                          <button onClick={()=>submit(o)} disabled={saving===o.id} className="mt-3 px-4 py-2 rounded-lg bg-[#0A5F99] text-white text-xs font-bold disabled:opacity-60">{saving===o.id ? 'Saving...' : 'Submit review'}</button>
+                          <button onClick={()=>submit(o)} disabled={saving===o.id} className="mt-3 px-4 py-2 rounded-lg bg-[#282C4B] text-white text-xs font-bold disabled:opacity-60">{saving===o.id ? 'Saving...' : 'Submit review'}</button>
                         </div>
                       );
                     })}
@@ -136,7 +136,7 @@ export default function ReviewsPage() {
                             <div className="text-amber-500 text-sm">{"".repeat(Math.max(1, Math.min(5, r.rating)))}<span className="text-slate-300">{"".repeat(5-Math.max(1,Math.min(5,r.rating)))}</span></div>
                           </div>
                           {r.comment && <p className="text-sm text-slate-600 mt-2">{r.comment}</p>}
-                          <button onClick={()=>setDrafts((p)=>({...p,[o.id]:{rating:r.rating, comment:r.comment}}))} className="mt-3 text-xs font-semibold text-[#0A5F99] hover:underline">Edit</button>
+                          <button onClick={()=>setDrafts((p)=>({...p,[o.id]:{rating:r.rating, comment:r.comment}}))} className="mt-3 text-xs font-semibold text-[#282C4B] hover:underline">Edit</button>
                         </div>
                       );
                     })}

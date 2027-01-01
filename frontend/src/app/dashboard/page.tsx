@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 
@@ -132,7 +132,7 @@ export default function CustomerDashboard() {
           </div>
 
           {/* Reward Points */}
-          <div className="bg-gradient-to-br from-[#0A5F99] to-[#064E75] rounded-xl shadow-md p-6 text-white hover:shadow-lg transition-shadow">
+          <div className="bg-[#282C4B] rounded-xl shadow-md p-6 text-white hover:shadow-lg transition-shadow">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-white/80 mb-2">Reward Points</p>

@@ -27,7 +27,7 @@ export default function VendorShell({
 
       <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0">
         {/* Static Top Header Bar */}
-        <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 h-16 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white border-b border-white/15 px-3 sm:px-6 flex items-center justify-between gap-3 shrink-0 shadow-sm">
+        <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 h-16 bg-[#282C4B] text-white border-b border-white/15 px-3 sm:px-6 flex items-center justify-between gap-3 shrink-0 shadow-sm">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"

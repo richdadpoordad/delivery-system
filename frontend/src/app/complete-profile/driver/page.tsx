@@ -118,7 +118,7 @@ export default function DriverCompleteProfilePage() {
   return (
     <div className="min-h-screen bg-[#f4f8fb] dark:bg-[#0b1220] flex flex-col justify-center py-10 px-4">
       <div className="max-w-lg w-full mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg overflow-hidden">
-        <div className="bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white px-6 py-5 flex items-center justify-between gap-4">
+        <div className="bg-[#282C4B] text-white px-6 py-5 flex items-center justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-100">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
@@ -161,7 +161,7 @@ export default function DriverCompleteProfilePage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Brian Kamau"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
               />
             </div>
 
@@ -177,7 +177,7 @@ export default function DriverCompleteProfilePage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="e.g. +251911234567 or +254712345678"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
               />
             </div>
 
@@ -190,7 +190,7 @@ export default function DriverCompleteProfilePage() {
                   id="driver-vehicleType"
                   value={vehicleType}
                   onChange={(e) => setVehicleType(e.target.value as (typeof VEHICLE_TYPES)[number])}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
                 >
                   {VEHICLE_TYPES.map((vt) => (
                     <option key={vt} value={vt}>
@@ -209,7 +209,7 @@ export default function DriverCompleteProfilePage() {
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
                   placeholder="e.g. DL-2026-1042"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
                 />
               </div>
             </div>
@@ -225,7 +225,7 @@ export default function DriverCompleteProfilePage() {
                   value={vehicleMake}
                   onChange={(e) => setVehicleMake(e.target.value)}
                   placeholder="e.g. Bajaj, Toyota"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
                 />
               </div>
               <div>
@@ -238,7 +238,7 @@ export default function DriverCompleteProfilePage() {
                   value={vehicleModel}
                   onChange={(e) => setVehicleModel(e.target.value)}
                   placeholder="e.g. Boxer 150, Vitz"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
                 />
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function DriverCompleteProfilePage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white font-semibold text-sm hover:opacity-95 transition disabled:opacity-50 inline-flex items-center justify-center gap-2"
+              className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-[#282C4B] text-white font-semibold text-sm hover:opacity-95 transition disabled:opacity-50 inline-flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <>

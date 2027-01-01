@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -194,7 +194,7 @@ export default function CustomerDashboardHome() {
               </div>
               <Link
                 href={activeOrder ? `/dashboard/customer/tracking?id=${encodeURIComponent(activeOrder.id)}` : "/dashboard/customer/orders"}
-                className="text-sm font-semibold text-[#0A5F99] hover:underline"
+                className="text-sm font-semibold text-[#282C4B] hover:underline"
               >
                 {activeOrder ? "Track order" : "View order history"}
               </Link>
@@ -204,7 +204,7 @@ export default function CustomerDashboardHome() {
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-bold">Available products</h2>
-              <Link href="/dashboard/customer/browse" className="text-sm font-semibold text-[#0A5F99] hover:underline">
+              <Link href="/dashboard/customer/browse" className="text-sm font-semibold text-[#282C4B] hover:underline">
                 Browse menu
               </Link>
             </div>
@@ -242,7 +242,7 @@ export default function CustomerDashboardHome() {
                       <button
                         type="button"
                         onClick={() => addProductToCart(product)}
-                        className="rounded-lg bg-[#0A5F99] px-3 py-2 text-xs font-semibold text-white hover:bg-[#064E75]"
+                        className="rounded-lg bg-[#282C4B] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1E213A]"
                       >
                         {addedId === product.id ? "Added" : "Add to cart"}
                       </button>

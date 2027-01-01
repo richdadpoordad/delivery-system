@@ -101,7 +101,7 @@ export default function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-[90] w-full bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white border-b border-white/15 transition-all duration-300",
+        "sticky top-0 z-[90] w-full bg-[#282C4B] text-white border-b border-white/15 transition-all duration-300",
         scrolled ? "shadow-lg" : "",
       )}
     >
@@ -271,7 +271,7 @@ export default function Navbar() {
                 <Link
                   href={userDashboardHref}
                   onClick={() => setOpen(false)}
-                  className="w-full py-2.5 rounded-xl text-sm font-bold text-center bg-white text-[#064E75] hover:bg-sky-50 transition-colors"
+                  className="w-full py-2.5 rounded-xl text-sm font-bold text-center bg-white text-[#282C4B] hover:bg-sky-50 transition-colors"
                 >
                   {displayName || "Go to Dashboard"} →
                 </Link>

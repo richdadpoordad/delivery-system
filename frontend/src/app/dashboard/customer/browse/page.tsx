@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 export const dynamic = 'force-dynamic';
 
@@ -160,7 +160,7 @@ export default function BrowsePage() {
                 onClick={() => setCategory('all')}
                 className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
                   category === 'all'
-                    ? 'bg-[#0A5F99] text-white'
+                    ? 'bg-[#282C4B] text-white'
                     : 'bg-white border border-slate-200 text-slate-600'
                 }`}
               >
@@ -172,7 +172,7 @@ export default function BrowsePage() {
                   onClick={() => setCategory(name)}
                   className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
                     category === name
-                      ? 'bg-[#0A5F99] text-white'
+                      ? 'bg-[#282C4B] text-white'
                       : 'bg-white border border-slate-200 text-slate-600'
                   }`}
                 >
@@ -229,13 +229,13 @@ export default function BrowsePage() {
                         {p.category?.name ? ` Â· ${p.category.name}` : ''}
                       </div>
                       <div className="mt-auto pt-2 flex items-center justify-between">
-                        <span className="font-extrabold text-[#0A5F99] text-sm">ETB {price}</span>
+                        <span className="font-extrabold text-[#282C4B] text-sm">ETB {price}</span>
                         <button
                           onClick={() => addToCart(p)}
                           className={`w-8 h-8 rounded-full flex items-center justify-center text-white transition ${
                             addedId === p.id
                               ? 'bg-emerald-500'
-                              : 'bg-[#0A5F99] hover:bg-[#064E75]'
+                              : 'bg-[#282C4B] hover:bg-[#1E213A]'
                           }`}
                           title="Add to cart"
                         >

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +13,7 @@ export default function VendorProfilePage() {
           <h1 className="text-2xl font-extrabold text-slate-900">My Profile</h1>
           <p className="text-sm text-slate-500 mt-1">View and update your personal account information.</p>
         </div>
-        <ProfileSettingsPage accent="#0A5F99" />
+        <ProfileSettingsPage accent="#282C4B" />
       </div>
     </VendorShell>
   );

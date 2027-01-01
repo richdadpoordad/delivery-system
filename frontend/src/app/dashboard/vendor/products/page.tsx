@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -204,7 +204,7 @@ export default function VendorProductsPage() {
         <button
           type="button"
           onClick={() => setShowAdd((v) => !v)}
-          className="px-4 py-2 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-xs font-semibold shadow-sm transition"
+          className="px-4 py-2 rounded-lg bg-[#282C4B] hover:bg-[#1E213A] text-white text-xs font-semibold shadow-sm transition"
         >
           + Add New Product
         </button>
@@ -335,7 +335,7 @@ export default function VendorProductsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-lg bg-[#0A5F99] text-white text-xs font-semibold disabled:opacity-50"
+              className="px-5 py-2 rounded-lg bg-[#282C4B] text-white text-xs font-semibold disabled:opacity-50"
             >
               {saving ? "Savingâ€¦" : "Save Product"}
             </button>
@@ -382,7 +382,7 @@ export default function VendorProductsPage() {
                   <div className="text-sm font-bold text-slate-900 truncate">{p.name}</div>
                   <div className="text-xs text-slate-500">{categoryName(p)}</div>
                   <div className="flex items-center gap-3 mt-2 text-xs">
-                    <span className="font-extrabold text-[#0A5F99]">ETB {p.discountPrice ?? p.price}</span>
+                    <span className="font-extrabold text-[#282C4B]">ETB {p.discountPrice ?? p.price}</span>
                     <span className="text-slate-500">Stock: {p.stock || "âˆž"}</span>
                   </div>
                 </div>

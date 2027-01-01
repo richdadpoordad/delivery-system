@@ -45,7 +45,7 @@ export default function DriverHeader() {
   const label = pageLabels[pathname] || 'Driver';
 
   return (
-    <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white border-b border-white/15 shadow-sm">
+    <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 bg-[#282C4B] text-white border-b border-white/15 shadow-sm">
       <div className="px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button

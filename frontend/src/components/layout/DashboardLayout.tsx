@@ -111,7 +111,7 @@ export default function DashboardLayout({
 
   const roleColors = {
     admin: "from-blue-600 to-indigo-600",
-    customer: "from-[#0A5F99] to-[#064E75]",
+    customer: "from-[#282C4B] to-[#282C4B]",
     vendor: "from-purple-600 to-pink-600",
     driver: "from-orange-600 to-red-600",
   };

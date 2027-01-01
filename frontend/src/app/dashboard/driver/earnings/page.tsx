@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import DriverSidebar from '@/components/dashboard/DriverSidebar';
@@ -92,7 +92,7 @@ export default function DriverEarningsPage() {
                 onClick={() => setPeriod(p)}
                 className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                   period === p
-                    ? 'bg-[#0A5F99] text-white shadow-sm'
+                    ? 'bg-[#282C4B] text-white shadow-sm'
                     : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -127,7 +127,7 @@ export default function DriverEarningsPage() {
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-[#0A5F99]" />
+                  <TrendingUp className="w-5 h-5 text-[#282C4B]" />
                 </div>
                 <span className="text-xs font-semibold text-slate-500">Avg per Delivery</span>
               </div>

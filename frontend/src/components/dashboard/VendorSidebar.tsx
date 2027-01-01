@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { apiFetch } from '@/lib/api-fetch';
 
 
@@ -92,7 +92,7 @@ export default function VendorSidebar() {
       {/* Mobile Toggle */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed bottom-6 right-6 z-50 p-3.5 bg-[#0A5F99] hover:bg-[#064E75] text-white rounded-full shadow-lg transition-all"
+        className="lg:hidden fixed bottom-6 right-6 z-50 p-3.5 bg-[#282C4B] hover:bg-[#1E213A] text-white rounded-full shadow-lg transition-all"
         aria-label="Toggle menu"
       >
         <Menu size={20} />
@@ -100,7 +100,7 @@ export default function VendorSidebar() {
 
       {/* Fixed Ocean-Blue Gradient Sidebar */}
       <aside
-        className={`fixed left-0 top-0 bottom-0 w-64 bg-gradient-to-br from-[#064E75] to-[#0A5F99] text-white border-r border-white/15 transition-transform duration-300 z-40 flex flex-col ${
+        className={`fixed left-0 top-0 bottom-0 w-64 bg-[#282C4B] text-white border-r border-white/15 transition-transform duration-300 z-40 flex flex-col ${
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >

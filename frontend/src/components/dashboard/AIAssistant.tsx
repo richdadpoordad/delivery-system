@@ -425,7 +425,7 @@ export default function AIAssistant() {
             setOpen(true);
             setLiveBadge(0);
           }}
-          className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-[#064E75] to-[#0A5F99] text-white shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
+          className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 w-14 h-14 rounded-full bg-[#282C4B] text-white shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
           aria-label="Open AI Assistant"
         >
           <Bot className="w-6 h-6" />
@@ -445,7 +445,7 @@ export default function AIAssistant() {
           className="fixed top-0 bottom-0 right-0 w-full md:w-1/2 z-[120] bg-[#f4f8fb] dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
         >
           {/* Top Header Bar with X Close Icon */}
-          <div className="px-4 sm:px-6 h-16 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white flex items-center justify-between gap-3 shrink-0 shadow-md border-b border-white/15">
+          <div className="px-4 sm:px-6 h-16 bg-[#282C4B] text-white flex items-center justify-between gap-3 shrink-0 shadow-md border-b border-white/15">
             <div className="min-w-0">
               <div className="font-bold text-base flex items-center gap-2 truncate">
                 <Sparkles className="w-4 h-4 text-sky-200 shrink-0" />
@@ -505,7 +505,7 @@ export default function AIAssistant() {
                   <div
                     className={`max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${
                       m.role === 'user'
-                        ? 'bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white rounded-br-sm'
+                        ? 'bg-[#282C4B] text-white rounded-br-sm'
                         : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-sm'
                     }`}
                   >
@@ -532,7 +532,7 @@ export default function AIAssistant() {
                   <button
                     type="button"
                     onClick={runSuiteQuickAction}
-                    className="text-xs px-3 py-1.5 rounded-full bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white font-semibold hover:opacity-95"
+                    className="text-xs px-3 py-1.5 rounded-full bg-[#282C4B] text-white font-semibold hover:opacity-95"
                   >
                     Live AI Insights
                   </button>
@@ -540,7 +540,7 @@ export default function AIAssistant() {
                     <button
                       key={s}
                       onClick={() => send(s)}
-                      className="text-xs px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-[#064E75] dark:text-sky-200 border border-sky-200 dark:border-sky-800 hover:bg-sky-100"
+                      className="text-xs px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-[#282C4B] dark:text-sky-200 border border-sky-200 dark:border-sky-800 hover:bg-sky-100"
                     >
                       {s}
                     </button>
@@ -571,13 +571,13 @@ export default function AIAssistant() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={language === 'sw' ? 'Uliza Berry AI...' : 'Ask Berry AI…'}
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
                   maxLength={1000}
                 />
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white text-sm font-semibold disabled:opacity-40"
+                  className="px-5 py-2.5 rounded-xl bg-[#282C4B] text-white text-sm font-semibold disabled:opacity-40"
                 >
                   Send
                 </button>

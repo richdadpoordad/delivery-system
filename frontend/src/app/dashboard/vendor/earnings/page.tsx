@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -113,7 +113,7 @@ export default function VendorEarningsPage() {
         <button
           type="button"
           onClick={() => setShowRequest((v) => !v)}
-          className="px-4 py-2 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-xs font-semibold shadow-sm transition"
+          className="px-4 py-2 rounded-lg bg-[#282C4B] hover:bg-[#1E213A] text-white text-xs font-semibold shadow-sm transition"
         >
           {showRequest ? "Cancel" : "Request Payout"}
         </button>

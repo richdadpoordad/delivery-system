@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -119,7 +119,7 @@ export default function VendorNotificationsPage() {
               className="w-full p-4 sm:p-5 flex items-start justify-between gap-4 text-left hover:bg-slate-50"
             >
               <div className="flex items-start gap-3">
-                <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? "bg-slate-200" : "bg-[#0A5F99]"}`} />
+                <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? "bg-slate-200" : "bg-[#282C4B]"}`} />
                 <div>
                   <div className="text-sm font-bold text-slate-900">{n.title}</div>
                   <div className="text-xs text-slate-500 mt-0.5">{n.message}</div>

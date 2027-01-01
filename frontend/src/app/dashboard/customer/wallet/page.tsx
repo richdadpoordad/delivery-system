@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -65,7 +65,7 @@ export default function WalletPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <div className="bg-gradient-to-br from-[#0A5F99] to-[#064E75] rounded-2xl p-6 shadow-sm text-white">
+            <div className="bg-[#282C4B] rounded-2xl p-6 shadow-sm text-white">
               <p className="text-sm opacity-80 mb-2">Total Paid (from orders)</p>
               <div className="text-4xl font-black mb-2">ETB {summary.paidTotal.toLocaleString()}</div>
               <p className="text-sm opacity-90">{summary.paidCount} paid order(s)</p>
@@ -80,7 +80,7 @@ export default function WalletPage() {
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-slate-900">Recent Payment Activity</h3>
-              <Link href="/dashboard/customer/payments"className="text-xs font-semibold text-[#0A5F99] hover:underline">Full payment history</Link>
+              <Link href="/dashboard/customer/payments"className="text-xs font-semibold text-[#282C4B] hover:underline">Full payment history</Link>
             </div>
             {loading ? (
               <div className="space-y-3">{Array.from({length:4}).map((_,i)=><div key={i} className="h-14 bg-slate-100 rounded-lg animate-pulse" />)}</div>

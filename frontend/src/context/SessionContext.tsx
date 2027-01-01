@@ -339,7 +339,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
         >
           <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
-            <div className="bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white px-6 py-5 flex items-center gap-3">
+            <div className="bg-[#282C4B] text-white px-6 py-5 flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
                 <Lock className="w-5 h-5 text-white" />
               </div>
@@ -359,7 +359,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
               </p>
 
               <div className="rounded-xl bg-sky-50 dark:bg-slate-800/80 border border-sky-200 dark:border-slate-700 p-3.5 text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#0A5F99] dark:text-sky-300 shrink-0 mt-0.5" />
+                <ShieldCheck className="w-4 h-4 text-[#282C4B] dark:text-sky-300 shrink-0 mt-0.5" />
                 <span>
                   By continuing, you confirm that you are on a trusted device and agree to keep your active session protected under Smart Delivery System security policies.
                 </span>
@@ -370,7 +370,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
                   type="checkbox"
                   checked={rememberDevice}
                   onChange={(e) => setRememberDevice(e.target.checked)}
-                  className="rounded border-slate-300 text-[#0A5F99] focus:ring-[#0A5F99]"
+                  className="rounded border-slate-300 text-[#282C4B] focus:ring-[#282C4B]"
                 />
                 <span>Keep me signed in on this device (can be changed in settings)</span>
               </label>
@@ -386,7 +386,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={handleStaySignedIn}
                   disabled={verifyingStay}
-                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white text-sm font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-2"
+                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#282C4B] text-white text-sm font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-2"
                 >
                   {verifyingStay ? (
                     <>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 
@@ -286,7 +286,7 @@ function TibebDivider({ complete }: { complete: boolean }) {
         <polyline
           points="0,4 10,1 20,7 30,1 40,7 50,1 60,7 70,1 80,7 90,1 100,7 110,1 120,7 130,1 140,7 150,1 160,7 170,1 180,7 190,1 200,7 210,1 220,7 230,1 240,7 250,1 260,7 270,1 280,7 290,1 300,7 310,1 320,7 330,1 340,7 350,1 360,7 370,1 380,7 390,1 400,4"
           fill="none"
-          stroke={complete ? "#0A5F99" : "#94a3b8"}
+          stroke={complete ? "#282C4B" : "#94a3b8"}
           strokeWidth={complete ? 1.8 : 1.1}
           opacity={complete ? 1 : 0.55}
         />
@@ -333,7 +333,7 @@ const inputClass = (hasError?: boolean) =>
   cn(
     "h-10 w-full rounded-[10px] border bg-slate-50/70 px-3 text-sm text-slate-900",
     "placeholder:text-slate-400 transition-colors",
-    "focus:outline-none focus:ring-2 focus:ring-[#0A5F99]/30 focus:border-[#0A5F99]",
+    "focus:outline-none focus:ring-2 focus:ring-[#282C4B]/30 focus:border-[#282C4B]",
     hasError ? "border-red-300 bg-red-50/40" : "border-slate-200",
   );
 
@@ -419,7 +419,7 @@ function OtpStrip({
             inputMode="numeric"
             autoComplete="one-time-code"
             aria-label={`Digit ${index + 1} of 6`}
-            className="h-11 w-10 rounded-xl border border-slate-200 bg-slate-50/70 text-center text-base font-bold tabular-nums text-slate-900 focus:border-[#0A5F99] focus:outline-none focus:ring-2 focus:ring-[#0A5F99]/30"
+            className="h-11 w-10 rounded-xl border border-slate-200 bg-slate-50/70 text-center text-base font-bold tabular-nums text-slate-900 focus:border-[#282C4B] focus:outline-none focus:ring-2 focus:ring-[#282C4B]/30"
           />
         ))}
       </div>
@@ -435,7 +435,7 @@ function OtpStrip({
           type="button"
           onClick={() => onVerify(code)}
           disabled={code.length !== 6 || verifying || disabled}
-          className="h-9 rounded-[10px] bg-[#0A5F99] px-4 text-xs font-bold text-white transition-colors hover:bg-[#064E75] disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-9 rounded-[10px] bg-[#282C4B] px-4 text-xs font-bold text-white transition-colors hover:bg-[#1E213A] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {verifying ? "Checkingâ€¦" : "Verify code"}
         </button>
@@ -443,7 +443,7 @@ function OtpStrip({
           type="button"
           onClick={onResend}
           disabled={secondsLeft > 0 || sending}
-          className="text-xs font-semibold text-slate-500 hover:text-[#0A5F99] disabled:cursor-not-allowed disabled:opacity-50"
+          className="text-xs font-semibold text-slate-500 hover:text-[#282C4B] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {secondsLeft > 0 ? `Resend in ${secondsLeft}s` : sending ? "Sendingâ€¦" : "Resend code"}
         </button>
@@ -951,7 +951,7 @@ export default function VendorPersonalInfoPage() {
                         className={cn(
                           "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
                           isActive
-                            ? "bg-[#0A5F99] text-white"
+                            ? "bg-[#282C4B] text-white"
                             : "text-slate-700 hover:bg-slate-50",
                         )}
                       >
@@ -960,7 +960,7 @@ export default function VendorPersonalInfoPage() {
                             "flex h-6 w-6 flex-none items-center justify-center rounded-full border text-[10px] font-bold tabular-nums",
                             state.complete
                               ? isActive
-                                ? "border-white/40 bg-white text-[#0A5F99]"
+                                ? "border-white/40 bg-white text-[#282C4B]"
                                 : "border-emerald-200 bg-emerald-50 text-emerald-700"
                               : isActive
                                 ? "border-white/40 text-white"
@@ -1203,7 +1203,7 @@ export default function VendorPersonalInfoPage() {
                           type="button"
                           onClick={sendEmailCode}
                           disabled={emailOtp.sending}
-                          className="h-10 flex-none rounded-[10px] border border-[#0A5F99] px-4 text-xs font-bold text-[#0A5F99] transition-colors hover:bg-[#0A5F99] hover:text-white disabled:opacity-40"
+                          className="h-10 flex-none rounded-[10px] border border-[#282C4B] px-4 text-xs font-bold text-[#282C4B] transition-colors hover:bg-[#282C4B] hover:text-white disabled:opacity-40"
                         >
                           {emailOtp.sending ? "Sendingâ€¦" : "Send code"}
                         </button>
@@ -1472,7 +1472,7 @@ export default function VendorPersonalInfoPage() {
                     type="button"
                     onClick={submit}
                     disabled={submitting}
-                    className="h-10 rounded-xl bg-[#0A5F99] px-5 text-sm font-bold text-white transition-colors hover:bg-[#064E75] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="h-10 rounded-xl bg-[#282C4B] px-5 text-sm font-bold text-white transition-colors hover:bg-[#1E213A] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {submitting ? "Savingâ€¦" : "Submit information"}
                   </button>
@@ -1480,7 +1480,7 @@ export default function VendorPersonalInfoPage() {
                   <button
                     type="button"
                     onClick={() => goToSection(SECTIONS[Math.min(sectionIndex + 1, SECTIONS.length - 1)].id)}
-                    className="h-10 rounded-xl bg-[#0A5F99] px-5 text-sm font-bold text-white transition-colors hover:bg-[#064E75]"
+                    className="h-10 rounded-xl bg-[#282C4B] px-5 text-sm font-bold text-white transition-colors hover:bg-[#1E213A]"
                   >
                     Continue
                   </button>
@@ -1516,7 +1516,7 @@ function PhotoWell({
         onClick={() => inputRef.current?.click()}
         className={cn(
           "relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-xl border bg-slate-50/70 transition-colors",
-          error ? "border-red-300" : "border-slate-200 hover:border-[#0A5F99]/40",
+          error ? "border-red-300" : "border-slate-200 hover:border-[#282C4B]/40",
         )}
         aria-label={url ? "Replace profile photo" : "Add a profile photo"}
       >
@@ -1526,7 +1526,7 @@ function PhotoWell({
         ) : (
           <svg viewBox="0 0 100 125"className="h-full w-full p-3"aria-hidden="true">
             <rect x="0"y="0"width="100"height="125"fill="none" />
-            <g stroke="#0A5F99"strokeOpacity="0.35"fill="none">
+            <g stroke="#282C4B"strokeOpacity="0.35"fill="none">
               <ellipse cx="50"cy="52"rx="24"ry="30"strokeDasharray="3 3" />
               <line x1="18"y1="44"x2="82"y2="44"strokeDasharray="2 4" />
               <circle cx="50"cy="44"r="18" />
@@ -1580,7 +1580,7 @@ function IdHalves({
         onClick={() => inputRef.current?.click()}
         className={cn(
           "relative flex aspect-[8/5] w-full items-center justify-center overflow-hidden rounded-xl border bg-slate-50/70 transition-colors",
-          error ? "border-red-300" : "border-slate-200 hover:border-[#0A5F99]/40",
+          error ? "border-red-300" : "border-slate-200 hover:border-[#282C4B]/40",
           side === "front" ? "sm:rounded-r-md" : "sm:rounded-l-md",
         )}
         aria-label={`${label} of national ID`}
@@ -1593,8 +1593,8 @@ function IdHalves({
               alt={`${label} of national ID preview`}
               className="h-full w-full object-cover grayscale"
             />
-            <span className="absolute inset-0 bg-[#0A5F99]/35"aria-hidden="true" />
-            <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[#0A5F99]">
+            <span className="absolute inset-0 bg-[#282C4B]/35"aria-hidden="true" />
+            <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[#282C4B]">
               <svg className="h-3 w-3"viewBox="0 0 20 20"fill="currentColor"aria-hidden="true">
                 <path
                   fillRule="evenodd"
@@ -1716,14 +1716,14 @@ function SealedSummary({ data }: { data: any }) {
           <div className="mt-6 flex items-center justify-between gap-3">
             <a
               href="/dashboard/vendor"
-              className="inline-flex h-10 items-center rounded-xl bg-[#0A5F99] px-5 text-sm font-bold text-white transition-colors hover:bg-[#064E75]"
+              className="inline-flex h-10 items-center rounded-xl bg-[#282C4B] px-5 text-sm font-bold text-white transition-colors hover:bg-[#1E213A]"
             >
               Go to vendor dashboard
             </a>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="text-xs font-semibold text-slate-500 hover:text-[#0A5F99]"
+              className="text-xs font-semibold text-slate-500 hover:text-[#282C4B]"
             >
               Review again
             </button>

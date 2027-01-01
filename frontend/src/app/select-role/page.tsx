@@ -38,7 +38,7 @@ const roles: RoleOption[] = [
     badge: "Order & Track",
     icon: ShoppingBag,
     accentBg: "bg-sky-50 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800",
-    accentText: "text-[#064E75] dark:text-sky-300",
+    accentText: "text-[#282C4B] dark:text-sky-300",
     description: "Order food, groceries, and parcels with live map tracking.",
     benefits: [
       "Browse verified local vendors",
@@ -207,7 +207,7 @@ function SelectRoleContent() {
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex items-center justify-center">
         <div className="w-full max-w-5xl mx-auto">
           {/* Header Banner */}
-          <div className="rounded-3xl bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white p-6 sm:p-8 mb-8 shadow-lg relative overflow-hidden">
+          <div className="rounded-3xl bg-[#282C4B] text-white p-6 sm:p-8 mb-8 shadow-lg relative overflow-hidden">
             <div className="absolute -top-14 -right-14 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
             <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
@@ -275,10 +275,10 @@ function SelectRoleContent() {
                     aria-checked={isSelected}
                     onClick={() => handleSelectRole(role.value)}
                     disabled={loading}
-                    className={`relative group text-left rounded-2xl border p-6 transition-all duration-200 flex flex-col justify-between min-h-[260px] focus:outline-none focus:ring-2 focus:ring-[#0A5F99] ${
+                    className={`relative group text-left rounded-2xl border p-6 transition-all duration-200 flex flex-col justify-between min-h-[260px] focus:outline-none focus:ring-2 focus:ring-[#282C4B] ${
                       isSelected
-                        ? "border-[#064E75] ring-2 ring-[#0A5F99]/30 bg-white dark:bg-slate-900 shadow-lg"
-                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0A5F99] hover:shadow-md"
+                        ? "border-[#282C4B] ring-2 ring-[#282C4B]/30 bg-white dark:bg-slate-900 shadow-lg"
+                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#282C4B] hover:shadow-md"
                     } ${loading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
                   >
                     <div>
@@ -306,14 +306,14 @@ function SelectRoleContent() {
                             key={benefit}
                             className="flex items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300"
                           >
-                            <Check className="w-4 h-4 text-[#0A5F99] dark:text-sky-400 flex-shrink-0" />
+                            <Check className="w-4 h-4 text-[#282C4B] dark:text-sky-400 flex-shrink-0" />
                             <span>{benefit}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-semibold text-[#064E75] dark:text-sky-300">
+                    <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-semibold text-[#282C4B] dark:text-sky-300">
                       <span>
                         {isSelected && loading ? "Configuring account..." : `Continue as ${role.title}`}
                       </span>
@@ -337,12 +337,12 @@ function SelectRoleContent() {
                 <span>Step 3 of 4</span>
               </div>
               <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                <div className="bg-gradient-to-r from-[#064E75] to-[#0A5F99] h-full w-3/4 rounded-full transition-all duration-300" />
+                <div className="bg-[#282C4B] h-full w-3/4 rounded-full transition-all duration-300" />
               </div>
               <div className="hidden sm:flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
                 <span>1. Register</span>
                 <span>2. Verify Email</span>
-                <span className="font-semibold text-[#064E75] dark:text-sky-300">3. Select Role</span>
+                <span className="font-semibold text-[#282C4B] dark:text-sky-300">3. Select Role</span>
                 <span>4. Complete Profile</span>
               </div>
             </div>

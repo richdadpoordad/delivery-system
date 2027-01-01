@@ -208,7 +208,7 @@ function VerifyEmailContent() {
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden">
-          <div className="bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white px-6 py-7 text-center">
+          <div className="bg-[#282C4B] text-white px-6 py-7 text-center">
             <div className="inline-flex items-center justify-center w-14 h-14 bg-white/15 border border-white/20 rounded-2xl mb-3">
               <Mail className="w-7 h-7 text-white" />
             </div>
@@ -231,7 +231,7 @@ function VerifyEmailContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="yourname@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0A5F99]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
                 />
               </div>
             )}
@@ -259,7 +259,7 @@ function VerifyEmailContent() {
                         ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
                         : error
                         ? 'border-rose-500 bg-rose-50'
-                        : 'border-slate-300 dark:border-slate-700 focus:border-[#0A5F99] focus:ring-4 focus:ring-[#0A5F99]/15'
+                        : 'border-slate-300 dark:border-slate-700 focus:border-[#282C4B] focus:ring-4 focus:ring-[#282C4B]/15'
                     }`}
                   />
                 ))}
@@ -273,7 +273,7 @@ function VerifyEmailContent() {
               )}
 
               {notice && !error && (
-                <div role="status" aria-live="polite" className="flex items-center gap-2 text-[#064E75] bg-sky-50 border border-sky-200 p-3 rounded-xl mb-4">
+                <div role="status" aria-live="polite" className="flex items-center gap-2 text-[#282C4B] bg-sky-50 border border-sky-200 p-3 rounded-xl mb-4">
                   <CheckCircle className="w-5 h-5 flex-shrink-0" />
                   <span className="text-sm">{notice}</span>
                 </div>
@@ -291,7 +291,7 @@ function VerifyEmailContent() {
               type="button"
               onClick={() => handleVerify()}
               disabled={loading || success || otp.some((d) => !d)}
-              className="w-full min-h-[44px] bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white py-3.5 rounded-xl font-semibold hover:opacity-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full min-h-[44px] bg-[#282C4B] text-white py-3.5 rounded-xl font-semibold hover:opacity-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
@@ -317,7 +317,7 @@ function VerifyEmailContent() {
                 type="button"
                 onClick={handleResend}
                 disabled={resending || countdown > 0}
-                className="text-[#0A5F99] dark:text-sky-300 font-semibold hover:underline transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="text-[#282C4B] dark:text-sky-300 font-semibold hover:underline transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {resending ? 'Sending...' : countdown > 0 ? `Resend in ${countdown}s` : 'Resend Code'}
               </button>
@@ -338,7 +338,7 @@ function VerifyEmailContent() {
         <div className="text-center mt-6">
           <p className="text-slate-600 dark:text-slate-400 text-sm">
             Need help? Contact{' '}
-            <a href="mailto:support@berrydelivery.com" className="text-[#0A5F99] dark:text-sky-300 font-semibold hover:underline">
+            <a href="mailto:support@berrydelivery.com" className="text-[#282C4B] dark:text-sky-300 font-semibold hover:underline">
               support@berrydelivery.com
             </a>
           </p>
@@ -353,7 +353,7 @@ export default function VerifyEmailPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#f4f8fb] dark:bg-[#0b1220] flex items-center justify-center p-6">
-          <div className="w-10 h-10 border-4 border-[#0A5F99] border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-[#282C4B] border-t-transparent rounded-full animate-spin" />
         </div>
       }
     >

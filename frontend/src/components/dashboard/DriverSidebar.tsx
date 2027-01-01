@@ -117,7 +117,7 @@ export default function DriverSidebar() {
       {/* Mobile toggle */}
       <button
         onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="fixed bottom-5 right-5 z-50 lg:hidden w-12 h-12 rounded-full bg-[#0A5F99] hover:bg-[#064E75] text-white shadow-lg flex items-center justify-center"
+        className="fixed bottom-5 right-5 z-50 lg:hidden w-12 h-12 rounded-full bg-[#282C4B] hover:bg-[#1E213A] text-white shadow-lg flex items-center justify-center"
         aria-label="Toggle menu"
       >
         {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -125,7 +125,7 @@ export default function DriverSidebar() {
 
       {/* Fixed Ocean-Blue Gradient Sidebar */}
       <aside
-        className={`fixed left-0 top-0 bottom-0 z-40 w-64 bg-gradient-to-br from-[#064E75] to-[#0A5F99] text-white border-r border-white/15 transform transition-transform duration-300 flex flex-col ${
+        className={`fixed left-0 top-0 bottom-0 z-40 w-64 bg-[#282C4B] text-white border-r border-white/15 transform transition-transform duration-300 flex flex-col ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       >

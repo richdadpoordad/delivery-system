@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -93,7 +93,7 @@ export default function VendorMenuPage() {
       actions={
         <Link
           href="/dashboard/vendor/products"
-          className="px-4 py-2 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-xs font-semibold shadow-sm transition"
+          className="px-4 py-2 rounded-lg bg-[#282C4B] hover:bg-[#1E213A] text-white text-xs font-semibold shadow-sm transition"
         >
           + Add New Product
         </Link>
@@ -115,7 +115,7 @@ export default function VendorMenuPage() {
           </div>
           <Link
             href="/dashboard/vendor/products"
-            className="inline-block px-4 py-2 rounded-lg bg-[#0A5F99] text-white text-xs font-semibold"
+            className="inline-block px-4 py-2 rounded-lg bg-[#282C4B] text-white text-xs font-semibold"
           >
             Add First Product
           </Link>
@@ -147,7 +147,7 @@ export default function VendorMenuPage() {
           <div className="mt-6 text-center">
             <Link
               href="/dashboard/vendor/products"
-              className="text-xs font-semibold text-[#0A5F99] hover:underline"
+              className="text-xs font-semibold text-[#282C4B] hover:underline"
             >
               Manage All Products â†’
             </Link>

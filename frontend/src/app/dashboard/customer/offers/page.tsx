@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -104,7 +104,7 @@ export default function OffersPage() {
               <p className="mt-2 text-sm text-slate-500">
                 When vendors add discounts or featured products, they will appear here automatically.
               </p>
-              <Link href="/dashboard/customer/browse" className="mt-4 inline-block text-sm font-semibold text-[#0A5F99] hover:underline">
+              <Link href="/dashboard/customer/browse" className="mt-4 inline-block text-sm font-semibold text-[#282C4B] hover:underline">
                 Browse available products
               </Link>
             </div>
@@ -141,16 +141,16 @@ export default function OffersPage() {
                       <div className="flex items-baseline gap-2">
                         {p.hasDiscount ? (
                           <>
-                            <span className="text-lg font-extrabold text-[#0A5F99]">ETB {Number(p.discountPrice).toLocaleString()}</span>
+                            <span className="text-lg font-extrabold text-[#282C4B]">ETB {Number(p.discountPrice).toLocaleString()}</span>
                             <span className="text-sm text-slate-400 line-through">ETB {p.price.toLocaleString()}</span>
                           </>
                         ) : (
-                          <span className="text-lg font-extrabold text-[#0A5F99]">ETB {p.price.toLocaleString()}</span>
+                          <span className="text-lg font-extrabold text-[#282C4B]">ETB {p.price.toLocaleString()}</span>
                         )}
                       </div>
                       <Link
                         href={`/dashboard/customer/browse?q=${encodeURIComponent(p.name)}`}
-                        className="px-3 py-2 rounded-lg bg-[#0A5F99] hover:bg-[#064E75] text-white text-xs font-semibold"
+                        className="px-3 py-2 rounded-lg bg-[#282C4B] hover:bg-[#1E213A] text-white text-xs font-semibold"
                       >
                         View
                       </Link>

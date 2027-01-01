@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 
 import { apiFetch } from '@/lib/api-fetch';
@@ -26,7 +26,7 @@ function initials(name?: string | null, email?: string | null) {
   return src.slice(0, 2).toUpperCase();
 }
 
-export default function ProfileSettingsPage({ accent = '#0A5F99' }: { accent?: string }) {
+export default function ProfileSettingsPage({ accent = '#282C4B' }: { accent?: string }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [name, setName] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');

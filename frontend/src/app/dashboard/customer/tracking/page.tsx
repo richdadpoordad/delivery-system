@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -124,7 +124,7 @@ export default function TrackingPage() {
             <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
               <h2 className="font-bold">No order to track</h2>
               <p className="mt-2 text-sm text-slate-500">Orders you place will appear here.</p>
-              <Link href="/dashboard/customer/orders" className="mt-4 inline-block text-sm font-semibold text-[#0A5F99] hover:underline">
+              <Link href="/dashboard/customer/orders" className="mt-4 inline-block text-sm font-semibold text-[#282C4B] hover:underline">
                 View order history
               </Link>
             </div>
@@ -180,7 +180,7 @@ export default function TrackingPage() {
                   <div><dt className="text-slate-500">Total</dt><dd className="mt-1 font-bold">ETB {Number(order.total || 0).toLocaleString()}</dd></div>
                   <div><dt className="text-slate-500">Placed</dt><dd className="mt-1 font-medium">{formatTime(order.placedAt)}</dd></div>
                 </dl>
-                <Link href="/dashboard/customer/orders" className="mt-6 inline-block text-sm font-semibold text-[#0A5F99] hover:underline">
+                <Link href="/dashboard/customer/orders" className="mt-6 inline-block text-sm font-semibold text-[#282C4B] hover:underline">
                   Order history
                 </Link>
               </aside>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export const dynamic = 'force-dynamic';
 import { apiFetch } from '@/lib/api-fetch';
@@ -993,7 +993,7 @@ export default function CourierDashboardPage() {
                   <button
                     type="button"
                     onClick={() => notify("Driver profile saved successfully!")}
-                    className="px-5 py-2.5 rounded-xl bg-[#0A5F99] hover:bg-[#064E75] text-white font-bold text-xs shadow transition-all"
+                    className="px-5 py-2.5 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white font-bold text-xs shadow transition-all"
                   >
                     Save Changes
                   </button>

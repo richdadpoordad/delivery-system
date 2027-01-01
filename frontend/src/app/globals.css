@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -29,10 +29,10 @@
   --ink-faint: 100 116 139;    /* #64748B â€” 4.8:1 on white */
 
   /* Brand */
-  --berry: 10 95 153;          /* #0A5F99 fill, white text */
+  --berry: 10 95 153;          /* #282C4B fill, white text */
   --berry-hover: 6 78 117;     /* #621636 */
   --berry-soft: 239 246 255;   /* #eff6ff */
-  --berry-ink: 6 78 117;      /* #0A5F99 links/active on light â€” 8.9:1 */
+  --berry-ink: 6 78 117;      /* #282C4B links/active on light â€” 8.9:1 */
 
   /* Secondary */
   --leaf: 12 78 53;            /* #0C4E35 fill, white text */

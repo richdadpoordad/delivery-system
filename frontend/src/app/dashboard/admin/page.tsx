@@ -997,7 +997,7 @@ function AdminDashboardContent() {
       {/* Right Column with Static/Fixed Header */}
       <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         {/* Static Top Header Bar */}
-        <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 h-16 bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white border-b border-white/15 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 shadow-sm">
+        <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 h-16 bg-[#282C4B] text-white border-b border-white/15 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 shadow-sm">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("berry:admin-toggle-menu"))}
@@ -1076,7 +1076,7 @@ function AdminDashboardContent() {
             <div className="flex items-center gap-2">
               <Link
                 href="/admin/automation"
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-[#064E75] to-[#0A5F99] text-white text-xs font-semibold hover:opacity-95"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#282C4B] text-white text-xs font-semibold hover:opacity-95"
               >
                 AI Automation Engine
               </Link>

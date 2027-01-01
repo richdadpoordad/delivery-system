@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 
 import { apiFetch } from '@/lib/api-fetch';
@@ -296,7 +296,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
                       <div className="text-[11px] text-slate-500 truncate">{ch.subtitle}{ch.orderRef ? ` â€¢ ${ch.orderRef}` : ""}</div>
                     </div>
                   </div>
-                  {ch.unread > 0 && <span className="min-w-5 h-5 px-1 rounded-full bg-[#0A5F99] text-white text-[10px] font-bold flex items-center justify-center">{ch.unread}</span>}
+                  {ch.unread > 0 && <span className="min-w-5 h-5 px-1 rounded-full bg-[#282C4B] text-white text-[10px] font-bold flex items-center justify-center">{ch.unread}</span>}
                 </div>
               </button>
             ))
