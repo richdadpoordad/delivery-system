@@ -19,10 +19,10 @@ function getOptimizedDatabaseUrl(rawUrl: string): string {
 
     // Check if using local database (localhost, 127.0.0.1, or local IP ranges)
     const isLocal = url.hostname === 'localhost' ||
-                    url.hostname === '127.0.0.1' ||
-                    url.hostname.startsWith('192.168.') ||
-                    url.hostname.startsWith('10.') ||
-                    url.hostname.includes('.local');
+      url.hostname === '127.0.0.1' ||
+      url.hostname.startsWith('192.168.') ||
+      url.hostname.startsWith('10.') ||
+      url.hostname.includes('.local');
 
     // Set SSL mode based on database type
     if (isLocal) {
@@ -109,14 +109,14 @@ export function markDbUnavailable(err?: any): void {
 /**
  * Connect to Neon with retry logic to gracefully handle Neon compute cold starts / idle wake-up.
  */
-export async function connectDB(maxRetries = 2, retryDelayMs = 1500): Promise<void> {
+export async function connectDB(maxRetries = 4, retryDelayMs = 3000): Promise<void> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       await prisma.$connect();
       // Execute a quick warm-up query to wake up Neon compute
       await prisma.$queryRaw`SELECT 1`;
       markDbAvailable();
- console.log('PostgreSQL database connected');
+      console.log('PostgreSQL database connected');
       return;
     } catch (err: any) {
       if (attempt < maxRetries) {
@@ -125,7 +125,7 @@ export async function connectDB(maxRetries = 2, retryDelayMs = 1500): Promise<vo
       } else {
         dbAvailable = false;
         lastDbFailureAt = Date.now();
- console.warn('PostgreSQL database unreachable (in-memory fallback active for 30s):', err.message);
+        console.warn('PostgreSQL database unreachable (in-memory fallback active for 30s):', err.message);
       }
     }
   }
@@ -134,6 +134,6 @@ export async function connectDB(maxRetries = 2, retryDelayMs = 1500): Promise<vo
 export async function disconnectDB(): Promise<void> {
   try {
     await prisma.$disconnect();
- console.log('Database disconnected');
-  } catch {}
+    console.log('Database disconnected');
+  } catch { }
 }

@@ -15,7 +15,8 @@ jobs:
       REFRESH_TOKEN_SECRET: test-refresh-secret-key-for-ci-only
       PII_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       FRONTEND_URL: http://localhost:3000
-      NEXT_PUBLIC_API_URL: http://localhost:3001
+      GOOGLE_CLIENT_ID: 1234567890-citest.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: GOCSPX-ci-test-secret
     steps:
       - name: Checkout code
         uses: actions/checkout@v4

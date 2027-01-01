@@ -1,4 +1,10 @@
 process.env.TS_NODE_TRANSPILE_ONLY = 'true';
+if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com')) {
+  process.env.GOOGLE_CLIENT_ID = '1234567890-citest.apps.googleusercontent.com';
+}
+if (!process.env.GOOGLE_CLIENT_SECRET) {
+  process.env.GOOGLE_CLIENT_SECRET = 'GOCSPX-ci-test-secret';
+}
 require('./ts-register');
 
 const test = require('node:test');
