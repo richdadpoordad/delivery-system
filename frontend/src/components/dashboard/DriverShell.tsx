@@ -20,13 +20,14 @@ export default function DriverShell({
   children,
 }: DriverShellProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 font-sans overflow-x-hidden">
+    <div className="h-screen overflow-hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 font-sans">
       <DriverSidebar />
 
-      <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0">
+      <div className="lg:pl-64 pt-16 h-screen flex flex-col min-w-0 overflow-hidden">
         <DriverHeader />
 
-        <main className="flex-1 p-4 lg:p-6 w-full mx-auto space-y-6">
+        <main className="flex-1 overflow-y-auto w-full">
+          <div className="p-4 lg:p-6 w-full mx-auto space-y-6">
           {(title || actions) && (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -44,6 +45,7 @@ export default function DriverShell({
           )}
 
           {children}
+          </div>
         </main>
       </div>
     </div>

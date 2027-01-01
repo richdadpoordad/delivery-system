@@ -22,10 +22,10 @@ export default function VendorShell({
   children,
 }: VendorShellProps) {
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans overflow-x-hidden">
+    <div className="h-screen overflow-hidden bg-[#f8f9fb] text-slate-900 font-sans">
       <VendorSidebar />
 
-      <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0">
+      <div className="lg:pl-64 pt-16 h-screen flex flex-col min-w-0 overflow-hidden">
         {/* Static Top Header Bar */}
         <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 h-16 bg-[#282C4B] text-white border-b border-white/15 px-3 sm:px-6 flex items-center justify-between gap-3 shrink-0 shadow-sm">
           <div className="flex items-center gap-2 min-w-0">
@@ -83,8 +83,9 @@ export default function VendorShell({
           </div>
         </header>
 
-        {/* Main Scrollable Content */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+        {/* Main Scrollable Content (scrolls only below fixed header) */}
+        <main className="flex-1 overflow-y-auto w-full">
+          <div className="p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
           {(title || actions) && (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -102,6 +103,7 @@ export default function VendorShell({
           )}
 
           {children}
+          </div>
         </main>
       </div>
     </div>

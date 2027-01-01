@@ -970,7 +970,7 @@ function AdminDashboardContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
+    <div className="h-screen overflow-hidden bg-[#f8f9fb] text-slate-900 font-sans">
       {/* Toast Notification */}
       {toast && (
         <div className="fixed top-20 right-5 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-lg bg-white border border-slate-200 text-slate-900">
@@ -995,7 +995,7 @@ function AdminDashboardContent() {
       />
 
       {/* Right Column with Static/Fixed Header */}
-      <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
+      <div className="lg:pl-64 pt-16 h-screen flex flex-col min-w-0 overflow-hidden">
         {/* Static Top Header Bar */}
         <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 h-16 bg-[#282C4B] text-white border-b border-white/15 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 shadow-sm">
           <button
@@ -1062,7 +1062,8 @@ function AdminDashboardContent() {
         </header>
 
         {/* Scrollable Main Content */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 overflow-y-auto w-full p-4 sm:p-6">
+          <div className="max-w-[1440px] w-full mx-auto">
           {/* Page Title */}
           <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
@@ -4001,6 +4002,7 @@ function AdminDashboardContent() {
             </div>
           </div>
         )}
+        </div>
       </main>
       </div>
     </div>
