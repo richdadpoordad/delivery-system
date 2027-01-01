@@ -100,7 +100,7 @@ export default function CustomerHeader({
           </Link>
           <Link
             href="/dashboard/customer/checkout"
-            className="px-3 py-1.5 rounded-md bg-[#6675A5] text-[#282C4B] hover:bg-sky-50 text-xs font-semibold transition"
+            className="px-3 py-1.5 rounded-md bg-white text-[#282C4B] hover:bg-sky-50 text-xs font-semibold transition"
           >
             Quick checkout
           </Link>

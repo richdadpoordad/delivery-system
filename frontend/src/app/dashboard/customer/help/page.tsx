@@ -18,7 +18,7 @@ export default function HelpPage() {
   const [message, setMessage] = useState("");
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -28,17 +28,17 @@ export default function HelpPage() {
 
           {/* Contact Options */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <button className="bg-[#6675A5] rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
+            <button className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
               <div className="text-4xl mb-3"></div>
               <h3 className="font-bold text-slate-900 mb-1">Call Us</h3>
               <p className="text-sm text-slate-600">+251-11-123-4567</p>
             </button>
-            <button className="bg-[#6675A5] rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
+            <button className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
               <div className="text-4xl mb-3"></div>
               <h3 className="font-bold text-slate-900 mb-1">Email Us</h3>
               <p className="text-sm text-slate-600">support@berry.et</p>
             </button>
-            <button className="bg-[#6675A5] rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
+            <button className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all text-center">
               <div className="text-4xl mb-3"></div>
               <h3 className="font-bold text-slate-900 mb-1">Live Chat</h3>
               <p className="text-sm text-slate-600">24/7 Available</p>
@@ -46,7 +46,7 @@ export default function HelpPage() {
           </div>
 
           {/* FAQ */}
-          <div className="bg-[#6675A5] rounded-2xl p-6 shadow-lg mb-6">
+          <div className="bg-white rounded-2xl p-6 shadow-lg mb-6">
             <h3 className="font-bold text-slate-900 mb-4">Frequently Asked Questions</h3>
             <div className="space-y-3">
               {faqs.map((faq, idx) => (
@@ -71,7 +71,7 @@ export default function HelpPage() {
           </div>
 
           {/* Contact Form */}
-          <div className="bg-[#6675A5] rounded-2xl p-6 shadow-lg">
+          <div className="bg-white rounded-2xl p-6 shadow-lg">
             <h3 className="font-bold text-slate-900 mb-4">Send us a message</h3>
             <div className="space-y-4">
               <div>

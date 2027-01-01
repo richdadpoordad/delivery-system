@@ -8,8 +8,8 @@ import ProfileSettingsPage from '@/components/dashboard/ProfileSettingsPage';
 
 export default function AdminProfilePage() {
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900">
-      <header className="sticky top-0 z-30 bg-[#6675A5] border-b border-slate-200">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
+      <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
         <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link href="/dashboard/admin" className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900">

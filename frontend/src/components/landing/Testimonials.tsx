@@ -6,7 +6,7 @@ import { testimonials } from "@/data/landingData";
 
 export default function Testimonials() {
   return (
-    <Section className="bg-[#6675A5] dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800">
+    <Section className="bg-white dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800">
       <div className="text-center mb-14">
         <p className="section-label mb-4">Loved by thousands</p>
         <h2 className="font-display font-bold text-4xl sm:text-5xl text-slate-900 dark:text-white tracking-tight">

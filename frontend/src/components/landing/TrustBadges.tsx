@@ -37,7 +37,7 @@ export default function TrustBadges() {
           {badges.map((badge, index) => (
             <div
               key={index}
-              className="flex items-start gap-4 p-6 rounded-2xl bg-[#6675A5] dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:shadow-lg hover:border-[#282C4B] transition-all duration-300"
+              className="flex items-start gap-4 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:shadow-lg hover:border-[#282C4B] transition-all duration-300"
             >
               <div className={`flex-shrink-0 inline-flex items-center justify-center w-14 h-14 rounded-xl ${colorClasses[badge.color]}`}>
                 {badge.icon}

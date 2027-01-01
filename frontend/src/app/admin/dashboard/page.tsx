@@ -181,8 +181,8 @@ export default function AdminDashboard() {
 
   const getRoleColor = (role: string) => {
     const colors: Record<string, string> = {
-      ADMIN: 'bg-[#6675A5] text-slate-800 border border-slate-200',
-      ADMINISTRATOR: 'bg-[#6675A5] text-slate-800 border border-slate-200',
+      ADMIN: 'bg-white text-slate-800 border border-slate-200',
+      ADMINISTRATOR: 'bg-white text-slate-800 border border-slate-200',
       VENDOR: 'bg-purple-100 text-purple-800',
       DRIVER: 'bg-blue-100 text-blue-800',
       CUSTOMER: 'bg-green-100 text-green-800',
@@ -216,7 +216,7 @@ export default function AdminDashboard() {
       <MobileNav isOpen={showMobileMenu} onClose={() => setShowMobileMenu(false)} role="ADMIN" />
       
       {/* Header */}
-      <header className="bg-[#6675A5] border-b border-slate-200 shadow-sm sticky top-0 z-50">
+      <header className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-3">
@@ -242,7 +242,7 @@ export default function AdminDashboard() {
                   logout();
                   router.push('/login');
                 }}
-                className="hidden lg:block px-4 py-2 text-sm bg-[#6675A5] text-slate-800 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium transition-colors"
+                className="hidden lg:block px-4 py-2 text-sm bg-white text-slate-800 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium transition-colors"
               >
                 Logout
               </button>
@@ -252,7 +252,7 @@ export default function AdminDashboard() {
       </header>
 
       {/* Tabs */}
-      <div className="bg-[#6675A5] border-b">
+      <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex gap-8">
             <button
@@ -315,7 +315,7 @@ export default function AdminDashboard() {
           <div>
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Total Users</h3>
                   <svg className="w-8 h-8 text-blue-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -325,7 +325,7 @@ export default function AdminDashboard() {
                 <p className="text-3xl font-bold text-gray-900">{stats.totalUsers}</p>
               </div>
 
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Total Vendors</h3>
                   <svg className="w-8 h-8 text-purple-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -335,7 +335,7 @@ export default function AdminDashboard() {
                 <p className="text-3xl font-bold text-gray-900">{stats.totalVendors}</p>
               </div>
 
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Total Drivers</h3>
                   <svg className="w-8 h-8 text-indigo-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -345,7 +345,7 @@ export default function AdminDashboard() {
                 <p className="text-3xl font-bold text-gray-900">{stats.totalDrivers}</p>
               </div>
 
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Total Orders</h3>
                   <svg className="w-8 h-8 text-green-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -355,7 +355,7 @@ export default function AdminDashboard() {
                 <p className="text-3xl font-bold text-gray-900">{stats.totalOrders}</p>
               </div>
 
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Pending Orders</h3>
                   <svg className="w-8 h-8 text-yellow-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -365,7 +365,7 @@ export default function AdminDashboard() {
                 <p className="text-3xl font-bold text-gray-900">{stats.pendingOrders}</p>
               </div>
 
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Total Revenue</h3>
                   <svg className="w-8 h-8 text-emerald-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -380,7 +380,7 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <button
                 onClick={() => setActiveTab('users')}
-                className="bg-[#6675A5] rounded-lg shadow-sm p-6 text-left hover:shadow-md transition-shadow"
+                className="bg-white rounded-lg shadow-sm p-6 text-left hover:shadow-md transition-shadow"
               >
                 <h3 className="text-lg font-bold text-gray-900 mb-2">Manage Users</h3>
                 <p className="text-sm text-gray-600">View and manage all registered users</p>
@@ -388,7 +388,7 @@ export default function AdminDashboard() {
 
               <button
                 onClick={() => router.push('/admin/orders')}
-                className="bg-[#6675A5] rounded-lg shadow-sm p-6 text-left hover:shadow-md transition-shadow"
+                className="bg-white rounded-lg shadow-sm p-6 text-left hover:shadow-md transition-shadow"
               >
                 <h3 className="text-lg font-bold text-gray-900 mb-2"> Manage Orders</h3>
                 <p className="text-sm text-gray-600">Assign drivers and track deliveries</p>
@@ -396,7 +396,7 @@ export default function AdminDashboard() {
 
               <button
                 onClick={() => router.push('/admin/reports')}
-                className="bg-[#6675A5] rounded-lg shadow-sm p-6 text-left hover:shadow-md transition-shadow"
+                className="bg-white rounded-lg shadow-sm p-6 text-left hover:shadow-md transition-shadow"
               >
                 <h3 className="text-lg font-bold text-gray-900 mb-2">View Reports</h3>
                 <p className="text-sm text-gray-600">Analytics and performance reports</p>
@@ -409,7 +409,7 @@ export default function AdminDashboard() {
         {(activeTab === 'users' || activeTab === 'vendors' || activeTab === 'drivers') && (
           <div>
             {/* Search and Filters */}
-            <div className="bg-[#6675A5] rounded-lg shadow-sm p-4 mb-6">
+            <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="flex-1">
                   <input
@@ -435,7 +435,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* Users Table */}
-            <div className="bg-[#6675A5] rounded-lg shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg shadow-sm overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
@@ -460,7 +460,7 @@ export default function AdminDashboard() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-[#6675A5] divide-y divide-gray-200">
+                  <tbody className="bg-white divide-y divide-gray-200">
                     {filteredUsers.map((u) => (
                       <tr key={u.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -507,7 +507,7 @@ export default function AdminDashboard() {
                                 onChange={(e) => toggleUserStatus(u.id, e.target.checked)}
                                 className="sr-only peer"
                               />
-                              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#6675A5] after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600"></div>
+                              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600"></div>
                             </label>
                             <button
                               onClick={() => deleteUser(u.id)}

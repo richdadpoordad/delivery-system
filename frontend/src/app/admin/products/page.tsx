@@ -403,7 +403,7 @@ export default function AdminProductsPage() {
           <>
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center text-xl">
                     
@@ -419,7 +419,7 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-xl">
                     
@@ -435,7 +435,7 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl">
                     ⭐
@@ -451,7 +451,7 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-xl">
                     
@@ -467,7 +467,7 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center text-xl">
                     
@@ -485,7 +485,7 @@ export default function AdminProductsPage() {
             </div>
 
             {/* Filters */}
-            <div className="p-5 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div className="lg:col-span-2">
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
@@ -582,7 +582,7 @@ export default function AdminProductsPage() {
             </div>
 
             {/* Products Table */}
-            <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-bold text-slate-900">
                   All Products ({filteredProducts.length})
@@ -786,7 +786,7 @@ export default function AdminProductsPage() {
       {/* Product Details Modal */}
       {showDetailsModal && selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl bg-[#6675A5] rounded-2xl shadow-2xl border border-slate-200 my-8">
+          <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 my-8">
             {/* Modal Header */}
             <div className="p-6 border-b border-slate-200 flex items-center justify-between">
               <h3 className="text-xl font-bold text-slate-900">
@@ -933,7 +933,7 @@ export default function AdminProductsPage() {
       {/* Flag Product Modal */}
       {showFlagModal && selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-[#6675A5] rounded-2xl shadow-2xl p-6 border border-slate-200">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-bold text-slate-900">
                 Flag Product for Review
@@ -968,7 +968,7 @@ export default function AdminProductsPage() {
                   onChange={(e) => setFlagReason(e.target.value)}
                   placeholder="Enter reason for flagging this product..."
                   rows={4}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-[#6675A5] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500"
                 />
               </div>
 
@@ -998,7 +998,7 @@ export default function AdminProductsPage() {
       {/* Add Product Modal */}
       {showAddProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg bg-[#6675A5] rounded-2xl shadow-2xl p-6 border border-slate-200">
+          <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-slate-900">Add Product</h3>
               <button

@@ -118,7 +118,7 @@ export default function DriverPerformancePage() {
 
         {/* Key Metrics */}
         <div className="grid md:grid-cols-5 gap-6 mb-8">
-          <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="bg-emerald-100 rounded-lg p-3">
                 <Star className="w-6 h-6 text-emerald-600" />
@@ -131,7 +131,7 @@ export default function DriverPerformancePage() {
             </div>
           </div>
 
-          <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="bg-teal-100 rounded-lg p-3">
                 <ThumbsUp className="w-6 h-6 text-teal-600" />
@@ -144,7 +144,7 @@ export default function DriverPerformancePage() {
             </div>
           </div>
 
-          <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="bg-cyan-100 rounded-lg p-3">
                 <Target className="w-6 h-6 text-cyan-600" />
@@ -157,7 +157,7 @@ export default function DriverPerformancePage() {
             </div>
           </div>
 
-          <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="bg-purple-100 rounded-lg p-3">
                 <Clock className="w-6 h-6 text-purple-600" />
@@ -170,7 +170,7 @@ export default function DriverPerformancePage() {
             </div>
           </div>
 
-          <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="bg-amber-100 rounded-lg p-3">
                 <Award className="w-6 h-6 text-amber-600" />
@@ -185,7 +185,7 @@ export default function DriverPerformancePage() {
         </div>
 
         {/* Weekly Performance Chart */}
-        <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6 mb-8">
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
           <h2 className="text-xl font-bold text-gray-900 mb-6">Weekly Performance</h2>
           <div className="space-y-4">
             {weeklyStats.map((day, index) => {
@@ -223,7 +223,7 @@ export default function DriverPerformancePage() {
         </div>
 
         {/* Achievements */}
-        <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6 mb-8">
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-gray-900">Achievements</h2>
             <span className="text-emerald-600 font-semibold">

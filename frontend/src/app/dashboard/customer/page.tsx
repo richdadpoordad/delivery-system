@@ -151,7 +151,7 @@ export default function CustomerDashboardHome() {
   };
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader
@@ -168,7 +168,7 @@ export default function CustomerDashboardHome() {
             <button
               type="button"
               onClick={loadDashboard}
-              className="px-4 py-2 rounded-lg border border-slate-200 bg-[#6675A5] text-sm font-semibold hover:bg-slate-50"
+              className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold hover:bg-slate-50"
             >
               Refresh
             </button>
@@ -180,7 +180,7 @@ export default function CustomerDashboardHome() {
             </div>
           )}
 
-          <section className="rounded-xl border border-slate-200 bg-[#6675A5] p-5 shadow-sm">
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold">Current order</h2>
@@ -209,17 +209,17 @@ export default function CustomerDashboardHome() {
               </Link>
             </div>
             {loading ? (
-              <div className="rounded-xl border border-slate-200 bg-[#6675A5] p-8 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
                 Loading live menuâ€¦
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-[#6675A5] p-8 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
                 No available products found.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {filteredProducts.map((product) => (
-                  <article key={product.id} className="rounded-xl border border-slate-200 bg-[#6675A5] p-4 shadow-sm">
+                  <article key={product.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                     {product.imageUrl || product.imageUrls?.[0] ? (
                       <img
                         src={product.imageUrl || product.imageUrls?.[0] || ""}

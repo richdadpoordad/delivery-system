@@ -219,7 +219,7 @@ export default function VendorProductsPage() {
       {showAdd && (
         <form
           onSubmit={addProduct}
-          className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4"
+          className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -343,7 +343,7 @@ export default function VendorProductsPage() {
         </form>
       )}
 
-      <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-4 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm">
         <input
           type="text"
           value={search}
@@ -356,7 +356,7 @@ export default function VendorProductsPage() {
       {loading ? (
         <div className="text-center py-12 text-sm text-slate-500">Loading your menuâ€¦</div>
       ) : filtered.length === 0 ? (
-        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           No products yet. Add your first food item so customers can order it!
         </div>
       ) : (
@@ -364,7 +364,7 @@ export default function VendorProductsPage() {
           {filtered.map((p) => (
             <div
               key={p.id}
-              className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between gap-4"
+              className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between gap-4"
             >
               <div className="flex items-start gap-3">
                 {p.imageUrl ? (

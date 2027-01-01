@@ -76,7 +76,7 @@ export default function ReviewsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -86,15 +86,15 @@ export default function ReviewsPage() {
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Reviews</h1>
               <p className="text-sm text-slate-500 mt-1">Rate delivered orders. Reviews are saved to your account (server).</p>
             </div>
-            <button onClick={load} className="px-3 py-2 rounded-lg border border-slate-200 bg-[#6675A5] text-xs font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
+            <button onClick={load} className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
           </div>
-          {msg && <div className="mb-4 text-sm rounded-xl border border-slate-200 bg-[#6675A5] px-4 py-3 text-slate-700">{msg}</div>}
+          {msg && <div className="mb-4 text-sm rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700">{msg}</div>}
 
           {loading ? (
             <div className="space-y-3">{Array.from({length:4}).map((_,i)=><div key={i} className="h-28 bg-slate-100 rounded-2xl animate-pulse" />)}</div>
           ) : (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              <section className="bg-[#6675A5] rounded-2xl border border-slate-200 shadow-sm p-5">
+              <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <h2 className="font-bold text-slate-900 mb-4">Delivered orders to review</h2>
                 {pending.length === 0 ? <p className="text-sm text-slate-500">No delivered orders waiting for review.</p> : (
                   <div className="space-y-4">
@@ -107,7 +107,7 @@ export default function ReviewsPage() {
                               <p className="font-semibold text-slate-900">{o.vendor?.storeName || "Vendor"}</p>
                               <p className="text-xs text-slate-500">Order #{o.id.slice(0,8).toUpperCase()} Ã¯Â¿Â½?Ã¯Â¿Â½ {o.placedAt ? new Date(o.placedAt).toLocaleDateString() : ""}</p>
                             </div>
-                            <select value={d.rating} onChange={(e)=>setDrafts((p)=>({...p,[o.id]:{...d,rating:Number(e.target.value)}}))} className="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-[#6675A5]">
+                            <select value={d.rating} onChange={(e)=>setDrafts((p)=>({...p,[o.id]:{...d,rating:Number(e.target.value)}}))} className="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white">
                               {[5,4,3,2,1].map(n => <option key={n} value={n}>{n} star{n>1?'s':''}</option>)}
                             </select>
                           </div>
@@ -120,7 +120,7 @@ export default function ReviewsPage() {
                 )}
               </section>
 
-              <section className="bg-[#6675A5] rounded-2xl border border-slate-200 shadow-sm p-5">
+              <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <h2 className="font-bold text-slate-900 mb-4">Your submitted reviews</h2>
                 {published.length === 0 ? <p className="text-sm text-slate-500">No reviews submitted yet.</p> : (
                   <div className="space-y-3">

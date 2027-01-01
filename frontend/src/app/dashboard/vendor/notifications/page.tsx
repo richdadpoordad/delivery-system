@@ -90,7 +90,7 @@ export default function VendorNotificationsPage() {
           type="button"
           onClick={markAllRead}
           disabled={unreadCount === 0}
-          className="px-3.5 py-2 rounded-lg border border-slate-200 bg-[#6675A5] hover:bg-slate-50 text-xs font-semibold text-slate-700 disabled:opacity-50"
+          className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 disabled:opacity-50"
         >
           Mark all read
         </button>
@@ -102,15 +102,15 @@ export default function VendorNotificationsPage() {
         </div>
       )}
       {loading ? (
-        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           Loading notificationsâ€¦
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">
           You are all caught up.
         </div>
       ) : (
-        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
+        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
           {items.map((n) => (
             <button
               key={n.id}

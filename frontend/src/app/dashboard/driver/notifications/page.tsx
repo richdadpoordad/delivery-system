@@ -139,7 +139,7 @@ export default function DriverNotificationsPage() {
             <button
               type="button"
               onClick={() => router.push('/dashboard/driver/settings#notifications')}
-              className="px-4 py-2 bg-[#6675A5] text-gray-700 rounded-lg hover:bg-gray-50 transition-all flex items-center space-x-2 shadow-md"
+              className="px-4 py-2 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition-all flex items-center space-x-2 shadow-md"
             >
               <Settings className="w-5 h-5" />
               <span>Settings</span>
@@ -156,7 +156,7 @@ export default function DriverNotificationsPage() {
         </div>
 
         {/* Filters */}
-        <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6 mb-8">
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
           <div className="flex flex-wrap gap-3">
             {[
               { id: 'all', label: 'All', icon: Bell },
@@ -185,11 +185,11 @@ export default function DriverNotificationsPage() {
         {/* Notifications List */}
         <div className="space-y-4">
           {loadingNotifications ? (
-            <div className="bg-[#6675A5] rounded-2xl shadow-lg p-12 text-center text-sm text-gray-500">
+            <div className="bg-white rounded-2xl shadow-lg p-12 text-center text-sm text-gray-500">
               Loading notifications…
             </div>
           ) : filteredNotifications.length === 0 ? (
-            <div className="bg-[#6675A5] rounded-2xl shadow-lg p-12 text-center">
+            <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
               <Bell className="w-16 h-16 text-gray-300 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-gray-900 mb-2">No notifications</h3>
               <p className="text-gray-600">You are all caught up!</p>
@@ -257,7 +257,7 @@ export default function DriverNotificationsPage() {
         </div>
 
         {/* Notification Settings Info */}
-        <div className="mt-8 bg-[#6675A5] rounded-2xl shadow-lg p-6">
+        <div className="mt-8 bg-white rounded-2xl shadow-lg p-6">
           <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
             <Settings className="w-5 h-5 mr-2 text-emerald-600" />
             Notification Preferences

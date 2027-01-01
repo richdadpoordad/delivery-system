@@ -142,7 +142,7 @@ export default function ScreenshotUpload({
       </h3>
 
       <div className="space-y-4">
-        <div className="bg-[#6675A5] rounded-lg p-4 border border-blue-100">
+        <div className="bg-white rounded-lg p-4 border border-blue-100">
           <p className="text-sm text-gray-700 mb-2">
             <strong>Order:</strong> <span className="font-mono">{orderId}</span>
           </p>

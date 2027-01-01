@@ -74,7 +74,7 @@ export default function AppDownload() {
                       <span className="text-white text-xs font-bold">
                         Smart Delivery System
                       </span>
-                      <div className="w-2 h-2 rounded-full bg-[#6675A5]" />
+                      <div className="w-2 h-2 rounded-full bg-white" />
                     </div>
                     <div className="flex-1 space-y-2">
                       <div className="bg-white/20 rounded-lg p-2 h-12" />
@@ -92,10 +92,10 @@ export default function AppDownload() {
             </div>
 
             {/* Floating Elements */}
-            <div className="absolute -right-8 top-8 bg-[#6675A5] rounded-xl p-3 shadow-lg animate-bounce">
+            <div className="absolute -right-8 top-8 bg-white rounded-xl p-3 shadow-lg animate-bounce">
               <Smartphone className="w-6 h-6 text-[#282C4B]" />
             </div>
-            <div className="absolute -left-8 bottom-8 bg-[#6675A5] rounded-xl p-3 shadow-lg animate-pulse">
+            <div className="absolute -left-8 bottom-8 bg-white rounded-xl p-3 shadow-lg animate-pulse">
               <Download className="w-6 h-6 text-[#282C4B]" />
             </div>
           </div>
@@ -104,7 +104,7 @@ export default function AppDownload() {
         {/* QR Code Section */}
         <div className="mt-12 pt-12 border-t border-[#282C4B]/30">
           <div className="flex flex-col md:flex-row items-center justify-center gap-8">
-            <div className="bg-[#6675A5] rounded-2xl p-4 shadow-lg">
+            <div className="bg-white rounded-2xl p-4 shadow-lg">
               <QrCode className="w-32 h-32 text-slate-900" />
             </div>
             <div className="text-center md:text-left">

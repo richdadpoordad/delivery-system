@@ -97,7 +97,7 @@ export default function VendorDashboard() {
           <h2 className="text-xl font-bold text-[#282C4B] mb-4">Today's Overview</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Today Orders */}
-            <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-500 mb-2">Today's Orders</p>
@@ -112,7 +112,7 @@ export default function VendorDashboard() {
             </div>
 
             {/* Pending Orders */}
-            <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-500 mb-2">Pending Orders</p>
@@ -127,7 +127,7 @@ export default function VendorDashboard() {
             </div>
 
             {/* Preparing */}
-            <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-500 mb-2">Preparing</p>
@@ -163,7 +163,7 @@ export default function VendorDashboard() {
           <h2 className="text-xl font-bold text-[#282C4B] mb-4">Business Stats</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Total Revenue */}
-            <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-[#282C4B] rounded-xl flex items-center justify-center text-white text-xl">
                   💵
@@ -178,7 +178,7 @@ export default function VendorDashboard() {
             </div>
 
             {/* Total Products */}
-            <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center text-white text-xl">
                   🍔
@@ -196,7 +196,7 @@ export default function VendorDashboard() {
             </div>
 
             {/* Total Customers */}
-            <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center text-white text-xl">
                   👥
@@ -211,7 +211,7 @@ export default function VendorDashboard() {
             </div>
 
             {/* Completed Orders */}
-            <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center text-white text-xl">
                   ✅
@@ -262,13 +262,13 @@ export default function VendorDashboard() {
           {loading ? (
             <div className="text-center py-12 text-slate-500">Loading orders...</div>
           ) : recentOrders.length === 0 ? (
-            <div className="bg-[#6675A5] rounded-xl border-2 border-dashed border-slate-200 p-12 text-center">
+            <div className="bg-white rounded-xl border-2 border-dashed border-slate-200 p-12 text-center">
               <div className="text-6xl mb-4">📦</div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">No orders yet</h3>
               <p className="text-slate-500">Your orders will appear here when customers place them</p>
             </div>
           ) : (
-            <div className="bg-[#6675A5] rounded-xl border border-slate-100 overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-100 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead className="bg-slate-50 border-b border-slate-100">

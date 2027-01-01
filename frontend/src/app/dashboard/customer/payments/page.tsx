@@ -118,7 +118,7 @@ export default function PaymentsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f4f8fb] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -152,19 +152,19 @@ export default function PaymentsPage() {
 
           {/* KPI Summary */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-[#6675A5] rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
               <p className="text-xs font-semibold text-slate-500 uppercase">Total Paid</p>
               <p className="text-2xl font-extrabold text-[#282C4B] mt-2">
                 ETB {stats.totalPaid.toLocaleString()}
               </p>
               <p className="text-xs text-emerald-600 mt-1">{stats.paidCount} paid order(s)</p>
             </div>
-            <div className="bg-[#6675A5] rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
               <p className="text-xs font-semibold text-slate-500 uppercase">Pending Payments</p>
               <p className="text-2xl font-extrabold text-slate-900 mt-2">{stats.pendingCount}</p>
               <p className="text-xs text-amber-600 mt-1">Awaiting payment or confirmation</p>
             </div>
-            <div className="bg-[#6675A5] rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
               <p className="text-xs font-semibold text-slate-500 uppercase">Total Orders</p>
               <p className="text-2xl font-extrabold text-slate-900 mt-2">{stats.total}</p>
               <p className="text-xs text-slate-500 mt-1">Synced in real time</p>
@@ -198,7 +198,7 @@ export default function PaymentsPage() {
           )}
 
           {/* Supported Methods */}
-          <div className="bg-[#6675A5] rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
             <div className="flex items-center gap-2 mb-4">
               <Shield className="text-[#282C4B]" size={18} />
               <h2 className="font-bold text-slate-900">Supported Payment Methods</h2>
@@ -224,7 +224,7 @@ export default function PaymentsPage() {
           </div>
 
           {/* Payment History */}
-          <div className="bg-[#6675A5] rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <h2 className="font-bold text-slate-900">Payment History</h2>
               <Link href="/dashboard/customer/orders" className="text-xs font-semibold text-[#282C4B] hover:underline">

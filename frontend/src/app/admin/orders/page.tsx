@@ -284,7 +284,7 @@ export default function AdminOrdersPage() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Filters */}
-        <div className="bg-[#6675A5] rounded-lg shadow-sm p-4 mb-6">
+        <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Status</label>
@@ -313,7 +313,7 @@ export default function AdminOrdersPage() {
         {/* Orders List */}
         <div className="space-y-4">
           {orders.map((order) => (
-            <div key={order.id} className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+            <div key={order.id} className="bg-white rounded-lg shadow-sm p-6">
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                 {/* Order Info */}
                 <div className="flex-1">
@@ -429,7 +429,7 @@ export default function AdminOrdersPage() {
           ))}
           
           {orders.length === 0 && (
-            <div className="bg-[#6675A5] rounded-lg shadow-sm p-12 text-center">
+            <div className="bg-white rounded-lg shadow-sm p-12 text-center">
               <p className="text-gray-500 text-lg">No orders found</p>
             </div>
           )}
@@ -439,7 +439,7 @@ export default function AdminOrdersPage() {
       {/* Assign Driver Modal */}
       {showAssignModal && selectedOrder && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#6675A5] rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold">Assign Driver</h2>
@@ -500,7 +500,7 @@ export default function AdminOrdersPage() {
       {/* Tracking Modal */}
       {showTrackingModal && trackingData && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#6675A5] rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold">Order Tracking</h2>

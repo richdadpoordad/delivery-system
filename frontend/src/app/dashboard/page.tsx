@@ -87,7 +87,7 @@ export default function CustomerDashboard() {
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Active Orders */}
-          <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 mb-2">Active Orders</p>
@@ -102,7 +102,7 @@ export default function CustomerDashboard() {
           </div>
 
           {/* Total Orders */}
-          <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 mb-2">Delivered</p>
@@ -117,7 +117,7 @@ export default function CustomerDashboard() {
           </div>
 
           {/* Cart Items */}
-          <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 mb-2">Cart Items</p>
@@ -176,7 +176,7 @@ export default function CustomerDashboard() {
           {loading ? (
             <div className="text-center py-12 text-slate-500">Loading orders...</div>
           ) : recentOrders.length === 0 ? (
-            <div className="bg-[#6675A5] rounded-xl border-2 border-dashed border-slate-200 p-12 text-center">
+            <div className="bg-white rounded-xl border-2 border-dashed border-slate-200 p-12 text-center">
               <div className="text-6xl mb-4">ðŸ“¦</div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">No orders yet</h3>
               <p className="text-slate-500 mb-6">Start browsing and place your first order!</p>
@@ -190,7 +190,7 @@ export default function CustomerDashboard() {
           ) : (
             <div className="space-y-4">
               {recentOrders.slice(0, 5).map((order) => (
-                <div key={order.id} className="bg-[#6675A5] rounded-xl border border-slate-100 p-6 hover:shadow-md transition-shadow">
+                <div key={order.id} className="bg-white rounded-xl border border-slate-100 p-6 hover:shadow-md transition-shadow">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
@@ -236,7 +236,7 @@ export default function CustomerDashboard() {
               <p className="text-amber-100 mb-4">Use code: WELCOME20</p>
               <Link
                 href="/dashboard/browse"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#6675A5] text-amber-600 font-semibold rounded-xl hover:shadow-lg transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-white text-amber-600 font-semibold rounded-xl hover:shadow-lg transition-all"
               >
                 Order Now
               </Link>

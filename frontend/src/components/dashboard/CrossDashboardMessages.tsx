@@ -206,7 +206,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
   };
 
   return (
-    <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
+    <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
       {error && (
         <div className="lg:col-span-12 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs px-4 py-2 flex items-center justify-between gap-2">
           <span>{error}</span>
@@ -214,7 +214,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
         </div>
       )}
 
-      <div className="lg:col-span-4 border-r border-slate-200 bg-[#6675A5] min-h-[320px]">
+      <div className="lg:col-span-4 border-r border-slate-200 bg-white min-h-[320px]">
         <div className="p-4 border-b border-slate-200 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -235,7 +235,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-slate-50"
               />
               {(searchingUsers || userResults.length > 0 || userQuery.trim().length > 0) && (
-                <div className="absolute z-20 mt-1 w-full bg-[#6675A5] border border-slate-200 rounded-lg shadow-lg max-h-56 overflow-y-auto">
+                <div className="absolute z-20 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-56 overflow-y-auto">
                   {searchingUsers && <div className="px-3 py-2 text-xs text-slate-500">Searching...</div>}
                   {!searchingUsers && userResults.length === 0 && userQuery.trim().length > 0 && (
                     <div className="px-3 py-2 text-xs text-slate-500">No users found.</div>
@@ -319,7 +319,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
                 : "Private chat"}
             </p>
           </div>
-          <button onClick={() => loadConversations({ silent: true })} className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-[#6675A5] text-[11px] font-semibold text-slate-700">Refresh</button>
+          <button onClick={() => loadConversations({ silent: true })} className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700">Refresh</button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2 bg-[#dfe8d8] [background-image:radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.35)_1px,transparent_0)] [background-size:24px_24px]">
@@ -330,7 +330,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
           ) : (
             activeChannel.messages.map((m) => (
               <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-                <div className={`relative max-w-[78%] px-3 py-2 shadow-sm ${m.mine ? "bg-[#effdde] text-slate-900 rounded-2xl rounded-br-md" : "bg-[#6675A5] text-slate-900 rounded-2xl rounded-bl-md"}`}>
+                <div className={`relative max-w-[78%] px-3 py-2 shadow-sm ${m.mine ? "bg-[#effdde] text-slate-900 rounded-2xl rounded-br-md" : "bg-white text-slate-900 rounded-2xl rounded-bl-md"}`}>
                   {!m.mine && <div className="text-[11px] font-semibold text-[#2a7a3b] mb-0.5">{m.senderName} {m.senderRole ? `(${m.senderRole})` : ""}</div>}
                   <div className="text-[14px] leading-relaxed whitespace-pre-wrap break-words pr-10">{m.text}</div>
                   <div className={`absolute bottom-1.5 right-2 text-[10px] ${m.mine ? "text-[#6b8f5a]" : "text-slate-400"}`}>{m.time}{m.mine ? ' âœ“âœ“' : ''}</div>
@@ -345,7 +345,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
           {quickReplies.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-2">
               {quickReplies.map((q) => (
-                <button key={q} onClick={() => handleSend(q)} className="px-2.5 py-1 rounded-full bg-[#6675A5] border border-slate-200 text-[11px] text-slate-700 hover:bg-slate-100">
+                <button key={q} onClick={() => handleSend(q)} className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] text-slate-700 hover:bg-slate-100">
                   {q}
                 </button>
               ))}
@@ -358,7 +358,7 @@ export default function CrossDashboardMessages({ role, quickReplies = [] }: Cros
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
               placeholder={activeChannel ? "Message" : "Select a conversation first"}
               disabled={!activeChannel}
-              className="flex-1 px-4 py-2.5 rounded-full border border-slate-200 text-sm bg-[#6675A5] disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+              className="flex-1 px-4 py-2.5 rounded-full border border-slate-200 text-sm bg-white disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-200"
             />
             <button onClick={() => handleSend()} disabled={!activeChannel || !draft.trim()} className="w-10 h-10 rounded-full bg-[#2a9d5c] hover:bg-[#238a50] text-white flex items-center justify-center disabled:opacity-50 shrink-0" aria-label="Send">
               <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current translate-x-[1px]"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>

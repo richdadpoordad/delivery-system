@@ -94,7 +94,7 @@ export default function MpesaStkPayButton({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-[#6675A5] dark:bg-slate-900 p-4 space-y-3">
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
           <Smartphone className="w-4 h-4 text-[#282C4B]" />
@@ -113,7 +113,7 @@ export default function MpesaStkPayButton({
           disabled={state === "waiting" || state === "paid"}
           placeholder="0712345678 or +254712345678"
           aria-label="M-Pesa phone number"
-          className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#6675A5] dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
+          className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
         />
         <button
           type="button"

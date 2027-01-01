@@ -342,7 +342,7 @@ export default function DriverDashboard() {
                     : 'bg-gray-200 text-gray-700'
                 }`}
               >
-                <div className={`w-3 h-3 rounded-full ${isOnline ? 'bg-[#6675A5] animate-pulse' : 'bg-gray-400'}`} />
+                <div className={`w-3 h-3 rounded-full ${isOnline ? 'bg-white animate-pulse' : 'bg-gray-400'}`} />
                 <span className="text-sm">{isOnline ? 'Online' : 'Offline'}</span>
               </button>
 
@@ -353,7 +353,7 @@ export default function DriverDashboard() {
                 </div>
                 <button
                   onClick={() => { logout(); router.push('/login'); }}
-                  className="px-4 py-2 text-sm bg-[#6675A5] text-orange-600 rounded-lg hover:bg-orange-50 font-medium transition-colors"
+                  className="px-4 py-2 text-sm bg-white text-orange-600 rounded-lg hover:bg-orange-50 font-medium transition-colors"
                 >
                   Logout
                 </button>
@@ -384,7 +384,7 @@ export default function DriverDashboard() {
       {stats && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="bg-[#6675A5] rounded-xl shadow-sm p-4">
+            <div className="bg-white rounded-xl shadow-sm p-4">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs sm:text-sm font-medium text-gray-600">Today's Deliveries</h3>
                 <svg className="w-8 h-8 text-blue-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -394,7 +394,7 @@ export default function DriverDashboard() {
               <p className="text-2xl sm:text-3xl font-bold text-gray-900">{stats.todayDeliveries}</p>
             </div>
 
-            <div className="bg-[#6675A5] rounded-xl shadow-sm p-4">
+            <div className="bg-white rounded-xl shadow-sm p-4">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs sm:text-sm font-medium text-gray-600">Active Orders</h3>
                 <svg className="w-8 h-8 text-orange-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -404,7 +404,7 @@ export default function DriverDashboard() {
               <p className="text-2xl sm:text-3xl font-bold text-gray-900">{stats.activeDeliveries}</p>
             </div>
 
-            <div className="bg-[#6675A5] rounded-xl shadow-sm p-4">
+            <div className="bg-white rounded-xl shadow-sm p-4">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs sm:text-sm font-medium text-gray-600">Today's Earnings</h3>
                 <svg className="w-8 h-8 text-green-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -414,7 +414,7 @@ export default function DriverDashboard() {
               <p className="text-xl sm:text-2xl font-bold text-gray-900">{stats.todayEarnings.toFixed(2)} ETB</p>
             </div>
 
-            <div className="bg-[#6675A5] rounded-xl shadow-sm p-4">
+            <div className="bg-white rounded-xl shadow-sm p-4">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs sm:text-sm font-medium text-gray-600">Total Earnings</h3>
                 <svg className="w-8 h-8 text-purple-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -424,7 +424,7 @@ export default function DriverDashboard() {
               <p className="text-xl sm:text-2xl font-bold text-gray-900">{stats.totalEarnings.toFixed(2)} ETB</p>
             </div>
 
-            <div className="bg-[#6675A5] rounded-xl shadow-sm p-4">
+            <div className="bg-white rounded-xl shadow-sm p-4">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs sm:text-sm font-medium text-gray-600">Rating</h3>
                 <svg className="w-8 h-8 text-yellow-500"fill="currentColor"viewBox="0 0 20 20">
@@ -438,7 +438,7 @@ export default function DriverDashboard() {
       )}
 
       {/* Tabs */}
-      <div className="bg-[#6675A5] border-b sticky top-16 z-40">
+      <div className="bg-white border-b sticky top-16 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex gap-4 sm:gap-8 overflow-x-auto scrollbar-hide">
             <button
@@ -481,7 +481,7 @@ export default function DriverDashboard() {
         {activeTab === 'active' && (
           <div className="space-y-4">
             {activeOrders.length === 0 ? (
-              <div className="bg-[#6675A5] rounded-xl shadow-sm p-8 text-center">
+              <div className="bg-white rounded-xl shadow-sm p-8 text-center">
                 <svg className="w-16 h-16 mx-auto text-gray-300 mb-4"fill="none"stroke="currentColor"viewBox="0 0 24 24">
                   <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                 </svg>
@@ -492,7 +492,7 @@ export default function DriverDashboard() {
               </div>
             ) : (
               activeOrders.map((order) => (
-                <div key={order.id} className="bg-[#6675A5] rounded-xl shadow-sm p-4 sm:p-6">
+                <div key={order.id} className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
                   <div className="flex justify-between items-start mb-4">
                     <div>
                       <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(order.status)}`}>
@@ -568,7 +568,7 @@ export default function DriverDashboard() {
         {activeTab === 'available' && (
           <div className="space-y-4">
             {!isOnline ? (
-              <div className="bg-[#6675A5] rounded-xl shadow-sm p-8 text-center">
+              <div className="bg-white rounded-xl shadow-sm p-8 text-center">
                 <svg className="w-16 h-16 mx-auto text-gray-300 mb-4"fill="none"stroke="currentColor"viewBox="0 0 24 24">
                   <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414" />
                 </svg>
@@ -582,7 +582,7 @@ export default function DriverDashboard() {
                 </button>
               </div>
             ) : availableOrders.length === 0 ? (
-              <div className="bg-[#6675A5] rounded-xl shadow-sm p-8 text-center">
+              <div className="bg-white rounded-xl shadow-sm p-8 text-center">
                 <svg className="w-16 h-16 mx-auto text-gray-300 mb-4"fill="none"stroke="currentColor"viewBox="0 0 24 24">
                   <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                 </svg>
@@ -591,7 +591,7 @@ export default function DriverDashboard() {
               </div>
             ) : (
               availableOrders.map((order) => (
-                <div key={order.id} className="bg-[#6675A5] rounded-xl shadow-sm p-4 sm:p-6">
+                <div key={order.id} className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
                   <div className="flex justify-between items-start mb-4">
                     <div>
                       <p className="text-lg font-bold text-gray-900">{order.total.toFixed(2)} ETB</p>
@@ -638,7 +638,7 @@ export default function DriverDashboard() {
 
         {/* History Tab */}
         {activeTab === 'history' && (
-          <div className="bg-[#6675A5] rounded-xl shadow-sm p-8 text-center">
+          <div className="bg-white rounded-xl shadow-sm p-8 text-center">
             <svg className="w-16 h-16 mx-auto text-gray-300 mb-4"fill="none"stroke="currentColor"viewBox="0 0 24 24">
               <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>

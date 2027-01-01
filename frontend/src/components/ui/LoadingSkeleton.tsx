@@ -18,7 +18,7 @@ export function LoadingSkeleton({
         {skeletonItems.map((_, i) => (
           <div
             key={i}
-            className="bg-[#6675A5] rounded-xl p-6 space-y-4 animate-pulse shadow-sm"
+            className="bg-white rounded-xl p-6 space-y-4 animate-pulse shadow-sm"
           >
             <div className="h-6 bg-slate-200 rounded w-3/4" />
             <div className="space-y-2">
@@ -37,7 +37,7 @@ export function LoadingSkeleton({
 
   if (type === "table") {
     return (
-      <div className="bg-[#6675A5] rounded-xl overflow-hidden shadow-sm animate-pulse">
+      <div className="bg-white rounded-xl overflow-hidden shadow-sm animate-pulse">
         {/* Header */}
         <div className="bg-slate-100 px-6 py-4 flex gap-4">
           <div className="h-4 bg-slate-200 rounded flex-1" />
@@ -65,7 +65,7 @@ export function LoadingSkeleton({
         {skeletonItems.map((_, i) => (
           <div
             key={i}
-            className="bg-[#6675A5] rounded-lg p-4 flex items-center gap-4 animate-pulse shadow-sm"
+            className="bg-white rounded-lg p-4 flex items-center gap-4 animate-pulse shadow-sm"
           >
             <div className="w-12 h-12 bg-slate-200 rounded-lg flex-shrink-0" />
             <div className="flex-1 space-y-2">
@@ -85,7 +85,7 @@ export function LoadingSkeleton({
         {skeletonItems.map((_, i) => (
           <div
             key={i}
-            className="aspect-square bg-[#6675A5] rounded-xl p-4 animate-pulse shadow-sm"
+            className="aspect-square bg-white rounded-xl p-4 animate-pulse shadow-sm"
           >
             <div className="w-full h-2/3 bg-slate-200 rounded-lg mb-3" />
             <div className="space-y-2">
@@ -100,7 +100,7 @@ export function LoadingSkeleton({
 
   if (type === "chart") {
     return (
-      <div className="bg-[#6675A5] rounded-xl p-6 shadow-sm animate-pulse">
+      <div className="bg-white rounded-xl p-6 shadow-sm animate-pulse">
         <div className="h-6 bg-slate-200 rounded w-1/4 mb-6" />
         <div className="space-y-4">
           {[...Array(5)].map((_, i) => (
@@ -118,7 +118,7 @@ export function LoadingSkeleton({
   return (
     <div className="space-y-6 animate-pulse">
       {/* Header */}
-      <div className="bg-[#6675A5] rounded-xl p-6 shadow-sm">
+      <div className="bg-white rounded-xl p-6 shadow-sm">
         <div className="h-8 bg-slate-200 rounded w-1/3 mb-4" />
         <div className="h-4 bg-slate-200 rounded w-1/2" />
       </div>
@@ -127,7 +127,7 @@ export function LoadingSkeleton({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {[...Array(2)].map((_, i) => (
-            <div key={i} className="bg-[#6675A5] rounded-xl p-6 shadow-sm">
+            <div key={i} className="bg-white rounded-xl p-6 shadow-sm">
               <div className="h-6 bg-slate-200 rounded w-1/3 mb-4" />
               <div className="space-y-3">
                 <div className="h-4 bg-slate-200 rounded" />
@@ -136,7 +136,7 @@ export function LoadingSkeleton({
             </div>
           ))}
         </div>
-        <div className="bg-[#6675A5] rounded-xl p-6 shadow-sm">
+        <div className="bg-white rounded-xl p-6 shadow-sm">
           <div className="h-6 bg-slate-200 rounded mb-4" />
           <div className="space-y-3">
             <div className="h-12 bg-slate-200 rounded" />
@@ -158,7 +158,7 @@ export function LoadingSpinner({
     <div className="flex flex-col items-center justify-center min-h-[200px]">
       <div className="relative w-12 h-12">
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full animate-spin" />
-        <div className="absolute inset-1 bg-[#6675A5] rounded-full" />
+        <div className="absolute inset-1 bg-white rounded-full" />
       </div>
       <p className="mt-4 text-sm text-slate-600">{message}</p>
     </div>

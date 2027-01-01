@@ -23,7 +23,7 @@ export default function LandingPage() {
   return (
     <>
       <Navbar />
-      <main className="landing-page pt-0 bg-[#6675A5]">
+      <main className="landing-page pt-0 bg-white">
         <Hero />
         <SocialProof />
         <SpecialOffers />

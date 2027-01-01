@@ -130,7 +130,7 @@ export default function VendorEarningsPage() {
         </div>
       )}
       {showRequest && (
-        <form onSubmit={requestPayout} className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-4 flex flex-col sm:flex-row gap-3">
+        <form onSubmit={requestPayout} className="bg-white rounded-xl border border-slate-200/80 p-4 flex flex-col sm:flex-row gap-3">
           <input
             type="number"
             min="1"
@@ -152,24 +152,24 @@ export default function VendorEarningsPage() {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-5 shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
           <div className="text-xs font-medium text-slate-500">Available Balance</div>
           <div className="text-2xl font-extrabold text-slate-900 mt-2">ETB {Math.round(balance).toLocaleString()}</div>
           <div className="text-xs text-emerald-600 font-semibold mt-1">Ready for withdrawal</div>
         </div>
-        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-5 shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
           <div className="text-xs font-medium text-slate-500">Total Revenue</div>
           <div className="text-2xl font-extrabold text-slate-900 mt-2">ETB {Math.round(stats.totalRevenue).toLocaleString()}</div>
           <div className="text-xs text-slate-500 mt-1">Today: ETB {Math.round(stats.todayRevenue).toLocaleString()}</div>
         </div>
-        <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-5 shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
           <div className="text-xs font-medium text-slate-500">Orders</div>
           <div className="text-2xl font-extrabold text-slate-900 mt-2">{stats.totalOrders}</div>
           <div className="text-xs text-slate-500 mt-1">{stats.pendingOrders} pending</div>
         </div>
       </div>
 
-      <div className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-5 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
         <h2 className="text-sm font-bold text-slate-900 mb-4">Payout History</h2>
         <div className="divide-y divide-slate-100">
           {loading ? (

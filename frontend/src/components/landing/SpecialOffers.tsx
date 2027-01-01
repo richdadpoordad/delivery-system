@@ -28,7 +28,7 @@ export default function SpecialOffers() {
   ];
 
   return (
-    <section className="py-16 bg-[#6675A5] transition-colors duration-200">
+    <section className="py-16 bg-white transition-colors duration-200">
       <Container>
         <div className="text-center mb-12">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4 transition-colors">

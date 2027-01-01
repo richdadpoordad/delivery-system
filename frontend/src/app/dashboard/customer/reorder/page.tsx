@@ -38,7 +38,7 @@ export default function ReorderPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -47,14 +47,14 @@ export default function ReorderPage() {
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-5"> Reorder</h1>
             <div className="space-y-4">
               {loading ? (
-                <div className="bg-[#6675A5] rounded-2xl p-10 text-center text-sm text-slate-500">Loading orders…</div>
+                <div className="bg-white rounded-2xl p-10 text-center text-sm text-slate-500">Loading orders…</div>
               ) : orders.length === 0 ? (
-                <div className="bg-[#6675A5] rounded-2xl p-10 text-center text-sm text-slate-500">
+                <div className="bg-white rounded-2xl p-10 text-center text-sm text-slate-500">
                   You have no previous orders to reorder.
                 </div>
               ) : (
                 orders.map((order) => (
-                  <div key={order.id} className="bg-[#6675A5] rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+                  <div key={order.id} className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow">
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
                         <h3 className="font-bold text-slate-900 text-lg">{order.vendor}</h3>

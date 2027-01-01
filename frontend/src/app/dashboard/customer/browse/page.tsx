@@ -131,7 +131,7 @@ export default function BrowsePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader cartItemCount={cartCount} />
@@ -149,7 +149,7 @@ export default function BrowsePage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search dishesâ€¦"
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-[#6675A5] text-sm"
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
               />
             </div>
           </div>
@@ -161,7 +161,7 @@ export default function BrowsePage() {
                 className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
                   category === 'all'
                     ? 'bg-[#282C4B] text-white'
-                    : 'bg-[#6675A5] border border-slate-200 text-slate-600'
+                    : 'bg-white border border-slate-200 text-slate-600'
                 }`}
               >
                 All
@@ -173,7 +173,7 @@ export default function BrowsePage() {
                   className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
                     category === name
                       ? 'bg-[#282C4B] text-white'
-                      : 'bg-[#6675A5] border border-slate-200 text-slate-600'
+                      : 'bg-white border border-slate-200 text-slate-600'
                   }`}
                 >
                   {name} ({count})
@@ -185,7 +185,7 @@ export default function BrowsePage() {
           {loading ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-56 rounded-2xl bg-[#6675A5] border border-slate-200 animate-pulse" />
+                <div key={i} className="h-56 rounded-2xl bg-white border border-slate-200 animate-pulse" />
               ))}
             </div>
           ) : error ? (
@@ -193,7 +193,7 @@ export default function BrowsePage() {
               {error}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="bg-[#6675A5] rounded-2xl border border-slate-200 p-12 text-center text-sm text-slate-500">
+            <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-sm text-slate-500">
               <Store className="w-10 h-10 mx-auto mb-3 text-slate-300" />
               No dishes found. Try another search or check back later.
             </div>
@@ -205,7 +205,7 @@ export default function BrowsePage() {
                 return (
                   <div
                     key={p.id}
-                    className="bg-[#6675A5] rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm flex flex-col"
+                    className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm flex flex-col"
                   >
                     <div className="h-36 bg-slate-100 relative">
                       {img ? (
@@ -218,7 +218,7 @@ export default function BrowsePage() {
                           SALE
                         </span>
                       )}
-                      <button onClick={() => toggleFav(p.id)} className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-[#6675A5] flex items-center justify-center shadow"title="Save favorite">
+                      <button onClick={() => toggleFav(p.id)} className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow"title="Save favorite">
                         <Heart className={`w-4 h-4 ${favIds.includes(p.id) ? 'fill-rose-500 text-rose-500' : 'text-slate-500'}`} />
                       </button>
                     </div>

@@ -157,7 +157,7 @@ export default function OrderDetailPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[#6675A5] shadow-sm">
+      <header className="sticky top-0 z-40 bg-white shadow-sm">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <button
@@ -215,7 +215,7 @@ export default function OrderDetailPage() {
         )}
 
         {/* Order Status Timeline */}
-        <div className="bg-[#6675A5] rounded-lg shadow-sm p-6 mb-6">
+        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <h2 className="font-bold text-gray-900 mb-6">Order Status</h2>
           
           <div className="relative">
@@ -257,7 +257,7 @@ export default function OrderDetailPage() {
         </div>
 
         {/* Order Items */}
-        <div className="bg-[#6675A5] rounded-lg shadow-sm p-6 mb-6">
+        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <h2 className="font-bold text-gray-900 mb-4">Order Items</h2>
           <div className="space-y-3">
             {order.items.map((item) => (
@@ -297,12 +297,12 @@ export default function OrderDetailPage() {
 
         {/* Delivery & Payment Info */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+          <div className="bg-white rounded-lg shadow-sm p-6">
             <h3 className="font-bold text-gray-900 mb-3">Delivery Address</h3>
             <p className="text-gray-600">{order.deliveryAddress}</p>
           </div>
 
-          <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+          <div className="bg-white rounded-lg shadow-sm p-6">
             <h3 className="font-bold text-gray-900 mb-3">Payment</h3>
             <p className="text-gray-600 mb-2">
               Method: {order.paymentMethod.replace(/_/g, ' ')}

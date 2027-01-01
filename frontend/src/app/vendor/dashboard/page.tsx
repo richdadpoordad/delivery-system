@@ -195,7 +195,7 @@ export default function VendorDashboard() {
       <MobileNav isOpen={showMobileMenu} onClose={() => setShowMobileMenu(false)} role="VENDOR" />
       
       {/* Header */}
-      <header className="bg-[#6675A5] shadow-sm sticky top-0 z-50">
+      <header className="bg-white shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-3">
@@ -231,7 +231,7 @@ export default function VendorDashboard() {
       </header>
 
       {/* Tabs */}
-      <div className="bg-[#6675A5] border-b">
+      <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex gap-8">
             <button
@@ -275,7 +275,7 @@ export default function VendorDashboard() {
           <div>
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Total Orders</h3>
                   <svg className="w-8 h-8 text-blue-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -285,7 +285,7 @@ export default function VendorDashboard() {
                 <p className="text-3xl font-bold text-gray-900">{stats.totalOrders}</p>
               </div>
 
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Pending Orders</h3>
                   <svg className="w-8 h-8 text-yellow-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -295,7 +295,7 @@ export default function VendorDashboard() {
                 <p className="text-3xl font-bold text-gray-900">{stats.pendingOrders}</p>
               </div>
 
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Today's Revenue</h3>
                   <svg className="w-8 h-8 text-green-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -305,7 +305,7 @@ export default function VendorDashboard() {
                 <p className="text-3xl font-bold text-gray-900">{stats.todayRevenue.toFixed(2)} ETB</p>
               </div>
 
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Total Revenue</h3>
                   <svg className="w-8 h-8 text-purple-600"fill="none"stroke="currentColor"viewBox="0 0 24 24">
@@ -317,7 +317,7 @@ export default function VendorDashboard() {
             </div>
 
             {/* Recent Orders */}
-            <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+            <div className="bg-white rounded-lg shadow-sm p-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4">Recent Orders</h2>
               <div className="space-y-4">
                 {recentOrders.slice(0, 5).map((order) => (
@@ -358,7 +358,7 @@ export default function VendorDashboard() {
 
         {/* Orders Tab */}
         {activeTab === 'orders' && (
-          <div className="bg-[#6675A5] rounded-lg shadow-sm">
+          <div className="bg-white rounded-lg shadow-sm">
             <div className="p-6 border-b">
               <h2 className="text-lg font-bold text-gray-900">All Orders</h2>
             </div>
@@ -421,7 +421,7 @@ export default function VendorDashboard() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {products.map((product) => (
-                <div key={product.id} className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+                <div key={product.id} className="bg-white rounded-lg shadow-sm p-6">
                   <div className="flex justify-between items-start mb-4">
                     <h3 className="font-bold text-gray-900">{product.name}</h3>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -431,7 +431,7 @@ export default function VendorDashboard() {
                         onChange={(e) => toggleProductAvailability(product.id, e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#6675A5] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
                     </label>
                   </div>
                   

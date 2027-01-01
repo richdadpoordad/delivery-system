@@ -134,7 +134,7 @@ export default function DriverSettingsPage() {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Settings Navigation */}
           <div className="lg:col-span-1">
-            <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6 sticky top-6">
+            <div className="bg-white rounded-2xl shadow-lg p-6 sticky top-6">
               <nav className="space-y-2">
                 {[
                   { icon: Bell, label: 'Notifications', id: 'notifications' },
@@ -162,7 +162,7 @@ export default function DriverSettingsPage() {
           {/* Settings Content */}
           <div className="lg:col-span-2 space-y-8">
             {/* Notifications */}
-            <div id="notifications" className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+            <div id="notifications" className="bg-white rounded-2xl shadow-lg p-6">
               <div className="flex items-center space-x-3 mb-6">
                 <div className="bg-emerald-100 rounded-lg p-3">
                   <Bell className="w-6 h-6 text-emerald-600" />
@@ -200,7 +200,7 @@ export default function DriverSettingsPage() {
             </div>
 
             {/* Privacy & Security */}
-            <div id="privacy" className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+            <div id="privacy" className="bg-white rounded-2xl shadow-lg p-6">
               <div className="flex items-center space-x-3 mb-6">
                 <div className="bg-teal-100 rounded-lg p-3">
                   <Shield className="w-6 h-6 text-teal-600" />
@@ -261,7 +261,7 @@ export default function DriverSettingsPage() {
                 </button>
 
                 {showPasswordForm && (
-                  <form onSubmit={changePassword} className="space-y-3 rounded-xl border border-emerald-200 bg-[#6675A5] p-4">
+                  <form onSubmit={changePassword} className="space-y-3 rounded-xl border border-emerald-200 bg-white p-4">
                     <input
                       type="password"
                       placeholder="Current password"
@@ -299,7 +299,7 @@ export default function DriverSettingsPage() {
             </div>
 
             {/* App Settings */}
-            <div id="app" className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+            <div id="app" className="bg-white rounded-2xl shadow-lg p-6">
               <div className="flex items-center space-x-3 mb-6">
                 <div className="bg-cyan-100 rounded-lg p-3">
                   <Smartphone className="w-6 h-6 text-cyan-600" />
@@ -356,7 +356,7 @@ export default function DriverSettingsPage() {
             </div>
 
             {/* Work Preferences */}
-            <div id="work" className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+            <div id="work" className="bg-white rounded-2xl shadow-lg p-6">
               <div className="flex items-center space-x-3 mb-6">
                 <div className="bg-purple-100 rounded-lg p-3">
                   <User className="w-6 h-6 text-purple-600" />
@@ -420,7 +420,7 @@ export default function DriverSettingsPage() {
             </div>
 
             {/* Language & Region */}
-            <div id="language" className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+            <div id="language" className="bg-white rounded-2xl shadow-lg p-6">
               <div className="flex items-center space-x-3 mb-6">
                 <div className="bg-amber-100 rounded-lg p-3">
                   <Globe className="w-6 h-6 text-amber-600" />
@@ -462,7 +462,7 @@ export default function DriverSettingsPage() {
                   type="button"
                   onClick={() => handleAccountAction('deactivate')}
                   disabled={busy}
-                  className="w-full p-4 bg-[#6675A5] border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all disabled:opacity-60"
+                  className="w-full p-4 bg-white border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all disabled:opacity-60"
                 >
                   Deactivate Account
                 </button>

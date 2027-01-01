@@ -97,7 +97,7 @@ export default function DashboardSidebar({
     <aside
       className={
         isBerry
-          ? `fixed left-0 top-0 bottom-0 w-64 bg-[#282C4B] text-white flex flex-col z-40 border-r border-white/15 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
+          ? `fixed left-0 top-0 bottom-0 w-64 bg-[#6675A5] text-white flex flex-col z-40 border-r border-white/15 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
           : isIndigo
             ? `fixed left-4 top-4 bottom-4 w-60 rounded-[1.75rem] bg-gradient-to-b from-emerald-600 via-teal-600 to-emerald-700 text-white flex flex-col z-40 shadow-2xl border border-white/20 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-[120%]"} lg:translate-x-0`
             : `fixed left-0 top-0 h-screen w-64 bg-gray-900 text-white flex flex-col z-40 shadow-2xl border-r border-gray-800 transform transition-transform duration-200 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`
@@ -114,7 +114,7 @@ export default function DashboardSidebar({
         }
       >
         <Link href="/"className="flex items-center gap-3">
-          <img loading="lazy"decoding="async"src="/images/logo.png"alt="Smart Delivery System logo"className="h-9 w-9 rounded-xl object-contain bg-[#6675A5]" />
+          <img loading="lazy"decoding="async"src="/images/logo.png"alt="Smart Delivery System logo"className="h-9 w-9 rounded-xl object-contain bg-white" />
           <div>
             <div className={isBerry ? "font-bold text-base text-white leading-tight" : "font-bold text-lg tracking-tight"}>
               Smart Delivery System
@@ -185,7 +185,7 @@ export default function DashboardSidebar({
             }`
             : isIndigo
               ? `w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all relative ${isActive
-                ? "bg-white/20 text-white shadow-sm font-semibold before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[#6675A5]"
+                ? "bg-white/20 text-white shadow-sm font-semibold before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-white"
                 : "text-indigo-100/80 hover:bg-white/10 hover:text-white"
               }`
               : `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive

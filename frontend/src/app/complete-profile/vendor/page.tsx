@@ -380,7 +380,7 @@ function OtpStrip({
   const code = digits.join("");
 
   return (
-    <div className="mt-3 rounded-xl border border-slate-200 bg-[#6675A5] p-3.5 shadow-[0_16px_48px_rgba(122,28,68,0.08)]">
+    <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-[0_16px_48px_rgba(122,28,68,0.08)]">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-semibold text-slate-600">
           Enter the 6-digit code sent to <span className="text-slate-900">{label}</span>
@@ -887,7 +887,7 @@ export default function VendorPersonalInfoPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#6675A5]">
+      <div className="min-h-screen bg-white">
         <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="h-6 w-48 animate-pulse rounded bg-slate-100" />
           <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
@@ -905,7 +905,7 @@ export default function VendorPersonalInfoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900">
+    <div className="min-h-screen bg-white text-slate-900">
       {/* Pinned like the landing navbar: the header stays visible while the
           long form scrolls beneath it. */}
       <header className="sticky top-0 z-40 border-b border-line bg-surface-card">
@@ -937,7 +937,7 @@ export default function VendorPersonalInfoPage() {
           {/* Dossier rail: navigation + progress in one object */}
           {/* Offset clears the pinned header (56px + 3px progress + gutter). */}
           <nav aria-label="Sections"className="lg:sticky lg:top-[76px]">
-            <div className="rounded-2xl border border-slate-200 bg-[#6675A5] p-2 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+            <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
               <ul className="space-y-1">
                 {SECTIONS.map((section, index) => {
                   const state = sectionState(section);
@@ -960,7 +960,7 @@ export default function VendorPersonalInfoPage() {
                             "flex h-6 w-6 flex-none items-center justify-center rounded-full border text-[10px] font-bold tabular-nums",
                             state.complete
                               ? isActive
-                                ? "border-white/40 bg-[#6675A5] text-[#282C4B]"
+                                ? "border-white/40 bg-white text-[#282C4B]"
                                 : "border-emerald-200 bg-emerald-50 text-emerald-700"
                               : isActive
                                 ? "border-white/40 text-white"
@@ -997,7 +997,7 @@ export default function VendorPersonalInfoPage() {
           </nav>
 
           {/* Section sheet */}
-          <section className="rounded-2xl border border-slate-200 bg-[#6675A5] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
             {active === "identity" && (
               <div>
                 <EyebrowFreeHeading
@@ -1354,7 +1354,7 @@ export default function VendorPersonalInfoPage() {
                 </FieldShell>
 
                 <div className="mt-5">
-                  <div className="rounded-2xl border border-slate-200 bg-[#6675A5] p-3">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-3">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <IdHalves
                         side="front"
@@ -1662,7 +1662,7 @@ function SealedSummary({ data }: { data: any }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900">
+    <div className="min-h-screen bg-white text-slate-900">
       <header className="sticky top-0 z-40 border-b border-line bg-surface-card">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link href="/"className="flex items-center gap-2">
@@ -1678,7 +1678,7 @@ function SealedSummary({ data }: { data: any }) {
       </header>
 
       <main className="mx-auto max-w-3xl px-6 py-10">
-        <div className="rounded-2xl border border-slate-200 bg-[#6675A5] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
           <div className="flex items-center gap-4">
             {data.profilePhotoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element

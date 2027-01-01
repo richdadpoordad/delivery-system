@@ -183,7 +183,7 @@ export default function VendorDashboardHome() {
   };
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <VendorSidebar />
       <div className="lg:pl-64 pt-16 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 h-16 bg-[#282C4B] text-white border-b border-white/15 px-3 sm:px-6 flex items-center justify-between gap-3">
@@ -220,7 +220,7 @@ export default function VendorDashboardHome() {
             <button
               type="button"
               onClick={() => void loadDashboard()}
-              className="px-4 py-2 rounded-lg border border-slate-200 bg-[#6675A5] text-sm font-semibold hover:bg-slate-50"
+              className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold hover:bg-slate-50"
             >
               Refresh
             </button>
@@ -232,7 +232,7 @@ export default function VendorDashboardHome() {
             </div>
           )}
           {message && (
-            <div role="status" className="rounded-xl border border-slate-200 bg-[#6675A5] p-4 text-sm text-slate-700">
+            <div role="status" className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
               {message}
             </div>
           )}
@@ -240,7 +240,7 @@ export default function VendorDashboardHome() {
           {loading && !stats ? (
             <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="rounded-xl border border-slate-200 bg-[#6675A5] p-4 shadow-sm animate-pulse">
+                <div key={i} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm animate-pulse">
                   <div className="h-3 w-24 rounded bg-slate-100" />
                   <div className="mt-3 h-7 w-20 rounded bg-slate-200" />
                 </div>
@@ -255,7 +255,7 @@ export default function VendorDashboardHome() {
                 { label: "Pending orders", value: stats.pendingOrders },
                 { label: "Average prep time", value: `${stats.avgPrepTime || 0} min` },
               ].map((item) => (
-                <article key={item.label} className="rounded-xl border border-slate-200 bg-[#6675A5] p-4 shadow-sm">
+                <article key={item.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                   <p className="text-xs font-medium text-slate-500">{item.label}</p>
                   <p className="mt-2 text-2xl font-extrabold">{item.value}</p>
                 </article>
@@ -264,7 +264,7 @@ export default function VendorDashboardHome() {
           )}
 
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-[#6675A5] p-5 shadow-sm">
+            <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-bold">Orders requiring action</h2>
                 <Link href="/dashboard/vendor/orders" className="text-sm font-semibold text-[#282C4B] hover:underline">
@@ -328,7 +328,7 @@ export default function VendorDashboardHome() {
             </div>
 
             <div className="space-y-4">
-              <article className="rounded-xl border border-slate-200 bg-[#6675A5] p-5 shadow-sm">
+              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 className="font-bold">Order status</h2>
                 <dl className="mt-4 space-y-3 text-sm">
                   <div className="flex justify-between"><dt className="text-slate-500">Preparing</dt><dd className="font-semibold">{orderCounts.preparing}</dd></div>
@@ -336,7 +336,7 @@ export default function VendorDashboardHome() {
                   <div className="flex justify-between"><dt className="text-slate-500">Out for delivery</dt><dd className="font-semibold">{orderCounts.outForDelivery}</dd></div>
                 </dl>
               </article>
-              <article className="rounded-xl border border-slate-200 bg-[#6675A5] p-5 shadow-sm">
+              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-bold">Low stock</h2>
                   <Link href="/dashboard/vendor/products" className="text-xs font-semibold text-[#282C4B] hover:underline">

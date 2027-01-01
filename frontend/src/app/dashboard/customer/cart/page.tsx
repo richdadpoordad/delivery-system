@@ -54,7 +54,7 @@ export default function CartPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -64,7 +64,7 @@ export default function CartPage() {
 
           {cartItems.length === 0 ? (
             /* Empty Cart */
-            <div className="bg-[#6675A5] rounded-3xl p-12 text-center shadow-2xl">
+            <div className="bg-white rounded-3xl p-12 text-center shadow-2xl">
               <p className="text-7xl mb-4"></p>
               <h3 className="text-2xl font-bold text-slate-900 mb-2">Your cart is empty</h3>
               <p className="text-slate-600 mb-6">Add some delicious items to get started!</p>
@@ -80,7 +80,7 @@ export default function CartPage() {
               {/* Cart Items */}
               <div className="lg:col-span-2 space-y-4">
                 {/* Vendor Header */}
-                <div className="bg-[#6675A5] rounded-2xl p-4 shadow-lg">
+                <div className="bg-white rounded-2xl p-4 shadow-lg">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-2xl">
                       
@@ -96,7 +96,7 @@ export default function CartPage() {
 
                 {/* Cart Items List */}
                 {cartItems.map((item) => (
-                  <div key={item.id} className="bg-[#6675A5] rounded-2xl p-6 shadow-lg">
+                  <div key={item.id} className="bg-white rounded-2xl p-6 shadow-lg">
                     <div className="flex gap-4">
                       <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-4xl shrink-0">
                         {item.image}
@@ -111,14 +111,14 @@ export default function CartPage() {
                           <div className="flex items-center gap-2 bg-slate-100 rounded-lg p-1">
                             <button
                               onClick={() => updateQuantity(item.id, -1)}
-                              className="w-8 h-8 rounded-lg bg-[#6675A5] hover:bg-slate-200 flex items-center justify-center font-bold text-slate-700 transition-colors"
+                              className="w-8 h-8 rounded-lg bg-white hover:bg-slate-200 flex items-center justify-center font-bold text-slate-700 transition-colors"
                             >
                               −
                             </button>
                             <span className="w-8 text-center font-bold">{item.quantity}</span>
                             <button
                               onClick={() => updateQuantity(item.id, 1)}
-                              className="w-8 h-8 rounded-lg bg-[#6675A5] hover:bg-slate-200 flex items-center justify-center font-bold text-slate-700 transition-colors"
+                              className="w-8 h-8 rounded-lg bg-white hover:bg-slate-200 flex items-center justify-center font-bold text-slate-700 transition-colors"
                             >
                               +
                             </button>
@@ -151,7 +151,7 @@ export default function CartPage() {
 
               {/* Order Summary */}
               <div className="lg:col-span-1">
-                <div className="bg-[#6675A5] rounded-2xl p-6 shadow-2xl sticky top-6">
+                <div className="bg-white rounded-2xl p-6 shadow-2xl sticky top-6">
                   <h3 className="text-xl font-bold text-slate-900 mb-6">Order Summary</h3>
 
                   <div className="space-y-3 mb-6">

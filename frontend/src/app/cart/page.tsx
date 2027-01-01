@@ -236,7 +236,7 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[#6675A5] shadow-sm">
+      <header className="sticky top-0 z-40 bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <button
@@ -276,7 +276,7 @@ export default function CartPage() {
               <h2 className="text-xl font-bold text-gray-900 mb-4">Order Items</h2>
               
               {cartItems.map((item) => (
-                <div key={item.id} className="bg-[#6675A5] rounded-lg shadow-sm p-4 flex gap-4">
+                <div key={item.id} className="bg-white rounded-lg shadow-sm p-4 flex gap-4">
                   <div className="relative w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
                     {item.product.imageUrl ? (
                       <Image
@@ -337,7 +337,7 @@ export default function CartPage() {
             {/* Order Summary */}
             <div className="space-y-6">
               {/* Delivery Address */}
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="font-bold text-gray-900">Delivery Address</h3>
                   <button
@@ -440,7 +440,7 @@ export default function CartPage() {
               </div>
 
               {/* Payment Method */}
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <h3 className="font-bold text-gray-900 mb-4">Payment Method</h3>
                 <div className="space-y-2">
                   <label className={`block p-3 border-2 rounded-lg cursor-pointer transition-colors ${
@@ -498,7 +498,7 @@ export default function CartPage() {
               </div>
 
               {/* Order Summary */}
-              <div className="bg-[#6675A5] rounded-lg shadow-sm p-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
                 <h3 className="font-bold text-gray-900 mb-4">Order Summary</h3>
                 <div className="space-y-2 mb-4">
                   <div className="flex justify-between text-gray-600">

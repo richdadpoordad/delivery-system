@@ -23,7 +23,7 @@ export default function FAQ() {
           </p>
         </div>
 
-        <div className="bg-[#6675A5] dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-hidden px-6 sm:px-8 shadow-sm">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-hidden px-6 sm:px-8 shadow-sm">
           <Accordion items={faqs} />
         </div>
       </div>

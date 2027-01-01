@@ -75,7 +75,7 @@ export default function AdminSettingsPage() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
         {/* Pricing & Fees */}
-        <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
           <div className="mb-6">
             <h2 className="text-base font-bold text-slate-900">
               Pricing & Delivery Fees
@@ -220,7 +220,7 @@ export default function AdminSettingsPage() {
                     }`}
                   >
                     <div
-                      className={`w-5 h-5 rounded-full bg-[#6675A5] shadow transition-transform ${
+                      className={`w-5 h-5 rounded-full bg-white shadow transition-transform ${
                         settings.maintenanceMode
                           ? "translate-x-6"
                           : "translate-x-0.5"
@@ -252,7 +252,7 @@ export default function AdminSettingsPage() {
                     }`}
                   >
                     <div
-                      className={`w-5 h-5 rounded-full bg-[#6675A5] shadow transition-transform ${
+                      className={`w-5 h-5 rounded-full bg-white shadow transition-transform ${
                         settings.autoAssignDrivers
                           ? "translate-x-6"
                           : "translate-x-0.5"
@@ -275,7 +275,7 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Payment Gateway Configuration */}
-        <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
           <div className="mb-6">
             <h2 className="text-base font-bold text-slate-900">
               Payment Gateways
@@ -322,7 +322,7 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* API & Webhooks */}
-        <div className="p-6 rounded-2xl bg-[#6675A5] border border-slate-200/80 shadow-sm">
+        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
           <div className="mb-6">
             <h2 className="text-base font-bold text-slate-900">
               API & Webhooks

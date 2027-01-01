@@ -97,7 +97,7 @@ export default function VendorSettingsPage() {
       )}
       <form
         onSubmit={handleSave}
-        className="bg-[#6675A5] rounded-xl border border-slate-200/80 p-6 shadow-sm max-w-2xl space-y-4"
+        className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm max-w-2xl space-y-4"
       >
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">Store Name</label>

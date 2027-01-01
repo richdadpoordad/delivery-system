@@ -221,7 +221,7 @@ export default function DriverDocumentsPage() {
 
         {/* Summary Cards */}
         <div className="grid md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="bg-green-100 rounded-lg p-3">
                 <CheckCircle className="w-6 h-6 text-green-600" />
@@ -231,7 +231,7 @@ export default function DriverDocumentsPage() {
             <div className="text-gray-600 text-sm">Approved</div>
           </div>
 
-          <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="bg-amber-100 rounded-lg p-3">
                 <Clock className="w-6 h-6 text-amber-600" />
@@ -241,7 +241,7 @@ export default function DriverDocumentsPage() {
             <div className="text-gray-600 text-sm">Pending Review</div>
           </div>
 
-          <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="bg-red-100 rounded-lg p-3">
                 <AlertCircle className="w-6 h-6 text-red-600" />
@@ -285,7 +285,7 @@ export default function DriverDocumentsPage() {
               <button
                 type="button"
                 onClick={() => openFilePicker(null)}
-                className="bg-[#6675A5] text-emerald-600 px-8 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all flex items-center justify-center space-x-3"
+                className="bg-white text-emerald-600 px-8 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all flex items-center justify-center space-x-3"
               >
                 <Upload className="w-6 h-6" />
                 <span>Upload Document</span>
@@ -297,12 +297,12 @@ export default function DriverDocumentsPage() {
         {/* Documents List */}
         <div className="space-y-4">
           {loading && (
-            <div className="bg-[#6675A5] rounded-2xl shadow-lg p-10 text-center text-sm text-gray-500">
+            <div className="bg-white rounded-2xl shadow-lg p-10 text-center text-sm text-gray-500">
               Loading documents…
             </div>
           )}
           {!loading && documents.length === 0 && (
-            <div className="bg-[#6675A5] rounded-2xl shadow-lg p-10 text-center text-sm text-gray-500">
+            <div className="bg-white rounded-2xl shadow-lg p-10 text-center text-sm text-gray-500">
               No documents uploaded yet. Use the upload button above to add one.
             </div>
           )}
@@ -310,7 +310,7 @@ export default function DriverDocumentsPage() {
             const expiryWarning = getExpiryWarning(doc.expiryDate);
 
             return (
-              <div key={doc.id} className="bg-[#6675A5] rounded-2xl shadow-lg p-6 hover:shadow-xl transition-all">
+              <div key={doc.id} className="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-all">
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
                   <div className="flex items-start space-x-4 flex-1">
                     <div className="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-xl p-4">

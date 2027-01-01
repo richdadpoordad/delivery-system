@@ -129,7 +129,7 @@ export default function Navbar() {
                         className="text-sm font-medium text-sky-100 hover:text-white transition-all duration-200 relative group"
                       >
                         {link.label}
-                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 rounded-full bg-[#6675A5] transition-all duration-300 group-hover:w-full" />
+                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 rounded-full bg-white transition-all duration-300 group-hover:w-full" />
                       </Link>
                     ) : (
                       <a
@@ -137,7 +137,7 @@ export default function Navbar() {
                         className="text-sm font-medium text-sky-100 hover:text-white transition-all duration-200 relative group"
                       >
                         {link.label}
-                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 rounded-full bg-[#6675A5] transition-all duration-300 group-hover:w-full" />
+                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 rounded-full bg-white transition-all duration-300 group-hover:w-full" />
                       </a>
                     )}
                   </li>
@@ -272,7 +272,7 @@ export default function Navbar() {
                 <Link
                   href={userDashboardHref}
                   onClick={() => setOpen(false)}
-                  className="w-full py-2.5 rounded-xl text-sm font-bold text-center bg-[#6675A5] text-[#282C4B] hover:bg-sky-50 transition-colors"
+                  className="w-full py-2.5 rounded-xl text-sm font-bold text-center bg-white text-[#282C4B] hover:bg-sky-50 transition-colors"
                 >
                   {displayName || "Go to Dashboard"} →
                 </Link>

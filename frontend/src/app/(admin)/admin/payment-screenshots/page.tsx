@@ -131,7 +131,7 @@ export default function PaymentScreenshotsPage() {
       )}
 
       {screenshots.length === 0 ? (
-        <div className="bg-[#6675A5] rounded-lg shadow-md p-12 text-center">
+        <div className="bg-white rounded-lg shadow-md p-12 text-center">
           <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-gray-900 mb-2">
             All Caught Up!
@@ -145,7 +145,7 @@ export default function PaymentScreenshotsPage() {
           {screenshots.map((screenshot) => (
             <div
               key={screenshot.id}
-              className="bg-[#6675A5] rounded-lg shadow-md border border-gray-200 overflow-hidden"
+              className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden"
             >
               <div className="p-6">
                 <div className="flex flex-col lg:flex-row gap-6">
@@ -299,7 +299,7 @@ export default function PaymentScreenshotsPage() {
             />
             <button
               onClick={() => setSelectedImage(null)}
-              className="absolute top-4 right-4 bg-[#6675A5] text-gray-900 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100"
+              className="absolute top-4 right-4 bg-white text-gray-900 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100"
             >
               Close
             </button>

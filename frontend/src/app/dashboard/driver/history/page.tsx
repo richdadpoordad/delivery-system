@@ -57,7 +57,7 @@ export default function DriverHistoryPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
       <DriverSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <DriverHeader />
@@ -77,7 +77,7 @@ export default function DriverHistoryPage() {
                   className={`px-4 py-2 rounded-xl text-xs font-semibold border transition ${
                     filter === tab
                       ? 'bg-[#282C4B] border-[#282C4B] text-white'
-                      : 'bg-[#6675A5] border-slate-200 text-slate-600 hover:bg-slate-50'
+                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
                   {tab === 'all' ? 'All' : tab}
@@ -92,12 +92,12 @@ export default function DriverHistoryPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search order, vendor, customer..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-[#6675A5] text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#282C4B]"
               />
             </div>
           </div>
 
-          <div className="bg-[#6675A5] rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             {loading ? (
               <p className="p-8 text-center text-sm text-slate-500">Loading delivery history...</p>
             ) : filtered.length === 0 ? (

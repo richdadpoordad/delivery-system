@@ -19,7 +19,7 @@ function GoogleCallbackContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#6675A5] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-white px-4">
         <div className="text-center space-y-6 max-w-sm">
           <div className="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center text-4xl mx-auto">
             
@@ -31,7 +31,7 @@ function GoogleCallbackContent() {
           <div className="flex gap-3 justify-center">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#6675A5] text-white font-bold text-sm hover:opacity-80 transition-opacity"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-white text-white font-bold text-sm hover:opacity-80 transition-opacity"
             >
               Try Login Again
             </Link>
@@ -48,7 +48,7 @@ function GoogleCallbackContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#6675A5]">
+    <div className="min-h-screen flex items-center justify-center bg-white">
       <div className="text-center space-y-4">
         <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-3xl mx-auto">
           <svg
@@ -83,7 +83,7 @@ export default function GoogleCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#6675A5]">
+        <div className="min-h-screen flex items-center justify-center bg-white">
           <div className="text-center space-y-4">
             <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-3xl mx-auto">
               <svg

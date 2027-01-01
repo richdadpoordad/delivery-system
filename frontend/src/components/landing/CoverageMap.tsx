@@ -89,7 +89,7 @@ export default function CoverageMap() {
   }, []);
 
   return (
-    <section className="py-16 bg-[#6675A5] dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800">
+    <section className="py-16 bg-white dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800">
       <Container>
         <div className="text-center mb-12">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">
@@ -116,7 +116,7 @@ export default function CoverageMap() {
                   <LocateFixed className="w-4 h-4" />
                   {gps.status === "locating" ? "Locating..." : "Use my location"}
                 </button>
-                <button type="button" onClick={() => locate(false)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#6675A5] dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold">
+                <button type="button" onClick={() => locate(false)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold">
                   <RefreshCw className="w-4 h-4" />
                   Refresh location
                 </button>
@@ -151,7 +151,7 @@ export default function CoverageMap() {
                   key={index}
                   className={`p-4 rounded-xl border-2 transition-all ${
                     area.status === "covered"
-                      ? "bg-[#6675A5] dark:bg-slate-900 border-sky-200 dark:border-slate-700"
+                      ? "bg-white dark:bg-slate-900 border-sky-200 dark:border-slate-700"
                       : "bg-slate-50 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 border-dashed"
                   }`}
                 >

@@ -74,7 +74,7 @@ export default function DriverEarningsPage() {
   const activeCount = period === 'today' ? stats.todayDeliveries : stats.totalDeliveries;
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
       <DriverSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <DriverHeader />
@@ -93,7 +93,7 @@ export default function DriverEarningsPage() {
                 className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                   period === p
                     ? 'bg-[#282C4B] text-white shadow-sm'
-                    : 'bg-[#6675A5] text-slate-700 border border-slate-200 hover:bg-slate-50'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
                 }`}
               >
                 {p === 'today' ? 'Today' : 'All Time'}
@@ -102,7 +102,7 @@ export default function DriverEarningsPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-[#6675A5] rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
                   <DollarSign className="w-5 h-5 text-emerald-600" />
@@ -114,7 +114,7 @@ export default function DriverEarningsPage() {
               <p className="text-2xl font-extrabold text-slate-900">ETB {activeAmount.toLocaleString()}</p>
             </div>
 
-            <div className="bg-[#6675A5] rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
                   <Package className="w-5 h-5 text-blue-600" />
@@ -124,7 +124,7 @@ export default function DriverEarningsPage() {
               <p className="text-2xl font-extrabold text-slate-900">{activeCount}</p>
             </div>
 
-            <div className="bg-[#6675A5] rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center">
                   <TrendingUp className="w-5 h-5 text-[#282C4B]" />
@@ -137,7 +137,7 @@ export default function DriverEarningsPage() {
             </div>
           </div>
 
-          <div className="bg-[#6675A5] rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <h2 className="text-base font-bold text-slate-900 mb-4">Completed Trip Earnings</h2>
             {loading ? (
               <p className="text-sm text-slate-500 py-6 text-center">Loading earnings...</p>

@@ -100,14 +100,14 @@ export default function VendorSidebar() {
 
       {/* Fixed Ocean-Blue Gradient Sidebar */}
       <aside
-        className={`fixed left-0 top-0 bottom-0 w-64 bg-[#282C4B] text-white border-r border-white/15 transition-transform duration-300 z-40 flex flex-col ${
+        className={`fixed left-0 top-0 bottom-0 w-64 bg-[#6675A5] text-white border-r border-white/15 transition-transform duration-300 z-40 flex flex-col ${
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         {/* Brand Header */}
         <div className="px-5 h-16 flex items-center border-b border-white/15 shrink-0">
           <Link href="/dashboard/vendor" className="flex items-center gap-3">
-            <img loading="eager" decoding="async" fetchPriority="high" src="/images/logo.png" alt="Smart Delivery System logo" className="h-9 w-9 rounded-xl object-contain bg-[#6675A5]" />
+            <img loading="eager" decoding="async" fetchPriority="high" src="/images/logo.png" alt="Smart Delivery System logo" className="h-9 w-9 rounded-xl object-contain bg-white" />
             <div>
               <p className="font-bold text-base text-white leading-tight">Smart Delivery System</p>
               <p className="text-[11px] text-sky-100/80 font-medium">Vendor Dashboard</p>

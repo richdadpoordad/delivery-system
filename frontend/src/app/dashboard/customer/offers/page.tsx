@@ -63,7 +63,7 @@ export default function OffersPage() {
   }, [products]);
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -78,7 +78,7 @@ export default function OffersPage() {
             </div>
             <button
               onClick={() => loadOffers(false)}
-              className="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-slate-200 bg-[#6675A5] text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               Refresh
             </button>
@@ -91,7 +91,7 @@ export default function OffersPage() {
           {loading ? (
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="rounded-xl border border-slate-200 bg-[#6675A5] p-4 animate-pulse">
+                <div key={i} className="rounded-xl border border-slate-200 bg-white p-4 animate-pulse">
                   <div className="h-40 rounded-lg bg-slate-100" />
                   <div className="mt-3 h-4 w-2/3 bg-slate-100 rounded" />
                   <div className="mt-2 h-3 w-1/2 bg-slate-100 rounded" />
@@ -99,7 +99,7 @@ export default function OffersPage() {
               ))}
             </div>
           ) : offers.length === 0 ? (
-            <div className="mt-5 rounded-xl border border-slate-200 bg-[#6675A5] p-10 text-center">
+            <div className="mt-5 rounded-xl border border-slate-200 bg-white p-10 text-center">
               <h2 className="font-semibold">No active offers right now</h2>
               <p className="mt-2 text-sm text-slate-500">
                 When vendors add discounts or featured products, they will appear here automatically.
@@ -111,7 +111,7 @@ export default function OffersPage() {
           ) : (
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {offers.map((p) => (
-                <div key={p.id} className="rounded-xl border border-slate-200 bg-[#6675A5] overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                <div key={p.id} className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                   <div className="relative h-44 bg-slate-100">
                     {p.imageUrl ? (
                       <img src={p.imageUrl} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />

@@ -120,8 +120,8 @@ export default function ProfileSettingsPage({ accent = '#282C4B' }: { accent?: s
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-40 rounded-2xl bg-[#6675A5] border border-slate-200 animate-pulse" />
-        <div className="h-72 rounded-2xl bg-[#6675A5] border border-slate-200 animate-pulse" />
+        <div className="h-40 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+        <div className="h-72 rounded-2xl bg-white border border-slate-200 animate-pulse" />
       </div>
     );
   }
@@ -138,7 +138,7 @@ export default function ProfileSettingsPage({ accent = '#282C4B' }: { accent?: s
       {message && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</div>}
       {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
 
-      <div className="bg-[#6675A5] rounded-2xl border border-slate-200 shadow-sm p-6">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
           <div className="relative">
             <button type="button" onClick={() => fileRef.current?.click()} className="relative w-20 h-20 rounded-2xl overflow-hidden flex items-center justify-center text-white text-2xl font-bold cursor-pointer hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-offset-2" style={{ backgroundColor: accent }} aria-label="Upload profile photo">
@@ -150,7 +150,7 @@ export default function ProfileSettingsPage({ accent = '#282C4B' }: { accent?: s
               )}
               <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors" />
             </button>
-            <button type="button" onClick={() => fileRef.current?.click()} className="absolute bottom-1 right-1 w-7 h-7 rounded-lg bg-white/90 text-slate-700 flex items-center justify-center shadow cursor-pointer hover:bg-[#6675A5]" aria-label="Change profile photo">
+            <button type="button" onClick={() => fileRef.current?.click()} className="absolute bottom-1 right-1 w-7 h-7 rounded-lg bg-white/90 text-slate-700 flex items-center justify-center shadow cursor-pointer hover:bg-white" aria-label="Change profile photo">
               {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
             </button>
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleAvatarUpload(e.target.files?.[0])} />
@@ -169,7 +169,7 @@ export default function ProfileSettingsPage({ accent = '#282C4B' }: { accent?: s
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-[#6675A5] rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
           <h3 className="text-sm font-bold text-slate-900">Personal information</h3>
           <InfoRow icon={User} label="Full name" value={displayName} />
           <InfoRow icon={Mail} label="Email" value={profile?.email || 'â€”'} />
@@ -178,7 +178,7 @@ export default function ProfileSettingsPage({ accent = '#282C4B' }: { accent?: s
           <InfoRow icon={Calendar} label="Member since" value={profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString() : 'â€”'} />
         </div>
 
-        <form onSubmit={save} className="lg:col-span-2 bg-[#6675A5] rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <form onSubmit={save} className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Edit profile</h3>
             <p className="text-xs text-slate-500 mt-1">Update your name and profile photo. Click the photo to upload, or paste an image URL. Email and phone are managed by your account security settings.</p>

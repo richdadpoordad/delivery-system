@@ -27,7 +27,7 @@ export default function Features() {
           return (
             <div
               key={feature.audience}
-              className="bw-card overflow-hidden group bg-[#6675A5] dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-md hover:shadow-lg"
+              className="bw-card overflow-hidden group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-md hover:shadow-lg"
             >
               <div className="relative h-48 overflow-hidden">
                 <img loading="lazy" decoding="async"

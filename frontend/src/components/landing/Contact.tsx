@@ -63,7 +63,7 @@ export default function Contact() {
               href={card.link}
               target={card.link.startsWith("http") ? "_blank" : undefined}
               rel={card.link.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="group flex flex-col items-center text-center gap-4 p-8 rounded-3xl border border-slate-200 dark:border-slate-700 bg-[#6675A5] dark:bg-slate-900 hover:border-[#282C4B] hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300"
+              className="group flex flex-col items-center text-center gap-4 p-8 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#282C4B] hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300"
             >
               <div className="w-16 h-16 rounded-2xl bg-[#e8f4fa] dark:bg-slate-800 flex items-center justify-center text-2xl shadow-sm group-hover:scale-110 transition-all duration-300 flex-shrink-0">
                 <span>{card.icon}</span>
@@ -83,14 +83,14 @@ export default function Contact() {
           ))}
         </div>
 
-        <div className="mb-14 bg-[#6675A5] dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-10 shadow-sm max-w-3xl mx-auto">
+        <div className="mb-14 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-10 shadow-sm max-w-3xl mx-auto">
           <h3 className="font-display font-bold text-2xl text-slate-900 dark:text-white mb-1">Send Us a Message</h3>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Have a question about an order, partnering as a vendor, or joining as a driver?</p>
 
           {submitted ? (
             <div className="p-5 rounded-2xl bg-[#e8f4fa] dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-[#282C4B] dark:text-sky-300 text-sm font-semibold flex items-center justify-between gap-4">
               <span>Thank you! Your message has been received. Our team will reply within 2 hours.</span>
-              <button type="button"onClick={() => setSubmitted(false)} className="px-3 py-1.5 rounded-xl bg-[#6675A5] dark:bg-slate-900 border border-sky-200 dark:border-slate-700 text-xs font-bold cursor-pointer">Send another</button>
+              <button type="button"onClick={() => setSubmitted(false)} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-sky-200 dark:border-slate-700 text-xs font-bold cursor-pointer">Send another</button>
             </div>
           ) : (
             <form onSubmit={handleInquiry} className="space-y-4">

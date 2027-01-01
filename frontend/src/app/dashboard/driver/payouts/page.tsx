@@ -149,7 +149,7 @@ export default function DriverPayoutsPage() {
             <button
               type="button"
               onClick={() => setShowRequest((current) => !current)}
-              className="bg-[#6675A5] text-emerald-600 px-8 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all"
+              className="bg-white text-emerald-600 px-8 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all"
             >
               {showRequest ? 'Cancel Request' : 'Request Payout'}
             </button>
@@ -169,7 +169,7 @@ export default function DriverPayoutsPage() {
               />
               <button
                 type="submit"
-                className="px-6 py-3 bg-[#6675A5] text-emerald-700 rounded-xl font-bold hover:shadow-lg"
+                className="px-6 py-3 bg-white text-emerald-700 rounded-xl font-bold hover:shadow-lg"
               >
                 Submit Request
               </button>
@@ -178,7 +178,7 @@ export default function DriverPayoutsPage() {
         </div>
 
         {/* Payout Schedule */}
-        <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6 mb-8">
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
           <h2 className="text-xl font-bold text-gray-900 mb-6">Payout Schedule</h2>
           <div className="grid md:grid-cols-3 gap-6">
             <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-6">
@@ -217,7 +217,7 @@ export default function DriverPayoutsPage() {
         </div>
 
         {/* Payment Methods */}
-        <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6 mb-8">
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-gray-900">Payment Methods</h2>
             <button
@@ -297,7 +297,7 @@ export default function DriverPayoutsPage() {
         </div>
 
         {/* Payout History */}
-        <div className="bg-[#6675A5] rounded-2xl shadow-lg p-6">
+        <div className="bg-white rounded-2xl shadow-lg p-6">
           <h2 className="text-xl font-bold text-gray-900 mb-6">Payout History</h2>
 
           <div className="space-y-4">

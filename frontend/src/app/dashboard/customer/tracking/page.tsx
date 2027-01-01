@@ -91,7 +91,7 @@ export default function TrackingPage() {
   const cancelled = order?.status === "CANCELLED" || order?.status === "REFUNDED";
 
   return (
-    <div className="min-h-screen bg-[#6675A5] text-slate-900 font-sans">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 font-sans">
       <CustomerSidebar />
       <div className="lg:pl-64 min-h-screen flex flex-col min-w-0 overflow-x-hidden">
         <CustomerHeader />
@@ -104,7 +104,7 @@ export default function TrackingPage() {
             <button
               type="button"
               onClick={loadOrder}
-              className="rounded-lg border border-slate-200 bg-[#6675A5] px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50"
             >
               Refresh
             </button>
@@ -117,11 +117,11 @@ export default function TrackingPage() {
           )}
 
           {loading ? (
-            <div className="rounded-xl border border-slate-200 bg-[#6675A5] p-8 text-center text-sm text-slate-500">
+            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
               Loading order statusâ€¦
             </div>
           ) : !order ? (
-            <div className="rounded-xl border border-slate-200 bg-[#6675A5] p-10 text-center">
+            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
               <h2 className="font-bold">No order to track</h2>
               <p className="mt-2 text-sm text-slate-500">Orders you place will appear here.</p>
               <Link href="/dashboard/customer/orders" className="mt-4 inline-block text-sm font-semibold text-[#282C4B] hover:underline">
@@ -130,7 +130,7 @@ export default function TrackingPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <section className="lg:col-span-2 rounded-xl border border-slate-200 bg-[#6675A5] p-6 shadow-sm">
+              <section className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="font-bold">Order {order.id}</h2>
@@ -170,7 +170,7 @@ export default function TrackingPage() {
                 )}
               </section>
 
-              <aside className="rounded-xl border border-slate-200 bg-[#6675A5] p-6 shadow-sm">
+              <aside className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 className="font-bold">Order details</h2>
                 <dl className="mt-4 space-y-3 text-sm">
                   <div><dt className="text-slate-500">Delivery address</dt><dd className="mt-1 font-medium">{order.deliveryAddress || "Address unavailable"}</dd></div>

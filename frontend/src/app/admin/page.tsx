@@ -115,7 +115,7 @@ export default function AdminDashboard() {
             <p className="text-sm text-slate-500 mt-1">Hi, Admin! Welcome back to Smart Delivery System</p>
           </div>
           <div className="flex items-center gap-3">
-            <button className="px-4 py-2.5 bg-[#6675A5] border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm">
+            <button className="px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm">
               <Filter className="w-4 h-4" />
               Filter Periods
             </button>
@@ -130,7 +130,7 @@ export default function AdminDashboard() {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {/* Total Orders */}
-        <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Orders</p>
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Total Delivered */}
-        <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Delivered</p>
@@ -164,7 +164,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Total Canceled */}
-        <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-500 mb-2">Total Canceled</p>
@@ -204,7 +204,7 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {/* Pie Chart - Order Status Distribution */}
-        <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-base font-bold text-[#282C4B]">Order Distribution</h3>
             <div className="flex items-center gap-4">
@@ -268,7 +268,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Chart Order - Line Chart */}
-        <div className="lg:col-span-2 bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6">
+        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-100 p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-base font-bold text-[#282C4B]">Weekly Orders Trend</h3>
             <button className="px-3 py-1.5 bg-[#282C4B] text-white text-sm font-medium rounded-lg flex items-center gap-2 hover:bg-[#1E213A] transition-all">
@@ -339,7 +339,7 @@ export default function AdminDashboard() {
       {/* Bottom Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Total Revenue Chart */}
-        <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
           <h3 className="text-base font-bold text-[#282C4B] mb-6">Revenue Growth</h3>
           
           <div className="mb-6">
@@ -404,7 +404,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Customer Map - Bar Chart */}
-        <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-base font-bold text-[#282C4B]">Daily Activity</h3>
             <select className="text-xs text-slate-600 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[#282C4B]/20">
@@ -448,7 +448,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Customer Review */}
-        <div className="bg-[#6675A5] rounded-xl shadow-sm border border-slate-100 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
           <h3 className="text-base font-bold text-[#282C4B] mb-2">Recent Reviews</h3>
           <p className="text-xs text-slate-400 mb-6">Latest customer feedback</p>
 
