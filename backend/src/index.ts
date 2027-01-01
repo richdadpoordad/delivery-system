@@ -52,6 +52,9 @@ import { chapaWebhook } from './modules/payment/webhook.controller';
 import { initiatePayment } from './modules/payment/payment.gateway';
 
 const app = express();
+if (process.env.TRUST_PROXY === 'true' || env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 const httpServer = http.createServer(app);
 // Keep HTTP connections alive longer than upstream Render/Nginx timeouts to avoid cold TCP reconnects
 httpServer.keepAliveTimeout = 65_000;
@@ -241,8 +244,21 @@ app.get('/health', async (_req, res) => {
     status: database === 'connected' ? 'ok' : 'degraded',
     database,
     redis: redis.status,
+    uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   });
+});
+
+app.get('/ready', async (_req, res) => {
+  try {
+    await Promise.race([
+      prisma.$queryRaw`SELECT 1`,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('ready db timeout')), 4000)),
+    ]);
+    res.status(200).json({ ready: true, database: 'connected', timestamp: new Date().toISOString() });
+  } catch {
+    res.status(503).json({ ready: false, database: 'disconnected', timestamp: new Date().toISOString() });
+  }
 });
 
 app.use('/api/*', (_req, res) => {
@@ -295,4 +311,21 @@ bootstrap().catch((err) => {
   logger.error('Failed to start server:', err);
   process.exit(1);
 });
+
+const shutdown = (signal: string) => {
+  logger.info(`Received ${signal}, shutting down gracefully...`);
+  httpServer.close(async () => {
+    try {
+      await prisma.$disconnect();
+    } catch {}
+    try {
+      await redis.quit();
+    } catch {}
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 
