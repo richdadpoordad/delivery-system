@@ -216,9 +216,9 @@ export default function PopularShops() {
 
   useEffect(() => {
     if (typeof window === "undefined" || !cartHydrated) return;
-    localStorage.setItem("berry_preview_cart", JSON.stringify(cartEntries));
+    localStorage.setItem("berry_preview_cart", JSON.stringify(Object.values(cart)));
     window.dispatchEvent(new Event("berry-cart-updated"));
-  }, [cartCount, cartSubtotal, cartHydrated]);
+  }, [cart, cartHydrated]);
 
   const handleProceedToCheckout = () => {
     if (typeof window !== "undefined") {

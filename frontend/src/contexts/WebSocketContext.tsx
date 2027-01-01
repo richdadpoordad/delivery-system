@@ -120,6 +120,7 @@ export function WebSocketProvider({ children, token }: WebSocketProviderProps) {
     });
 
     setSocket(socketInstance);
+    const reconnectTimeout = reconnectTimeoutRef.current;
 
     // Cleanup on unmount
     return () => {
@@ -127,8 +128,8 @@ export function WebSocketProvider({ children, token }: WebSocketProviderProps) {
       if (heartbeatIntervalRef.current) {
         clearInterval(heartbeatIntervalRef.current);
       }
-      if (reconnectTimeoutRef.current) {
-        clearTimeout(reconnectTimeoutRef.current);
+      if (reconnectTimeout) {
+        clearTimeout(reconnectTimeout);
       }
       socketInstance.close();
     };

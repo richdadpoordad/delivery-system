@@ -79,7 +79,6 @@ const allowedOrigins = Array.from(
       env.FRONTEND_URL,
       ...env.ALLOWED_ORIGINS,
       'https://berry-delivery.vercel.app', // Production Vercel
-      'https://berry-delivery-username.vercel.app', // Vercel preview
     ].filter(Boolean) as string[],
   ),
 );

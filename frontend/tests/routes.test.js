@@ -7,6 +7,27 @@ test('Core frontend routes and middleware exist', () => {
   assert.equal(fs.existsSync(path.join(__dirname, '..', 'src', 'middleware.ts')), true);
   assert.equal(fs.existsSync(path.join(__dirname, '..', 'src', 'app', 'login', 'page.tsx')), true);
   assert.equal(fs.existsSync(path.join(__dirname, '..', 'src', 'app', 'register', 'page.tsx')), true);
+  assert.equal(fs.existsSync(path.join(__dirname, '..', 'src', 'app', 'verify-email', 'page.tsx')), true);
+  assert.equal(fs.existsSync(path.join(__dirname, '..', 'src', 'app', 'select-role', 'page.tsx')), true);
+});
+
+test('All four role dashboards and error/loading boundaries exist', () => {
+  const requiredFiles = [
+    ['src', 'app', 'error.tsx'],
+    ['src', 'app', 'global-error.tsx'],
+    ['src', 'app', 'loading.tsx'],
+    ['src', 'app', 'dashboard', 'customer', 'page.tsx'],
+    ['src', 'app', 'dashboard', 'vendor', 'page.tsx'],
+    ['src', 'app', 'dashboard', 'driver', 'page.tsx'],
+    ['src', 'app', 'dashboard', 'admin', 'page.tsx'],
+  ];
+  for (const segments of requiredFiles) {
+    assert.equal(
+      fs.existsSync(path.join(__dirname, '..', ...segments)),
+      true,
+      `Missing required file: ${segments.join('/')}`,
+    );
+  }
 });
 
 test('Payment screenshot upload and verification are routed through the backend proxy', () => {

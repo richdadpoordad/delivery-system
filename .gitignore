@@ -69,5 +69,6 @@ tmp/
 *.key
 *.cert
 
-# Encrypted vendor identity scans (never commit)
+# Encrypted vendor identity scans & local test uploads (never commit)
 backend/storage/
+backend/uploads/
