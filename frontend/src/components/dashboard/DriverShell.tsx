@@ -20,7 +20,7 @@ export default function DriverShell({
   children,
 }: DriverShellProps) {
   return (
-    <div className="h-screen overflow-hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 font-sans">
+    <div className="h-screen overflow-hidden bg-[#f8f9fb] text-slate-900 font-sans">
       <DriverSidebar />
 
       <div className="lg:pl-64 pt-16 h-screen flex flex-col min-w-0 overflow-hidden">

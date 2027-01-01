@@ -13,10 +13,10 @@ interface DashboardHeaderProps {
 }
 
 const headerGradients = {
-  customer: "from-emerald-600 to-teal-600",
-  driver: "from-blue-600 to-cyan-600",
-  vendor: "from-orange-600 to-amber-600",
-  admin: "from-purple-600 to-indigo-600",
+  customer: "from-[#282C4B] to-[#282C4B]",
+  driver: "from-[#282C4B] to-[#282C4B]",
+  vendor: "from-[#282C4B] to-[#282C4B]",
+  admin: "from-[#282C4B] to-[#282C4B]",
 };
 
 const badgeColors = {

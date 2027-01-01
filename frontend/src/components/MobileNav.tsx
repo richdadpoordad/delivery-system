@@ -83,7 +83,7 @@ export default function MobileNav({ isOpen, onClose, role = 'CUSTOMER' }: Mobile
         }`}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 p-6">
+        <div className="bg-[#282C4B] p-6">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-white text-xl font-bold">Menu</h2>
             <button
