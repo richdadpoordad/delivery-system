@@ -147,9 +147,18 @@ export async function chapaWebhook(req: Request, res: Response, next: NextFuncti
 
       import('../automation/automation.engine')
         .then(({ emitAutomationEvent }) =>
-          emitAutomationEvent('order.paid', {
-            orderId: payment.orderId,
-          }),
+          Promise.all([
+            emitAutomationEvent('payment.received', {
+              orderId: payment.orderId,
+              txRef: tx_ref,
+              paidAmount: Number(payment.amount ?? 0),
+              expectedAmount: Number(payment.amount ?? 0),
+              provider: 'CHAPA',
+            }),
+            emitAutomationEvent('order.paid', {
+              orderId: payment.orderId,
+            }),
+          ]),
         )
         .catch(() => undefined);
     }

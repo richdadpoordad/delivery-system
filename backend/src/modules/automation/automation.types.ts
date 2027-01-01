@@ -1,9 +1,13 @@
 export type AutomationTrigger =
+  | 'order.created'
   | 'order.paid'
   | 'order.delay_predicted'
   | 'rider.stationary_or_off_route'
+  | 'delivery.pod_submitted'
   | 'order.delivery_failed'
+  | 'payment.received'
   | 'review.low_rating_or_complaint'
+  | 'fraud.suspicious_activity'
   | 'schedule.nightly'
   | 'schedule.weekly';
 
@@ -25,11 +29,15 @@ export interface AutomationCondition {
 }
 
 export type AutomationActionType =
+  | 'validate_address_and_price'
   | 'auto_assign_rider'
   | 'notify_customer_and_dispatcher'
   | 'rider_check_in_and_escalate'
+  | 'verify_pod_and_close'
   | 'offer_reschedule'
+  | 'reconcile_payment_and_flag_mismatch'
   | 'classify_and_draft_ticket'
+  | 'hold_order_for_review'
   | 'nightly_reconcile_and_payout_prep'
   | 'weekly_demand_and_performance_report'
   | 'request_human_approval';

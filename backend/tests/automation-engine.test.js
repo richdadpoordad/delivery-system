@@ -23,16 +23,20 @@ test.beforeEach(() => {
   resetAutomationMemoryForTests();
 });
 
-test('all 7 default workflows are registered with expected triggers', async () => {
+test('all 11 default workflows are registered with expected triggers', async () => {
   const workflows = await listWorkflows();
-  assert.equal(workflows.length, 7);
+  assert.equal(workflows.length, 11);
   const triggers = new Set(workflows.map((w) => w.trigger));
   for (const expected of [
+    'order.created',
     'order.paid',
     'order.delay_predicted',
     'rider.stationary_or_off_route',
+    'delivery.pod_submitted',
     'order.delivery_failed',
+    'payment.received',
     'review.low_rating_or_complaint',
+    'fraud.suspicious_activity',
     'schedule.nightly',
     'schedule.weekly',
   ]) {
@@ -103,4 +107,56 @@ test('low rating workflow classifies complaint and drafts reply with safe fallba
   assert.equal(runs[0].status, 'SUCCEEDED');
   assert.equal(runs[0].actionResults[0].output.category, 'PAYMENT_ISSUE');
   assert.ok(runs[0].actionResults[0].output.draftReply.length > 10);
+});
+
+test('order.created validates address and prices delivery within floor/ceiling bounds', async () => {
+  const runs = await emitAutomationEvent('order.created', {
+    orderId: 'ord-new-1',
+    deliveryAddress: 'Kilimani, Nairobi',
+    distanceKm: 4,
+  });
+  assert.equal(runs[0].status, 'SUCCEEDED');
+  const out = runs[0].actionResults[0].output;
+  assert.equal(out.addressValid, true);
+  assert.ok(out.deliveryFee >= 50 && out.deliveryFee <= 1500);
+});
+
+test('delivery.pod_submitted verifies OTP and photo and flags incomplete POD', async () => {
+  const okRun = await emitAutomationEvent('delivery.pod_submitted', {
+    orderId: 'ord-pod-1',
+    otp: '4829',
+    photoUrl: 'https://cdn.example.com/pod.jpg',
+  });
+  assert.equal(okRun[0].actionResults[0].output.readyToClose, true);
+
+  const badRun = await emitAutomationEvent('delivery.pod_submitted', {
+    orderId: 'ord-pod-2',
+    otp: '',
+  });
+  assert.equal(badRun[0].actionResults[0].output.readyToClose, false);
+});
+
+test('payment.received reconciles exact payment and flags mismatch', async () => {
+  const matched = await emitAutomationEvent('payment.received', {
+    orderId: 'ord-pay-1',
+    paidAmount: 1200,
+    expectedAmount: 1200,
+  });
+  assert.equal(matched[0].actionResults[0].output.matched, true);
+
+  const mismatch = await emitAutomationEvent('payment.received', {
+    orderId: 'ord-pay-2',
+    paidAmount: 900,
+    expectedAmount: 1200,
+  });
+  assert.equal(mismatch[0].actionResults[0].output.matched, false);
+});
+
+test('fraud.suspicious_activity holds high-risk orders for human admin approval', async () => {
+  const runs = await emitAutomationEvent('fraud.suspicious_activity', {
+    orderId: 'ord-fraud-1',
+    riskScore: 88,
+    reason: 'Repeated refund attempts with GPS jump',
+  });
+  assert.equal(runs[0].status, 'AWAITING_APPROVAL');
 });

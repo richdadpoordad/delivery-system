@@ -272,6 +272,19 @@ export async function createOrder(input: CreateOrderInput) {
     // ✅ Emit dashboard stats update (triggers live refresh)
     emitDashboardStatsUpdate({ event: 'order:created', orderId: order.id });
 
+    // ✅ Trigger real-time AI automation for new order address/pricing check
+    import('../automation/automation.engine')
+      .then(({ emitAutomationEvent }) =>
+        emitAutomationEvent('order.created', {
+          orderId: order.id,
+          customerId: input.customerId,
+          vendorId: vendor.id,
+          deliveryAddress: order.deliveryAddress,
+          total: order.total,
+        }),
+      )
+      .catch(() => undefined);
+
     // ✅ Trigger real-time AI automation for COD orders
     if (input.paymentMethod === 'CASH_ON_DELIVERY') {
       import('../automation/automation.engine')

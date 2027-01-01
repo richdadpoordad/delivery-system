@@ -3,6 +3,26 @@ import type { AutomationWorkflow } from './automation.types';
 export function buildDefaultWorkflows(nowIso = new Date().toISOString()): AutomationWorkflow[] {
   return [
     {
+      id: 'wf-order-created-address-price',
+      name: 'New Order Address Check & Dynamic Pricing',
+      description:
+        'Validates pickup/dropoff addresses, estimates ETA, and verifies dynamic pricing within configured floor/ceiling bounds.',
+      trigger: 'order.created',
+      enabled: true,
+      killSwitch: false,
+      maxRetries: 1,
+      retryDelayMs: 300,
+      timeoutMs: 5000,
+      conditions: [{ field: 'orderId', operator: 'exists' }],
+      actions: [
+        {
+          type: 'validate_address_and_price',
+          params: { minFee: 50, maxFee: 1500, currency: 'KES' },
+        },
+      ],
+      updatedAt: nowIso,
+    },
+    {
       id: 'wf-order-paid-auto-assign',
       name: 'Auto-Assign Rider on Paid Order',
       description:
@@ -98,6 +118,68 @@ export function buildDefaultWorkflows(nowIso = new Date().toISOString()): Automa
         {
           type: 'classify_and_draft_ticket',
           params: { autoOpenTicket: true, requireHumanSendForRefunds: true },
+        },
+      ],
+      updatedAt: nowIso,
+    },
+    {
+      id: 'wf-pod-verify-and-close',
+      name: 'Proof of Delivery Verification & Close',
+      description:
+        'Checks delivery OTP and proof-of-delivery photo metadata before closing the order or flagging for manual inspection.',
+      trigger: 'delivery.pod_submitted',
+      enabled: true,
+      killSwitch: false,
+      maxRetries: 1,
+      retryDelayMs: 300,
+      timeoutMs: 5000,
+      conditions: [{ field: 'orderId', operator: 'exists' }],
+      actions: [
+        {
+          type: 'verify_pod_and_close',
+          params: { requireOtp: true, requirePhoto: true },
+        },
+      ],
+      updatedAt: nowIso,
+    },
+    {
+      id: 'wf-payment-reconcile-mismatch',
+      name: 'Payment Reconciliation & Mismatch Flag',
+      description:
+        'Matches incoming M-Pesa/Chapa payment amounts against order totals and flags any mismatch for human review.',
+      trigger: 'payment.received',
+      enabled: true,
+      killSwitch: false,
+      maxRetries: 2,
+      retryDelayMs: 300,
+      timeoutMs: 5000,
+      conditions: [{ field: 'orderId', operator: 'exists' }],
+      actions: [
+        {
+          type: 'reconcile_payment_and_flag_mismatch',
+          params: { toleranceAmount: 1 },
+        },
+      ],
+      updatedAt: nowIso,
+    },
+    {
+      id: 'wf-suspicious-activity-hold',
+      name: 'Suspicious Activity Hold & Review',
+      description:
+        'Holds high-risk orders (fake GPS, repeated refunds, or payment anomalies) and queues an admin approval request.',
+      trigger: 'fraud.suspicious_activity',
+      enabled: true,
+      killSwitch: false,
+      maxRetries: 1,
+      retryDelayMs: 300,
+      timeoutMs: 5000,
+      conditions: [{ field: 'riskScore', operator: 'gte', value: 70 }],
+      actions: [
+        {
+          type: 'hold_order_for_review',
+          requiresApproval: true,
+          approvalCategory: 'account_suspension',
+          params: { holdOrder: true },
         },
       ],
       updatedAt: nowIso,

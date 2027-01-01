@@ -364,6 +364,26 @@ async function executeSingleAction(
   }
 
   switch (action.type) {
+    case 'validate_address_and_price': {
+      const orderId = String(payload.orderId || '');
+      const address = String(payload.deliveryAddress || payload.dropoffAddress || '').trim();
+      const distanceKm = Math.max(0.5, Number(payload.distanceKm ?? 3));
+      const minFee = Number(action.params?.minFee ?? 50);
+      const maxFee = Number(action.params?.maxFee ?? 1500);
+      const rawFee = Math.round(50 + distanceKm * 35);
+      const deliveryFee = Math.min(maxFee, Math.max(minFee, rawFee));
+      const addressValid = address.length >= 4;
+      const estimatedMinutes = Math.max(10, Math.round(distanceKm * 4 + 8));
+      return {
+        actionType: action.type,
+        status: 'SUCCEEDED',
+        reason: addressValid
+          ? `Validated address and priced order ${orderId} at ${deliveryFee} ${String(action.params?.currency ?? 'KES')} (ETA ~${estimatedMinutes}m).`
+          : `Order ${orderId} has an incomplete address; priced using fallback bounds (${deliveryFee} ${String(action.params?.currency ?? 'KES')}).`,
+        usedFallback: !addressValid,
+        output: { orderId, addressValid, deliveryFee, estimatedMinutes, distanceKm },
+      };
+    }
     case 'auto_assign_rider': {
       const res = await scoreAndOfferRider(payload, action.params);
       return { actionType: action.type, status: 'SUCCEEDED', ...res };
@@ -415,6 +435,62 @@ async function executeSingleAction(
         reason: `Offered ${windowHours}h delivery rescheduling window for order ${orderId}.`,
         usedFallback: false,
         output: { orderId, windowHours },
+      };
+    }
+    case 'verify_pod_and_close': {
+      const orderId = String(payload.orderId || '');
+      const otpValid = Boolean(payload.otpVerified ?? (typeof payload.otp === 'string' && payload.otp.length >= 4));
+      const photoProvided = Boolean(payload.photoUrl || payload.hasPhoto);
+      const verified = otpValid && photoProvided;
+      if (!verified) {
+        publishRealtime({
+          type: 'order:pod_review_required',
+          role: 'ADMIN',
+          data: { orderId, otpValid, photoProvided },
+        });
+      }
+      return {
+        actionType: action.type,
+        status: 'SUCCEEDED',
+        reason: verified
+          ? `POD verified (OTP + photo) for order ${orderId}; ready to close.`
+          : `POD incomplete for order ${orderId} (otpValid=${otpValid}, photoProvided=${photoProvided}); flagged for review.`,
+        usedFallback: !verified,
+        output: { orderId, otpValid, photoProvided, readyToClose: verified },
+      };
+    }
+    case 'reconcile_payment_and_flag_mismatch': {
+      const orderId = String(payload.orderId || '');
+      const paidAmount = Number(payload.paidAmount ?? 0);
+      const expectedAmount = Number(payload.expectedAmount ?? paidAmount);
+      const tolerance = Number(action.params?.toleranceAmount ?? 1);
+      const diff = Math.abs(paidAmount - expectedAmount);
+      const matched = diff <= tolerance && paidAmount > 0;
+      if (!matched) {
+        publishRealtime({
+          type: 'payment:mismatch_flagged',
+          role: 'ADMIN',
+          data: { orderId, paidAmount, expectedAmount, diff },
+        });
+      }
+      return {
+        actionType: action.type,
+        status: 'SUCCEEDED',
+        reason: matched
+          ? `Reconciled payment for order ${orderId} (${paidAmount} vs expected ${expectedAmount}).`
+          : `Payment mismatch flagged for order ${orderId}: paid ${paidAmount} vs expected ${expectedAmount}.`,
+        usedFallback: !matched,
+        output: { orderId, paidAmount, expectedAmount, diff, matched },
+      };
+    }
+    case 'hold_order_for_review': {
+      const orderId = String(payload.orderId || '');
+      return {
+        actionType: action.type,
+        status: 'SUCCEEDED',
+        reason: `Dry-run hold for suspicious order ${orderId}.`,
+        usedFallback: false,
+        output: { orderId, held: true },
       };
     }
     case 'classify_and_draft_ticket': {
