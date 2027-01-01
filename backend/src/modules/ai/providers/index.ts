@@ -8,40 +8,70 @@ import { OpenAIProvider } from './openai.provider';
 import { AnthropicProvider } from './anthropic.provider';
 import { GroqProvider } from './groq.provider';
 import { ResilientAIProvider } from './resilient';
-import type { AIProvider } from './provider.interface';
+import type { AIProvider, ChatCompletionRequest, ChatCompletionResponse, EmbeddingRequest, EmbeddingResponse } from './provider.interface';
 import { AppError } from '../../../middlewares/errorHandler';
 
+class FallbackChainAIProvider implements AIProvider {
+  constructor(private readonly providers: AIProvider[]) {}
+
+  isAvailable(): boolean {
+    return this.providers.some((p) => p.isAvailable());
+  }
+
+  async chat(request: ChatCompletionRequest): Promise<ChatCompletionResponse> {
+    let lastError: unknown;
+    for (const provider of this.providers) {
+      try {
+        return await provider.chat(request);
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw lastError ?? new AppError(503, 'No AI provider succeeded');
+  }
+
+  async embed(request: EmbeddingRequest): Promise<EmbeddingResponse> {
+    let lastError: unknown;
+    for (const provider of this.providers) {
+      try {
+        return await provider.embed(request);
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw lastError ?? new AppError(503, 'No embedding provider succeeded');
+  }
+}
+
 /**
- * Get AI provider instance based on configuration
+ * Get AI provider instance based on configuration, with automatic failover
+ * across any other configured providers before falling back to rules.
  */
 export function getAIProvider(): AIProvider {
-  const provider = aiConfig.provider;
+  const candidates: Array<{ name: 'groq' | 'openai' | 'anthropic'; build: () => AIProvider; timeout: number }> = [
+    { name: 'groq', build: () => new GroqProvider(), timeout: aiConfig.groq.timeout },
+    { name: 'openai', build: () => new OpenAIProvider(), timeout: aiConfig.limits.timeout },
+    { name: 'anthropic', build: () => new AnthropicProvider(), timeout: aiConfig.limits.timeout },
+  ];
 
-  if (provider === 'groq') {
-    const groq = new GroqProvider();
-    if (!groq.isAvailable()) {
-      throw new AppError(503, 'Groq API key not configured');
+  const ordered = [
+    ...candidates.filter((c) => c.name === aiConfig.provider),
+    ...candidates.filter((c) => c.name !== aiConfig.provider),
+  ];
+
+  const available: AIProvider[] = [];
+  for (const c of ordered) {
+    const instance = c.build();
+    if (instance.isAvailable()) {
+      available.push(new ResilientAIProvider(instance, c.timeout));
     }
-    return new ResilientAIProvider(groq, aiConfig.groq.timeout);
   }
 
-  if (provider === 'openai') {
-    const openai = new OpenAIProvider();
-    if (!openai.isAvailable()) {
-      throw new AppError(503, 'OpenAI API key not configured');
-    }
-    return new ResilientAIProvider(openai, aiConfig.limits.timeout);
+  if (available.length === 0) {
+    throw new AppError(503, `No AI provider API key configured (primary: ${aiConfig.provider})`);
   }
 
-  if (provider === 'anthropic') {
-    const anthropic = new AnthropicProvider();
-    if (!anthropic.isAvailable()) {
-      throw new AppError(503, 'Anthropic API key not configured');
-    }
-    return new ResilientAIProvider(anthropic, aiConfig.limits.timeout);
-  }
-
-  throw new AppError(500, `Unknown AI provider: ${provider}`);
+  return available.length === 1 ? available[0] : new FallbackChainAIProvider(available);
 }
 
 /**

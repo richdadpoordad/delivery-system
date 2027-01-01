@@ -69,7 +69,11 @@ export async function initializeAIServices(): Promise<void> {
  * Check if AI services are available (doesn't block)
  */
 export function isAIAvailable(): boolean {
-  const hasApiKey = !!(process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY);
+  const hasApiKey = !!(
+    process.env.GROQ_API_KEY ||
+    process.env.OPENAI_API_KEY ||
+    process.env.ANTHROPIC_API_KEY
+  );
   return hasApiKey;
 }
 
