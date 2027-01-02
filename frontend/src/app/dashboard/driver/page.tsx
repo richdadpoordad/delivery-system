@@ -37,6 +37,7 @@ export default function DriverHomePage() {
     totalEarnings: 0,
     isVerified: false,
   });
+  const [statsResolved, setStatsResolved] = useState(false);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
@@ -80,8 +81,9 @@ export default function DriverHomePage() {
           activeDeliveries: Number(d.activeDeliveries || 0),
           rating: Number(d.rating ?? 0),
           totalEarnings: Number(d.totalEarnings || 0),
-          isVerified: !!d.isVerified,
+          isVerified: Boolean(d.isVerified || d.isApproved),
         });
+        setStatsResolved(true);
       }
 
       if (ordersRes.status === 'fulfilled' && ordersRes.value.ok) {
@@ -105,7 +107,13 @@ export default function DriverHomePage() {
     loadDriverData();
     const onRealtime = (e: Event) => {
       const evt = (e as CustomEvent)?.detail;
-      if (evt?.type === 'order.new' || evt?.type === 'order.status' || evt?.type === 'notification.new') {
+      if (
+        evt?.type === 'order.new' ||
+        evt?.type === 'order.status' ||
+        evt?.type === 'notification.new' ||
+        evt?.type === 'driver:verification_updated' ||
+        evt?.type === 'user.status_updated'
+      ) {
         void loadDriverData({ silent: true });
       }
     };
@@ -178,10 +186,10 @@ export default function DriverHomePage() {
 
   return (
     <DriverShell breadcrumb="Home">
-          {!loading && !stats.isVerified && (
+          {!loading && statsResolved && !stats.isVerified && (
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
               <p className="text-sm font-bold">Pending admin approval</p>
-              <p className="text-xs mt-1 text-amber-800">Your delivery account is registered but not verified yet. You can view your dashboard, but you cannot go online or accept deliveries until an admin approves your account.</p>
+              <p className="text-xs mt-1 text-amber-800">Your delivery account is registered and waiting for admin approval. Once approved, this notice will disappear automatically and you can go online and accept deliveries.</p>
             </div>
           )}
           {actionMsg && (

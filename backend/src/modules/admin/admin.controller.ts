@@ -1187,9 +1187,25 @@ export async function verifyDriver(req: Request, res: Response) {
 
     const updated = await prisma.driver.update({
       where: { id: driverId },
-      data: { isVerified },
+      data: { isVerified, isApproved: isVerified },
       include: { user: { select: { id: true, fullName: true, name: true, email: true, phone: true } } },
     });
+
+    if (isVerified) {
+      await prisma.user.update({
+        where: { id: driver.userId },
+        data: { status: 'ACTIVE', isActive: true },
+      }).catch(() => undefined);
+    }
+
+    try {
+      const { publishRealtime } = await import('../../lib/realtime');
+      publishRealtime({
+        type: 'driver:verification_updated',
+        userId: driver.userId,
+        data: { driverId: driver.id, isVerified, isApproved: isVerified },
+      });
+    } catch {}
 
     await prisma.auditLog.create({
       data: {

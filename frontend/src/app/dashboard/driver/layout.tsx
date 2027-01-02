@@ -19,6 +19,7 @@ export default function DriverDashboardLayout({
       'notification.new',
       'dispatch:offer',
       'rider:check_in',
+      'driver:verification_updated',
       'user.status_updated',
     ];
     const handlers = events.map((evtName) => {

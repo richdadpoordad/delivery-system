@@ -749,8 +749,20 @@ export class DriverController {
           where: { driverId, status: 'DELIVERED' },
           select: { deliveryFee: true, tip: true },
         }),
-        prisma.driver.findUnique({ where: { id: driverId }, select: { rating: true, isOnline: true } }),
+        prisma.driver.findUnique({
+          where: { id: driverId },
+          select: {
+            rating: true,
+            isOnline: true,
+            isVerified: true,
+            isApproved: true,
+            user: { select: { status: true, isActive: true } },
+          },
+        }),
       ]);
+      const isDriverVerified = Boolean(
+        driver?.isVerified || driver?.isApproved || driver?.user?.status === 'ACTIVE',
+      );
       const todayEarnings = todayDeliveries.reduce(
         (sum: number, o: any) => sum + (o.deliveryFee || 0) * 0.8 + (o.tip || 0),
         0,
@@ -769,6 +781,8 @@ export class DriverController {
           totalEarnings,
           rating: driver?.rating ?? 5.0,
           isOnline: driver?.isOnline ?? false,
+          isVerified: isDriverVerified,
+          isApproved: Boolean(driver?.isApproved || driver?.isVerified),
         },
       });
     } catch (error: any) {
