@@ -147,7 +147,7 @@ export default function DriverMapPage() {
           </div>
 
           {/* Map Display (Simulated) */}
-          <div className="relative h-[500px] bg-gradient-to-br from-emerald-100 to-teal-100">
+          <div className="relative h-[320px] sm:h-[420px] lg:h-[500px] bg-gradient-to-br from-emerald-100 to-teal-100">
             {/* Grid pattern */}
             <div className="absolute inset-0 opacity-20">
               <div className="grid grid-cols-8 grid-rows-8 h-full">
@@ -272,7 +272,7 @@ export default function DriverMapPage() {
                     <span className="text-gray-700 font-medium">Order Details</span>
                     <span className="text-emerald-600 font-bold">{activeDelivery.orderId}</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-4 text-center">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-center">
                     <div>
                       <div className="text-2xl font-bold text-emerald-600">{activeDelivery.items}</div>
                       <div className="text-xs text-gray-600">Items</div>

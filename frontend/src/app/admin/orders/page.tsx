@@ -370,7 +370,7 @@ export default function AdminOrdersPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-col gap-2 min-w-[200px]">
+                <div className="flex flex-col gap-2 w-full md:w-auto md:min-w-[200px]">
                   {!order.driverId && order.status !== 'DELIVERED' && order.status !== 'CANCELLED' && (
                     <button
                       onClick={() => {

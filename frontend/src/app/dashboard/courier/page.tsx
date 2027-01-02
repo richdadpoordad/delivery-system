@@ -415,7 +415,7 @@ export default function CourierDashboardPage() {
 
                     {/* Step Stepper */}
                     <div className="space-y-2">
-                      <div className="grid grid-cols-5 text-center text-xs font-bold">
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-center text-xs font-bold">
                         <span className="text-emerald-600"> Accepted</span>
                         <span
                           className={
