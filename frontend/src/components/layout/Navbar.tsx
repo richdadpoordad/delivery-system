@@ -34,7 +34,9 @@ export default function Navbar() {
     pathname === "/register-email" ||
     pathname === "/forgot-password" ||
     pathname === "/reset-password" ||
-    pathname === "/verify-email";
+    pathname === "/verify-email" ||
+    pathname === "/select-role" ||
+    Boolean(pathname?.startsWith("/complete-profile"));
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 10);
@@ -145,18 +147,28 @@ export default function Navbar() {
 
           {/* Desktop CTAs */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              href={cartHref}
-              aria-label="Cart"
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-white hover:bg-white/15 transition-colors"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-slate-900 text-[10px] font-bold leading-none flex items-center justify-center shadow-sm">
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
-            </Link>
+            {!hideNavLinks && (
+              <Link
+                href={cartHref}
+                aria-label="Cart"
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-white hover:bg-white/15 transition-colors"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-slate-900 text-[10px] font-bold leading-none flex items-center justify-center shadow-sm">
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                )}
+              </Link>
+            )}
+            {pathname === "/forgot-password" && !user && (
+              <Link
+                href="/login"
+                className="h-10 px-5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-sm font-semibold transition-all inline-flex items-center"
+              >
+                Back to Login
+              </Link>
+            )}
             {user ? (
               <ProfileMenu
                 onDarkHeader

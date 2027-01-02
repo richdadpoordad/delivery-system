@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 import React, { useState, useRef } from "react";
 import Link from "next/link";
+import Navbar from "@/components/layout/Navbar";
 
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    STEP TYPES
@@ -332,24 +333,8 @@ export default function ForgotPasswordPage() {
      RENDER
   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#eff6ff] via-white to-[#f8f9fb] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      {/* â”€â”€ Header â”€â”€ */}
-      <header className="sticky top-0 z-50 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/"className="flex items-center gap-3 group">
-            <img loading="eager"decoding="async"src="/images/logo.png"alt="Smart Delivery System logo"className="h-10 w-auto rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
-            <span className="font-sans font-bold text-lg text-slate-900 dark:text-white tracking-tight">
-              Smart <span>Delivery System</span>
-            </span>
-          </Link>
-          <Link
-            href="/login"
-            className="h-10 px-5 rounded-xl bg-[#282C4B] hover:bg-[#1E213A] text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all inline-flex items-center"
-          >
-            Back to Login
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-[#f8f9fb]">
+      <Navbar />
 
       {/* â”€â”€ Main â”€â”€ */}
       <main className="flex-1 flex items-center justify-center px-4 py-12">
