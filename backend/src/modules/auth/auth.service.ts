@@ -606,39 +606,64 @@ export async function selectRole(identifier: string, chosenRole: string) {
     throw new AppError(403, 'Verify your email before selecting an account role.');
   }
 
-  if (user.role !== Role.PENDING) {
+  const currentRole = String(user.role || '').toUpperCase();
+  if (['ADMIN', 'ADMINISTRATOR', 'DISPATCHER'].includes(currentRole)) {
     throw new AppError(409, 'An account role has already been selected.');
   }
 
-  try {
-    const updated = await withTimeout(
-      prisma.user.updateMany({
-        where: { id: user.id, role: Role.PENDING, isEmailVerified: true },
-        data: { role: normalized as Role },
-      }),
-      5000,
-      'Failed to update account role',
-    );
-    if (updated.count !== 1) {
+  // Allow idempotent re-selection of the same role, or switching role while still in onboarding
+  // (before completing profile / placing orders).
+  let canUpdateRole = currentRole === 'PENDING';
+  if (!canUpdateRole && currentRole !== normalized) {
+    try {
+      const [vendorRecord, driverRecord, orderCount] = await Promise.all([
+        prisma.vendor.findUnique({ where: { userId: user.id }, select: { id: true } }),
+        prisma.driver.findUnique({ where: { userId: user.id }, select: { id: true } }),
+        prisma.order.count({ where: { customerId: user.id } }),
+      ]);
+      const hasIncompletePhone = !user.phone || String(user.phone).startsWith('oauth_');
+      if (hasIncompletePhone || (!vendorRecord && !driverRecord && orderCount === 0)) {
+        canUpdateRole = true;
+      }
+    } catch {
+      canUpdateRole = false;
+    }
+    if (!canUpdateRole) {
       throw new AppError(409, 'An account role has already been selected.');
     }
-    const freshUser = await withTimeout(
-      prisma.user.findUnique({ where: { id: user.id } }),
-      5000,
-      'Failed to retrieve updated account',
-    );
-    if (!freshUser) throw new AppError(404, 'User account not found.');
-    user.role = freshUser.role as Role;
-    user.name = freshUser.name;
-    user.email = freshUser.email;
-    user.phone = freshUser.phone;
-    user.isActive = freshUser.isActive;
-    user.avatarUrl = freshUser.avatarUrl;
-    markDbAvailable();
-  } catch (err) {
-    if (err instanceof AppError) throw err;
-    markDbUnavailable(err);
-    throw new AppError(503, 'Could not save your account role. Please try again.');
+  }
+
+  if (currentRole !== normalized) {
+    try {
+      const updated = await withTimeout(
+        prisma.user.updateMany({
+          where: { id: user.id, isEmailVerified: true },
+          data: { role: normalized as Role },
+        }),
+        5000,
+        'Failed to update account role',
+      );
+      if (updated.count !== 1) {
+        throw new AppError(409, 'Unable to update account role.');
+      }
+      const freshUser = await withTimeout(
+        prisma.user.findUnique({ where: { id: user.id } }),
+        5000,
+        'Failed to retrieve updated account',
+      );
+      if (!freshUser) throw new AppError(404, 'User account not found.');
+      user.role = freshUser.role as Role;
+      user.name = freshUser.name;
+      user.email = freshUser.email;
+      user.phone = freshUser.phone;
+      user.isActive = freshUser.isActive;
+      user.avatarUrl = freshUser.avatarUrl;
+      markDbAvailable();
+    } catch (err) {
+      if (err instanceof AppError) throw err;
+      markDbUnavailable(err);
+      throw new AppError(503, 'Could not save your account role. Please try again.');
+    }
   }
 
   memoryUsers.set(user.id, user);

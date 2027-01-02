@@ -120,8 +120,10 @@ function SelectRoleContent() {
             setUserName(me.name || me.fullName);
           }
           if (me.role && !isPendingRole(me.role)) {
-            localStorage.setItem("user_role", String(me.role).toLowerCase());
-            window.location.replace(dashboardPath(me.role));
+            const roleSlug = String(me.role).toLowerCase();
+            localStorage.setItem("user_role", roleSlug);
+            const needsProfile = !me.phone || String(me.phone).startsWith("oauth_");
+            window.location.replace(needsProfile ? `/complete-profile/${roleSlug}` : dashboardPath(me.role));
             return;
           }
         }
@@ -143,9 +145,13 @@ function SelectRoleContent() {
     setError("");
 
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
       const res = await fetch("/api/auth/select-role", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         credentials: "include",
         body: JSON.stringify({
           role: roleValue,
@@ -166,6 +172,19 @@ function SelectRoleContent() {
       }
 
       if (!res.ok) {
+        if (res.status === 409) {
+          const meRes = await fetch("/api/auth/me", { credentials: "include", cache: "no-store" }).catch(() => null);
+          const meJson = meRes && meRes.ok ? await meRes.json().catch(() => null) : null;
+          const me = meJson?.user || meJson?.data;
+          if (me?.role && !isPendingRole(me.role)) {
+            const existingSlug = String(me.role).toLowerCase();
+            localStorage.setItem("user_role", existingSlug);
+            localStorage.setItem("user", JSON.stringify(me));
+            const needsProfile = !me.phone || String(me.phone).startsWith("oauth_");
+            window.location.assign(needsProfile ? `/complete-profile/${existingSlug}` : dashboardPath(me.role));
+            return;
+          }
+        }
         throw new Error(data.message || data.error || "Failed to select role");
       }
 
