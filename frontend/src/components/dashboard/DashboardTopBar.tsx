@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { Bell, Search, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import ProfileMenu from "@/components/dashboard/ProfileMenu";
 import type { DashboardRole } from "@/types/dashboard";
 
@@ -158,11 +157,6 @@ export default function DashboardTopBar({
               </span>
             )}
           </button>
-
-          {/* Theme Toggle - Desktop */}
-          <div className="hidden sm:block">
-            <ThemeToggle variant="icon" />
-          </div>
 
           {/* User Profile Menu */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/50 hover:bg-slate-800 transition-colors cursor-pointer">

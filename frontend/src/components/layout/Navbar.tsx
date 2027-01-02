@@ -6,9 +6,8 @@ import Container from "@/components/ui/Container";
 import ProfileMenu from "@/components/dashboard/ProfileMenu";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { dashboardPath } from "@/lib/dashboard-path";
-import { useTheme } from "@/context/ThemeContext";
 import { cn } from "@/lib/utils";
-import { Moon, Sun, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { getCustomerCartCount } from "@/lib/customer-store";
 
 const navLinks = [
@@ -26,8 +25,6 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [cartCount, setCartCount] = useState(0);
-  const { theme, toggle } = useTheme();
-  const isDark = theme === "dark";
   const { user, displayName, initials } = useAuthUser(true);
   const userDashboardHref = user ? dashboardPath(user.role || "customer") : "/login";
   const cartHref = user ? "/dashboard/customer/cart" : "/login?mode=register";
@@ -160,13 +157,6 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
-            <button
-              onClick={toggle}
-              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 text-white hover:bg-white/15 transition-colors"
-            >
-              {isDark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
-            </button>
             {user ? (
               <ProfileMenu
                 onDarkHeader
@@ -194,13 +184,6 @@ export default function Navbar() {
                   </span>
                 )}
               </Link>
-              <button
-                onClick={toggle}
-                aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                className="p-2 rounded-lg border border-white/20 text-white hover:bg-white/15 transition-colors"
-              >
-                {isDark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
-              </button>
               <button
                 onClick={() => setOpen(!open)}
                 aria-label="Toggle menu"

@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import { Bell, Search, User } from "lucide-react";
 
 interface DashboardHeaderProps {
@@ -80,8 +79,6 @@ export default function DashboardHeader({
             </div>
           </div>
         )}
-
-        <ThemeToggle variant="icon" />
       </div>
     </header>
   );

@@ -1,6 +1,5 @@
 "use client";
 import React from "react";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 
 interface TopBarProps {
   title: string;
@@ -37,8 +36,6 @@ export default function TopBar({
 
       <div className="flex items-center gap-3">
         {actions && <div className="flex items-center gap-3">{actions}</div>}
-        {/* Universal Theme Toggle for all dashboard pages */}
-        <ThemeToggle variant="icon" />
       </div>
     </div>
   );
