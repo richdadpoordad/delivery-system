@@ -8,6 +8,7 @@ const router = Router();
 
 // Public
 router.get('/', apiLimiter, ProductController.listProducts);
+router.get('/marketplace', apiLimiter, ProductController.listMarketplace);
 router.get('/categories', apiLimiter, ProductController.listCategories);
 router.get('/:id', apiLimiter, ProductController.getProduct);
 

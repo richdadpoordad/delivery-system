@@ -16,14 +16,14 @@ export default function SpecialOffers() {
       title: "Free Delivery",
       description: "Free delivery on orders over ETB 500",
       highlight: "Auto-applied",
-      color: "from-blue-500 to-indigo-500",
+      color: "from-[#282C4B] to-[#6675A5]",
     },
     {
       icon: <Zap className="w-8 h-8" />,
       title: "Express Delivery",
       description: "Priority delivery within 25 minutes",
       highlight: "ETB 50 extra",
-      color: "from-purple-500 to-pink-500",
+      color: "from-[#6675A5] to-[#282C4B]",
     },
   ];
 

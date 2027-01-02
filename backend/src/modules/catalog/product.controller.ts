@@ -130,3 +130,98 @@ export async function listCategories(_req: Request, res: Response, next: NextFun
     next(err);
   }
 }
+
+export async function listMarketplace(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+    const cacheKey = `products:marketplace:${category.toLowerCase()}:${q.toLowerCase()}`;
+
+    const data = await cached(cacheKey, 30, async () => {
+      const vendors = await prisma.vendor.findMany({
+        where: {
+          isOpen: true,
+          ...(category && category !== 'All' ? { category: { contains: category, mode: 'insensitive' } } : {}),
+          ...(q
+            ? {
+                OR: [
+                  { storeName: { contains: q, mode: 'insensitive' } },
+                  { category: { contains: q, mode: 'insensitive' } },
+                  { products: { some: { isAvailable: true, name: { contains: q, mode: 'insensitive' } } } },
+                ],
+              }
+            : {}),
+        },
+        select: {
+          id: true,
+          storeName: true,
+          description: true,
+          category: true,
+          logoUrl: true,
+          coverUrl: true,
+          city: true,
+          rating: true,
+          deliveryFee: true,
+          avgPrepTime: true,
+          isFeatured: true,
+          _count: { select: { orders: true } },
+          products: {
+            where: {
+              isAvailable: true,
+              ...(q ? { name: { contains: q, mode: 'insensitive' } } : {}),
+            },
+            select: {
+              id: true,
+              name: true,
+              description: true,
+              price: true,
+              discountPrice: true,
+              imageUrl: true,
+              category: { select: { name: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 12,
+          },
+        },
+        orderBy: [{ isFeatured: 'desc' }, { rating: 'desc' }],
+        take: 24,
+      });
+
+      const activePromos = await prisma.promoCode.findMany({
+        where: {
+          isActive: true,
+          expiresAt: { gt: new Date() },
+        },
+        select: {
+          code: true,
+          description: true,
+          type: true,
+          value: true,
+          minOrderAmount: true,
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 3,
+      });
+
+      return {
+        vendors: vendors.map((v) => ({
+          ...v,
+          bannerUrl: v.coverUrl,
+          totalOrders: v._count?.orders ?? 0,
+        })),
+        promos: activePromos.map((p) => ({
+          code: p.code,
+          description: p.description,
+          discountType: p.type,
+          discountValue: p.value,
+          minOrderAmount: p.minOrderAmount,
+        })),
+      };
+    });
+
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}

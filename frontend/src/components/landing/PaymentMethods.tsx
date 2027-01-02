@@ -4,7 +4,7 @@ import { paymentLogos } from "@/data/landingData";
 
 export default function PaymentMethods() {
   return (
-    <Section id="payments" className="bg-gradient-to-br from-white via-emerald-50 to-teal-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <Section id="payments" className="bg-[#f8f9fb]">
       <div className="text-center mb-14">
         <p className="section-label mb-4">Flexible payments</p>
         <h2 className="font-display font-bold text-4xl sm:text-5xl text-slate-900 dark:text-white tracking-tight mb-4">

@@ -372,32 +372,75 @@ export async function deleteUser(userId: string) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// 4. APPROVALS SYSTEM (Mock implementation - requires separate table)
+// 4. APPROVALS SYSTEM (Real DB: Pending Vendors & Unverified Drivers)
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listApprovals(filters: { type?: string; status?: string }) {
-  // Mock implementation - in production, use dedicated approvals table
-  return {
-    approvals: [],
-    message: 'Approvals system requires dedicated database table',
-  };
+  const [vendors, drivers] = await Promise.all([
+    filters.type === 'DRIVER'
+      ? Promise.resolve([])
+      : prisma.vendor.findMany({
+          where: { isVerified: filters.status === 'APPROVED' },
+          include: { user: { select: { id: true, name: true, fullName: true, email: true, phone: true } } },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+    filters.type === 'VENDOR'
+      ? Promise.resolve([])
+      : prisma.driver.findMany({
+          where: { isVerified: filters.status === 'APPROVED' },
+          include: { user: { select: { id: true, name: true, fullName: true, email: true, phone: true } } },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+  ]);
+
+  const approvals = [
+    ...vendors.map((v) => ({ id: v.id, type: 'VENDOR', status: v.isVerified ? 'APPROVED' : 'PENDING', name: v.storeName, user: v.user, createdAt: v.createdAt })),
+    ...drivers.map((d) => ({ id: d.id, type: 'DRIVER', status: d.isVerified ? 'APPROVED' : 'PENDING', name: d.user?.fullName || d.user?.name || 'Driver', user: d.user, createdAt: d.createdAt })),
+  ];
+
+  return { approvals };
 }
 
 export async function approveApplication(approvalId: string, adminId: string) {
-  // Mock implementation
-  return {
-    success: true,
-    message: 'Application approved',
-  };
+  const vendor = await prisma.vendor.findUnique({ where: { id: approvalId } });
+  if (vendor) {
+    await prisma.vendor.update({ where: { id: approvalId }, data: { isVerified: true, isOpen: true } });
+    await prisma.auditLog.create({
+      data: { actorId: adminId, action: 'APPROVE_VENDOR', resource: `VENDOR:${approvalId}` },
+    });
+    return { success: true, message: 'Vendor approved' };
+  }
+  const driver = await prisma.driver.findUnique({ where: { id: approvalId } });
+  if (driver) {
+    await prisma.driver.update({ where: { id: approvalId }, data: { isVerified: true, isApproved: true } });
+    await prisma.auditLog.create({
+      data: { actorId: adminId, action: 'APPROVE_DRIVER', resource: `DRIVER:${approvalId}` },
+    });
+    return { success: true, message: 'Driver approved' };
+  }
+  throw new AppError(404, 'Application not found');
 }
 
 export async function rejectApplication(approvalId: string, reason: string, adminId: string) {
-  // Mock implementation
-  return {
-    success: true,
-    message: 'Application rejected',
-    reason,
-  };
+  const vendor = await prisma.vendor.findUnique({ where: { id: approvalId } });
+  if (vendor) {
+    await prisma.vendor.update({ where: { id: approvalId }, data: { isVerified: false, isOpen: false } });
+    await prisma.auditLog.create({
+      data: { actorId: adminId, action: 'REJECT_VENDOR', resource: `VENDOR:${approvalId}`, payload: { reason } },
+    });
+    return { success: true, message: 'Vendor rejected', reason };
+  }
+  const driver = await prisma.driver.findUnique({ where: { id: approvalId } });
+  if (driver) {
+    await prisma.driver.update({ where: { id: approvalId }, data: { isVerified: false, isApproved: false } });
+    await prisma.auditLog.create({
+      data: { actorId: adminId, action: 'REJECT_DRIVER', resource: `DRIVER:${approvalId}`, payload: { reason } },
+    });
+    return { success: true, message: 'Driver rejected', reason };
+  }
+  throw new AppError(404, 'Application not found');
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -647,7 +690,12 @@ export async function updateDriverStatus(driverId: string, status: string) {
 }
 
 export async function getDeliveryPricing() {
-  // Mock implementation - in production, store in database
+  const row = await prisma.appConfig.findUnique({ where: { key: 'delivery_pricing' } });
+  if (row?.value) {
+    try {
+      return JSON.parse(row.value);
+    } catch {}
+  }
   return {
     baseFeeEtb: 75,
     perKmFeeEtb: 25,
@@ -657,7 +705,11 @@ export async function getDeliveryPricing() {
 }
 
 export async function updateDeliveryPricing(data: any) {
-  // Mock implementation - in production, update database
+  await prisma.appConfig.upsert({
+    where: { key: 'delivery_pricing' },
+    update: { value: JSON.stringify(data), description: 'Delivery pricing rules' },
+    create: { key: 'delivery_pricing', value: JSON.stringify(data), description: 'Delivery pricing rules' },
+  });
   return data;
 }
 
@@ -715,27 +767,41 @@ export async function listTransactions(filters: {
 }
 
 export async function listPayouts(filters: { status?: string; type?: string }) {
-  // Mock implementation - requires payout table
-  return {
-    payouts: [],
-    message: 'Payout system requires dedicated database table',
-  };
+  const payouts = await prisma.payout.findMany({
+    where: {
+      ...(filters.status && filters.status !== 'ALL' ? { status: filters.status as any } : {}),
+    },
+    orderBy: { requestedAt: 'desc' },
+    take: 100,
+    include: {
+      recipient: { select: { id: true, name: true, fullName: true } },
+      vendor: { select: { id: true, storeName: true } },
+      driver: { select: { id: true } },
+    },
+  });
+  return { payouts };
 }
 
 export async function processPayout(payoutId: string, adminId: string) {
-  // Mock implementation
-  return {
-    success: true,
-    message: 'Payout processed',
-  };
+  const updated = await prisma.payout.update({
+    where: { id: payoutId },
+    data: { status: 'COMPLETED', processedAt: new Date() },
+  });
+  await prisma.auditLog.create({
+    data: { actorId: adminId, action: 'PROCESS_PAYOUT', resource: `PAYOUT:${payoutId}` },
+  });
+  return { success: true, payout: updated };
 }
 
 export async function bulkProcessPayouts(payoutIds: string[], adminId: string) {
-  // Mock implementation
-  return {
-    success: true,
-    processed: payoutIds.length,
-  };
+  const result = await prisma.payout.updateMany({
+    where: { id: { in: payoutIds } },
+    data: { status: 'COMPLETED', processedAt: new Date() },
+  });
+  await prisma.auditLog.create({
+    data: { actorId: adminId, action: 'BULK_PROCESS_PAYOUTS', resource: `PAYOUT:${payoutIds.join(',')}` },
+  });
+  return { success: true, processed: result.count };
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -743,28 +809,45 @@ export async function bulkProcessPayouts(payoutIds: string[], adminId: string) {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listPromotions(filters: { active?: boolean }) {
-  // Mock implementation - requires promo table
-  return [];
+  return prisma.promoCode.findMany({
+    where: filters.active !== undefined ? { isActive: filters.active } : undefined,
+    orderBy: { createdAt: 'desc' },
+    take: 100,
+  });
 }
 
 export async function createPromotion(data: any) {
-  // Mock implementation
-  return {
-    success: true,
-    message: 'Promotion created',
-  };
+  const startsAt = data.startsAt ? new Date(data.startsAt) : new Date();
+  const expiresAt = data.expiresAt
+    ? new Date(data.expiresAt)
+    : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  const promo = await prisma.promoCode.create({
+    data: {
+      code: String(data.code || '').toUpperCase(),
+      description: data.description || null,
+      type: (data.type || data.discountType || 'PERCENT') as any,
+      value: Number(data.value ?? data.discountValue ?? 10),
+      minOrderAmount: data.minOrderAmount ? Number(data.minOrderAmount) : 0,
+      maxUses: data.maxUses ? Number(data.maxUses) : undefined,
+      startsAt,
+      expiresAt,
+      createdById: String(data.createdById || 'admin'),
+      isActive: data.isActive !== false,
+    },
+  });
+  return { success: true, promo };
 }
 
 export async function updatePromotion(promoId: string, data: any) {
-  // Mock implementation
-  return {
-    success: true,
-    message: 'Promotion updated',
-  };
+  const promo = await prisma.promoCode.update({
+    where: { id: promoId },
+    data,
+  });
+  return { success: true, promo };
 }
 
 export async function deletePromotion(promoId: string) {
-  // Mock implementation
+  await prisma.promoCode.delete({ where: { id: promoId } });
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -772,37 +855,53 @@ export async function deletePromotion(promoId: string) {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listTickets(filters: { status?: string; priority?: string }) {
-  // Mock implementation - requires ticket table
-  return [];
+  return prisma.supportTicket.findMany({
+    where: {
+      ...(filters.status && filters.status !== 'ALL' ? { status: filters.status as any } : {}),
+      ...(filters.priority && filters.priority !== 'ALL' ? { priority: filters.priority as any } : {}),
+    },
+    include: {
+      user: { select: { id: true, name: true, fullName: true, email: true } },
+      messages: { orderBy: { createdAt: 'asc' }, take: 5 },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 100,
+  });
 }
 
 export async function getTicketDetails(ticketId: string) {
-  // Mock implementation
-  throw new AppError(404, 'Ticket system requires dedicated database table');
+  const ticket = await prisma.supportTicket.findUnique({
+    where: { id: ticketId },
+    include: {
+      user: { select: { id: true, name: true, fullName: true, email: true } },
+      messages: { orderBy: { createdAt: 'asc' } },
+    },
+  });
+  if (!ticket) throw new AppError(404, 'Ticket not found');
+  return ticket;
 }
 
 export async function replyToTicket(ticketId: string, message: string, adminId: string) {
-  // Mock implementation
-  return {
-    success: true,
-    message: 'Reply sent',
-  };
+  const reply = await prisma.ticketMessage.create({
+    data: { ticketId, senderId: adminId, body: message },
+  });
+  return { success: true, reply };
 }
 
 export async function updateTicketStatus(ticketId: string, status: string) {
-  // Mock implementation
-  return {
-    success: true,
-    status,
-  };
+  const updated = await prisma.supportTicket.update({
+    where: { id: ticketId },
+    data: { status: status as any },
+  });
+  return { success: true, status: updated.status };
 }
 
 export async function updateTicketPriority(ticketId: string, priority: string) {
-  // Mock implementation
-  return {
-    success: true,
-    priority,
-  };
+  const updated = await prisma.supportTicket.update({
+    where: { id: ticketId },
+    data: { priority: priority as any },
+  });
+  return { success: true, priority: updated.priority };
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -810,17 +909,19 @@ export async function updateTicketPriority(ticketId: string, priority: string) {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function sendBroadcast(data: any, adminId: string) {
-  // Mock implementation - requires notification service
-  return {
-    success: true,
-    sent: 100,
-    message: 'Broadcast queued for delivery',
-  };
+  const broadcast = await prisma.broadcast.create({
+    data: {
+      senderId: adminId,
+      target: (data.target || 'ALL') as any,
+      title: String(data.title || 'Announcement'),
+      body: String(data.body || data.message || ''),
+    },
+  });
+  return { success: true, broadcast };
 }
 
 export async function getBroadcastHistory() {
-  // Mock implementation
-  return [];
+  return prisma.broadcast.findMany({ orderBy: { sentAt: 'desc' }, take: 50 });
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -954,28 +1055,35 @@ export async function getPerformanceMetrics() {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listReviews(filters: { status?: string; targetType?: string }) {
-  // Mock implementation - requires review table
-  return [];
+  return prisma.review.findMany({
+    where: filters.status === 'HIDDEN' ? { isPublished: false } : undefined,
+    include: {
+      customer: { select: { id: true, name: true, fullName: true } },
+      vendor: { select: { id: true, storeName: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 100,
+  });
 }
 
-export async function flagReview(reviewId: string, reason: string) {
-  // Mock implementation
-  return {
-    success: true,
-    message: 'Review flagged',
-  };
+export async function flagReview(reviewId: string, _reason: string) {
+  const review = await prisma.review.update({
+    where: { id: reviewId },
+    data: { isPublished: false },
+  });
+  return { success: true, review };
 }
 
 export async function hideReview(reviewId: string) {
-  // Mock implementation
-  return {
-    success: true,
-    message: 'Review hidden',
-  };
+  const review = await prisma.review.update({
+    where: { id: reviewId },
+    data: { isPublished: false },
+  });
+  return { success: true, review };
 }
 
 export async function deleteReview(reviewId: string) {
-  // Mock implementation
+  await prisma.review.delete({ where: { id: reviewId } });
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -983,9 +1091,14 @@ export async function deleteReview(reviewId: string) {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function getSettings() {
-  // Mock implementation - should store in database
+  const row = await prisma.appConfig.findUnique({ where: { key: 'platform_settings' } });
+  if (row?.value) {
+    try {
+      return JSON.parse(row.value);
+    } catch {}
+  }
   return {
-    platformName: 'Berry Delivery',
+    platformName: 'Smart Delivery System',
     currency: 'ETB',
     language: 'English',
     commissionPct: 15,
@@ -993,12 +1106,16 @@ export async function getSettings() {
     autoCancelMinutes: 15,
     driverSearchRadiusKm: 5.0,
     supportPhone: '+251 953 134 296',
-    supportEmail: 'support@berrydelivery.et',
+    supportEmail: 'support@smartdelivery.et',
   };
 }
 
 export async function updateSettings(data: any) {
-  // Mock implementation - should update database
+  await prisma.appConfig.upsert({
+    where: { key: 'platform_settings' },
+    update: { value: JSON.stringify(data), description: 'Platform settings' },
+    create: { key: 'platform_settings', value: JSON.stringify(data), description: 'Platform settings' },
+  });
   return data;
 }
 

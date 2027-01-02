@@ -262,7 +262,7 @@ export default function AdminOrdersPage() {
       <MobileNav isOpen={showMobileMenu} onClose={() => setShowMobileMenu(false)} role="ADMIN" />
       
       {/* Header */}
-      <header className="bg-gradient-to-r from-red-600 to-red-700 shadow-lg sticky top-0 z-50">
+      <header className="bg-[#282C4B] text-white shadow-lg sticky top-0 z-50 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-3">

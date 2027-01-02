@@ -61,7 +61,7 @@ export function DashboardHeader({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-lg border-b border-slate-200 shadow-sm">
+    <header className="sticky top-0 z-40 bg-[#282C4B] text-white border-b border-white/10 shadow-sm">
       <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top bar - Logo, Title, User menu */}
         <div className="h-16 flex items-center justify-between gap-4">
@@ -79,11 +79,11 @@ export function DashboardHeader({
               {role === "admin" && ""}
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-lg font-bold text-slate-900 truncate">
+              <h1 className="text-sm sm:text-lg font-bold text-white truncate">
                 {title}
               </h1>
               {subtitle && (
-                <p className="text-xs sm:text-sm text-slate-600 truncate">
+                <p className="text-xs sm:text-sm text-white/75 truncate">
                   {subtitle}
                 </p>
               )}

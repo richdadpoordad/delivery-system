@@ -1,67 +1,106 @@
 "use client";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { BarChart3, Clock, DollarSign, ShoppingBag, TrendingUp } from "lucide-react";
+
+interface RevenuePoint {
+  day: string;
+  revenue: number;
+  orders: number;
+}
+
+interface TopVendor {
+  name: string;
+  orders: number;
+  revenue: number;
+}
+
+interface TopCourier {
+  name: string;
+  deliveries: number;
+  rating: number;
+  earnings: number;
+}
+
+interface ZoneMetric {
+  zone: string;
+  orders: number;
+  avgDeliveryTime: number;
+  onTimeRate: number;
+}
 
 export default function AdminAnalyticsPage() {
   const [timeRange, setTimeRange] = useState<"7d" | "30d" | "90d">("30d");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [kpis, setKpis] = useState({
+    totalRevenue: 0,
+    totalOrders: 0,
+    avgOrderValue: 0,
+    onTimeRate: 0,
+  });
+  const [revenueData, setRevenueData] = useState<RevenuePoint[]>([]);
+  const [topVendors, setTopVendors] = useState<TopVendor[]>([]);
+  const [topCouriers, setTopCouriers] = useState<TopCourier[]>([]);
+  const [zonePerformance, setZonePerformance] = useState<ZoneMetric[]>([]);
 
-  // Mock analytics data
-  const revenueData = [
-    { day: "Mon", revenue: 12500, orders: 45 },
-    { day: "Tue", revenue: 15800, orders: 52 },
-    { day: "Wed", revenue: 14200, orders: 48 },
-    { day: "Thu", revenue: 18900, orders: 61 },
-    { day: "Fri", revenue: 22100, orders: 72 },
-    { day: "Sat", revenue: 28500, orders: 89 },
-    { day: "Sun", revenue: 24800, orders: 78 },
-  ];
+  const loadAnalytics = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await fetch(`/api/admin/analytics?range=${timeRange}`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error || "Failed to load analytics");
+      }
+      setKpis(json.kpis || { totalRevenue: 0, totalOrders: 0, avgOrderValue: 0, onTimeRate: 0 });
+      setRevenueData(Array.isArray(json.revenueData) ? json.revenueData : []);
+      setTopVendors(Array.isArray(json.topVendors) ? json.topVendors : []);
+      setTopCouriers(Array.isArray(json.topCouriers) ? json.topCouriers : []);
+      setZonePerformance(Array.isArray(json.zonePerformance) ? json.zonePerformance : []);
+    } catch (err: any) {
+      setError(err?.message || "Unable to fetch live analytics.");
+    } finally {
+      setLoading(false);
+    }
+  }, [timeRange]);
 
-  const topVendors = [
-    { name: "Kategna Restaurant", orders: 156, revenue: 58400, growth: "+12%" },
-    { name: "Castelli Italian", orders: 124, revenue: 42100, growth: "+8%" },
-    { name: "Yod Abyssinia", orders: 98, revenue: 35200, growth: "+15%" },
-    { name: "Dashen Brewery", orders: 87, revenue: 28900, growth: "+5%" },
-    { name: "Habesha 2000", orders: 76, revenue: 24500, growth: "+9%" },
-  ];
+  useEffect(() => {
+    loadAnalytics();
+  }, [loadAnalytics]);
 
-  const topCouriers = [
-    { name: "Dawit Kebede", deliveries: 45, rating: 4.9, earnings: 8750 },
-    { name: "Solomon Hailu", deliveries: 42, rating: 4.8, earnings: 8240 },
-    { name: "Elias Mekonnen", deliveries: 38, rating: 4.7, earnings: 7650 },
-    { name: "Mekonnen Tadesse", deliveries: 35, rating: 4.6, earnings: 7020 },
-    { name: "Biruk Abebe", deliveries: 32, rating: 4.5, earnings: 6480 },
-  ];
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const stream = new EventSource("/api/realtime/stream", { withCredentials: true });
+    const onUpdate = () => loadAnalytics();
+    stream.addEventListener("order.created", onUpdate);
+    stream.addEventListener("order.status", onUpdate);
+    return () => stream.close();
+  }, [loadAnalytics]);
 
-  const zonePerformance = [
-    { zone: "Bole", orders: 245, avgDeliveryTime: 28, onTimeRate: 94 },
-    { zone: "Kazanchis", orders: 198, avgDeliveryTime: 32, onTimeRate: 91 },
-    { zone: "Piassa", orders: 176, avgDeliveryTime: 35, onTimeRate: 88 },
-    { zone: "Sarbet", orders: 154, avgDeliveryTime: 30, onTimeRate: 92 },
-    { zone: "Megenagna", orders: 132, avgDeliveryTime: 38, onTimeRate: 85 },
-  ];
-
-  const maxRevenue = Math.max(...revenueData.map((d) => d.revenue));
+  const maxRevenue = Math.max(1, ...revenueData.map((d) => d.revenue));
 
   return (
-    <div className="min-h-screen bg-slate-50#070b13] text-slate-800 font-sans transition-colors duration-300">
-      {/* Header */}
-      <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-800 font-sans">
+      <header className="sticky top-0 z-30 w-full bg-[#282C4B] text-white border-b border-white/10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/dashboard/admin"className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-purple-900 flex items-center justify-center text-lg text-white shadow-md">
-                
+            <Link href="/dashboard/admin" className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-white">
+                <BarChart3 className="w-5 h-5" />
               </div>
               <div className="flex flex-col">
-                <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
-                  Analytics{""}
-                  <span className="text-purple-600 font-bold">& Insights</span>
+                <span className="font-extrabold text-base tracking-tight text-white leading-tight">
+                  Analytics &amp; Insights
                 </span>
-                <span className="text-[11px] text-slate-400 font-medium">
-                  Performance metrics and trends
+                <span className="text-[11px] text-white/75 font-medium">
+                  Live PostgreSQL performance metrics
                 </span>
               </div>
             </Link>
@@ -70,276 +109,210 @@ export default function AdminAnalyticsPage() {
           <div className="flex items-center gap-2">
             <select
               value={timeRange}
-              onChange={(e) => setTimeRange(e.target.value as any)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              onChange={(e) => setTimeRange(e.target.value as "7d" | "30d" | "90d")}
+              className="px-3 py-1.5 rounded-xl border border-white/20 bg-white/10 text-xs font-bold text-white focus:outline-none"
             >
-              <option value="7d">Last 7 Days</option>
-              <option value="30d">Last 30 Days</option>
-              <option value="90d">Last 90 Days</option>
+              <option value="7d" className="text-slate-900">Last 7 Days</option>
+              <option value="30d" className="text-slate-900">Last 30 Days</option>
+              <option value="90d" className="text-slate-900">Last 90 Days</option>
             </select>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+        {error && (
+          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+            {error}
+          </div>
+        )}
+
         {/* KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-emerald-100"></span>
-              <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                +18%
+              <span className="p-2 rounded-xl bg-[#282C4B]/10 text-[#282C4B]">
+                <DollarSign className="w-5 h-5" />
               </span>
+              <span className="text-[11px] font-bold text-[#6675A5] uppercase">{timeRange}</span>
             </div>
             <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
               Total Revenue
             </div>
             <div className="text-2xl font-black text-slate-900 mt-1">
-              ETB 142,500
+              {loading ? "..." : `ETB ${kpis.totalRevenue.toLocaleString()}`}
             </div>
-            <div className="text-xs text-slate-500 mt-1">vs last period</div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-blue-100"></span>
-              <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                +12%
+              <span className="p-2 rounded-xl bg-[#282C4B]/10 text-[#282C4B]">
+                <ShoppingBag className="w-5 h-5" />
               </span>
+              <span className="text-[11px] font-bold text-[#6675A5] uppercase">{timeRange}</span>
             </div>
             <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
               Total Orders
             </div>
-            <div className="text-2xl font-black text-slate-900 mt-1">445</div>
-            <div className="text-xs text-slate-500 mt-1">orders completed</div>
+            <div className="text-2xl font-black text-slate-900 mt-1">
+              {loading ? "..." : kpis.totalOrders.toLocaleString()}
+            </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-purple-100"></span>
-              <span className="text-[11px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">
-                +8%
+              <span className="p-2 rounded-xl bg-[#282C4B]/10 text-[#282C4B]">
+                <TrendingUp className="w-5 h-5" />
               </span>
+              <span className="text-[11px] font-bold text-[#6675A5] uppercase">Avg</span>
             </div>
             <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
-              Active Users
-            </div>
-            <div className="text-2xl font-black text-slate-900 mt-1">1,284</div>
-            <div className="text-xs text-slate-500 mt-1">unique customers</div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
-            <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-amber-100">⏱</span>
-              <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
-                -5%
-              </span>
-            </div>
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
-              Avg Delivery Time
+              Avg Order Value
             </div>
             <div className="text-2xl font-black text-slate-900 mt-1">
-              32 min
+              {loading ? "..." : `ETB ${kpis.avgOrderValue.toLocaleString()}`}
             </div>
-            <div className="text-xs text-slate-500 mt-1">across all zones</div>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="p-2 rounded-xl bg-[#282C4B]/10 text-[#282C4B]">
+                <Clock className="w-5 h-5" />
+              </span>
+              <span className="text-[11px] font-bold text-[#6675A5] uppercase">SLA</span>
+            </div>
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
+              On-Time Delivery Rate
+            </div>
+            <div className="text-2xl font-black text-slate-900 mt-1">
+              {loading ? "..." : `${kpis.onTimeRate}%`}
+            </div>
           </div>
         </div>
 
         {/* Revenue Chart */}
         <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Revenue Trend
-              </h2>
-              <p className="text-xs text-slate-500">
-                Daily revenue and order volume
-              </p>
-            </div>
+          <div className="mb-6">
+            <h2 className="text-base font-bold text-slate-900">Revenue Trend</h2>
+            <p className="text-xs text-slate-500">Daily revenue and order volume from live orders</p>
           </div>
 
-          <div className="h-64 flex items-end gap-2">
-            {revenueData.map((data) => (
-              <div
-                key={data.day}
-                className="flex-1 flex flex-col items-center gap-2"
-              >
-                <div className="w-full relative">
-                  <div
-                    className="w-full bg-gradient-to-t from-purple-600 to-purple-400 rounded-t-lg transition-all hover:from-purple-500 hover:to-purple-300"
-                    style={{ height: `${(data.revenue / maxRevenue) * 100}%` }}
-                  />
-                  <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-900 whitespace-nowrap">
-                    ETB {(data.revenue / 1000).toFixed(1)}k
+          {revenueData.length === 0 ? (
+            <div className="h-40 flex items-center justify-center text-sm text-slate-500">
+              {loading ? "Loading chart..." : "No order revenue recorded in this period yet."}
+            </div>
+          ) : (
+            <div className="h-64 flex items-end gap-2 pt-8">
+              {revenueData.map((data) => (
+                <div key={data.day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                  <div className="w-full relative flex-1 flex items-end">
+                    <div
+                      className="w-full bg-[#282C4B] hover:bg-[#6675A5] rounded-t-lg transition-all"
+                      style={{ height: `${Math.max(8, (data.revenue / maxRevenue) * 100)}%` }}
+                      title={`ETB ${data.revenue.toLocaleString()} (${data.orders} orders)`}
+                    />
                   </div>
+                  <div className="text-[11px] font-bold text-slate-600 truncate max-w-full">{data.day}</div>
+                  <div className="text-[10px] text-slate-400">{data.orders} ord</div>
                 </div>
-                <div className="text-xs font-bold text-slate-500">
-                  {data.day}
-                </div>
-                <div className="text-[10px] text-slate-400">
-                  {data.orders} orders
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Top Vendors & Couriers */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Top Vendors */}
           <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-slate-900">
-                Top Vendors
-              </h2>
-              <span className="text-xs text-slate-500">By revenue</span>
+              <h2 className="text-base font-bold text-slate-900">Top Vendors</h2>
+              <span className="text-xs text-slate-500">By live revenue</span>
             </div>
-
-            <div className="space-y-3">
-              {topVendors.map((vendor, index) => (
-                <div
-                  key={vendor.name}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-50"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold text-sm">
-                    {index + 1}
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-semibold text-slate-900 text-sm">
-                      {vendor.name}
+            {topVendors.length === 0 ? (
+              <p className="text-sm text-slate-500 py-6 text-center">No vendor orders in this period.</p>
+            ) : (
+              <div className="space-y-3">
+                {topVendors.map((vendor, index) => (
+                  <div key={vendor.name + index} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+                    <div className="w-8 h-8 rounded-lg bg-[#282C4B] flex items-center justify-center text-white font-bold text-sm">
+                      {index + 1}
                     </div>
-                    <div className="text-xs text-slate-500">
-                      {vendor.orders} orders
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-slate-900 text-sm truncate">{vendor.name}</div>
+                      <div className="text-xs text-slate-500">{vendor.orders} orders</div>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-bold text-slate-900 text-sm">
+                    <div className="text-right font-bold text-slate-900 text-sm">
                       ETB {vendor.revenue.toLocaleString()}
                     </div>
-                    <div className="text-xs text-emerald-600 font-semibold">
-                      {vendor.growth}
-                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Top Couriers */}
           <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-slate-900">
-                Top Couriers
-              </h2>
-              <span className="text-xs text-slate-500">By deliveries</span>
+              <h2 className="text-base font-bold text-slate-900">Top Couriers</h2>
+              <span className="text-xs text-slate-500">By completed deliveries</span>
             </div>
-
-            <div className="space-y-3">
-              {topCouriers.map((courier, index) => (
-                <div
-                  key={courier.name}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-50"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-white font-bold text-sm">
-                    {index + 1}
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-semibold text-slate-900 text-sm">
-                      {courier.name}
+            {topCouriers.length === 0 ? (
+              <p className="text-sm text-slate-500 py-6 text-center">No courier deliveries recorded yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {topCouriers.map((courier, index) => (
+                  <div key={courier.name + index} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+                    <div className="w-8 h-8 rounded-lg bg-[#6675A5] flex items-center justify-center text-white font-bold text-sm">
+                      {index + 1}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500">
-                      <span className="text-yellow-500">⭐</span>
-                      <span>{courier.rating}</span>
-                      <span>·</span>
-                      <span>{courier.deliveries} deliveries</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-slate-900 text-sm truncate">{courier.name}</div>
+                      <div className="text-xs text-slate-500">
+                        Rating {courier.rating.toFixed(1)} · {courier.deliveries} deliveries
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-bold text-slate-900 text-sm">
+                    <div className="text-right font-bold text-slate-900 text-sm">
                       ETB {courier.earnings.toLocaleString()}
                     </div>
-                    <div className="text-xs text-slate-500">earned</div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Zone Performance */}
         <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-slate-900">
-              Zone Performance
-            </h2>
-            <span className="text-xs text-slate-500">
-              Delivery metrics by area
-            </span>
+            <h2 className="text-base font-bold text-slate-900">Zone Performance</h2>
+            <span className="text-xs text-slate-500">Delivery metrics by area</span>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-slate-200">
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Zone
-                  </th>
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Orders
-                  </th>
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Avg Delivery Time
-                  </th>
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    On-Time Rate
-                  </th>
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Performance
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {zonePerformance.map((zone) => (
-                  <tr
-                    key={zone.zone}
-                    className="border-b border-slate-100 hover:bg-slate-50:bg-slate-900/40 transition-colors"
-                  >
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900">
-                        {zone.zone}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="text-slate-900">{zone.orders}</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="text-slate-900">
-                        {zone.avgDeliveryTime} min
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="text-slate-900">{zone.onTimeRate}%</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="w-full bg-slate-200 rounded-full h-2">
-                        <div
-                          className={`h-2 rounded-full ${
-                            zone.onTimeRate >= 90
-                              ? "bg-emerald-500"
-                              : zone.onTimeRate >= 85
-                                ? "bg-amber-500"
-                                : "bg-rose-500"
-                          }`}
-                          style={{ width: `${zone.onTimeRate}%` }}
-                        />
-                      </div>
-                    </td>
+          {zonePerformance.length === 0 ? (
+            <p className="text-sm text-slate-500 py-6 text-center">No zone delivery data yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200">
+                    <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">Zone</th>
+                    <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">Orders</th>
+                    <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">Avg Delivery</th>
+                    <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">On-Time Rate</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {zonePerformance.map((zone) => (
+                    <tr key={zone.zone} className="border-b border-slate-100">
+                      <td className="py-3 px-4 font-semibold text-slate-900">{zone.zone}</td>
+                      <td className="py-3 px-4 text-slate-700">{zone.orders}</td>
+                      <td className="py-3 px-4 text-slate-700">
+                        {zone.avgDeliveryTime > 0 ? `${zone.avgDeliveryTime} min` : "N/A"}
+                      </td>
+                      <td className="py-3 px-4 text-slate-700">{zone.onTimeRate}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </main>
     </div>

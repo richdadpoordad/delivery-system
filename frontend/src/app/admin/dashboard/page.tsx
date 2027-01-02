@@ -216,33 +216,33 @@ export default function AdminDashboard() {
       <MobileNav isOpen={showMobileMenu} onClose={() => setShowMobileMenu(false)} role="ADMIN" />
       
       {/* Header */}
-      <header className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
+      <header className="bg-[#282C4B] text-white border-b border-white/10 shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowMobileMenu(!showMobileMenu)}
-                className="lg:hidden text-slate-800 p-2 hover:bg-slate-100 rounded-lg transition-colors touch-target"
+                className="lg:hidden text-white p-2 hover:bg-white/10 rounded-lg transition-colors touch-target"
                 aria-label="Open menu"
               >
-                <svg className="w-6 h-6"fill="none"stroke="currentColor"viewBox="0 0 24 24">
-                  <path strokeLinecap="round"strokeLinejoin="round"strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900"> Admin</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-white">Admin</h1>
             </div>
             
             <div className="flex items-center gap-2 sm:gap-4">
               <div className="hidden sm:block text-right">
-                <p className="text-xs text-slate-500">Administrator</p>
-                <p className="text-sm font-semibold text-slate-900 truncate max-w-[150px]">{user?.name || user?.fullName}</p>
+                <p className="text-xs text-white/75">Administrator</p>
+                <p className="text-sm font-semibold text-white truncate max-w-[150px]">{user?.name || user?.fullName}</p>
               </div>
               <button
                 onClick={() => {
                   logout();
                   router.push('/login');
                 }}
-                className="hidden lg:block px-4 py-2 text-sm bg-white text-slate-800 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium transition-colors"
+                className="hidden lg:block px-4 py-2 text-sm bg-white/10 text-white border border-white/20 rounded-lg hover:bg-white/20 font-medium transition-colors"
               >
                 Logout
               </button>

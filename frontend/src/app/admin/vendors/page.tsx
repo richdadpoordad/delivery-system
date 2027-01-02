@@ -252,19 +252,18 @@ export default function AdminVendorsPage() {
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+      <header className="sticky top-0 z-30 w-full bg-[#282C4B] text-white border-b border-white/10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/admin"className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center text-lg text-white shadow-md">
-                
+            <Link href="/admin" className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-lg text-white shadow-md">
+                🏪
               </div>
               <div className="flex flex-col">
-                <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
-                  Vendors &{""}
-                  <span className="text-purple-600 font-bold">Shops</span>
+                <span className="font-extrabold text-base tracking-tight text-white leading-tight">
+                  Vendors &amp; Shops
                 </span>
-                <span className="text-[11px] text-slate-400 font-medium">
+                <span className="text-[11px] text-white/75 font-medium">
                   Manage all vendor stores and partnerships
                 </span>
               </div>
@@ -275,7 +274,7 @@ export default function AdminVendorsPage() {
             <button
               onClick={loadVendors}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-all shadow-sm active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/20 bg-white/10 text-xs font-bold text-white hover:bg-white/20 transition-all shadow-sm active:scale-95"
             >
               <span className={`text-sm ${refreshing ? "animate-spin" : ""}`}>
                 

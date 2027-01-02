@@ -107,6 +107,20 @@ export default function CustomerHeader({
         </div>
 
         <Link
+          href="/dashboard/customer/cart"
+          className="sm:hidden relative w-9 h-9 rounded-lg hover:bg-white/15 flex items-center justify-center text-white transition"
+          title="Cart"
+          aria-label="Shopping Cart"
+        >
+          <ShoppingCart className="w-4 h-4" />
+          {liveCartCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-slate-900 text-[10px] font-bold flex items-center justify-center">
+              {liveCartCount > 99 ? "99+" : liveCartCount}
+            </span>
+          )}
+        </Link>
+
+        <Link
           href="/dashboard/customer/notifications"
           className="relative w-9 h-9 rounded-lg hover:bg-white/15 flex items-center justify-center text-white transition"
           title="Notifications"

@@ -408,6 +408,8 @@ a {
 }
 
 @layer base {
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   html, body { width: 100%; max-width: 100%; overflow-x: clip; }
   img, video { max-width: 100%; height: auto; }
   table { max-width: 100%; }
@@ -417,6 +419,10 @@ a {
   .touch-target { min-height: 44px; min-width: 44px; }
   .responsive-table { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .safe-px { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+  .safe-pb { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .safe-pt { padding-top: max(1rem, env(safe-area-inset-top)); }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
 }
 
 @media (max-width: 640px) {

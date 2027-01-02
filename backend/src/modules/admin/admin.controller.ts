@@ -1528,3 +1528,309 @@ export async function createAdminBroadcast(req: Request, res: Response) {
     res.status(500).json({ error: error.message || 'Failed to send broadcast' });
   }
 }
+
+export async function getAdminAnalytics(req: Request, res: Response) {
+  try {
+    const rangeParam = String(req.query.range || '30d');
+    const days = rangeParam === '7d' ? 7 : rangeParam === '90d' ? 90 : 30;
+    const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+    const [orders, vendors, drivers] = await Promise.all([
+      prisma.order.findMany({
+        where: { placedAt: { gte: since } },
+        select: {
+          id: true,
+          total: true,
+          status: true,
+          placedAt: true,
+          deliveredAt: true,
+          actualDeliveryMinutes: true,
+          vendorId: true,
+          driverId: true,
+          vendor: { select: { id: true, storeName: true, city: true } },
+          address: { select: { city: true, subCity: true, label: true } },
+        },
+        orderBy: { placedAt: 'asc' },
+      }),
+      prisma.vendor.findMany({
+        select: { id: true, storeName: true, rating: true, _count: { select: { orders: true } } },
+        orderBy: { rating: 'desc' },
+        take: 10,
+      }),
+      prisma.driver.findMany({
+        select: {
+          id: true,
+          rating: true,
+          totalDeliveries: true,
+          user: { select: { name: true, fullName: true } },
+        },
+        orderBy: { totalDeliveries: 'desc' },
+        take: 10,
+      }),
+    ]);
+
+    const nonCancelled = orders.filter((o) => o.status !== 'CANCELLED');
+    const totalRevenue = nonCancelled.reduce((sum, o) => sum + Number(o.total || 0), 0);
+    const totalOrders = orders.length;
+    const avgOrderValue = nonCancelled.length > 0 ? Math.round(totalRevenue / nonCancelled.length) : 0;
+    const deliveredOrders = orders.filter((o) => o.status === 'DELIVERED');
+    const onTimeOrders = deliveredOrders.filter((o) => (o.actualDeliveryMinutes ?? 35) <= 45);
+    const onTimeRate =
+      deliveredOrders.length > 0 ? Math.round((onTimeOrders.length / deliveredOrders.length) * 100) : 0;
+
+    // Group revenue & orders by day label (last 14 buckets for chart readability)
+    const dayMap = new Map<string, { day: string; revenue: number; orders: number }>();
+    for (const o of nonCancelled) {
+      const label = o.placedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const prev = dayMap.get(label) || { day: label, revenue: 0, orders: 0 };
+      prev.revenue += Number(o.total || 0);
+      prev.orders += 1;
+      dayMap.set(label, prev);
+    }
+    const revenueData = Array.from(dayMap.values()).slice(-14);
+
+    // Top vendors by revenue in range
+    const vendorAgg = new Map<string, { name: string; orders: number; revenue: number }>();
+    for (const o of nonCancelled) {
+      const vName = o.vendor?.storeName || 'Vendor';
+      const cur = vendorAgg.get(o.vendorId) || { name: vName, orders: 0, revenue: 0 };
+      cur.orders += 1;
+      cur.revenue += Number(o.total || 0);
+      vendorAgg.set(o.vendorId, cur);
+    }
+    const topVendors =
+      vendorAgg.size > 0
+        ? Array.from(vendorAgg.values())
+            .sort((a, b) => b.revenue - a.revenue)
+            .slice(0, 5)
+        : vendors.slice(0, 5).map((v) => ({
+            name: v.storeName,
+            orders: v._count?.orders ?? 0,
+            revenue: 0,
+          }));
+
+    // Top couriers
+    const driverAgg = new Map<string, { deliveries: number; earnings: number }>();
+    for (const o of deliveredOrders) {
+      if (!o.driverId) continue;
+      const cur = driverAgg.get(o.driverId) || { deliveries: 0, earnings: 0 };
+      cur.deliveries += 1;
+      cur.earnings += Math.round(Number(o.total || 0) * 0.12);
+      driverAgg.set(o.driverId, cur);
+    }
+    const topCouriers = drivers.slice(0, 5).map((d) => {
+      const agg = driverAgg.get(d.id);
+      return {
+        name: d.user?.fullName || d.user?.name || 'Driver',
+        deliveries: agg?.deliveries ?? d.totalDeliveries,
+        rating: Number(d.rating || 0),
+        earnings: agg?.earnings ?? 0,
+      };
+    });
+
+    // Zone performance
+    const zoneAgg = new Map<string, { zone: string; orders: number; totalMin: number; timed: number; onTime: number }>();
+    for (const o of orders) {
+      const zone = o.address?.subCity || o.address?.city || o.vendor?.city || 'Addis Ababa';
+      const cur = zoneAgg.get(zone) || { zone, orders: 0, totalMin: 0, timed: 0, onTime: 0 };
+      cur.orders += 1;
+      if (typeof o.actualDeliveryMinutes === 'number') {
+        cur.totalMin += o.actualDeliveryMinutes;
+        cur.timed += 1;
+        if (o.actualDeliveryMinutes <= 45) cur.onTime += 1;
+      }
+      zoneAgg.set(zone, cur);
+    }
+    const zonePerformance = Array.from(zoneAgg.values())
+      .sort((a, b) => b.orders - a.orders)
+      .slice(0, 6)
+      .map((z) => ({
+        zone: z.zone,
+        orders: z.orders,
+        avgDeliveryTime: z.timed > 0 ? Math.round(z.totalMin / z.timed) : 0,
+        onTimeRate: z.timed > 0 ? Math.round((z.onTime / z.timed) * 100) : 0,
+      }));
+
+    res.json({
+      success: true,
+      range: rangeParam,
+      kpis: {
+        totalRevenue,
+        totalOrders,
+        avgOrderValue,
+        onTimeRate,
+      },
+      revenueData,
+      topVendors,
+      topCouriers,
+      zonePerformance,
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to compute analytics' });
+  }
+}
+
+export async function getAdminFinanceSummary(_req: Request, res: Response) {
+  try {
+    const [payouts, payments, cancelledOrders] = await Promise.all([
+      prisma.payout.findMany({
+        orderBy: { requestedAt: 'desc' },
+        take: 100,
+        include: {
+          recipient: { select: { name: true, fullName: true } },
+          vendor: { select: { storeName: true } },
+        },
+      }),
+      prisma.payment.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        include: {
+          order: { select: { orderNumber: true, total: true } },
+        },
+      }),
+      prisma.order.findMany({
+        where: {
+          OR: [
+            { paymentStatus: 'REFUNDED' },
+            { status: 'CANCELLED', paymentStatus: 'COMPLETED' },
+          ],
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 50,
+        include: {
+          customer: { select: { name: true, fullName: true } },
+        },
+      }),
+    ]);
+
+    const payoutsList = payouts.map((p) => ({
+      id: p.id,
+      recipient: p.vendor?.storeName || p.recipient?.fullName || p.recipient?.name || 'Recipient',
+      type: p.vendorId ? 'VENDOR' : 'DRIVER',
+      amountEtb: Number(p.amount || 0),
+      method: p.method,
+      status: p.status,
+      account: p.bankAccount || p.method,
+    }));
+
+    const transactions = payments.map((p) => ({
+      id: p.id,
+      orderNumber: p.order?.orderNumber || p.orderId.slice(0, 8),
+      gateway: p.method,
+      amountEtb: Number(p.amount || 0),
+      platformFeeEtb: Math.round(Number(p.amount || 0) * 0.15),
+      status: p.status === 'COMPLETED' ? 'PAID' : p.status,
+      date: p.createdAt.toISOString(),
+    }));
+
+    const refundRequests = cancelledOrders.map((o) => ({
+      id: o.id,
+      orderNumber: o.orderNumber || o.id.slice(0, 8),
+      customer: o.customer?.fullName || o.customer?.name || 'Customer',
+      amountEtb: Number(o.total || 0),
+      reason: o.cancellationReason || 'Order cancelled after payment',
+      status: o.paymentStatus === 'REFUNDED' ? 'APPROVED' : 'PENDING',
+    }));
+
+    res.json({
+      success: true,
+      payouts: payoutsList,
+      transactions,
+      refundRequests,
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to load finance summary' });
+  }
+}
+
+export async function processAdminRefund(req: Request, res: Response) {
+  try {
+    const { orderId } = req.params;
+    const action = String(req.body?.action || 'APPROVE').toUpperCase();
+
+    const order = await prisma.order.findUnique({ where: { id: orderId } });
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+
+    if (action === 'APPROVE') {
+      await prisma.$transaction([
+        prisma.order.update({
+          where: { id: orderId },
+          data: { paymentStatus: 'REFUNDED' },
+        }),
+        prisma.payment.updateMany({
+          where: { orderId },
+          data: { status: 'REFUNDED' },
+        }),
+      ]);
+    }
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.user!.sub,
+        action: `ADMIN_REFUND_${action}`,
+        resource: `ORDER:${orderId}`,
+        payload: { orderNumber: order.orderNumber, amount: order.total },
+      },
+    });
+
+    res.json({ success: true, orderId, status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED' });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to process refund' });
+  }
+}
+
+const DEFAULT_PLATFORM_SETTINGS = {
+  platformName: 'Smart Delivery System',
+  supportEmail: 'support@smartdelivery.et',
+  supportPhone: '+251 911 234 567',
+  defaultCommissionRate: 15,
+  baseDeliveryFee: 45,
+  perKmRate: 15,
+  minOrderAmount: 100,
+  maxDeliveryRadiusKm: 25,
+  autoAssignDrivers: true,
+  requireDriverVerification: true,
+  maintenanceMode: false,
+  chapaEnabled: true,
+  mpesaEnabled: false,
+  codEnabled: true,
+};
+
+export async function getAdminSettings(_req: Request, res: Response) {
+  try {
+    const row = await prisma.appConfig.findUnique({ where: { key: 'platform_settings' } });
+    let settings = { ...DEFAULT_PLATFORM_SETTINGS };
+    if (row?.value) {
+      try {
+        settings = { ...DEFAULT_PLATFORM_SETTINGS, ...JSON.parse(row.value) };
+      } catch {
+        // Ignore malformed JSON and use defaults
+      }
+    }
+    res.json({ success: true, settings });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to load settings' });
+  }
+}
+
+export async function updateAdminSettings(req: Request, res: Response) {
+  try {
+    const payload = req.body && typeof req.body === 'object' ? req.body : {};
+    const merged = { ...DEFAULT_PLATFORM_SETTINGS, ...payload };
+    await prisma.appConfig.upsert({
+      where: { key: 'platform_settings' },
+      update: {
+        value: JSON.stringify(merged),
+        description: 'Platform-wide operational and payment settings',
+      },
+      create: {
+        key: 'platform_settings',
+        value: JSON.stringify(merged),
+        description: 'Platform-wide operational and payment settings',
+      },
+    });
+    res.json({ success: true, settings: merged });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to save settings' });
+  }
+}

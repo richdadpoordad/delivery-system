@@ -32,7 +32,7 @@ export default function AdminLayout({
   const pathname = usePathname();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#070b13]">
+    <div className="flex h-screen overflow-hidden bg-[#f8f9fb]">
       <Sidebar
         role="admin"
         navItems={navItems}
@@ -43,7 +43,7 @@ export default function AdminLayout({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] bg-[#080d18] border-r border-slate-800/80 p-4 overflow-y-auto">
+          <aside className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] bg-[#6675A5] border-r border-white/15 p-4 overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <span className="text-white font-semibold">Admin Menu</span>
               <button onClick={() => setMobileOpen(false)} className="p-2 text-slate-300" aria-label="Close menu"><X size={18} /></button>

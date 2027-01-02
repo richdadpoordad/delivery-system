@@ -57,11 +57,11 @@ export default function DriverHeader() {
             <Menu className="w-5 h-5" />
           </button>
 
-          <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-sky-100/80 min-w-0">
-            <Link href="/dashboard/driver" className="hover:text-white shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-sky-100/80 min-w-0">
+            <Link href="/dashboard/driver" className="hidden sm:inline hover:text-white shrink-0">
               Dashboard
             </Link>
-            <span>/</span>
+            <span className="hidden sm:inline">/</span>
             <span className="font-bold text-white truncate">{label}</span>
           </div>
         </div>
@@ -101,13 +101,13 @@ export default function DriverHeader() {
       {showSearch && (
         <form onSubmit={submitSearch} className="px-4 lg:px-6 pb-4 pt-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-sky-200" />
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search delivery history by order, customer or address…"
-              className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2.5 bg-white/15 border border-white/25 rounded-xl text-white placeholder-sky-100/70 focus:outline-none focus:ring-2 focus:ring-white/40"
               autoFocus
             />
           </div>

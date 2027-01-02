@@ -10,7 +10,7 @@ const stepImages = [
 
 export default function HowItWorks() {
   return (
-    <Section id="how-it-works" className="bg-gradient-to-br from-slate-50 via-white to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <Section id="how-it-works" className="bg-[#f8f9fb]">
       <div className="text-center mb-16">
         <p className="section-label mb-4">Simple process</p>
         <h2 className="font-display font-bold text-4xl sm:text-5xl text-slate-900 dark:text-white tracking-tight mb-4">

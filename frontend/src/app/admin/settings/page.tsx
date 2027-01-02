@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
 export default function AdminSettingsPage() {
@@ -22,14 +22,46 @@ export default function AdminSettingsPage() {
     autoAssignDrivers: true,
   });
 
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/settings", { credentials: "include", cache: "no-store" })
+      .then((r) => r.json())
+      .then((json) => {
+        if (active && json?.success && json.settings) {
+          setSettings((prev) => ({ ...prev, ...json.settings }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   function showToast(text: string, type: "success" | "error" = "success") {
     setToastMessage({ text, type });
     setTimeout(() => setToastMessage(null), 4000);
   }
 
-  function handleSaveSettings(e: React.FormEvent) {
+  async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
-    showToast("System settings updated successfully!", "success");
+    try {
+      setSaving(true);
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(settings),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) throw new Error(json?.error || "Failed to save settings");
+      showToast("System settings saved to PostgreSQL!", "success");
+    } catch (err: any) {
+      showToast(err?.message || "Failed to save settings", "error");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -51,17 +83,16 @@ export default function AdminSettingsPage() {
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+      <header className="sticky top-0 z-30 w-full bg-[#282C4B] text-white border-b border-white/10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/dashboard/admin"className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-700 flex items-center justify-center text-lg text-white shadow-md">
-                
+            <Link href="/dashboard/admin" className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-lg text-white">
+                ⚙
               </div>
               <div className="flex flex-col">
-                <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
-                  System{""}
-                  <span className="text-slate-600 font-bold">Settings</span>
+                <span className="font-extrabold text-base tracking-tight text-white leading-tight">
+                  System Settings
                 </span>
                 <span className="text-[11px] text-slate-400 font-medium">
                   Configure platform parameters

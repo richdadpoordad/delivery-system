@@ -347,19 +347,18 @@ export default function AdminProductsPage() {
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+      <header className="sticky top-0 z-30 w-full bg-[#282C4B] text-white border-b border-white/10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/admin"className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-600 to-red-600 flex items-center justify-center text-lg text-white shadow-md">
-                
+            <Link href="/admin" className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-lg text-white shadow-md">
+                📦
               </div>
               <div className="flex flex-col">
-                <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
-                  Product{""}
-                  <span className="text-orange-600 font-bold">Catalog</span>
+                <span className="font-extrabold text-base tracking-tight text-white leading-tight">
+                  Product Catalog
                 </span>
-                <span className="text-[11px] text-slate-400 font-medium">
+                <span className="text-[11px] text-white/75 font-medium">
                   Manage all products across vendors
                 </span>
               </div>
@@ -369,15 +368,15 @@ export default function AdminProductsPage() {
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setShowAddProduct(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs shadow-md transition-all"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#6675A5] hover:bg-[#566494] text-white font-bold text-xs shadow-md transition-all"
             >
-              <span></span>
+              <span>+</span>
               <span>Add Product</span>
             </button>
             <button
               onClick={loadProducts}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-all shadow-sm active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/20 bg-white/10 text-xs font-bold text-white hover:bg-white/20 transition-all shadow-sm active:scale-95"
             >
               <span className={`text-sm ${refreshing ? "animate-spin" : ""}`}>
                 

@@ -81,12 +81,12 @@ export default function VendorHeader() {
 
   return (
     <header className="fixed top-0 left-0 right-0 lg:left-64 z-30 bg-[#282C4B] text-white border-b border-white/15 shadow-sm">
-      <div className="px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="px-3 sm:px-4 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('berry:vendor-toggle-menu'))}
-            className="lg:hidden p-2 hover:bg-white/15 rounded-lg text-white"
+            className="lg:hidden p-2 hover:bg-white/15 rounded-lg text-white shrink-0"
             aria-label="Open navigation menu"
           >
             <Menu className="w-5 h-5" />
@@ -96,7 +96,7 @@ export default function VendorHeader() {
             type="button"
             onClick={toggleOpen}
             disabled={updatingStatus}
-            className={`px-3.5 py-1.5 rounded-full font-semibold text-xs sm:text-sm transition-all ${stats.isOpen
+            className={`px-3 sm:px-3.5 py-1.5 rounded-full font-semibold text-xs sm:text-sm whitespace-nowrap shrink-0 transition-all ${stats.isOpen
               ? 'bg-emerald-400/20 text-emerald-100 border border-emerald-300/30 hover:bg-emerald-400/30'
               : 'bg-white/15 text-sky-100 border border-white/20 hover:bg-white/25'
               }`}

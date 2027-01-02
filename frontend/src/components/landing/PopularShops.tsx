@@ -23,12 +23,13 @@ interface MenuItem {
   name: string;
   price: number;
   desc: string;
+  imageUrl?: string | null;
 }
 
 interface Shop {
   id: string;
   name: string;
-  category: "Burgers" | "Ethiopian" | "Coffee" | "Pizza";
+  category: string;
   categoryLabel: string;
   rating: number;
   reviews: string;
@@ -41,88 +42,21 @@ interface Shop {
   menu: MenuItem[];
 }
 
-const popularShops: Shop[] = [
-  {
-    id: "berry-burger",
-    name: "Berry Burger & Cafe",
-    category: "Burgers",
-    categoryLabel: "Burgers • Fast Food",
-    rating: 4.8,
-    reviews: "420+",
-    distanceKm: 2.1,
-    etaMin: 15,
-    etaLabel: "15-25 min",
-    badge: "Free Delivery",
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80&auto=format&fit=crop",
-    accent: "bg-[#e8f4fa] text-[#282C4B]",
-    menu: [
-      { id: "bb-1", name: "Double Berry Burger", price: 380, desc: "Double beef patty, cheddar, house berry glaze & fries" },
-      { id: "bb-2", name: "Crispy Chicken Club", price: 320, desc: "Golden chicken breast, garlic aioli, brioche bun" },
-      { id: "bb-3", name: "Fresh Strawberry Shake", price: 165, desc: "Blended local strawberries & vanilla cream" },
-    ],
-  },
-  {
-    id: "habesha-kitchen",
-    name: "Habesha Traditional Kitchen",
-    category: "Ethiopian",
-    categoryLabel: "Ethiopian & Habesha",
-    rating: 4.7,
-    reviews: "310+",
-    distanceKm: 1.4,
-    etaMin: 20,
-    etaLabel: "20-30 min",
-    badge: "Top Rated",
-    image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80&auto=format&fit=crop",
-    accent: "bg-amber-50 text-amber-700",
-    menu: [
-      { id: "hk-1", name: "Special Tibs Combo", price: 490, desc: "Sauteed prime beef tibs, awaze, fresh injera & salad" },
-      { id: "hk-2", name: "Doro Wat Feast", price: 540, desc: "Slow-simmered spiced chicken, egg & ayib cheese" },
-      { id: "hk-3", name: "Beyaynetu Platter", price: 290, desc: "Colorful vegan fasting platter on 100% teff injera" },
-    ],
-  },
-  {
-    id: "kaldis-coffee",
-    name: "Kaldi's Coffee",
-    category: "Coffee",
-    categoryLabel: "Coffee & Bakery",
-    rating: 4.9,
-    reviews: "580+",
-    distanceKm: 0.8,
-    etaMin: 10,
-    etaLabel: "10-15 min",
-    badge: "Fastest",
-    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80&auto=format&fit=crop",
-    accent: "bg-orange-50 text-orange-700",
-    menu: [
-      { id: "kc-1", name: "Iced Vanilla Latte", price: 140, desc: "Double shot Ethiopian Arabica over ice & vanilla milk" },
-      { id: "kc-2", name: "Macchiato & Croissant", price: 185, desc: "Rich layered macchiato with warm butter croissant" },
-      { id: "kc-3", name: "Chocolate Muffin Box (2x)", price: 210, desc: "Freshly baked Belgian dark chocolate muffins" },
-    ],
-  },
-  {
-    id: "bella-pizza",
-    name: "Bella Pasta & Pizza",
-    category: "Pizza",
-    categoryLabel: "Italian • Pizza",
-    rating: 4.6,
-    reviews: "245+",
-    distanceKm: 2.5,
-    etaMin: 25,
-    etaLabel: "25-35 min",
-    badge: "20% OFF",
-    image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80&auto=format&fit=crop",
-    accent: "bg-sky-50 text-[#282C4B]",
-    menu: [
-      { id: "bp-1", name: "Margherita Wood-Fired", price: 420, desc: "San Marzano tomato, fresh mozzarella & basil" },
-      { id: "bp-2", name: "Pepperoni Supreme", price: 490, desc: "Crispy beef pepperoni, oregano & extra cheese" },
-      { id: "bp-3", name: "Creamy Alfredo Penne", price: 360, desc: "Garlic parmesan cream sauce with grilled chicken" },
-    ],
-  },
-];
+interface LivePromo {
+  code: string;
+  description?: string | null;
+  discountType: string;
+  discountValue: number;
+  minOrderAmount?: number | null;
+}
 
-const categories = ["All", "Burgers", "Ethiopian", "Coffee", "Pizza"] as const;
+const DEFAULT_SHOP_IMAGE = "/images/placeholder-food.png";
 
 export default function PopularShops() {
+  const [shops, setShops] = useState<Shop[]>([]);
+  const [livePromo, setLivePromo] = useState<LivePromo | null>(null);
+  const [loadingShops, setLoadingShops] = useState(true);
+  const [shopsError, setShopsError] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"rating" | "eta" | "distance">("rating");
@@ -132,6 +66,67 @@ export default function PopularShops() {
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
   const [cart, setCart] = useState<Record<string, { item: MenuItem; shopName: string; qty: number }>>({});
   const [cartHydrated, setCartHydrated] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadMarketplace = async () => {
+      try {
+        setLoadingShops(true);
+        setShopsError(null);
+        const res = await fetch("/api/products/marketplace", { cache: "no-store" });
+        const json = await res.json();
+        if (!res.ok || !json?.success) {
+          throw new Error(json?.error || "Failed to load marketplace");
+        }
+        const rawVendors = Array.isArray(json?.data?.vendors) ? json.data.vendors : [];
+        const rawPromos = Array.isArray(json?.data?.promos) ? json.data.promos : [];
+
+        const mapped: Shop[] = rawVendors.map((v: any) => {
+          const prep = Number(v.avgPrepTime) || 25;
+          const fee = Number(v.deliveryFee) || 0;
+          const products = Array.isArray(v.products) ? v.products : [];
+          const firstProductImg = products.find((p: any) => p?.imageUrl)?.imageUrl;
+          return {
+            id: String(v.id),
+            name: String(v.storeName || "Local Store"),
+            category: String(v.category || "General"),
+            categoryLabel: `${v.category || "Marketplace"}${v.city ? ` • ${v.city}` : ""}`,
+            rating: Number(v.rating) || 5.0,
+            reviews: `${Number(v.totalOrders) || 0} orders`,
+            distanceKm: 2.0,
+            etaMin: prep,
+            etaLabel: `${prep}-${prep + 10} min`,
+            badge: fee === 0 ? "Free Delivery" : v.isFeatured ? "Featured" : "Open Now",
+            image: v.bannerUrl || v.logoUrl || firstProductImg || DEFAULT_SHOP_IMAGE,
+            accent: "bg-[#e8f4fa] text-[#282C4B]",
+            menu: products.map((p: any) => ({
+              id: String(p.id),
+              name: String(p.name),
+              price: Number(p.discountPrice ?? p.price ?? 0),
+              desc: String(p.description || "Freshly prepared for delivery"),
+              imageUrl: p.imageUrl || null,
+            })),
+          };
+        });
+
+        if (active) {
+          setShops(mapped);
+          setLivePromo(rawPromos[0] || null);
+        }
+      } catch (err: any) {
+        if (active) {
+          setShops([]);
+          setShopsError(err?.message || "Unable to load live marketplace stores.");
+        }
+      } finally {
+        if (active) setLoadingShops(false);
+      }
+    };
+    loadMarketplace();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -172,10 +167,19 @@ export default function PopularShops() {
     };
   }, []);
 
+  const categories = useMemo(() => {
+    const dynamicCats = Array.from(
+      new Set(shops.map((s) => s.category).filter(Boolean))
+    );
+    return ["All", ...dynamicCats];
+  }, [shops]);
+
   const filteredShops = useMemo(() => {
-    return popularShops
+    return shops
       .filter((s) => {
-        const matchesCat = activeCategory === "All" || s.category === activeCategory;
+        const matchesCat =
+          activeCategory === "All" ||
+          s.category.toLowerCase() === activeCategory.toLowerCase();
         const q = searchQuery.trim().toLowerCase();
         const matchesQuery =
           !q ||
@@ -189,10 +193,11 @@ export default function PopularShops() {
         if (sortBy === "eta") return a.etaMin - b.etaMin;
         return a.distanceKm - b.distanceKm;
       });
-  }, [activeCategory, searchQuery, sortBy]);
+  }, [shops, activeCategory, searchQuery, sortBy]);
 
   const handleCopyPromo = () => {
-    navigator.clipboard?.writeText("BERRY25");
+    if (!livePromo?.code) return;
+    navigator.clipboard?.writeText(livePromo.code);
     setCopiedPromo(true);
     setTimeout(() => setCopiedPromo(false), 2000);
   };
@@ -230,36 +235,41 @@ export default function PopularShops() {
   return (
     <section id="popular-shops" className="py-16 bg-[#f8f9fb] border-y border-slate-200/70">
       <Container>
-        <div className="mb-10 rounded-3xl bg-[#282C4B] text-white p-6 sm:p-8 shadow-lg shadow-[#282C4B]/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Berry Deals</span>
+        {livePromo && (
+          <div className="mb-10 rounded-3xl bg-[#282C4B] text-white p-6 sm:p-8 shadow-lg shadow-[#282C4B]/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Live Marketplace Deal</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                {livePromo.discountType === "PERCENT"
+                  ? `${livePromo.discountValue}% OFF`
+                  : `ETB ${livePromo.discountValue} OFF`}{" "}
+                {livePromo.description ? `— ${livePromo.description}` : "on Verified Stores!"}
+              </h2>
+              <p className="text-sm sm:text-base text-sky-100 flex flex-wrap items-center gap-2">
+                <span>Use promo code</span>
+                <button
+                  type="button"
+                  onClick={handleCopyPromo}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white text-[#282C4B] font-extrabold tracking-wide text-sm hover:bg-sky-50 transition-colors cursor-pointer"
+                >
+                  <span>{livePromo.code}</span>
+                  {copiedPromo ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+                <span>{copiedPromo ? "Copied to clipboard!" : "at checkout."}</span>
+              </p>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              25% OFF on Popular Nearby Shops!
-            </h2>
-            <p className="text-sm sm:text-base text-sky-100 flex flex-wrap items-center gap-2">
-              <span>Use promo code</span>
-              <button
-                type="button"
-                onClick={handleCopyPromo}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white text-[#282C4B] font-extrabold tracking-wide text-sm hover:bg-sky-50 transition-colors cursor-pointer"
-              >
-                <span>BERRY25</span>
-                {copiedPromo ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              </button>
-              <span>{copiedPromo ? "Copied to clipboard!" : "at checkout on your first order."}</span>
-            </p>
+            <Link
+              href="/register"
+              className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-[#282C4B] hover:bg-sky-50 font-bold text-sm shadow-md transition-all"
+            >
+              <span>Order Now</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-          <Link
-            href="/register"
-            className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-[#282C4B] hover:bg-sky-50 font-bold text-sm shadow-md transition-all"
-          >
-            <span>Claim Offer</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
+        )}
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
@@ -335,21 +345,43 @@ export default function PopularShops() {
           </div>
         </div>
 
-        {filteredShops.length === 0 ? (
+        {loadingShops ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm animate-pulse">
+                <div className="h-44 bg-slate-200" />
+                <div className="p-4 space-y-2">
+                  <div className="h-4 bg-slate-200 rounded w-3/4" />
+                  <div className="h-3 bg-slate-100 rounded w-1/2" />
+                  <div className="h-3 bg-slate-100 rounded w-2/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : shopsError ? (
+          <div className="bg-white rounded-2xl border border-rose-200 p-8 text-center">
+            <p className="text-rose-700 font-semibold mb-2">{shopsError}</p>
+            <p className="text-xs text-slate-500">Live stores load directly from the marketplace database.</p>
+          </div>
+        ) : filteredShops.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
-            <p className="text-slate-600 font-semibold mb-2">
-              No matching shops found for &quot;{searchQuery}&quot;.
+            <p className="text-slate-700 font-semibold mb-2">
+              {shops.length === 0
+                ? "No verified stores are live yet. Vendors can register and publish products to appear here."
+                : `No matching shops found for "${searchQuery}".`}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setActiveCategory("All");
-              }}
-              className="text-xs font-bold text-[#282C4B] underline cursor-pointer"
-            >
-              Reset filters
-            </button>
+            {shops.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveCategory("All");
+                }}
+                className="text-xs font-bold text-[#282C4B] underline cursor-pointer"
+              >
+                Reset filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

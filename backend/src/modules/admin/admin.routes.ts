@@ -95,4 +95,10 @@ router.patch('/payouts/:payoutId/status', AdminController.updateAdminPayoutStatu
 router.get('/broadcasts', AdminController.getAdminBroadcasts);
 router.post('/broadcasts', AdminController.createAdminBroadcast);
 
+router.get('/analytics', AdminController.getAdminAnalytics);
+router.get('/finance/summary', AdminController.getAdminFinanceSummary);
+router.patch('/refunds/:orderId', AdminController.processAdminRefund);
+router.get('/settings', AdminController.getAdminSettings);
+router.put('/settings', AdminController.updateAdminSettings);
+
 export default router;

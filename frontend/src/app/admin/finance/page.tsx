@@ -1,454 +1,356 @@
 "use client";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { CheckCircle2, CreditCard, RefreshCw, Wallet, XCircle } from "lucide-react";
+
+interface RefundItem {
+  id: string;
+  orderNumber: string;
+  customer: string;
+  amountEtb: number;
+  reason: string;
+  status: string;
+}
+
+interface PayoutItem {
+  id: string;
+  recipient: string;
+  type: string;
+  amountEtb: number;
+  method: string;
+  status: string;
+  account: string;
+}
+
+interface TransactionItem {
+  id: string;
+  orderNumber: string;
+  gateway: string;
+  amountEtb: number;
+  platformFeeEtb: number;
+  status: string;
+  date: string;
+}
 
 export default function AdminFinancePage() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<{
     text: string;
     type: "success" | "error";
   } | null>(null);
 
-  const [refundRequests, setRefundRequests] = useState([
-    {
-      id: "ref-1",
-      orderNumber: "BERRY-7650",
-      customer: "Selamawit Tadesse",
-      amountEtb: 340,
-      reason: "Packaging spill during transit",
-      status: "PENDING",
-    },
-    {
-      id: "ref-2",
-      orderNumber: "BERRY-7590",
-      customer: "Dr. Michael Chen",
-      amountEtb: 180,
-      reason: "Missing side dish in dinner platter",
-      status: "PENDING",
-    },
-    {
-      id: "ref-3",
-      orderNumber: "BERRY-7412",
-      customer: "Yonas Kebede",
-      amountEtb: 220,
-      reason: "Order delayed past cancellation window",
-      status: "APPROVED",
-    },
-  ]);
-
-  const [payoutsList, setPayoutsList] = useState([
-    {
-      id: "po-1",
-      recipient: "Kategna Restaurant (Vendor)",
-      amountEtb: 14200,
-      method: "Telebirr",
-      status: "READY",
-      ordersCount: 28,
-    },
-    {
-      id: "po-2",
-      recipient: "Castelli Italian (Vendor)",
-      amountEtb: 18500,
-      method: "CBE Birr",
-      status: "READY",
-      ordersCount: 22,
-    },
-    {
-      id: "po-3",
-      recipient: "Yod Abyssinia (Vendor)",
-      amountEtb: 12900,
-      method: "Telebirr",
-      status: "READY",
-      ordersCount: 19,
-    },
-    {
-      id: "po-4",
-      recipient: "Dawit Kebede (Driver)",
-      amountEtb: 1650,
-      method: "Telebirr",
-      status: "READY",
-      ordersCount: 8,
-    },
-    {
-      id: "po-5",
-      recipient: "Solomon Hailu (Driver)",
-      amountEtb: 1840,
-      method: "CBE Birr",
-      status: "READY",
-      ordersCount: 9,
-    },
-  ]);
-
-  const [webhookLogs, setWebhookLogs] = useState([
-    {
-      id: "wh-1",
-      gateway: "Telebirr",
-      event: "payment.completed",
-      status: "SUCCESS",
-      time: "8 mins ago",
-      orderId: "BERRY-7740",
-      detail: "200 OK - Callback ACK",
-    },
-    {
-      id: "wh-2",
-      gateway: "CBE Birr",
-      event: "checkout.session",
-      status: "SUCCESS",
-      time: "22 mins ago",
-      orderId: "BERRY-7691",
-      detail: "200 OK - Signature verified",
-    },
-    {
-      id: "wh-3",
-      gateway: "Chapa",
-      event: "charge.success",
-      status: "RETRY_RESOLVED",
-      time: "1 hour ago",
-      orderId: "BERRY-7650",
-      detail: "Timeout on 1st attempt, 200 OK on retry #2",
-    },
-    {
-      id: "wh-4",
-      gateway: "SantimPay",
-      event: "direct_debit",
-      status: "SUCCESS",
-      time: "2 hours ago",
-      orderId: "BERRY-7590",
-      detail: "200 OK - Instant settle",
-    },
-  ]);
+  const [refundRequests, setRefundRequests] = useState<RefundItem[]>([]);
+  const [payoutsList, setPayoutsList] = useState<PayoutItem[]>([]);
+  const [transactions, setTransactions] = useState<TransactionItem[]>([]);
 
   function showToast(text: string, type: "success" | "error" = "success") {
     setToastMessage({ text, type });
     setTimeout(() => setToastMessage(null), 4000);
   }
 
-  function handleApproveRefund(id: string) {
-    setRefundRequests((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status: "APPROVED" } : r)),
-    );
-    showToast(
-      "Refund approved and scheduled for Telebirr / CBE reversal",
-      "success",
-    );
+  const loadFinance = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await fetch("/api/admin/finance/summary", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error || "Failed to load finance summary");
+      }
+      setRefundRequests(Array.isArray(json.refundRequests) ? json.refundRequests : []);
+      setPayoutsList(Array.isArray(json.payouts) ? json.payouts : []);
+      setTransactions(Array.isArray(json.transactions) ? json.transactions : []);
+    } catch (err: any) {
+      setError(err?.message || "Unable to fetch finance data.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFinance();
+  }, [loadFinance]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const stream = new EventSource("/api/realtime/stream", { withCredentials: true });
+    const refresh = () => loadFinance();
+    stream.addEventListener("payment.completed", refresh);
+    stream.addEventListener("order.status", refresh);
+    return () => stream.close();
+  }, [loadFinance]);
+
+  async function handleRefundAction(id: string, action: "APPROVE" | "REJECT") {
+    try {
+      const res = await fetch(`/api/admin/refunds/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ action }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) throw new Error(json?.error || "Refund update failed");
+      showToast(
+        action === "APPROVE" ? "Refund approved and recorded in database." : "Refund request rejected.",
+        "success"
+      );
+      loadFinance();
+    } catch (err: any) {
+      showToast(err?.message || "Failed to update refund.", "error");
+    }
   }
 
-  function handleRejectRefund(id: string) {
-    setRefundRequests((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status: "REJECTED" } : r)),
-    );
-    showToast("Refund dispute request rejected", "error");
+  async function handlePayoutStatus(id: string, status: "COMPLETED" | "REJECTED") {
+    try {
+      const res = await fetch(`/api/admin/payouts/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ status }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) throw new Error(json?.error || "Payout update failed");
+      showToast(`Payout marked as ${status}.`, "success");
+      loadFinance();
+    } catch (err: any) {
+      showToast(err?.message || "Failed to update payout.", "error");
+    }
   }
 
-  function handleExecutePayout(id: string) {
-    setPayoutsList((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, status: "PAID" } : p)),
-    );
-    showToast(
-      "Payout transfer initiated via Telebirr / CBE B2C API",
-      "success",
-    );
-  }
-
-  const pendingRefunds = refundRequests.filter(
-    (r) => r.status === "PENDING",
-  ).length;
-  const readyPayouts = payoutsList.filter((p) => p.status === "READY").length;
-  const totalPayoutAmount = payoutsList
-    .filter((p) => p.status === "READY")
+  const totalPaidVolume = transactions
+    .filter((t) => t.status === "PAID")
+    .reduce((sum, t) => sum + t.amountEtb, 0);
+  const totalPlatformFees = transactions
+    .filter((t) => t.status === "PAID")
+    .reduce((sum, t) => sum + t.platformFeeEtb, 0);
+  const pendingPayoutTotal = payoutsList
+    .filter((p) => p.status === "PENDING")
     .reduce((sum, p) => sum + p.amountEtb, 0);
 
   return (
-    <div className="min-h-screen bg-slate-50#070b13] text-slate-800 font-sans transition-colors duration-300">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-semibold border backdrop-blur-md transition-all animate-bounce ${
-            toastMessage.type === "success"
-              ? "bg-emerald-950/90 border-emerald-500/50 text-emerald-200"
-              : "bg-rose-950/90 border-rose-500/50 text-rose-200"
-          }`}
-        >
-          <span>{toastMessage.type === "success" ? "" : ""}</span>
-          <span>{toastMessage.text}</span>
-        </div>
-      )}
-
-      {/* Header */}
-      <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-800 font-sans">
+      <header className="sticky top-0 z-30 w-full bg-[#282C4B] text-white border-b border-white/10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard/admin"className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-green-900 flex items-center justify-center text-lg text-white shadow-md">
-                
-              </div>
-              <div className="flex flex-col">
-                <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
-                  Finance{""}
-                  <span className="text-green-600 font-bold">& Payouts</span>
-                </span>
-                <span className="text-[11px] text-slate-400 font-medium">
-                  Manage payments, refunds, and settlements
-                </span>
-              </div>
-            </Link>
-          </div>
+          <Link href="/dashboard/admin" className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-white">
+              <Wallet className="w-5 h-5" />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-extrabold text-base tracking-tight text-white leading-tight">
+                Finance &amp; Payouts
+              </span>
+              <span className="text-[11px] text-white/75 font-medium">
+                Live transactions, settlements, and refunds
+              </span>
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            onClick={loadFinance}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-        {/* Finance Stats */}
+        {toastMessage && (
+          <div
+            className={`p-3.5 rounded-xl text-sm font-semibold border ${
+              toastMessage.type === "success"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                : "bg-rose-50 border-rose-200 text-rose-800"
+            }`}
+          >
+            {toastMessage.text}
+          </div>
+        )}
+
+        {error && (
+          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+            {error}
+          </div>
+        )}
+
+        {/* Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
-            <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-rose-100"></span>
-              <span className="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
-                Pending
-              </span>
-            </div>
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
-              Refund Requests
-            </div>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div className="text-xs font-bold text-slate-400 uppercase">Settled Payment Volume</div>
             <div className="text-2xl font-black text-slate-900 mt-1">
-              {pendingRefunds}
+              {loading ? "..." : `ETB ${totalPaidVolume.toLocaleString()}`}
             </div>
           </div>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div className="text-xs font-bold text-slate-400 uppercase">Platform Commission (15%)</div>
+            <div className="text-2xl font-black text-slate-900 mt-1">
+              {loading ? "..." : `ETB ${totalPlatformFees.toLocaleString()}`}
+            </div>
+          </div>
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div className="text-xs font-bold text-slate-400 uppercase">Pending Payouts</div>
+            <div className="text-2xl font-black text-slate-900 mt-1">
+              {loading ? "..." : `ETB ${pendingPayoutTotal.toLocaleString()}`}
+            </div>
+          </div>
+        </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
-            <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-emerald-100"></span>
-              <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                Ready
-              </span>
+        {/* Payout Queue */}
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <h2 className="text-base font-bold text-slate-900 mb-4">Vendor &amp; Driver Payouts</h2>
+          {payoutsList.length === 0 ? (
+            <p className="text-sm text-slate-500 py-6 text-center">
+              {loading ? "Loading payouts..." : "No payout requests found."}
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-left text-xs uppercase text-slate-500">
+                    <th className="py-3 px-3">Recipient</th>
+                    <th className="py-3 px-3">Role</th>
+                    <th className="py-3 px-3">Account / Method</th>
+                    <th className="py-3 px-3">Amount</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {payoutsList.map((po) => (
+                    <tr key={po.id} className="border-b border-slate-100">
+                      <td className="py-3 px-3 font-semibold text-slate-900">{po.recipient}</td>
+                      <td className="py-3 px-3 text-slate-600">{po.type}</td>
+                      <td className="py-3 px-3 text-slate-600">{po.account}</td>
+                      <td className="py-3 px-3 font-bold text-slate-900">ETB {po.amountEtb.toLocaleString()}</td>
+                      <td className="py-3 px-3">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                          {po.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-right space-x-2">
+                        {po.status === "PENDING" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handlePayoutStatus(po.id, "COMPLETED")}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" /> Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handlePayoutStatus(po.id, "REJECTED")}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer"
+                            >
+                              <XCircle className="w-3.5 h-3.5" /> Reject
+                            </button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
-              Payouts to Process
-            </div>
-            <div className="text-2xl font-black text-slate-900 mt-1">
-              {readyPayouts}
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
-            <div className="flex items-center justify-between">
-              <span className="text-2xl p-2 rounded-xl bg-blue-100"></span>
-              <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                Total
-              </span>
-            </div>
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-3">
-              Payout Amount
-            </div>
-            <div className="text-2xl font-black text-slate-900 mt-1">
-              ETB {totalPayoutAmount.toLocaleString()}
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Refund Requests */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-slate-900">
-              Refund Requests
-            </h2>
-            <span className="text-xs text-slate-500">
-              {refundRequests.length} total
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            {refundRequests.map((refund) => (
-              <div
-                key={refund.id}
-                className="p-4 rounded-xl bg-slate-50 border border-slate-200"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-bold text-slate-900">
-                        {refund.orderNumber}
-                      </span>
-                      <span className="text-xs px-2 py-0.5 rounded-md font-semibold bg-purple-100 text-purple-800">
-                        {refund.status}
-                      </span>
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <h2 className="text-base font-bold text-slate-900 mb-4">Refund Requests</h2>
+          {refundRequests.length === 0 ? (
+            <p className="text-sm text-slate-500 py-6 text-center">
+              {loading ? "Loading refund requests..." : "No cancelled paid orders awaiting refund."}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {refundRequests.map((ref) => (
+                <div
+                  key={ref.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70"
+                >
+                  <div>
+                    <div className="font-bold text-slate-900 text-sm">
+                      {ref.orderNumber} — {ref.customer}
                     </div>
-                    <div className="text-sm text-slate-600">
-                      {refund.customer}
-                    </div>
-                    <div className="text-xs text-slate-500 mt-1">
-                      {refund.reason}
-                    </div>
+                    <div className="text-xs text-slate-500 mt-0.5">{ref.reason}</div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <div className="font-bold text-slate-900">
-                        ETB {refund.amountEtb}
-                      </div>
-                    </div>
-                    {refund.status === "PENDING" && (
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => handleApproveRefund(refund.id)}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => handleRejectRefund(refund.id)}
-                          className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all"
-                        >
-                          Reject
-                        </button>
-                      </div>
+                    <span className="font-bold text-slate-900 text-sm">
+                      ETB {ref.amountEtb.toLocaleString()}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">
+                      {ref.status}
+                    </span>
+                    {ref.status === "PENDING" && (
+                      <button
+                        type="button"
+                        onClick={() => handleRefundAction(ref.id, "APPROVE")}
+                        className="px-3 py-1.5 rounded-lg bg-[#282C4B] text-white text-xs font-bold hover:bg-[#1E213A] cursor-pointer"
+                      >
+                        Approve Refund
+                      </button>
                     )}
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Payouts */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-slate-900">
-              Vendor & Driver Payouts
-            </h2>
-            <span className="text-xs text-slate-500">
-              {payoutsList.length} total
-            </span>
+        {/* Live Payment Transactions */}
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="flex items-center gap-2 mb-4">
+            <CreditCard className="w-4 h-4 text-[#282C4B]" />
+            <h2 className="text-base font-bold text-slate-900">Payment Gateway Transactions</h2>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-slate-200">
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Recipient
-                  </th>
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Method
-                  </th>
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Orders
-                  </th>
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Amount
-                  </th>
-                  <th className="text-left py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Status
-                  </th>
-                  <th className="text-right py-3 px-4 font-bold text-slate-500 uppercase text-xs">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {payoutsList.map((payout) => (
-                  <tr
-                    key={payout.id}
-                    className="border-b border-slate-100 hover:bg-slate-50:bg-slate-900/40 transition-colors"
-                  >
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900">
-                        {payout.recipient}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="text-slate-900">{payout.method}</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="text-slate-900">{payout.ordersCount}</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-bold text-slate-900">
-                        ETB {payout.amountEtb.toLocaleString()}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span
-                        className={`px-2 py-1 rounded-md text-xs font-bold uppercase ${
-                          payout.status === "READY"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-emerald-100 text-emerald-800"
-                        }`}
-                      >
-                        {payout.status}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      {payout.status === "READY" && (
-                        <button
-                          onClick={() => handleExecutePayout(payout.id)}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all"
-                        >
-                          Pay Now
-                        </button>
-                      )}
-                    </td>
+          {transactions.length === 0 ? (
+            <p className="text-sm text-slate-500 py-6 text-center">
+              {loading ? "Loading transactions..." : "No payment transactions recorded yet."}
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-left text-xs uppercase text-slate-500">
+                    <th className="py-3 px-3">Order</th>
+                    <th className="py-3 px-3">Gateway</th>
+                    <th className="py-3 px-3">Amount</th>
+                    <th className="py-3 px-3">Platform Fee</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3">Date</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Webhook Logs */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-slate-900">
-              Payment Gateway Webhooks
-            </h2>
-            <span className="text-xs text-slate-500">Recent callbacks</span>
-          </div>
-
-          <div className="space-y-2">
-            {webhookLogs.map((log) => (
-              <div
-                key={log.id}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-lg">
-                    {log.gateway === "Telebirr"
-                      ? ""
-                      : log.gateway === "CBE Birr"
-                        ? ""
-                        : log.gateway === "Chapa"
-                          ? ""
-                          : ""}
-                  </span>
-                  <div>
-                    <div className="font-semibold text-slate-900 text-sm">
-                      {log.gateway} - {log.event}
-                    </div>
-                    <div className="text-xs text-slate-500">
-                      {log.orderId} · {log.time}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
-                      log.status === "SUCCESS"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-amber-100 text-amber-800"
-                    }`}
-                  >
-                    {log.status}
-                  </span>
-                  <div className="text-xs text-slate-500 max-w-[200px] truncate">
-                    {log.detail}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                </thead>
+                <tbody>
+                  {transactions.map((tx) => (
+                    <tr key={tx.id} className="border-b border-slate-100">
+                      <td className="py-3 px-3 font-semibold text-slate-900">{tx.orderNumber}</td>
+                      <td className="py-3 px-3 text-slate-600">{tx.gateway}</td>
+                      <td className="py-3 px-3 font-bold text-slate-900">ETB {tx.amountEtb.toLocaleString()}</td>
+                      <td className="py-3 px-3 text-slate-600">ETB {tx.platformFeeEtb.toLocaleString()}</td>
+                      <td className="py-3 px-3">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                          {tx.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-xs text-slate-500">
+                        {new Date(tx.date).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </main>
     </div>
