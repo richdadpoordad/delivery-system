@@ -37,10 +37,14 @@ export class GroqProvider implements AIProvider {
     }
 
     try {
+      const model = request.model ?? aiConfig.groq.models.chat;
+      const requestedMax = request.maxTokens ?? aiConfig.groq.maxTokens;
+      const effectiveMaxTokens = /gpt-oss|r1/i.test(model) ? Math.max(requestedMax, 512) : requestedMax;
+
       const completion = await this.client.chat.completions.create({
-        model: request.model ?? aiConfig.groq.models.chat,
+        model,
         messages: request.messages,
-        max_tokens: request.maxTokens ?? aiConfig.groq.maxTokens,
+        max_tokens: effectiveMaxTokens,
         temperature: request.temperature ?? 0.7,
         user: request.user,
       });
