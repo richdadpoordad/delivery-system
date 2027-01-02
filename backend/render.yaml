@@ -49,7 +49,29 @@ services:
       - key: EMAIL_FROM
         value: "Berry Delivery <noreply@berrydelivery.com>"
       - key: AI_PROVIDER
-        value: openai
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: AI_EMBEDDING_PROVIDER
+        value: jina
+      - key: AI_EMBEDDING_API_KEY
+        sync: false
+      - key: AI_EMBEDDING_MODEL
+        value: jina-embeddings-v5-text-small
+      - key: AI_EMBEDDING_BASE_URL
+        value: https://api.jina.ai/v1/embeddings
+      - key: AI_EMBEDDING_DIMENSIONS
+        value: "384"
+      - key: AI_MONITOR_ENABLED
+        value: "true"
+      - key: AUTOMATION_TEST_MODE
+        value: "false"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DEFAULT_CURRENCY
+        value: ETB
       - key: OPENAI_CHAT_MODEL
         value: gpt-4o
       - key: OPENAI_EMBEDDING_MODEL
