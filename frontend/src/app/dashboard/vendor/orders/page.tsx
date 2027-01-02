@@ -101,8 +101,18 @@ export default function VendorOrdersPage() {
       }
     } catch {}
     loadOrders({ silent: usedCache });
+    const onRealtime = (e: Event) => {
+      const evt = (e as CustomEvent)?.detail;
+      if (evt?.type === "order.new" || evt?.type === "order.status") {
+        void loadOrders({ silent: true });
+      }
+    };
+    window.addEventListener("berry:realtime", onRealtime);
     const t = setInterval(() => loadOrders({ silent: true }), 60000);
-    return () => clearInterval(t);
+    return () => {
+      window.removeEventListener("berry:realtime", onRealtime);
+      clearInterval(t);
+    };
   }, [loadOrders]);
 
   const updateStatus = async (id: string, nextStatus: OrderStatus) => {

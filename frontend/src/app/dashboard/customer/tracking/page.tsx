@@ -82,8 +82,23 @@ export default function TrackingPage() {
   useEffect(() => {
     if (orderId !== null || typeof window !== "undefined") {
       loadOrder();
+      const onRealtime = (e: Event) => {
+        const evt = (e as CustomEvent)?.detail;
+        if (
+          evt?.type === "order.status" ||
+          evt?.type === "order.new" ||
+          evt?.type === "delivery:location:updated" ||
+          evt?.type === "order:delay_alert"
+        ) {
+          void loadOrder();
+        }
+      };
+      window.addEventListener("berry:realtime", onRealtime);
       const interval = window.setInterval(loadOrder, 60000);
-      return () => window.clearInterval(interval);
+      return () => {
+        window.removeEventListener("berry:realtime", onRealtime);
+        window.clearInterval(interval);
+      };
     }
   }, [loadOrder, orderId]);
 

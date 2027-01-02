@@ -118,8 +118,23 @@ export default function RequestsPage() {
 
   useEffect(() => {
     loadRequests();
+    const onRealtime = (e: Event) => {
+      const evt = (e as CustomEvent)?.detail;
+      if (
+        evt?.type === 'order.new' ||
+        evt?.type === 'order.status' ||
+        evt?.type === 'dispatch:offer' ||
+        evt?.type === 'driver:verification_updated'
+      ) {
+        void loadRequests({ silent: true });
+      }
+    };
+    window.addEventListener('berry:realtime', onRealtime);
     const t = setInterval(() => loadRequests({ silent: true }), 60000);
-    return () => clearInterval(t);
+    return () => {
+      window.removeEventListener('berry:realtime', onRealtime);
+      clearInterval(t);
+    };
   }, [loadRequests]);
 
   const handleAccept = async (reqItem: DeliveryRequest) => {
